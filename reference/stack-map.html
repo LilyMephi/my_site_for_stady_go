@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта стека: из вакансий в проекты | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Карта стека</p>
+  <p class="kicker">Reference · рынок → практика</p>
+  <h1>Карта стека: из вакансий в проекты</h1>
+  <p class="lede">Каждая строка этой таблицы — требование из анализа рынка. Каждый проект — место, где это требование
+  превращается в работающий артефакт. Если требование не привязано к проекту, оно не попадает в курс.</p>
+
+  <h2 id="requirements">Требования рынка и где мы их отрабатываем</h2>
+  <table>
+    <thead>
+      <tr><th>Требование</th><th>РФ</th><th>Зарубеж</th><th>Проект</th><th>Артефакт</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Go: горутины, context, errors, интерфейсы</td><td>ядро</td><td>ядро</td><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>REST API + тесты</td></tr>
+      <tr><td>PostgreSQL: схема, индексы, транзакции</td><td>43%</td><td>44%</td><td>01 TaskFlow, <a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>миграции, EXPLAIN, ledger</td></tr>
+      <tr><td>HTTP/REST, идемпотентность, таймауты</td><td>ядро</td><td>ядро</td><td>01 TaskFlow, <a href="../lessons/0007-project-gate.html">07 Gate</a></td><td>OpenAPI, idempotency keys</td></tr>
+      <tr><td>Docker</td><td>29%</td><td>25%</td><td>01, 02, 03, 06</td><td>multi-stage образы</td></tr>
+      <tr><td>Kafka / event-driven</td><td>43%</td><td>21%</td><td><a href="../lessons/0002-project-pulse.html">02 Pulse</a>, 04</td><td>consumer, outbox, DLQ</td></tr>
+      <tr><td>gRPC + protobuf</td><td>29%</td><td>6%</td><td><a href="../lessons/0003-project-mesh.html">03 Mesh</a></td><td>3 сервиса + gateway</td></tr>
+      <tr><td>Redis: кэш, TTL, lock, rate limit</td><td>14%</td><td>17%</td><td>02 Pulse, 07 Gate</td><td>кэш и token bucket</td></tr>
+      <tr><td>Observability: метрики, логи, трейсы</td><td>7%</td><td>58%</td><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a>, 02, 08</td><td>Prometheus, OTel, Grafana</td></tr>
+      <tr><td>Kubernetes</td><td>21%</td><td>56%</td><td>03 Mesh, <a href="../lessons/0006-project-operator.html">06 Operator</a></td><td>Helm, CRD, operator</td></tr>
+      <tr><td>CI/CD, линтеры</td><td>16%</td><td>48%</td><td>01, 03, 06</td><td>GitHub Actions</td></tr>
+      <tr><td>ClickHouse / аналитика</td><td>21%</td><td>12%</td><td>02, 04, <a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>MergeTree, агрегаты</td></tr>
+      <tr><td>Профилирование, highload</td><td>ядро</td><td>performance-роли</td><td>05 Beacon</td><td>pprof, benchstat, k6</td></tr>
+      <tr><td>Terraform / AWS / GitOps</td><td>реже</td><td>15% / 58%</td><td>06 Operator</td><td>Terraform + Argo CD</td></tr>
+      <tr><td>TLS/PKI, сеть, Linux</td><td>ниша</td><td>ниша</td><td>07 Gate</td><td>mTLS gateway</td></tr>
+      <tr><td>AI/LLM, RAG, vector DB</td><td>растёт</td><td>растёт</td><td>08 Sage</td><td>RAG + pgvector</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="callout-title">Откуда цифры</span>
+    <p>Доли — из <a href="../go_middle_market.md">go_middle_market.md</a>: 14 вакансий каталога «Go разработчик»
+    на Хабр Карьере и 48 уникальных зарубежных вакансий LinkedIn. Это срез, а не перепись рынка; цифры нужны для
+    приоритизации, а не для точных прогнозов.</p>
+  </div>
+
+  <h2 id="priority">Три приоритета</h2>
+  <table>
+    <thead><tr><th>Уровень</th><th>Что входит</th><th>Проекты</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Must-have</strong></td><td>Go, SQL/Postgres, HTTP, Docker, тесты, Git/CI, Linux</td><td>01 → 02</td></tr>
+      <tr><td><strong>Strong plus</strong></td><td>Kafka, gRPC, observability, Redis, profiling, K8s</td><td>02 → 06</td></tr>
+      <tr><td><strong>Niche</strong></td><td>операторы, TLS/PKI, Terraform, финтех, RAG</td><td>04, 06, 07, 08</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="sequence">Почему порядок именно такой</h2>
+  <div class="timeline">
+    <div class="step"><strong>01 TaskFlow</strong> — база: без HTTP, SQL и тестов остальные проекты превращаются в копипаст.</div>
+    <div class="step"><strong>02 Pulse</strong> — события: Kafka требует уже готового сервиса, который умеет писать в БД.</div>
+    <div class="step"><strong>03 Mesh</strong> — контракты: gRPC логично осваивать после REST и после первого Docker-опыта.</div>
+    <div class="step"><strong>04 Ledger</strong> — глубина SQL: транзакции и идемпотентность требуют понимания Postgres из 01.</div>
+    <div class="step"><strong>05 Beacon</strong> — производительность: профилировать имеет смысл только работающий сервис.</div>
+    <div class="step"><strong>06 Operator</strong> — инфраструктура: K8s и Terraform после того, как сервисы уже упакованы в образы.</div>
+    <div class="step"><strong>07 Gate</strong> — сеть и безопасность: TLS и прокси как отдельный системный трек.</div>
+    <div class="step"><strong>08 Sage</strong> — capstone: RAG-сервис переиспользует БД, Kafka, gRPC, observability и K8s из предыдущих.</div>
+  </div>
+
+  <h2 id="not-covered">Что курс сознательно не покрывает</h2>
+  <ul>
+    <li><strong>Английский B2+</strong> — критичен для remote abroad; это отдельный ежедневный трек
+      (30–45 минут) и mock-интервью на английском, а не проект.</li>
+    <li><strong>System design интервью</strong> — тренируется mock-интервью, а не кодом; добавлено в Definition of Done.</li>
+    <li><strong>ГОСТ-криптография и импортозамещённые ОС</strong> — узкая ниша РФ; в проекте 07 только обзор.</li>
+    <li><strong>Облачные счета</strong> — AWS/EKS заменяем LocalStack и kind, явно помечая различия.</li>
+  </ul>
+
+  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту курса</a> или открыть
+  <a href="glossary.html">словарь терминов</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. Источник рынка: <code>go_middle_market.md</code>, срез 04.12.2026.</p>
+</footer>
+</body>
+</html>

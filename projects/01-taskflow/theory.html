@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — теория проекта 01 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 01 · теория · 25–30 минут</p>
+  <h1>TaskFlow: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность,
+  Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во время реализации.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">база Go · C++ friendly</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#architecture">3.1. Архитектура</a>
+      <a href="#http">3.2. HTTP-сервер</a>
+      <a href="#errors">3.3. Ошибки</a>
+      <a href="#postgres">3.4. PostgreSQL</a>
+      <a href="#testing">3.5. Тестирование</a>
+      <a href="#reliability">3.6. Надёжность</a>
+      <a href="#docker-ci">3.7. Docker и CI</a>
+      <a href="#tradeoffs">3.8. Trade-offs</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+      <section id="architecture">
+        <h2>3.1. Архитектура: handler → service → repo</h2>
+        <p>Начните с <strong>модульного монолита</strong> из трёх слоёв. Микросервисы на этом этапе — способ
+        добавить себе сеть, таймауты и распределённые транзакции без пользы.</p>
+
+<pre><code>HTTP → middleware → handler → service → repo → PostgreSQL
+                                  │
+                                  └── domain types / errors</code></pre>
+
+        <p>Правила, которые важнее названий слоёв:</p>
+        <ul>
+          <li><strong>Зависимости направлены внутрь.</strong> Handler знает про service, service — про интерфейс
+          repo, repo — про pgx. Domain-типы не импортируют HTTP и SQL.</li>
+          <li><strong>Интерфейс объявляет потребитель.</strong> Если service нужен <code>TaskRepo</code>, интерфейс
+          живёт в пакете <code>task</code>, а не в пакете <code>postgres</code>. Это делает тесты простыми:
+          подставили fake — проверили бизнес-правило.</li>
+          <li><strong>Не плодите слой ради слоя.</strong> Если операция — один <code>SELECT</code>, handler может
+          вызвать repo. Но как только появляется правило («нельзя закрыть задачу без исполнителя»), оно уходит
+          в service.</li>
+          <li><strong>DI руками.</strong> В <code>main.go</code> соберите pool → repo → service → handler. Это
+          30 строк, которые видно целиком; <code>wire</code>/<code>fx</code> добавите, когда граф вырастет.</li>
+        </ul>
+
+        <h3>Типы домена</h3>
+<pre><code class="language-go">type Task struct {
+    ID          int64
+    TeamID      int64
+    Title       string
+    Description string
+    Status      Status
+    AssigneeID  *int64
+    Version     int64
+    CreatedAt   time.Time
+    UpdatedAt   time.Time
+}
+
+type Status string
+
+const (
+    StatusTodo  Status = "todo"
+    StatusDoing Status = "doing"
+    StatusDone  Status = "done"
+)</code></pre>
+        <p><code>Status</code> — именованный тип, а не <code>string</code>: компилятор ловит опечатки,
+        а <code>Validate()</code> — недопустимые значения.</p>
+      </section>
+
+      <section id="http">
+        <h2>3.2. HTTP-сервер, который не падает</h2>
+        <p><strong>Таймауты обязательны.</strong> Без них медленный клиент держит соединение и горутину
+        бесконечно. Минимальный набор:</p>
+
+<pre><code class="language-go">srv := &amp;http.Server{
+    Addr:              ":8080",
+    Handler:           mux,
+    ReadHeaderTimeout: 5 * time.Second,  // slowloris
+    ReadTimeout:       10 * time.Second,
+    WriteTimeout:      20 * time.Second,
+    IdleTimeout:       60 * time.Second,
+}</code></pre>
+
+        <p><strong>Роутинг.</strong> С Go 1.22 стандартный <code>ServeMux</code> умеет методы и path-параметры:</p>
+<pre><code class="language-go">mux.HandleFunc("GET /api/v1/tasks/{id}", h.Get)
+mux.HandleFunc("POST /api/v1/tasks", h.Create)</code></pre>
+        <p>Этого достаточно для проекта. <code>chi</code> добавляет группы и middleware-стек; берите, если
+        стандартного мало, но объясните на интервью, что именно вы получили.</p>
+
+        <p><strong>Middleware</strong> — это <code>func(http.Handler) http.Handler</code>. Порядок важен:
+        recover → request ID → logging → auth → rate limit → handler. Recovery пишет stack в лог, но наружу
+        отдаёт 500 без деталей.</p>
+
+        <p><strong>JSON.</strong> Всегда ограничивайте тело (<code>http.MaxBytesReader</code>), отключайте
+        неизвестные поля (<code>DisallowUnknownFields</code>), проверяйте <code>Content-Type</code>, не доверяйте
+        <code>id</code> из тела — берите из path.</p>
+
+        <p><strong>Context.</strong> В handler создавайте дочерний context с таймаутом от
+        <code>r.Context()</code>. Не используйте <code>context.Background()</code> внутри запроса: вы разрываете
+        отмену.</p>
+
+        <p><strong>Graceful shutdown.</strong> По <code>SIGTERM</code> перестаньте принимать новые соединения
+        и дайте текущим до 10 секунд:</p>
+<pre><code class="language-go">ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+go func() { _ = srv.ListenAndServe() }()
+&lt;-ctx.Done()
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+_ = srv.Shutdown(shutdownCtx)</code></pre>
+      </section>
+
+      <section id="errors">
+        <h2>3.3. Ошибки и их HTTP-маппинг</h2>
+        <p>В Go ошибка — значение. Три уровня:</p>
+        <ol>
+          <li><strong>Sentinel</strong> для ожидаемых исходов: <code>ErrNotFound</code>, <code>ErrConflict</code>,
+          <code>ErrForbidden</code>.</li>
+          <li><strong>Обёртка</strong> с контекстом: <code>fmt.Errorf("get task %d: %w", id, err)</code>.</li>
+          <li><strong>Типизированная</strong> ошибка для деталей: <code>ValidationError{Field: "title"}</code>.</li>
+        </ol>
+
+<pre><code class="language-go">var (
+    ErrNotFound  = errors.New("not found")
+    ErrConflict  = errors.New("conflict")
+    ErrForbidden = errors.New("forbidden")
+)
+
+func mapError(err error) (int, string) {
+    switch {
+    case errors.Is(err, ErrNotFound):
+        return http.StatusNotFound, "not found"
+    case errors.Is(err, ErrConflict):
+        return http.StatusConflict, "conflict"
+    case errors.Is(err, ErrForbidden):
+        return http.StatusForbidden, "forbidden"
+    default:
+        return http.StatusInternalServerError, "internal error"
+    }
+}</code></pre>
+
+        <p>Не отдавайте <code>err.Error()</code> наружу для 500: там могут быть имена таблиц, SQL и пути.
+        Логируйте внутреннюю ошибку с request ID, клиенту — стабильный код.</p>
+
+        <p>Разница статусов, которую спрашивают: <strong>401</strong> — не аутентифицирован,
+        <strong>403</strong> — аутентифицирован, но нельзя, <strong>404</strong> — нет ресурса (или нет доступа,
+        если не хотите раскрывать существование), <strong>409</strong> — конфликт версий/уникальности,
+        <strong>422</strong> — семантически невалидные данные, <strong>429</strong> — rate limit.</p>
+
+        <div class="callout warn">
+          <span class="callout-title">На интервью</span>
+          <p>Вас почти наверняка спросят, чем 401 отличается от 403, а 409 — от 422. Ответ должен быть
+          мгновенным, с примером из TaskFlow.</p>
+        </div>
+      </section>
+
+      <section id="postgres">
+        <h2>3.4. PostgreSQL: схема, индексы, транзакции</h2>
+        <p>Схема (упрощённо):</p>
+
+<pre><code class="language-sql">create table users (
+    id            bigserial primary key,
+    email         citext not null unique,
+    password_hash text not null,
+    created_at    timestamptz not null default now()
+);
+
+create table teams (
+    id         bigserial primary key,
+    name       text not null,
+    created_at timestamptz not null default now()
+);
+
+create table tasks (
+    id          bigserial primary key,
+    team_id     bigint not null references teams(id) on delete cascade,
+    title       text not null check (length(title) between 1 and 200),
+    description text not null default '',
+    status      text not null check (status in ('todo','doing','done')),
+    assignee_id bigint references users(id),
+    version     bigint not null default 1,
+    created_at  timestamptz not null default now(),
+    updated_at  timestamptz not null default now()
+);
+
+create index tasks_team_status_idx on tasks (team_id, status, created_at desc);
+create index tasks_assignee_idx on tasks (assignee_id) where assignee_id is not null;</code></pre>
+
+        <p><strong>Индексы.</strong> Индекс нужен под конкретный запрос. Для «задачи команды, новые сверху» —
+        составной <code>(team_id, status, created_at desc)</code>. Для «мои задачи» — partial index по
+        <code>assignee_id</code>. Проверяйте <code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не гадайте. Индекс
+        замедляет вставки и занимает место — не индексируйте всё.</p>
+
+        <p><strong>N+1.</strong> Список задач + исполнители: один запрос с <code>join</code> или batch-запрос
+        по <code>id = any($1)</code>. Цикл с <code>QueryRow</code> внутри — классическая ошибка.</p>
+
+        <p><strong>Пагинация.</strong> <code>OFFSET</code> прост, но на больших таблицах сканирует и выбрасывает
+        строки. Keyset:
+        <code>where (created_at, id) &lt; ($1, $2) order by created_at desc, id desc limit $3</code>.
+        Для первой страницы — без <code>where</code>.</p>
+
+        <p><strong>Транзакции.</strong> <code>BeginTx</code> + <code>defer tx.Rollback(ctx)</code> +
+        <code>Commit</code>. Для конкурентного обновления задачи — оптимистичная блокировка по
+        <code>version</code>:</p>
+
+<pre><code class="language-sql">update tasks
+set title = $1, version = version + 1, updated_at = now()
+where id = $2 and version = $3
+returning version;</code></pre>
+
+        <p>Если <code>RowsAffected() == 0</code> — версия устарела, отдайте 409. Альтернатива —
+        <code>select ... for update</code>, но она держит блокировку дольше и хуже масштабируется.</p>
+
+        <p><strong>Миграции.</strong> <code>goose</code> (или <code>atlas</code>), только вперёд, в репозитории.
+        Не меняйте уже применённые миграции. Для несовместимых изменений — expand/contract: добавить колонку →
+        заполнить → переключить код → удалить старую.</p>
+
+        <div class="callout tip">
+          <span class="callout-title">Практика</span>
+          <p>Для каждого индекса в проекте сохраните вывод <code>EXPLAIN (ANALYZE, BUFFERS)</code> до и после
+          и добавьте вывод в README. Это готовый ответ на вопрос «как вы выбирали индекс».</p>
+        </div>
+      </section>
+
+      <section id="testing">
+        <h2>3.5. Тестирование без иллюзий</h2>
+        <p>Пирамида: много unit-тестов на service, меньше handler-тестов через <code>httptest</code>, немного
+        интеграционных с реальной БД. Моки нужны на границах (repo, внешний клиент), а не на каждом чихе.</p>
+        <ul>
+          <li><strong>Table-driven</strong> — стандарт: <code>tests := []struct{...}</code>, <code>t.Run</code>,
+          <code>t.Parallel</code>.</li>
+          <li><strong>httptest</strong> — без сети: <code>httptest.NewRequest</code>,
+          <code>httptest.NewRecorder</code>.</li>
+          <li><strong>Интеграционные</strong> — testcontainers-go поднимает PostgreSQL; миграции накатываются
+          в <code>TestMain</code>. Это ловит ошибки SQL, которые fake-repo не поймает.</li>
+          <li><strong><code>-race</code></strong> — обязателен в CI. Гонки в тестах — тоже баги.</li>
+          <li><strong>Покрытие</strong> — ориентир 70% для service, но не цель. 100% покрытия при отсутствии
+          assert'ов бесполезно.</li>
+          <li><strong>Бенчмарки</strong> — для горячих ручек (список задач, JSON), с <code>-benchmem</code>.</li>
+        </ul>
+
+        <div class="callout">
+          <span class="callout-title">Критерий качества</span>
+          <p>Тест должен падать, если сломать бизнес-правило. Если тест зелёный при удалении проверки — это не тест,
+          а декорация.</p>
+        </div>
+      </section>
+
+      <section id="reliability">
+        <h2>3.6. Надёжность: shutdown, идемпотентность, лимиты</h2>
+        <p><strong>Idempotency-Key.</strong> Клиент присылает заголовок, сервер хранит <code>(user_id, key)</code>
+        с хешем тела и сохранённым ответом. Повтор с тем же ключом возвращает тот же ответ; другое тело с тем же
+        ключом — 409.</p>
+
+<pre><code class="language-sql">create table idempotency_keys (
+    user_id     bigint not null,
+    key         text not null,
+    request_hash bytea not null,
+    status_code int not null,
+    response    jsonb not null,
+    created_at  timestamptz not null default now(),
+    primary key (user_id, key)
+);</code></pre>
+
+        <p><strong>Rate limiting.</strong> Для одного инстанса — token bucket в памяти
+        (<code>golang.org/x/time/rate</code>). Для нескольких — Redis с Lua-скриптом. На интервью важно сказать,
+        что in-memory лимит не работает в кластере.</p>
+
+        <p><strong>Retry.</strong> Повторяйте только идемпотентные операции, с exponential backoff и jitter.
+        Не retry'те 400/401/403/422. Ограничьте число попыток и общий deadline.</p>
+
+        <p><strong>Health.</strong> <code>/healthz</code> — процесс жив; <code>/readyz</code> — готов принимать
+        трафик (БД доступна). Не смешивайте.</p>
+
+        <div class="callout warn">
+          <span class="callout-title">Частая ошибка</span>
+          <p>Сделать <code>/healthz</code> зависимым от БД. Тогда при недоступной БД оркестратор начнёт
+          перезапускать здоровый процесс и устроит рестарт-петлю.</p>
+        </div>
+      </section>
+
+      <section id="docker-ci">
+        <h2>3.7. Docker и CI</h2>
+        <p>Multi-stage: сборка в <code>golang:1.24</code>, запуск в <code>distroless/static:nonroot</code>.
+        <code>CGO_ENABLED=0</code>, <code>-trimpath</code>, <code>-ldflags="-s -w"</code>. Не запускайте от root,
+        не копируйте <code>.env</code> в образ.</p>
+
+        <p>CI: <code>go vet</code>, <code>golangci-lint</code>, <code>go test -race -count=1 ./...</code>, сборка
+        образа. Кэшируйте модули и слои. Секреты — только через GitHub Secrets, не в YAML.</p>
+
+<pre><code class="language-dockerfile">FROM golang:1.24 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/api /api
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/api"]</code></pre>
+      </section>
+
+      <section id="tradeoffs">
+        <h2>3.8. Trade-offs и частые ошибки</h2>
+        <table>
+          <thead>
+            <tr><th>Решение</th><th>Плюсы</th><th>Минусы</th><th>Когда выбирать</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>stdlib <code>ServeMux</code></td><td>нет зависимостей, понятно</td><td>меньше удобств</td><td>этот проект</td></tr>
+            <tr><td>chi</td><td>middleware, группы</td><td>ещё одна зависимость</td><td>несколько API-групп</td></tr>
+            <tr><td><code>database/sql</code></td><td>стандарт, переносимо</td><td>ручной scan</td><td>простые запросы</td></tr>
+            <tr><td>pgx</td><td>скорость, типы, pool</td><td>привязка к Postgres</td><td>этот проект</td></tr>
+            <tr><td>sqlc</td><td>типобезопасность, меньше boilerplate</td><td>генерация, кривой SQL</td><td>много запросов</td></tr>
+            <tr><td>GORM</td><td>быстро стартовать</td><td>скрытые запросы, N+1</td><td>прототип, не прод</td></tr>
+            <tr><td>offset pagination</td><td>просто</td><td>медленно на глубине</td><td>админка</td></tr>
+            <tr><td>keyset</td><td>стабильно быстро</td><td>сложнее</td><td>лента, API</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Частые ошибки</h3>
+        <ul>
+          <li>Нет таймаутов у сервера и БД → висящие горутины.</li>
+          <li><code>context.Background()</code> в handler → отмена не доходит.</li>
+          <li><code>sql.ErrNoRows</code> утекает как 500.</li>
+          <li>N+1 в списке задач.</li>
+          <li>Пароль хранится в открытом виде или MD5; нужен bcrypt/argon2id.</li>
+          <li>JWT без проверки <code>exp</code>, <code>iss</code>, <code>aud</code>; секрет в коде.</li>
+          <li><code>OFFSET 100000</code> на проде.</li>
+          <li>Тесты только на happy path.</li>
+          <li><code>docker run</code> от root.</li>
+          <li>Миграции «руками» в prod.</li>
+        </ul>
+      </section>
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Слои внутрь, интерфейс — у потребителя, DI руками.</li>
+            <li>Таймауты сервера + context от запроса + graceful shutdown.</li>
+            <li>Ошибки — значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-код.</li>
+            <li>Индекс под запрос, keyset-пагинация, optimistic locking по <code>version</code>.</li>
+            <li>Тесты: unit + <code>httptest</code> + testcontainers, обязательно <code>-race</code>.</li>
+            <li>Идемпотентность, rate limit и раздельные <code>/healthz</code> и <code>/readyz</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный раздел,
+        когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0001-project-taskflow.html">Брифинг проекта 01</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём на вашем
+          примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0001-project-taskflow.html">← Брифинг проекта 01</a>
+    <a class="next" href="PROJECT.md#4-план-реализации">План реализации →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

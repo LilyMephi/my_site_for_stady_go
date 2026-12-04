@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse — теория проекта 02 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0002-project-pulse.html">Проект 02</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 02 · теория · 30–35 минут</p>
+  <h1>Pulse: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 02: Kafka, партиции, гарантии доставки, outbox, Redis, ClickHouse и наблюдаемость пайплайна. Прочитайте перед M0–M3.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · Kafka</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle · events</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#kafka-партиции-offset-consumer-groups">3.1. Kafka: партиции, offset, consumer groups</a>
+      <a href="#гарантии-доставки-и-идемпотентный-консьюмер">3.2. Гарантии доставки и идемпотентный консьюмер</a>
+      <a href="#outbox-убрать-dual-write">3.3. Outbox: убрать dual write</a>
+      <a href="#retry-dlq-и-backpressure">3.4. Retry, DLQ и backpressure</a>
+      <a href="#redis-кэш-ttl-lock-rate-limit">3.5. Redis: кэш, TTL, lock, rate limit</a>
+      <a href="#clickhouse-аналитика-без-oltp-боли">3.6. ClickHouse: аналитика без OLTP-боли</a>
+      <a href="#наблюдаемость-пайплайна">3.7. Наблюдаемость пайплайна</a>
+      <a href="#архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs, ошибки</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="kafka-партиции-offset-consumer-groups">3.1. Kafka: партиции,
+offset, consumer groups</h2>
+<p>Kafka — распределённый <strong>лог</strong>, а не очередь. Сообщения
+append-only, читаются по offset, хранятся заданное время (retention).
+Ключевые понятия:</p>
+<ul>
+<li><strong>Topic</strong> — именованный лог, разбитый на партиции.</li>
+<li><strong>Partition</strong> — упорядоченная последовательность.
+<strong>Порядок гарантирован только внутри партиции.</strong></li>
+<li><strong>Key</strong> — хеш ключа определяет партицию. Все события
+одного пользователя с одним ключом идут по порядку.</li>
+<li><strong>Consumer group</strong> — консьюмеры делят партиции; одна
+партиция в один момент читается одним консьюмером группы.</li>
+<li><strong>Rebalance</strong> — перераспределение партиций при
+изменении состава группы. Во время него обработка может встать.</li>
+</ul>
+<p>Практические выводы:</p>
+<ul>
+<li>Если нужен порядок по сущности — используйте стабильный ключ
+(<code>user_id</code>, <code>order_id</code>).</li>
+<li>Число партиций задаёт верхнюю границу параллелизма консьюмеров.</li>
+<li>Не делайте ключ случайным, если порядок важен; и не делайте ключ
+«горячим», если важна равномерность.</li>
+<li>Коммитьте offset <strong>после</strong> успешной обработки, иначе
+потеряете события при падении.</li>
+</ul>
+<h2 id="гарантии-доставки-и-идемпотентный-консьюмер">3.2. Гарантии
+доставки и идемпотентный консьюмер</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Режим</th>
+<th>Что гарантирует</th>
+<th>Цена</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>At-most-once</td>
+<td>не более одного раза</td>
+<td>возможны потери</td>
+</tr>
+<tr class="even">
+<td>At-least-once</td>
+<td>хотя бы один раз</td>
+<td>возможны дубли</td>
+</tr>
+<tr class="odd">
+<td>Exactly-once</td>
+<td>ровно один раз</td>
+<td>сложно, дорого, только в рамках транзакции</td>
+</tr>
+</tbody>
+</table>
+<p>В реальном сервисе выбирают <strong>at-least-once +
+идемпотентность</strong>. Идемпотентный консьюмер:</p>
+<ol type="1">
+<li>Начинает транзакцию БД.</li>
+<li>Вставляет <code>event_id</code> в <code>processed_events</code> с
+уникальным индексом.</li>
+<li>Если конфликт — событие уже обработано, коммитит offset и
+выходит.</li>
+<li>Иначе применяет бизнес-изменение и коммитит транзакцию.</li>
+<li>Только после коммита коммитит offset в Kafka.</li>
+</ol>
+<pre class="sql"><code class="language-sql">create table processed_events (
+    consumer   text not null,
+    event_id   uuid not null,
+    processed_at timestamptz not null default now(),
+    primary key (consumer, event_id)
+);</code></pre>
+<p>Ключевой момент: <strong>дедупликация и побочный эффект — в одной
+транзакции</strong>. Иначе можно записать эффект, но не записать факт
+обработки (или наоборот).</p>
+<h2 id="outbox-убрать-dual-write">3.3. Outbox: убрать dual write</h2>
+<p>Проблема: нужно одновременно записать событие в БД и отправить в
+Kafka. Если сделать два вызова, один может упасть — данные разойдутся.
+Это <strong>dual write</strong>.</p>
+<p>Outbox: в одной транзакции пишем бизнес-данные и строку в
+<code>outbox</code>. Отдельный relay читает непубликованные строки и
+отправляет в Kafka, затем помечает опубликованными.</p>
+<pre class="sql"><code class="language-sql">create table outbox (
+    id          bigserial primary key,
+    topic       text not null,
+    key         text not null,
+    payload     jsonb not null,
+    created_at  timestamptz not null default now(),
+    published_at timestamptz
+);
+
+create index outbox_unpublished_idx on outbox (id) where published_at is null;</code></pre>
+<p>Relay:</p>
+<pre class="sql"><code class="language-sql">select id, topic, key, payload
+from outbox
+where published_at is null
+order by id
+limit 100
+for update skip locked;</code></pre>
+<p><code>SKIP LOCKED</code> позволяет запускать несколько
+relay-инстансов без дублей. Публикация и обновление
+<code>published_at</code> не атомарны между БД и Kafka: при падении
+после публикации событие уйдёт повторно — поэтому консьюмер всё равно
+должен быть идемпотентным. Альтернатива — CDC (Debezium) по WAL, но для
+курса polling проще и нагляднее.</p>
+<h2 id="retry-dlq-и-backpressure">3.4. Retry, DLQ и backpressure</h2>
+<ul>
+<li><strong>Retry</strong> — только для временных ошибок (сеть, 5xx,
+таймаут). Экспоненциальный backoff + jitter, ограничение попыток и
+общего времени.</li>
+<li><strong>DLQ (dead letter queue)</strong> — топик для сообщений,
+которые не удалось обработать после N попыток. DLQ без алерта и
+процедуры replay бесполезна.</li>
+<li><strong>Poison message</strong> — сообщение, которое всегда валит
+консьюмер. Не блокируйте партицию бесконечно: после лимита отправляйте в
+DLQ и двигайтесь дальше.</li>
+<li><strong>Backpressure</strong> — ограниченный буфер, батчи,
+<code>max.poll.records</code>. Если консьюмер не успевает, lag растёт;
+это сигнал масштабировать или оптимизировать, а не копить в памяти.</li>
+<li><strong>Batching</strong> — меньше сетевых вызовов, но больше
+задержка. Для аналитики это нормально; для платежей — нет.</li>
+</ul>
+<h2 id="redis-кэш-ttl-lock-rate-limit">3.5. Redis: кэш, TTL, lock, rate
+limit</h2>
+<p><strong>Cache-aside:</strong> читаем кэш → промах → читаем БД → пишем
+кэш с TTL. TTL с jitter, чтобы ключи не истекали одновременно. При
+высокой нагрузке используйте <code>singleflight</code>, чтобы N
+параллельных промахов не превратились в N запросов к БД.</p>
+<p><strong>Инвалидация:</strong> по ключу при записи; для агрегатов —
+короткий TTL. Не пытайтесь строить «идеальный» кэш: устаревание на
+несколько секунд обычно приемлемо.</p>
+<p><strong>Distributed lock:</strong>
+<code>SET key value NX PX ttl</code> + проверка владельца при удалении
+(Lua). Redlock имеет известные ограничения при сетевых разделах; для
+денег он не заменяет транзакцию в БД. Для дедупликации фоновых задач —
+нормально.</p>
+<p><strong>Rate limit:</strong> token bucket. В одном процессе —
+<code>golang.org/x/time/rate</code>. В кластере — Redis + Lua: атомарно
+проверить и уменьшить счётчик. Ключ — user/IP/API-key; ответ 429 с
+<code>Retry-After</code>.</p>
+<h2 id="clickhouse-аналитика-без-oltp-боли">3.6. ClickHouse: аналитика
+без OLTP-боли</h2>
+<p>ClickHouse — колоночная OLAP-БД. Она не заменяет PostgreSQL: нет
+полноценных транзакций и точечных обновлений, зато есть сжатие и
+скорость на миллиардах строк.</p>
+<pre class="sql"><code class="language-sql">create table events (
+    event_id   UUID,
+    event_type LowCardinality(String),
+    user_id    UInt64,
+    occurred_at DateTime64(3),
+    payload    String
+)
+engine = MergeTree
+partition by toYYYYMM(occurred_at)
+order by (event_type, occurred_at, user_id);</code></pre>
+<ul>
+<li><code>ORDER BY</code> — это первичный ключ и главный фактор
+скорости; выбирайте под типовые фильтры.</li>
+<li>Партиционирование по месяцу помогает TTL и удалению старых
+данных.</li>
+<li><code>LowCardinality(String)</code> для повторяющихся значений.</li>
+<li>Материализованные представления считают агрегаты на вставке; данные
+в них eventual.</li>
+<li>Батчевые вставки обязательны: по одной строке — антипаттерн.</li>
+</ul>
+<h2 id="наблюдаемость-пайплайна">3.7. Наблюдаемость пайплайна</h2>
+<p>Минимальные метрики:</p>
+<ul>
+<li><code>ingest_requests_total{status}</code> — приём.</li>
+<li><code>outbox_unpublished</code> (gauge) — relay не успевает.</li>
+<li><code>kafka_consumer_lag{partition}</code> — главный сигнал
+отставания.</li>
+<li><code>events_processed_total{consumer,status}</code>.</li>
+<li><code>dlq_size</code> — сообщения, требующие человека.</li>
+<li><code>processing_duration_seconds</code> (histogram).</li>
+</ul>
+<p>Логи — структурные, с <code>event_id</code>, <code>consumer</code>,
+<code>partition</code>, <code>offset</code>. Трейс — по возможности, с
+propagation через Kafka headers.</p>
+<h2 id="архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs,
+ошибки</h2>
+<pre><code class="language-plaintext">client
+  │ POST /v1/events
+  ▼
+ingest API ──tx──► PostgreSQL (events + outbox)
+                        │
+                        │ relay (SKIP LOCKED)
+                        ▼
+                     Kafka  topic: events
+                    /      |       \
+          aggregator   raw sink    DLQ
+               │           │
+        PostgreSQL    ClickHouse
+          aggregates
+               │
+            Redis cache</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Решение</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Outbox polling</td>
+<td>просто, без CDC</td>
+<td>задержка, нагрузка на БД</td>
+<td>старт, средний поток</td>
+</tr>
+<tr class="even">
+<td>Debezium CDC</td>
+<td>near-real-time</td>
+<td>инфраструктура, схема</td>
+<td>большой поток</td>
+</tr>
+<tr class="odd">
+<td>JSON events</td>
+<td>гибко</td>
+<td>нет контракта</td>
+<td>ранняя стадия</td>
+</tr>
+<tr class="even">
+<td>Protobuf/Avro</td>
+<td>контракт, размер</td>
+<td>schema registry</td>
+<td>прод</td>
+</tr>
+<tr class="odd">
+<td>Redis cache</td>
+<td>быстрые чтения</td>
+<td>устаревание</td>
+<td>агрегаты</td>
+</tr>
+<tr class="even">
+<td>ClickHouse</td>
+<td>быстрая аналитика</td>
+<td>нет транзакций</td>
+<td>сырые события</td>
+</tr>
+</tbody>
+</table>
+<p>Частые ошибки:</p>
+<ul>
+<li>Коммит offset до обработки → потеря событий.</li>
+<li>Дедупликация в памяти → дубли после рестарта.</li>
+<li>Outbox без индекса по непубликованным → full scan.</li>
+<li><code>SELECT * FROM outbox</code> без <code>SKIP LOCKED</code> → два
+relay дублируют.</li>
+<li>Бесконечный retry poison message → партиция встала.</li>
+<li>Кэш без TTL → вечно устаревшие данные.</li>
+<li>Вставка в ClickHouse по одной строке.</li>
+<li>Нет алерта на consumer lag и DLQ.</li>
+</ul>
+
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Kafka — лог; порядок только внутри партиции, ключ задаёт партицию.</li><li>At-least-once + идемпотентный консьюмер; дедуп в одной транзакции с эффектом.</li><li>Outbox + relay <code>SKIP LOCKED</code> убирает dual write.</li><li>Offset коммитим после обработки; retry с backoff, DLQ для poison.</li><li>Redis: cache-aside, TTL+jitter, singleflight; in-memory rate limit не работает в кластере.</li><li>ClickHouse: MergeTree, батчи, <code>ORDER BY</code> под запросы; lag и DLQ — главные метрики.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный
+        раздел, когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0002-project-pulse.html">Брифинг проекта 02</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          на вашем примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0001-project-taskflow.html">← Проект 01 · TaskFlow</a>
+    <a class="next" href="../../lessons/0003-project-mesh.html">Проект 03 · Mesh →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 02, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger — теория проекта 04 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Проект 04</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 04 · теория · 35–40 минут</p>
+  <h1>Ledger: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 04: деньги, double-entry, изоляция транзакций, блокировки, идемпотентность, сверка и антифрод. Прочитайте перед M0–M2.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">9</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · ClickHouse</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · fintech</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#деньги-это-целые-числа">3.1. Деньги — это целые числа</a>
+      <a href="#double-entry-инвариант-важнее-кода">3.2. Double-entry: инвариант важнее кода</a>
+      <a href="#транзакции-изоляция-аномалии">3.3. Транзакции, изоляция, аномалии</a>
+      <a href="#блокировки-и-дедлоки">3.4. Блокировки и дедлоки</a>
+      <a href="#идемпотентность-денежной-операции">3.5. Идемпотентность денежной операции</a>
+      <a href="#состояния-компенсации-сверка">3.6. Состояния, компенсации, сверка</a>
+      <a href="#антифрод">3.7. Антифрод</a>
+      <a href="#аналитика-и-аудит">3.8. Аналитика и аудит</a>
+      <a href="#архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs, ошибки</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="деньги-это-целые-числа">3.1. Деньги — это целые числа</h2>
+<p><code>float64</code> не представляет 0.1 точно. В финансовой системе
+это недопустимо: ошибки округления накапливаются, а аудит не сходится.
+Храните <strong>минимальные единицы</strong> валюты в
+<code>int64</code>:</p>
+<ul>
+<li>RUB — копейки (1 ₽ = 100),</li>
+<li>USD — центы,</li>
+<li>KZT — тиыны.</li>
+</ul>
+<pre class="go"><code class="language-go">type Money struct {
+    AmountMinor int64
+    Currency    string // ISO 4217: &quot;RUB&quot;, &quot;USD&quot;
+}
+
+func (m Money) Add(other Money) (Money, error) {
+    if m.Currency != other.Currency {
+        return Money{}, ErrCurrencyMismatch
+    }
+    return Money{AmountMinor: m.AmountMinor + other.AmountMinor, Currency: m.Currency}, nil
+}</code></pre>
+<p>Правила:</p>
+<ul>
+<li>Не смешивайте валюты без явного FX-курса и фиксации курса в
+проводке.</li>
+<li>Округление — только в момент конвертации, с явной политикой
+(half-up/half-even) и записью в аудит.</li>
+<li>Не используйте <code>int</code> для сумм: на 32-битной платформе он
+переполнится. <code>int64</code> обязателен.</li>
+<li>В JSON отдавайте строку или minor units, но не float.</li>
+</ul>
+<h2 id="double-entry-инвариант-важнее-кода">3.2. Double-entry: инвариант
+важнее кода</h2>
+<p>Каждая операция — это транзакция с двумя и более проводками, сумма
+которых равна нулю:</p>
+<pre><code class="language-plaintext">transfer 100 ₽ from A to B:
+  entry A: -10000
+  entry B: +10000
+  sum = 0</code></pre>
+<p>Схема:</p>
+<pre class="sql"><code class="language-sql">create table accounts (
+    id            bigserial primary key,
+    owner_id      bigint not null,
+    currency      char(3) not null,
+    balance_minor bigint not null default 0,
+    version       bigint not null default 1,
+    status        text not null default &#39;active&#39;
+);
+
+create table ledger_transactions (
+    id              uuid primary key,
+    idempotency_key text not null unique,
+    request_hash    bytea not null,
+    status          text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;failed&#39;)),
+    created_at      timestamptz not null default now()
+);
+
+create table entries (
+    id           bigserial primary key,
+    tx_id        uuid not null references ledger_transactions(id),
+    account_id   bigint not null references accounts(id),
+    amount_minor bigint not null check (amount_minor &lt;&gt; 0),
+    created_at   timestamptz not null default now()
+);
+
+create index entries_tx_idx on entries (tx_id);
+create index entries_account_idx on entries (account_id, created_at desc);</code></pre>
+<p>Инварианты, которые нужно проверять тестами и периодической
+job’ой:</p>
+<ol type="1">
+<li>Для каждой транзакции <code>sum(amount_minor) = 0</code>.</li>
+<li><code>accounts.balance_minor = sum(entries.amount_minor)</code> по
+счёту.</li>
+<li>Нет отрицательного баланса там, где это запрещено.</li>
+<li>Проводки неизменяемы: нет <code>UPDATE entries</code> и
+<code>DELETE entries</code>.</li>
+</ol>
+<p>Исправление — не <code>UPDATE</code>, а <strong>компенсирующая
+транзакция</strong> с противоположными знаками и ссылкой на
+исходную.</p>
+<h2 id="транзакции-изоляция-аномалии">3.3. Транзакции, изоляция,
+аномалии</h2>
+<p>ACID — не лозунг, а набор гарантий. В PostgreSQL уровни изоляции
+ведут себя так:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Уровень</th>
+<th>Dirty read</th>
+<th>Non-repeatable read</th>
+<th>Phantom</th>
+<th>Lost update</th>
+<th>Write skew</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read Committed</td>
+<td>нет</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+<td>да</td>
+</tr>
+<tr class="even">
+<td>Repeatable Read</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет*</td>
+<td>нет</td>
+<td><strong>да</strong></td>
+</tr>
+<tr class="odd">
+<td>Serializable</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<p>* PostgreSQL RR сильнее стандарта и не допускает фантомы, но всё
+равно допускает write skew.</p>
+<p><strong>Write skew</strong> — главная ловушка. Пример: правило «хотя
+бы один врач на дежурстве». Две транзакции читают «сейчас двое», каждая
+снимает одного, обе проходят проверку — на дежурстве ноль. Ни одна
+строка не пересеклась, поэтому обычные блокировки не помогают.
+Решения:</p>
+<ul>
+<li><code>SERIALIZABLE</code> + retry на <code>40001</code>;</li>
+<li>явная блокировка «якорной» строки
+(<code>SELECT ... FOR UPDATE</code>);</li>
+<li>advisory lock на бизнес-ключ;</li>
+<li>constraint/триггер, который проверяет инвариант в БД.</li>
+</ul>
+<p><strong>Retry.</strong> При <code>40001</code> (serialization
+failure) транзакция не применена; её нужно выполнить целиком заново с
+новым снимком. Не retry’те <code>23505</code> (unique violation) вслепую
+— это может быть идемпотентный повтор. Экспоненциальный backoff + jitter
++ лимит попыток.</p>
+<h2 id="блокировки-и-дедлоки">3.4. Блокировки и дедлоки</h2>
+<ul>
+<li><code>SELECT ... FOR UPDATE</code> — блокирует строку до конца
+транзакции. Хорошо для «прочитать и изменить».</li>
+<li><code>FOR NO KEY UPDATE</code> — слабее, не блокирует
+FK-проверки.</li>
+<li><code>advisory lock</code> (<code>pg_advisory_xact_lock</code>) —
+блокировка по числовому ключу, удобна для бизнес-сущностей.</li>
+<li><code>SKIP LOCKED</code> — для очередей, не для денег.</li>
+<li><strong>Порядок блокировок</strong> должен быть одинаковым во всех
+транзакциях (например, всегда меньший <code>account_id</code> первым),
+иначе дедлок.</li>
+<li>Дедлок — это не «баг Postgres», а ошибка дизайна транзакции. Ловите
+<code>40P01</code>, повторяйте с backoff.</li>
+</ul>
+<p>Для перевода:</p>
+<pre class="go"><code class="language-go">// Блокируем счета в детерминированном порядке, чтобы не поймать дедлок.
+ids := []int64{fromID, toID}
+sort.Slice(ids, func(i, j int) bool { return ids[i] &lt; ids[j] })
+for _, id := range ids {
+    // SELECT ... FOR UPDATE
+}</code></pre>
+<h2 id="идемпотентность-денежной-операции">3.5. Идемпотентность денежной
+операции</h2>
+<p>Клиент может повторить запрос из-за таймаута. Без идемпотентности
+получится два перевода.</p>
+<pre class="sql"><code class="language-sql">create table transfers (
+    id              uuid primary key,
+    idempotency_key text not null,
+    request_hash    bytea not null,
+    from_account_id bigint not null,
+    to_account_id   bigint not null,
+    amount_minor    bigint not null,
+    currency        char(3) not null,
+    status          text not null,
+    created_at      timestamptz not null default now(),
+    unique (idempotency_key)
+);</code></pre>
+<p>Алгоритм:</p>
+<ol type="1">
+<li>Начать транзакцию.</li>
+<li>Попытаться вставить <code>transfers</code> с ключом и хешем
+тела.</li>
+<li>Если <code>23505</code>: прочитать существующую запись.
+<ul>
+<li>тот же <code>request_hash</code> → вернуть сохранённый результат
+(200);</li>
+<li>другой хеш → 409.</li>
+</ul></li>
+<li>Если вставка успешна — выполнить проводки и обновить балансы.</li>
+<li>Закоммитить.</li>
+</ol>
+<p>Ключ должен быть <strong>глобально уникальным</strong> для клиента
+(или <code>(client_id, key)</code>), а хеш — покрывать все семантически
+значимые поля. Иначе подмена суммы с тем же ключом пройдёт как
+«повтор».</p>
+<h2 id="состояния-компенсации-сверка">3.6. Состояния, компенсации,
+сверка</h2>
+<p>Машина состояний перевода:</p>
+<pre><code class="language-plaintext">pending → posted → settled
+   │         │
+   └─────────┴──► failed (с компенсацией)</code></pre>
+<ul>
+<li><code>pending</code> — запрос принят, но внешний провайдер ещё не
+подтвердил.</li>
+<li><code>posted</code> — проводки в ledger выполнены.</li>
+<li><code>settled</code> — провайдер подтвердил расчёт.</li>
+<li><code>failed</code> — операция не состоялась; если деньги уже
+списаны, создаётся компенсация.</li>
+</ul>
+<p><strong>Сверка (reconciliation):</strong> ежедневно сравнивайте
+ledger с выпиской провайдера по <code>provider_ref</code>:</p>
+<ul>
+<li>есть в ledger, нет у провайдера → подозрение на потерянный
+платёж;</li>
+<li>есть у провайдера, нет в ledger → пропущенное начисление;</li>
+<li>сумма/валюта не совпадают → инцидент.</li>
+</ul>
+<p>Расхождения не «чинятся» автоматически: создаётся отчёт,
+инженер/финансист принимает решение, исправление фиксируется отдельной
+проводкой.</p>
+<h2 id="антифрод">3.7. Антифрод</h2>
+<p>Простейший rule engine:</p>
+<ul>
+<li><strong>Velocity</strong>: не более N переводов за M минут с одного
+счёта/устройства/IP.</li>
+<li><strong>Порог суммы</strong>: крупная сумма → ручная проверка.</li>
+<li><strong>География/устройство</strong>: смена страны за короткое
+время.</li>
+<li><strong>Списки</strong>: заблокированные счета, подозрительные
+merchant’ы.</li>
+<li><strong>Risk score</strong>: сумма правил → 0–100; выше порога —
+hold.</li>
+</ul>
+<p>Реализация: синхронные быстрые проверки в транзакции (лимиты),
+асинхронные тяжёлые — через Kafka. Не делайте антифрод единственной
+точкой отказа: если сервис правил недоступен, решите заранее — fail-open
+или fail-closed (для денег обычно fail-closed с очередью на ручную
+проверку).</p>
+<h2 id="аналитика-и-аудит">3.8. Аналитика и аудит</h2>
+<p>ClickHouse — для отчётов, а не для источника истины:</p>
+<pre class="sql"><code class="language-sql">create table ledger_events (
+    event_id    UUID,
+    tx_id       UUID,
+    account_id  UInt64,
+    amount_minor Int64,
+    currency    LowCardinality(String),
+    event_type  LowCardinality(String),
+    occurred_at DateTime64(3)
+)
+engine = MergeTree
+partition by toYYYYMM(occurred_at)
+order by (account_id, occurred_at, tx_id);</code></pre>
+<p>Аудит: кто, что, когда, с какого IP, какой <code>request_id</code>,
+какая версия кода. Логи финансовых операций нельзя удалять; retention
+определяется регуляторикой. PII — маскировать.</p>
+<h2 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
+ошибки</h2>
+<pre><code class="language-plaintext">client → API → transfer service → PostgreSQL (ledger, source of truth)
+                    │                     │
+                    ├── outbox ──► Kafka ──► fraud / notifications
+                    │                     └─► ClickHouse (analytics)
+                    └── reconciliation job ◄── provider settlement file</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Решение</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Derive balance from entries</td>
+<td>всегда сходится</td>
+<td>дороже читать</td>
+<td>аудит, маленький объём</td>
+</tr>
+<tr class="even">
+<td>Cached balance + entries</td>
+<td>быстро</td>
+<td>нужен invariant check</td>
+<td>прод</td>
+</tr>
+<tr class="odd">
+<td>SERIALIZABLE</td>
+<td>сильные гарантии</td>
+<td>aborts, retry</td>
+<td>деньги</td>
+</tr>
+<tr class="even">
+<td>SELECT FOR UPDATE</td>
+<td>предсказуемо</td>
+<td>блокировки, дедлоки</td>
+<td>точечные операции</td>
+</tr>
+<tr class="odd">
+<td>События через outbox</td>
+<td>надёжно</td>
+<td>задержка</td>
+<td>интеграции</td>
+</tr>
+<tr class="even">
+<td>ClickHouse</td>
+<td>быстрые отчёты</td>
+<td>eventual</td>
+<td>аналитика</td>
+</tr>
+</tbody>
+</table>
+<p>Частые ошибки:</p>
+<ul>
+<li><code>float64</code> для денег.</li>
+<li><code>UPDATE accounts SET balance = ...</code> без проверки строк и
+инварианта.</li>
+<li>Идемпотентность в памяти или без хеша тела.</li>
+<li>Retry неидемпотентной операции.</li>
+<li><code>SERIALIZABLE</code> без retry на <code>40001</code>.</li>
+<li>Разный порядок блокировок → дедлоки.</li>
+<li>Автоматическая «починка» расхождений без аудита.</li>
+<li>Антифрод в критическом пути без fallback.</li>
+<li><code>DELETE</code>/<code>UPDATE</code> проводок.</li>
+</ul>
+
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Деньги — <code>int64</code> minor units, не <code>float</code>.</li><li>Double-entry: <code>sum(entries)=0</code>, <code>balance=sum(entries)</code>, компенсации.</li><li>Изоляция: RC/RR/Serializable; write skew; retry <code>40001</code>.</li><li>Блокировки: порядок, <code>FOR UPDATE</code>, advisory, дедлоки.</li><li>Идемпотентность: ключ + хеш + unique, в одной транзакции.</li><li>Сверка, аудит, антифрод; ClickHouse — аналитика, не истина.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный
+        раздел, когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0004-project-ledger.html">Брифинг проекта 04</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          на вашем примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0003-project-mesh.html">← Проект 03 · Mesh</a>
+    <a class="next" href="../../lessons/0005-project-beacon.html">Проект 05 · Beacon →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 04, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

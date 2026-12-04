@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 04 — Ledger | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 04</p>
+  <p class="kicker">Проект 04 · middle+ · 50–60 часов</p>
+  <h1>Ledger: деньги, которые сходятся</h1>
+  <p class="lede">Платёжное ядро с двойной записью, идемпотентностью и антифродом. Здесь вы учитесь доказывать
+  инварианты под конкурентной нагрузкой — навык, который на интервью отделяет Middle от CRUD-разработчика.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Платёжный ledger</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Postgres · Kafka · ClickHouse</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Изоляция · деньги · сверка</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Ledger + antifraud + отчёт</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>Финтех — один из самых высокооплачиваемых доменов для Go: антифрод, биллинг, платёжные шлюзы и
+  идемпотентность денежных операций перечислены в §4 анализа. PostgreSQL требуется в 43–44% вакансий, но здесь
+  вы учитесь не «использовать Postgres», а доказывать инварианты под нагрузкой.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §4, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>Деньги в <code>int64</code> minor units, без float и потерь округления.</li>
+    <li>Double-entry и проверяемые инварианты ledger'а.</li>
+    <li>Read Committed / Repeatable Read / Serializable и аномалии.</li>
+    <li>Retry на <code>40001</code>, порядок блокировок, дедлоки.</li>
+    <li>Идемпотентность: ключ + хеш тела + уникальный индекс.</li>
+    <li>Сверка с провайдером, компенсации, антифрод, ClickHouse.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/04-ledger/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+
+  <h3>1. Деньги — целые числа</h3>
+  <p><code>float64</code> не представляет 0.1 точно. Храните минимальные единицы валюты в <code>int64</code>:
+  копейки, центы, тиыны. Валюты не смешивайте без явного FX-курса, зафиксированного в проводке.</p>
+
+  <h3>2. Double-entry — это инвариант</h3>
+  <p>Каждая транзакция порождает проводки, сумма которых ноль. Проводки неизменяемы; исправление — компенсация,
+  а не <code>UPDATE</code>. Проверяйте <code>sum(entries)=0</code> и <code>balance=sum(entries)</code>.</p>
+
+  <h3>3. Repeatable Read не спасает от write skew</h3>
+  <p>Две транзакции читают пересекающиеся данные и пишут в разные строки, вместе нарушая инвариант. Нужен
+  <code>SERIALIZABLE</code> + retry, явная блокировка якорной строки или constraint в БД.</p>
+
+  <h3>4. 40001 — не баг</h3>
+  <p>Serialization failure означает, что транзакция не применена. Её нужно повторить целиком с новым снимком,
+  с backoff и лимитом. Не retry'те всё подряд: только то, что действительно безопасно.</p>
+
+  <h3>5. Идемпотентность — ключ + хеш</h3>
+  <p>Уникальный <code>Idempotency-Key</code> плюс хеш тела. Тот же ключ и то же тело — вернуть сохранённый
+  результат. Тот же ключ и другое тело — 409. Без хеша подмена суммы пройдёт как «повтор».</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p>Автоматически «чинить» расхождение с провайдером. Любое исправление — отдельная проводка с аудитом,
+    а не молчаливый <code>UPDATE</code> баланса.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Схема (6 ч)</strong> — миграции, money, invariant checker.</div>
+    <div class="step"><strong>M1 · Double-entry (8 ч)</strong> — счета, проводки, запрет минуса.</div>
+    <div class="step"><strong>M2 · Переводы (10 ч)</strong> — idempotency key, хеш, конкурентность.</div>
+    <div class="step"><strong>M3 · Изоляция (8 ч)</strong> — SERIALIZABLE, retry, дедлоки, write skew.</div>
+    <div class="step"><strong>M4 · Антифрод (8 ч)</strong> — velocity, risk score, outbox.</div>
+    <div class="step"><strong>M5 · Сверка (8 ч)</strong> — settlement, отчёт, ClickHouse.</div>
+    <div class="step"><strong>M6 · Тесты (8 ч)</strong> — property-based, chaos, runbook, mock.</div>
+  </div>
+  <p>Детали — в <a href="../projects/04-ledger/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Минимальные единицы валюты в int64: копейки, центы, тиыны. Float теряет точность и ломает аудит.">
+    <p class="quiz-q">1. Как хранить деньги в базе?</p>
+    <div class="quiz-options">
+      <button data-correct="false">float64 с округлением</button>
+      <button data-correct="true">int64 в копейках</button>
+      <button data-correct="false">string с запятой</button>
+      <button data-correct="false">decimal в JSON</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="PostgreSQL Repeatable Read предотвращает фантомы, но не write skew: транзакции пишут в разные строки и вместе нарушают инвариант.">
+    <p class="quiz-q">2. Какая аномалия возможна при Repeatable Read?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Dirty read</button>
+      <button data-correct="false">Phantom read</button>
+      <button data-correct="false">Lost update</button>
+      <button data-correct="true">Write skew</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="40001 означает, что транзакция не применена из-за конфликта сериализации. Её нужно выполнить заново с новым снимком.">
+    <p class="quiz-q">3. Что делать при ошибке <code>40001</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Повторить целиком</button>
+      <button data-correct="false">Вернуть ошибку</button>
+      <button data-correct="false">Удалить проводки</button>
+      <button data-correct="false">Сменить изоляцию</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M2</span>
+    <h3><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL: Transaction Isolation</a></h3>
+    <p>Официальная таблица аномалий и объяснение SSI. Обязательно прочитайте про write skew и serialization
+    failure — это ядро проекта. Дополнительно: <a href="https://www.postgresql.org/docs/current/explicit-locking.html">Explicit Locking</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Баланс разошёлся? Ловите дедлок? Принесите схему, SQL и логи — разберём транзакцию по шагам и найдём,
+    где рвётся инвариант.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0003-project-mesh.html">← Проект 03 · Mesh</a>
+    <a class="next" href="0005-project-beacon.html">Проект 05 · Beacon →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 04. Полная теория и план: <a href="../projects/04-ledger/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

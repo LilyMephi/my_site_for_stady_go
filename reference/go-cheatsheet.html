@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go-шпаргалка | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Шпаргалка</p>
+  <p class="kicker">Reference · код, который нужен каждый день</p>
+  <h1>Go-шпаргалка</h1>
+  <p class="lede">Минимальный набор идиом для проектов курса. Не учебник: сюда возвращаются, когда нужно вспомнить
+  точный синтаксис, а не понять концепцию.</p>
+
+  <h2 id="commands">Команды и модули</h2>
+<pre><code>go mod init github.com/you/taskflow
+go mod tidy
+go test ./... -race -count=1
+go test ./internal/task -run TestCreate -v
+go test -bench=. -benchmem -cpuprofile=cpu.out
+go build -trimpath -ldflags="-s -w" -o bin/api ./cmd/api
+go vet ./...
+golangci-lint run
+go tool pprof -http=:8081 cpu.out
+go tool cover -html=coverage.out</code></pre>
+
+  <h2 id="layout">Структура проекта</h2>
+<pre><code>taskflow/
+├── cmd/api/main.go          # точка входа, wiring, shutdown
+├── internal/                # нельзя импортировать снаружи модуля
+│   ├── task/
+│   │   ├── handler.go       # HTTP: decode, validate, map errors
+│   │   ├── service.go       # бизнес-правила
+│   │   ├── repo.go          # интерфейс + SQL-реализация
+│   │   └── service_test.go
+│   └── platform/
+│       ├── postgres.go      # пул, healthcheck
+│       └── logger.go        # slog
+├── migrations/
+├── api/openapi.yaml
+├── Dockerfile
+└── Makefile</code></pre>
+  <p class="small">Правило: интерфейс объявляет потребитель, а не поставщик. Не плодите слой ради слоя.</p>
+
+  <h2 id="errors">Ошибки</h2>
+<pre><code>var ErrNotFound = errors.New("not found")
+
+func (r *Repo) Get(ctx context.Context, id int64) (*Task, error) {
+    var t Task
+    err := r.pool.QueryRow(ctx, `select id, title from tasks where id=$1`, id).
+        Scan(&amp;t.ID, &amp;t.Title)
+    if errors.Is(err, pgx.ErrNoRows) {
+        return nil, fmt.Errorf("get task %d: %w", id, ErrNotFound)
+    }
+    if err != nil {
+        return nil, fmt.Errorf("get task %d: %w", id, err)
+    }
+    return &amp;t, nil
+}
+
+type ValidationError struct{ Field string }
+
+func (e *ValidationError) Error() string { return "invalid field: " + e.Field }
+
+var ve *ValidationError
+if errors.As(err, &amp;ve) {
+    // 400 с указанием поля
+}</code></pre>
+  <p class="small"><code>%w</code> сохраняет цепочку; <code>errors.Is</code> сравнивает sentinel, <code>errors.As</code>
+  достаёт типизированную ошибку. Наружу не отдавайте текст внутренней ошибки.</p>
+
+  <h2 id="context">Context</h2>
+<pre><code>func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
+    ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+    defer cancel()
+
+    task, err := h.service.Get(ctx, taskID(r))
+    // ...
+}</code></pre>
+  <p class="small">Context — первый аргумент, не поле структуры. Отмена должна доходить до БД и внешних вызовов.</p>
+
+  <h2 id="http">HTTP-сервер с таймаутами и shutdown</h2>
+<pre><code>mux := http.NewServeMux()
+mux.HandleFunc("GET /tasks/{id}", h.Get)
+mux.HandleFunc("POST /tasks", h.Create)
+
+srv := &amp;http.Server{
+    Addr:              ":8080",
+    Handler:           mux,
+    ReadHeaderTimeout: 5 * time.Second,
+    ReadTimeout:       10 * time.Second,
+    WriteTimeout:      20 * time.Second,
+    IdleTimeout:       60 * time.Second,
+}
+
+ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+
+go func() {
+    if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+        slog.Error("server", "err", err)
+    }
+}()
+
+&lt;-ctx.Done()
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+_ = srv.Shutdown(shutdownCtx)</code></pre>
+
+  <h2 id="json">JSON: строгий decode и лимит тела</h2>
+<pre><code>r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MiB
+dec := json.NewDecoder(r.Body)
+dec.DisallowUnknownFields()
+
+var in CreateTaskRequest
+if err := dec.Decode(&amp;in); err != nil {
+    http.Error(w, "invalid json", http.StatusBadRequest)
+    return
+}
+if err := in.Validate(); err != nil {
+    http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+    return
+}</code></pre>
+
+  <h2 id="concurrency">Конкурентность: worker pool и errgroup</h2>
+<pre><code>func worker(ctx context.Context, jobs &lt;-chan Job, out chan&lt;- Result) {
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case job, ok := &lt;-jobs:
+            if !ok {
+                return
+            }
+            select {
+            case out &lt;- process(ctx, job):
+            case &lt;-ctx.Done():
+                return
+            }
+        }
+    }
+}
+
+g, ctx := errgroup.WithContext(ctx)
+g.SetLimit(8)
+for _, url := range urls {
+    url := url
+    g.Go(func() error { return fetch(ctx, url) })
+}
+if err := g.Wait(); err != nil { /* ... */ }</code></pre>
+  <p class="small">Ограниченный канал — это backpressure. Не запускайте горутину без владельца, который её остановит.</p>
+
+  <h2 id="testing">Тесты и бенчмарки</h2>
+<pre><code>func TestAdd(t *testing.T) {
+    t.Parallel()
+    tests := []struct {
+        name string
+        a, b int
+        want int
+    }{
+        {"positive", 1, 2, 3},
+        {"zero", 0, 0, 0},
+    }
+    for _, tt := range tests {
+        tt := tt
+        t.Run(tt.name, func(t *testing.T) {
+            t.Parallel()
+            if got := Add(tt.a, tt.b); got != tt.want {
+                t.Fatalf("Add() = %d, want %d", got, tt.want)
+            }
+        })
+    }
+}
+
+func BenchmarkParse(b *testing.B) {
+    b.ReportAllocs()
+    for i := 0; i &lt; b.N; i++ {
+        _ = parse(input)
+    }
+}</code></pre>
+<pre><code>req := httptest.NewRequest(http.MethodGet, "/tasks/42", nil)
+rec := httptest.NewRecorder()
+handler.ServeHTTP(rec, req)
+if rec.Code != http.StatusOK { /* ... */ }</code></pre>
+
+  <h2 id="sql">PostgreSQL: pgx и транзакция</h2>
+<pre><code>pool, err := pgxpool.New(ctx, dsn)
+if err != nil { return err }
+defer pool.Close()
+
+tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.Serializable})
+if err != nil { return err }
+defer tx.Rollback(ctx) // после Commit вернёт ErrTxClosed — это нормально
+
+if _, err := tx.Exec(ctx, `update accounts set balance=balance-$1 where id=$2`, amount, from); err != nil {
+    return err
+}
+if _, err := tx.Exec(ctx, `update accounts set balance=balance+$1 where id=$2`, amount, to); err != nil {
+    return err
+}
+return tx.Commit(ctx)</code></pre>
+  <p class="small">При <code>40001</code> (serialization failure) транзакцию нужно повторить целиком.</p>
+
+  <h2 id="profiling">Профилирование</h2>
+<pre><code>import _ "net/http/pprof"
+
+go func() { _ = http.ListenAndServe("localhost:6060", nil) }()
+
+// CPU 30 секунд
+// go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
+
+// heap
+// go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
+
+// allocations в тесте
+// go test -bench=. -benchmem -memprofile=mem.out
+
+// сравнение до/после
+// benchstat old.txt new.txt</code></pre>
+
+  <h2 id="docker">Dockerfile: multi-stage</h2>
+<pre><code>FROM golang:1.24 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/api /api
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/api"]</code></pre>
+
+  <h2 id="make">Makefile и CI</h2>
+<pre><code>.PHONY: test lint run
+test:
+	go test -race -count=1 ./...
+lint:
+	golangci-lint run
+run:
+	go run ./cmd/api</code></pre>
+<pre><code># .github/workflows/ci.yml (фрагмент)
+- uses: actions/setup-go@v5
+  with:
+    go-version: "1.24"
+- run: go vet ./...
+- run: golangci-lint run
+- run: go test -race -count=1 ./...</code></pre>
+
+  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту</a> или к
+  <a href="stack-map.html">карте стека</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. Проверяйте синтаксис по <a href="https://go.dev/ref/spec">спецификации Go</a>.</p>
+</footer>
+</body>
+</html>

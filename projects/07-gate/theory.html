@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate — теория проекта 07 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0007-project-gate.html">Проект 07</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 07 · теория · 35–40 минут</p>
+  <h1>Gate: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 07: TLS, PKI, mTLS, crypto/tls, reverse proxy, rate limiting, hot reload и Linux-эксплуатация. Прочитайте перед M0–M2.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">9</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · TLS · Linux</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · network</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#tls-handshake-и-сертификаты">3.1. TLS: handshake и сертификаты</a>
+      <a href="#pki-и-mtls">3.2. PKI и mTLS</a>
+      <a href="#cryptotls-в-go">3.3. crypto/tls в Go</a>
+      <a href="#reverse-proxy">3.4. Reverse proxy</a>
+      <a href="#rate-limiting-и-защита">3.5. Rate limiting и защита</a>
+      <a href="#отказоустойчивость-и-пулы-соединений">3.6. Отказоустойчивость и пулы соединений</a>
+      <a href="#graceful-reload-и-linux-эксплуатация">3.7. Graceful reload и Linux-эксплуатация</a>
+      <a href="#ebpf-обзор-и-границы">3.8. eBPF: обзор и границы</a>
+      <a href="#архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs, ошибки</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="tls-handshake-и-сертификаты">3.1. TLS: handshake и
+сертификаты</h2>
+<p>TLS 1.3 handshake (упрощённо):</p>
+<ol type="1">
+<li>ClientHello: версии, cipher suites, SNI, ALPN, key share.</li>
+<li>ServerHello: выбранная версия/cipher, key share.</li>
+<li>Сертификат сервера и доказательство владения ключом.</li>
+<li>Проверка цепочки до доверенного CA, срока, SAN, revocation.</li>
+<li>Установка сессионных ключей, encrypted application data.</li>
+</ol>
+<p>Ключевые понятия:</p>
+<ul>
+<li><strong>Certificate</strong> — публичный ключ + identity + подпись
+CA.</li>
+<li><strong>Chain</strong> — leaf → intermediate → root. Сервер должен
+отдавать всю цепочку, кроме root.</li>
+<li><strong>SAN</strong> — список доменов/IP, для которых сертификат
+валиден. CN устарел.</li>
+<li><strong>SNI</strong> — клиент сообщает домен в ClientHello; сервер
+выбирает сертификат. Один IP — много доменов.</li>
+<li><strong>ALPN</strong> — согласование протокола (<code>h2</code>,
+<code>http/1.1</code>).</li>
+<li><strong>Session resumption / 0-RTT</strong> — ускорение повторных
+соединений; 0-RTT имеет риски replay, не для неидемпотентных
+запросов.</li>
+</ul>
+<h2 id="pki-и-mtls">3.2. PKI и mTLS</h2>
+<p>Своя PKI для курса:</p>
+<pre><code class="language-plaintext">root CA (offline, 10 лет)
+  └── intermediate CA (online, 1–3 года)
+        ├── server leaf: gateway.local (90 дней)
+        └── client leaf: service-a (90 дней)</code></pre>
+<ul>
+<li><strong>CSR</strong> — запрос на сертификат с публичным ключом и
+identity.</li>
+<li><strong>Rotation</strong> — короткоживущие leaf-сертификаты,
+автоматическое обновление (ACME, cert-manager, step-ca).</li>
+<li><strong>Revocation</strong> — CRL или OCSP; в mTLS проверяйте, иначе
+украденный клиентский сертификат живёт до истечения.</li>
+<li><strong>mTLS</strong> — сервер требует клиентский сертификат
+(<code>ClientAuth: RequireAndVerifyClientCert</code>) и проверяет
+цепочку. Это аутентификация сервиса, но не авторизация: RBAC по identity
+— отдельно.</li>
+<li><strong>Private key</strong> — никогда в git; права
+<code>0600</code>, желательно HSM/KMS для прода.</li>
+</ul>
+<h2 id="cryptotls-в-go">3.3. crypto/tls в Go</h2>
+<pre class="go"><code class="language-go">cfg := &amp;tls.Config{
+    MinVersion: tls.VersionTLS12, // TLS 1.3 предпочтительнее
+    GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+        return certStore.Get(hello.ServerName)
+    },
+    ClientAuth: tls.RequireAndVerifyClientCert,
+    ClientCAs:  clientCAPool,
+    NextProtos: []string{&quot;h2&quot;, &quot;http/1.1&quot;},
+}</code></pre>
+<ul>
+<li><code>GetCertificate</code> вызывается на каждый handshake — держите
+сертификаты в памяти, обновляйте атомарно.</li>
+<li><code>GetConfigForClient</code> позволяет менять конфиг по SNI
+(например, разные mTLS-политики).</li>
+<li><code>VerifyPeerCertificate</code> — дополнительная проверка (pin,
+allowlist), но не отменяйте стандартную.</li>
+<li>Не ставьте <code>InsecureSkipVerify: true</code> в проде. Для тестов
+— отдельный флаг.</li>
+<li>HTTP/2 включается автоматически при <code>NextProtos</code> и
+<code>ListenAndServeTLS</code>; за прокси — <code>h2c</code> только
+внутри доверенной сети.</li>
+</ul>
+<h2 id="reverse-proxy">3.4. Reverse proxy</h2>
+<pre class="go"><code class="language-go">proxy := &amp;httputil.ReverseProxy{
+    Rewrite: func(r *httputil.ProxyRequest) {
+        r.SetURL(target)
+        r.SetXForwarded()
+        r.Out.Host = target.Host
+    },
+    Transport: &amp;http.Transport{
+        MaxIdleConns:        1000,
+        MaxIdleConnsPerHost: 100,
+        IdleConnTimeout:     90 * time.Second,
+        ResponseHeaderTimeout: 30 * time.Second,
+    },
+    FlushInterval: 100 * time.Millisecond,
+    ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
+        http.Error(w, &quot;bad gateway&quot;, http.StatusBadGateway)
+    },
+}</code></pre>
+<p>Важно:</p>
+<ul>
+<li><code>Rewrite</code> (Go 1.20+) вместо устаревшего
+<code>Director</code>; не теряйте path/query.</li>
+<li><code>FlushInterval</code> для streaming/SSE; <code>-1</code> —
+flush после каждого write.</li>
+<li>WebSocket требует hijack; стандартный ReverseProxy умеет, но
+проверьте таймауты.</li>
+<li>Ограничивайте тело (<code>MaxBytesReader</code>), заголовки, время
+чтения.</li>
+<li>Не доверяйте <code>X-Forwarded-For</code> от клиента: очищайте и
+заполняйте сами.</li>
+<li>Таймауты транспорта обязательны, иначе медленный upstream держит
+соединение.</li>
+</ul>
+<h2 id="rate-limiting-и-защита">3.5. Rate limiting и защита</h2>
+<ul>
+<li><strong>Token bucket</strong> — средняя скорость + burst. В одном
+процессе — <code>x/time/rate</code>.</li>
+<li><strong>Distributed</strong> — Redis + Lua: атомарно
+<code>GET</code>, проверить, <code>INCR</code>, <code>EXPIRE</code>.
+Ключ — IP/user/route.</li>
+<li><strong>Sliding window</strong> — точнее, дороже; для API-лимитов
+часто достаточно token bucket.</li>
+<li><strong>429</strong> + <code>Retry-After</code> +
+<code>X-RateLimit-*</code>.</li>
+<li><strong>Защита</strong>: лимит заголовков, лимит тела, таймауты,
+запрет опасных методов на публичных маршрутах, HSTS, security headers,
+request smuggling (не смешивайте <code>Content-Length</code> и
+<code>Transfer-Encoding</code>).</li>
+<li><strong>DDoS</strong> — rate limit не спасёт от объёмной атаки;
+нужен upstream-фильтр/CDN.</li>
+</ul>
+<h2 id="отказоустойчивость-и-пулы-соединений">3.6. Отказоустойчивость и
+пулы соединений</h2>
+<ul>
+<li><strong>Circuit breaker</strong>: closed → open после N ошибок →
+half-open с пробным запросом. Не путайте с retry.</li>
+<li><strong>Retry budget</strong>: ограничьте долю retry, иначе
+шторм.</li>
+<li><strong>Hedged requests</strong>: второй запрос через p95; удваивает
+нагрузку, только для идемпотентных.</li>
+<li><strong>Connection pooling</strong>:
+<code>MaxIdleConnsPerHost</code> под нагрузку; слишком мало — новые
+TCP/TLS handshake, слишком много — память и файловые дескрипторы.</li>
+<li><strong>Keep-alive</strong> и <code>IdleConnTimeout</code> должны
+быть согласованы с upstream.</li>
+<li><strong>Load shedding</strong>: при перегрузке быстро отдавать
+503/429, а не копить очередь.</li>
+</ul>
+<h2 id="graceful-reload-и-linux-эксплуатация">3.7. Graceful reload и
+Linux-эксплуатация</h2>
+<p>Hot reload:</p>
+<ul>
+<li><strong>Сертификаты</strong>: <code>GetCertificate</code> читает из
+atomic pointer; watcher обновляет при изменении файлов.</li>
+<li><strong>Конфиг</strong>: парсите новый конфиг, валидируйте, затем
+атомарно подменяйте указатель. Ошибка — оставить старый.</li>
+<li><strong>SIGHUP</strong>: триггер reload, не рестарт процесса.</li>
+<li><strong>SO_REUSEPORT</strong> / systemd socket activation —
+альтернатива для zero-downtime смены бинарника.</li>
+<li><strong>Graceful shutdown</strong>: перестать принимать, дождаться
+in-flight, закрыть пулы.</li>
+</ul>
+<p>Linux-инструменты:</p>
+<pre class="bash"><code class="language-bash">ss -s                       # сводка сокетов
+ss -lntp                    # слушающие порты
+tcpdump -i any -nn port 443 # трафик
+strace -p &lt;pid&gt; -f -e trace=network
+lsof -p &lt;pid&gt; | wc -l       # файловые дескрипторы
+ulimit -n                   # лимит
+sysctl net.core.somaxconn   # очередь accept</code></pre>
+<p>Частые прод-проблемы: <code>too many open files</code>,
+<code>connection reset by peer</code>, <code>i/o timeout</code>,
+<code>no route to host</code>. Runbook должен объяснять, что смотреть в
+каждом случае.</p>
+<h2 id="ebpf-обзор-и-границы">3.8. eBPF: обзор и границы</h2>
+<p>eBPF позволяет запускать программы в ядре на события (kprobe,
+tracepoint, XDP) без модулей ядра. На Go — <code>cilium/ebpf</code>.
+Применения: latency-трейсинг syscall’ов, счётчики по соединениям,
+XDP-фильтрация.</p>
+<p>Ограничения: нужен Linux 4.19+/5.x, права root/CAP_BPF, CO-RE для
+переносимости, сложная отладка. В курсе — опциональный трек: посчитать
+latency <code>accept</code>/<code>read</code> или drops. Не тащите eBPF
+в MVP gateway.</p>
+<h2 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
+ошибки</h2>
+<pre><code class="language-plaintext">client ──TLS──► Gate (SNI, mTLS, rate limit)
+                  │
+                  ├── upstream A (HTTP/2)
+                  ├── upstream B
+                  └── metrics/traces</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Решение</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Go ReverseProxy</td>
+<td>контроль, просто</td>
+<td>меньше фич</td>
+<td>свой gateway</td>
+</tr>
+<tr class="even">
+<td>Envoy/Nginx</td>
+<td>проверено, фичи</td>
+<td>конфиг, зависимость</td>
+<td>прод</td>
+</tr>
+<tr class="odd">
+<td>mTLS</td>
+<td>сильная аутентификация</td>
+<td>ротация сертификатов</td>
+<td>service-to-service</td>
+</tr>
+<tr class="even">
+<td>JWT</td>
+<td>проще</td>
+<td>revocation, секреты</td>
+<td>внешний API</td>
+</tr>
+<tr class="odd">
+<td>Redis rate limit</td>
+<td>общий на кластер</td>
+<td>сеть, атомарность</td>
+<td>несколько инстансов</td>
+</tr>
+<tr class="even">
+<td>eBPF</td>
+<td>глубокая наблюдаемость</td>
+<td>сложность, права</td>
+<td>ниша</td>
+</tr>
+</tbody>
+</table>
+<p>Частые ошибки:</p>
+<ul>
+<li><code>InsecureSkipVerify: true</code>.</li>
+<li>Сервер отдаёт только leaf без intermediate → клиенты не строят
+цепочку.</li>
+<li><code>ClientAuth</code> без проверки revocation.</li>
+<li>Сертификаты читаются с диска на каждый handshake.</li>
+<li>Нет таймаутов транспорта → медленный upstream вешает gateway.</li>
+<li>Доверие <code>X-Forwarded-For</code> от клиента.</li>
+<li>Rate limit в памяти при нескольких репликах.</li>
+<li>Reload через рестарт → обрыв соединений.</li>
+<li>Нет лимита тела/заголовков → memory exhaustion.</li>
+</ul>
+
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>TLS handshake, цепочка, SAN, SNI, ALPN, 0-RTT.</li><li>PKI: CA/intermediate/leaf, CSR, rotation, revocation.</li><li><code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>; не читать с диска каждый handshake.</li><li>ReverseProxy: Rewrite, Transport, timeouts, body limits, XFF.</li><li>Rate limit/breaker/pooling; in-memory vs Redis.</li><li>Hot reload, Linux tools (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>), eBPF обзор.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный
+        раздел, когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0007-project-gate.html">Брифинг проекта 07</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          на вашем примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0006-project-operator.html">← Проект 06 · Operator</a>
+    <a class="next" href="../../lessons/0008-project-sage.html">Проект 08 · Sage →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 07, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

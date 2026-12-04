@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 05 — Beacon | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 05</p>
+  <p class="kicker">Проект 05 · middle+ · 40–50 часов</p>
+  <h1>Beacon: цифры вместо ощущений</h1>
+  <p class="lede">Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные
+  тесты. Вы научитесь находить bottleneck по профилю и доказывать улучшение графиком, а не словами.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Измеряемая система</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">pprof · k6 · Prometheus · OTel</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Аллокации · GC · SLO</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Отчёт «до/после» + дашборд</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>Highload и профилирование — ядро российского рынка (Ozon, SearchInform, САЛАИР), а observability обязательна
+  в <strong>58%</strong> зарубежных вакансий. Performance-роли в США платят $148–246k (Salesforce в выборке).
+  Умение находить bottleneck по профилю, а не «оптимизировать наугад», — ключевой дифференциатор.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §2.3, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>Бенчмарки с <code>benchstat</code>, а не «на глаз».</li>
+    <li>CPU/heap/allocs/block/mutex/goroutine профили.</li>
+    <li>Escape analysis, аллокации, <code>sync.Pool</code>, GC-тюнинг.</li>
+    <li>Поиск утечек горутин через профиль и <code>goleak</code>.</li>
+    <li>k6, open model, p99, coordinated omission.</li>
+    <li>RED-метрики, SLO, error budget, burn-rate алерты.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/05-beacon/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+
+  <h3>1. Сначала измерь, потом меняй</h3>
+  <p>Baseline → гипотеза → профиль → одно изменение → повторное измерение. Без профиля это гадание, а не
+  оптимизация.</p>
+
+  <h3>2. Аллокации часто важнее наносекунд</h3>
+  <p><code>b.ReportAllocs()</code> и <code>-benchmem</code> показывают цену памяти. Меньше аллокаций — меньше
+  работы GC и лучше хвост latency. Проверяйте escape analysis
+  (<code>go build -gcflags="-m"</code>).</p>
+
+  <h3>3. pprof отвечает на разные вопросы</h3>
+  <p><code>profile</code> — CPU, <code>heap</code> — живые объекты, <code>allocs</code> — все аллокации,
+  <code>goroutine</code> — утечки и блокировки, <code>block/mutex</code> — contention. Не путайте heap и allocs.</p>
+
+  <h3>4. Среднее latency врёт</h3>
+  <p>Смотрите p50/p95/p99. Генератор, который ждёт ответа, занижает хвост (coordinated omission); используйте
+  <code>constant-arrival-rate</code> в k6.</p>
+
+  <h3>5. SLO — это бюджет, а не лозунг</h3>
+  <p>SLI — измерение, SLO — цель, error budget — допустимая доля ошибок. Алерт по burn rate: бюджет сгорает
+  быстро — страница, медленно — тикет. Иначе on-call утонет в шуме.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Правило проекта</span>
+    <p>Каждая оптимизация оформляется как эксперимент: гипотеза, профиль, изменение, <code>benchstat</code> или
+    график p99. Нет доказательства — нет оптимизации.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Baseline (5 ч)</strong> — k6, p50/p95/p99, Prometheus, отчёт.</div>
+    <div class="step"><strong>M1 · Метрики и SLO (6 ч)</strong> — RED, histogram, дашборд, error budget.</div>
+    <div class="step"><strong>M2 · Профилирование (8 ч)</strong> — CPU/heap/allocs/goroutine, гипотезы.</div>
+    <div class="step"><strong>M3 · Оптимизация (10 ч)</strong> — аллокации, JSON, SQL, benchstat.</div>
+    <div class="step"><strong>M4 · Трейсы (7 ч)</strong> — OTel, spans, exemplars, slog.</div>
+    <div class="step"><strong>M5 · Нагрузка (8 ч)</strong> — 1k RPS, soak, goleak, деградация.</div>
+    <div class="step"><strong>M6 · Отчёт (6 ч)</strong> — до/после, runbook, mock.</div>
+  </div>
+  <p>Детали — в <a href="../projects/05-beacon/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="heap показывает живые объекты на момент снятия профиля, allocs — все аллокации за период. Для поиска GC pressure нужен allocs.">
+    <p class="quiz-q">1. Что показывает профиль <code>heap</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Профиль CPU</button>
+      <button data-correct="true">Живые объекты</button>
+      <button data-correct="false">Сетевые пакеты</button>
+      <button data-correct="false">Логи приложения</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="GOMEMLIMIT — мягкий лимит: GC начинает работать агрессивнее, но жёсткой гарантии против OOM нет.">
+    <p class="quiz-q">2. Что делает <code>GOMEMLIMIT</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Жёсткий лимит CPU</button>
+      <button data-correct="true">Мягкий лимит памяти</button>
+      <button data-correct="false">Полный запрет GC</button>
+      <button data-correct="false">Ускоритель всей сборки</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Среднее скрывает хвост: редкие медленные запросы — это и есть боль пользователей. Поэтому смотрят p99.">
+    <p class="quiz-q">3. Почему смотрят p99, а не среднее?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Среднее скрывает хвост</button>
+      <button data-correct="false">p99 проще считать</button>
+      <button data-correct="false">Среднее всегда завышено</button>
+      <button data-correct="false">p99 не зависит</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M2</span>
+    <h3><a href="https://go.dev/blog/pprof">Profiling Go Programs</a></h3>
+    <p>Официальный разбор pprof на реальном примере. После него — <a href="https://go.dev/doc/diagnostics">Go
+    Diagnostics</a> и главы Google SRE Book про SLO и error budget.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Профиль показывает непонятный hotspot? p99 не улучшается? Принесите профиль и сценарий нагрузки — разберём
+    вместе.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0004-project-ledger.html">← Проект 04 · Ledger</a>
+    <a class="next" href="0006-project-operator.html">Проект 06 · Operator →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 05. Полная теория и план: <a href="../projects/05-beacon/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon — теория проекта 05 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0005-project-beacon.html">Проект 05</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 05 · теория · 30–35 минут</p>
+  <h1>Beacon: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 05: бенчмарки, pprof, аллокации, GC, утечки горутин, нагрузочные тесты, SLO и трейсы. Прочитайте перед M0–M2.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">9</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · pprof · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · performance</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#бенчмарки-которым-можно-верить">3.1. Бенчмарки, которым можно верить</a>
+      <a href="#pprof-где-на-самом-деле-болит">3.2. pprof: где на самом деле болит</a>
+      <a href="#аллокации-и-escape-analysis">3.3. Аллокации и escape analysis</a>
+      <a href="#структуры-данных-и-gc">3.4. Структуры данных и GC</a>
+      <a href="#утечки-горутин">3.5. Утечки горутин</a>
+      <a href="#нагрузочное-тестирование">3.6. Нагрузочное тестирование</a>
+      <a href="#метрики-slo-и-алерты">3.7. Метрики, SLO и алерты</a>
+      <a href="#трейсы-и-логи">3.8. Трейсы и логи</a>
+      <a href="#метод-оптимизации">3.9. Метод оптимизации</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="бенчмарки-которым-можно-верить">3.1. Бенчмарки, которым можно
+верить</h2>
+<pre class="go"><code class="language-go">func BenchmarkParseTask(b *testing.B) {
+    b.ReportAllocs()
+    input := []byte(`{&quot;title&quot;:&quot;write docs&quot;,&quot;status&quot;:&quot;todo&quot;}`)
+    b.ResetTimer()
+    for i := 0; i &lt; b.N; i++ {
+        var t Task
+        if err := json.Unmarshal(input, &amp;t); err != nil {
+            b.Fatal(err)
+        }
+    }
+}</code></pre>
+<p>Правила:</p>
+<ul>
+<li><code>b.ResetTimer()</code> после подготовки данных.</li>
+<li><code>b.ReportAllocs()</code> — аллокации часто важнее
+наносекунд.</li>
+<li>Не используйте результат, который компилятор может выбросить;
+сохраняйте в <code>b.Result</code>/глобальную переменную.</li>
+<li><code>-benchmem</code>, <code>-cpu=1,2,4</code>,
+<code>-count=10</code> для стабильности.</li>
+<li>Сравнивайте через <code>benchstat old.txt new.txt</code>, а не «на
+глаз».</li>
+<li>Микробенчмарк не равен продакшену: кэш, сеть, БД и конкурентность
+меняют картину.</li>
+</ul>
+<h2 id="pprof-где-на-самом-деле-болит">3.2. pprof: где на самом деле
+болит</h2>
+<p>Подключение:</p>
+<pre class="go"><code class="language-go">import _ &quot;net/http/pprof&quot;
+
+go func() {
+    _ = http.ListenAndServe(&quot;localhost:6060&quot;, nil)
+}()</code></pre>
+<p>Профили:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Профиль</th>
+<th>Что показывает</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>profile</code></td>
+<td>CPU</td>
+<td>высокая latency/CPU</td>
+</tr>
+<tr class="even">
+<td><code>heap</code></td>
+<td>живые объекты</td>
+<td>рост памяти</td>
+</tr>
+<tr class="odd">
+<td><code>allocs</code></td>
+<td>все аллокации</td>
+<td>GC pressure</td>
+</tr>
+<tr class="even">
+<td><code>goroutine</code></td>
+<td>стеки горутин</td>
+<td>утечки, блокировки</td>
+</tr>
+<tr class="odd">
+<td><code>block</code></td>
+<td>блокировки на каналах/мьютексах</td>
+<td>задержки</td>
+</tr>
+<tr class="even">
+<td><code>mutex</code></td>
+<td>contention</td>
+<td>драки за lock</td>
+</tr>
+</tbody>
+</table>
+<pre class="bash"><code class="language-bash">go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
+go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
+go tool pprof -http=:8081 http://localhost:6060/debug/pprof/goroutine</code></pre>
+<p>Читайте <strong>top</strong> и <strong>flame graph</strong>. Ищите не
+«медленную функцию», а путь, который даёт наибольшую долю CPU/аллокаций.
+В проде включайте pprof только на localhost или за auth: профиль
+раскрывает внутренности.</p>
+<h2 id="аллокации-и-escape-analysis">3.3. Аллокации и escape
+analysis</h2>
+<pre class="bash"><code class="language-bash">go build -gcflags=&quot;-m -m&quot; ./... 2&gt;&amp;1 | grep -E &quot;escapes|moved to heap&quot;</code></pre>
+<p>Типичные причины escape:</p>
+<ul>
+<li>возврат указателя на локальную переменную (не всегда — компилятор
+умён);</li>
+<li>интерфейс, в который кладут значение;</li>
+<li>замыкание, захватывающее переменную;</li>
+<li>слишком большой объект для стека;</li>
+<li><code>[]byte</code> ↔︎ <code>string</code> конверсии.</li>
+</ul>
+<p>Практика:</p>
+<ul>
+<li>Предварительно выделяйте слайсы: <code>make([]T, 0, n)</code>.</li>
+<li><code>strings.Builder</code> вместо <code>+</code> в цикле.</li>
+<li><code>sync.Pool</code> для часто создаваемых буферов (но измеряйте:
+pool не бесплатен).</li>
+<li>Не оптимизируйте всё: сначала профиль, потом точечные
+изменения.</li>
+</ul>
+<h2 id="структуры-данных-и-gc">3.4. Структуры данных и GC</h2>
+<ul>
+<li><strong>Slice</strong> растёт амортизированно; capacity удваивается
+(примерно). Частые <code>append</code> без <code>make</code> дают лишние
+копирования.</li>
+<li><strong>Map</strong> — хеш-таблица; итерация неупорядочена;
+конкурентная запись паникует. Для конкурентных счётчиков —
+<code>sync.Map</code> только при определённом профиле доступа, иначе
+<code>Mutex</code>.</li>
+<li><strong>String</strong> неизменяем; <code>[]byte(s)</code> копирует.
+Для парсинга используйте <code>[]byte</code> и избегайте лишних
+конверсий.</li>
+<li><strong>GC</strong>: <code>GOGC</code> задаёт целевой рост heap;
+<code>GOMEMLIMIT</code> — мягкий лимит. Уменьшение <code>GOGC</code>
+снижает память, но повышает CPU. Настраивайте по профилю, а не по совету
+из статьи.</li>
+<li><code>GODEBUG=gctrace=1</code> показывает паузы и частоту GC.</li>
+</ul>
+<h2 id="утечки-горутин">3.5. Утечки горутин</h2>
+<p>Причины:</p>
+<ul>
+<li>горутина пишет в канал, который никто не читает;</li>
+<li>читает из канала, который никто не пишет;</li>
+<li><code>time.Ticker</code> не остановлен;</li>
+<li>HTTP-клиент без
+<code>Timeout</code>/<code>CloseIdleConnections</code>;</li>
+<li>забытый <code>cancel()</code> у context.</li>
+</ul>
+<p>Диагностика: профиль <code>goroutine</code> (с <code>debug=2</code> —
+стеки), <code>goleak.VerifyTestMain</code> в тестах, метрика
+<code>go_goroutines</code>. Правило: у каждой горутины должен быть
+владелец и путь завершения.</p>
+<h2 id="нагрузочное-тестирование">3.6. Нагрузочное тестирование</h2>
+<ul>
+<li><strong>k6</strong> — сценарии на JS, метрики p95/p99,
+thresholds.</li>
+<li><strong>Open model</strong> (постоянный RPS) лучше отражает прод,
+чем closed model (N пользователей в цикле): при закрытой модели клиент
+ждёт ответа и не создаёт нагрузку, которую создал бы прод.</li>
+<li><strong>Warmup</strong> обязателен: соединения, кэши, GC,
+JIT-эффекты (в Go — компиляция уже сделана, но прогрев кэшей и пулов
+реален).</li>
+<li><strong>Coordinated omission</strong>: если генератор ждёт ответа,
+он занижает хвост. k6 с <code>constant-arrival-rate</code>
+помогает.</li>
+<li>Смотрите p50/p95/p99, а не среднее. Среднее скрывает хвост.</li>
+</ul>
+<pre class="js"><code class="language-js">import http from &quot;k6/http&quot;;
+import { check } from &quot;k6&quot;;
+
+export const options = {
+  scenarios: {
+    steady: {
+      executor: &quot;constant-arrival-rate&quot;,
+      rate: 1000,
+      timeUnit: &quot;1s&quot;,
+      duration: &quot;5m&quot;,
+      preAllocatedVUs: 100,
+    },
+  },
+  thresholds: {
+    http_req_duration: [&quot;p(99)&lt;200&quot;],
+    http_req_failed: [&quot;rate&lt;0.01&quot;],
+  },
+};
+
+export default function () {
+  const res = http.get(&quot;http://localhost:8080/api/v1/tasks?limit=20&quot;);
+  check(res, { &quot;status 200&quot;: (r) =&gt; r.status === 200 });
+}</code></pre>
+<h2 id="метрики-slo-и-алерты">3.7. Метрики, SLO и алерты</h2>
+<ul>
+<li><strong>RED</strong>: Rate (RPS), Errors, Duration (latency).</li>
+<li><strong>USE</strong>: Utilization, Saturation, Errors — для
+ресурсов.</li>
+<li><strong>Histogram</strong> для latency, а не average. Квантили
+считайте в Prometheus (<code>histogram_quantile</code>).</li>
+<li><strong>SLI</strong> — измерение, <strong>SLO</strong> — цель,
+<strong>error budget</strong> — допустимая доля ошибок.</li>
+<li>Алерт по <strong>burn rate</strong>: если бюджет сгорает в 14 раз
+быстрее нормы — страница; в 2 раза — тикет.</li>
+<li>Не алертите на каждый 5xx: шум убивает on-call.</li>
+</ul>
+<p>Пример SLO: 99.9% успешных <code>GET /tasks</code> за 30 дней, p99
+&lt; 300 мс.</p>
+<h2 id="трейсы-и-логи">3.8. Трейсы и логи</h2>
+<ul>
+<li>OTel span на handler, на SQL-запрос, на внешний вызов. Атрибуты:
+<code>http.method</code>, <code>http.route</code>,
+<code>db.statement</code> (без PII), <code>messaging.system</code>.</li>
+<li><strong>Sampling</strong>: head-based 1–10% в проде, tail-based для
+ошибок.</li>
+<li><strong>Exemplars</strong> связывают метрику с трейсом.</li>
+<li>Логи структурные (<code>slog</code>), с <code>trace_id</code>,
+<code>request_id</code>, без паролей и токенов.</li>
+</ul>
+<h2 id="метод-оптимизации">3.9. Метод оптимизации</h2>
+<ol type="1">
+<li><strong>Измерь</strong> baseline: latency, RPS, allocs, CPU,
+память.</li>
+<li><strong>Сформулируй гипотезу</strong>: «60% времени —
+JSON-сериализация».</li>
+<li><strong>Подтверди профилем</strong>: top/flame graph.</li>
+<li><strong>Измени одну вещь</strong>.</li>
+<li><strong>Измерь снова</strong> тем же сценарием.</li>
+<li><strong>Запиши результат</strong> и откати, если стало хуже.</li>
+</ol>
+<p>Без шага 3 это не оптимизация, а гадание.</p>
+
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Baseline → гипотеза → профиль → изменение → измерение.</li><li>pprof: CPU/heap/allocs/goroutine/block/mutex.</li><li>Аллокации: escape analysis, prealloc, Builder, Pool; GC и <code>GOMEMLIMIT</code>.</li><li>Утечки горутин: владелец, cancel, ticker, <code>goleak</code>.</li><li>k6: open model, p99, coordinated omission, soak.</li><li>SLO/error budget/burn rate; RED/USE; OTel.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный
+        раздел, когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0005-project-beacon.html">Брифинг проекта 05</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          на вашем примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0004-project-ledger.html">← Проект 04 · Ledger</a>
+    <a class="next" href="../../lessons/0006-project-operator.html">Проект 06 · Operator →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 05, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

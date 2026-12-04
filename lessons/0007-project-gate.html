@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 07 — Gate | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 07</p>
+  <p class="kicker">Проект 07 · middle+ · 50–60 часов</p>
+  <h1>Gate: HTTPS под капотом</h1>
+  <p class="lede">TLS-терминирующий gateway с собственным CA, mTLS, SNI, rate limiting и hot reload. Вы разберёте
+  handshake по шагам и научитесь эксплуатировать сервис, а не только писать его.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">TLS/PKI gateway</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">crypto/tls · ReverseProxy · Redis</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">TLS · mTLS · rate limit · Linux</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Gateway + PKI runbook</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>Сетевой и системный Go — ниша с высокой ценой: Cloudflare, PKI, высоконагруженные прокси. В РФ отдельный
+  сегмент — TLS/ГОСТ, «Гарда», инфраструктурные компании. Это также лучший способ понять, что происходит
+  «под капотом» HTTPS и почему прокси — не три строки <code>ReverseProxy</code>.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §4, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>TLS 1.2/1.3 handshake, цепочка, SAN, SNI, ALPN.</li>
+    <li>Своя PKI: CA, intermediate, leaf, CSR, ротация, revocation.</li>
+    <li>mTLS и проверка клиентской цепочки.</li>
+    <li><code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>.</li>
+    <li>Reverse proxy: <code>Rewrite</code>, Transport, WebSocket, таймауты.</li>
+    <li>Rate limit, circuit breaker, graceful reload, <code>ss</code>/<code>tcpdump</code>.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/07-gate/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+
+  <h3>1. TLS — это не «зелёный замочек»</h3>
+  <p>ClientHello → ServerHello → сертификат → проверка цепочки и SAN → ключи → трафик. Сервер отдаёт leaf и
+  intermediate, но не root. SNI позволяет одному IP обслуживать много доменов.</p>
+
+  <h3>2. mTLS — аутентификация, не авторизация</h3>
+  <p>Сервер требует клиентский сертификат и проверяет цепочку. Но что клиенту можно делать — решает RBAC по
+  identity, а не сам факт сертификата. И проверяйте revocation, иначе украденный сертификат живёт до истечения.</p>
+
+  <h3>3. Сертификаты не читают с диска на каждый handshake</h3>
+  <p><code>GetCertificate</code> вызывается часто. Держите сертификаты в памяти и обновляйте атомарно;
+  watcher + <code>atomic.Pointer</code> — ваш друг.</p>
+
+  <h3>4. У транспорта обязательны таймауты</h3>
+  <p><code>ResponseHeaderTimeout</code>, <code>IdleConnTimeout</code>, <code>MaxIdleConnsPerHost</code>. Без них
+  медленный upstream держит соединение и файловые дескрипторы, а gateway «висит».</p>
+
+  <h3>5. Reload без рестарта</h3>
+  <p>SIGHUP → распарсить и провалидировать новый конфиг → атомарно подменить указатель. Ошибка — оставить старый.
+  Рестарт процесса рвёт in-flight запросы.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p><code>InsecureSkipVerify: true</code> «чтобы заработало». В проде это отключает проверку сервера и
+    превращает TLS в декорацию.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · HTTP-proxy (6 ч)</strong> — роутинг, таймауты, лимит тела, health.</div>
+    <div class="step"><strong>M1 · TLS/PKI (8 ч)</strong> — CA, SNI, HTTP/2, mTLS, проверка цепочки.</div>
+    <div class="step"><strong>M2 · Rate limit (10 ч)</strong> — token bucket, Redis, breaker, retry budget.</div>
+    <div class="step"><strong>M3 · Reload/Linux (8 ч)</strong> — SIGHUP, systemd, ss/tcpdump/strace.</div>
+    <div class="step"><strong>M4 · Observability (8 ч)</strong> — метрики, трейсы, pprof, дашборд.</div>
+    <div class="step"><strong>M5 · Security/нагрузка (10 ч)</strong> — headers, smuggling, 5k RPS.</div>
+    <div class="step"><strong>M6 · Документация (7 ч)</strong> — PKI runbook, инциденты, mock.</div>
+  </div>
+  <p>Детали — в <a href="../projects/07-gate/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="SNI передаёт имя домена в ClientHello, и сервер выбирает сертификат. Так один IP обслуживает много доменов.">
+    <p class="quiz-q">1. Что делает SNI?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Шифрует DNS</button>
+      <button data-correct="true">Выбирает сертификат</button>
+      <button data-correct="false">Ускоряет TCP</button>
+      <button data-correct="false">Меняет cipher</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="mTLS требует клиентский сертификат и проверяет его цепочку. Это аутентификация клиента, а не его права.">
+    <p class="quiz-q">2. Что проверяет mTLS?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Пароль клиента</button>
+      <button data-correct="false">Заголовок JWT</button>
+      <button data-correct="false">IP клиента</button>
+      <button data-correct="true">Сертификат клиента</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Circuit breaker перестаёт отправлять запросы в упавший upstream и периодически пробует снова, не давая каскаду отказа.">
+    <p class="quiz-q">3. Что делает circuit breaker?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Отключает упавший upstream</button>
+      <button data-correct="false">Шифрует весь трафик</button>
+      <button data-correct="false">Балансирует все запросы</button>
+      <button data-correct="false">Хранит все сертификаты</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M1</span>
+    <h3><a href="https://pkg.go.dev/crypto/tls">Package crypto/tls</a></h3>
+    <p>Официальная документация с примерами конфигурации. Затем — <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 (TLS 1.3)</a>
+    и <a href="https://pkg.go.dev/net/http/httputil#ReverseProxy">httputil.ReverseProxy</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Handshake падает? Клиент не строит цепочку? Принесите <code>openssl s_client -connect</code> и конфиг —
+    разберём.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0006-project-operator.html">← Проект 06 · Operator</a>
+    <a class="next" href="0008-project-sage.html">Проект 08 · Sage →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 07. Полная теория и план: <a href="../projects/07-gate/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 03 — Mesh | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 03</p>
+  <p class="kicker">Проект 03 · middle · 50–60 часов</p>
+  <h1>Mesh: контракты, которые переживут деплой</h1>
+  <p class="lede">Три gRPC-сервиса, REST-шлюз и Kubernetes. Здесь вы учитесь проектировать совместимые контракты,
+  передавать дедлайны и видеть путь запроса от Ingress до базы.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">gRPC-микросервисы в K8s</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">gRPC · protobuf · Helm · kind</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Контракты · дедлайны · probes</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">3 сервиса + Helm-чарт</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>gRPC явно требуется в <strong>29%</strong> вакансий РФ (Cloud.ru, БЮРО 1440), Kubernetes — в 21% РФ и
+  <strong>56%</strong> зарубежных. Для платформенных ролей это обязательный навык; для продуктовых — понимание
+  контрактов и деплоя отличает Middle от Junior.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §1.3, §2.3, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>proto3 и правила обратной совместимости; <code>buf breaking</code> в CI.</li>
+    <li>Unary и server streaming, дедлайны, metadata, interceptors.</li>
+    <li>Service discovery в K8s и нюанс gRPC + ClusterIP.</li>
+    <li>Retry, circuit breaker, load shedding.</li>
+    <li>Deployment, probes, resources, HPA, PDB, Helm.</li>
+    <li>Сквозной трейс через три сервиса.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/03-mesh/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+
+  <h3>1. Контракт живёт дольше кода</h3>
+  <p>Никогда не переиспользуйте номера полей. Удалённое поле помечайте <code>reserved</code>. Добавляйте новые
+  поля, не меняйте смысл старых. <code>buf breaking</code> ловит поломку до прода.</p>
+
+  <h3>2. Дедлайн — часть вызова</h3>
+  <p>Клиент ставит <code>context.WithTimeout</code>, сервер обязан его уважать. Дедлайн родителя должен быть
+  больше дедлайна ребёнка, иначе вы отмените полезную работу.</p>
+
+  <h3>3. gRPC и ClusterIP — не идеальная пара</h3>
+  <p>HTTP/2-соединение долгоживущее, L4-балансировка закрепляет его на одном поде. Варианты: headless service +
+  client-side round-robin, service mesh или прокси.</p>
+
+  <h3>4. Readiness ≠ liveness</h3>
+  <p>Readiness убирает под из трафика, когда он не готов. Liveness перезапускает процесс, который завис.
+  Проверка БД в liveness — путь к рестарт-петле.</p>
+
+  <h3>5. Наблюдаемость сквозная</h3>
+  <p><code>otelgrpc</code> создаёт span на каждый RPC и прокидывает <code>traceparent</code> через metadata.
+  Без этого вы видите три отдельных сервиса, а не один запрос.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Правило проекта</span>
+    <p>Сначала контракт и тест на совместимость, потом реализация. Если proto меняется без <code>buf breaking</code>,
+    milestone не закрыт.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Контракты (6 ч)</strong> — proto, buf, генерация, health.</div>
+    <div class="step"><strong>M1 · Auth (8 ч)</strong> — регистрация, JWT, interceptors, bufconn-тесты.</div>
+    <div class="step"><strong>M2 · Catalog + Orders (10 ч)</strong> — CRUD, вызовы, дедлайны, streaming.</div>
+    <div class="step"><strong>M3 · Gateway (6 ч)</strong> — grpc-gateway, ошибки, OpenAPI.</div>
+    <div class="step"><strong>M4 · K8s + Helm (10 ч)</strong> — kind, probes, resources, HPA, чарт.</div>
+    <div class="step"><strong>M5 · Observability (8 ч)</strong> — OTel, метрики, retry, circuit breaker.</div>
+    <div class="step"><strong>M6 · Тесты и docs (6 ч)</strong> — e2e, нагрузка, runbook, mock.</div>
+  </div>
+  <p>Детали — в <a href="../projects/03-mesh/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Номер поля — это ключ в wire-формате. Если переиспользовать его для нового поля, старый клиент прочитает чужие данные.">
+    <p class="quiz-q">1. Что критично для обратной совместимости proto?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Менять тип поля</button>
+      <button data-correct="false">Удалять без reserved</button>
+      <button data-correct="true">Номера не менять</button>
+      <button data-correct="false">Схема в коде</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Readiness управляет трафиком: под не готов — его убирают из Service. Liveness перезапускает процесс.">
+    <p class="quiz-q">2. Что делает readiness probe?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Снимает трафик</button>
+      <button data-correct="false">Гасит контейнер</button>
+      <button data-correct="false">Ждёт старта</button>
+      <button data-correct="false">Проверяет порт</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="HTTP/2 держит одно долгоживущее соединение, поэтому L4-балансировщик закрепляет поток на одном поде. Нужен client-side LB или mesh.">
+    <p class="quiz-q">3. Почему gRPC через ClusterIP балансирует плохо?</p>
+    <div class="quiz-options">
+      <button data-correct="false">DNS не работает тут</button>
+      <button data-correct="false">gRPC не умеет HTTP</button>
+      <button data-correct="false">Service не имеет IP</button>
+      <button data-correct="true">HTTP/2 держит все потоки</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M0</span>
+    <h3><a href="https://protobuf.dev/programming-guides/proto3/">Protocol Buffers Language Guide (proto3)</a></h3>
+    <p>Особенно разделы про field numbers, reserved и compatibility. Затем —
+    <a href="https://grpc.io/docs/guides/interceptors/">gRPC Go: Interceptors</a> и
+    <a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Kubernetes probes</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Не сходится трейс? Под падает в CrashLoop? Принесите <code>kubectl describe pod</code> и конфиг — разберём
+    вместе.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0002-project-pulse.html">← Проект 02 · Pulse</a>
+    <a class="next" href="0004-project-ledger.html">Проект 04 · Ledger →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 03. Полная теория и план: <a href="../projects/03-mesh/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Словарь терминов | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Словарь</p>
+  <p class="kicker">Reference · язык курса</p>
+  <h1>Словарь терминов</h1>
+  <p class="lede">Один термин — одно значение. Этот словарь фиксирует язык курса, чтобы уроки, код и code review
+  говорили об одном и том же. Стартовый набор задаёт язык; термин считается освоенным после практики.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Как пользоваться</span>
+    <p>Не читайте словарь подряд. Открывайте его, когда встретили термин в проекте, и возвращайтесь к определению
+    после того, как применили его в коде. Канонический список для правок — <code>GLOSSARY.md</code> в корне.</p>
+  </div>
+
+  <h2 id="go">Go и конкурентность</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Горутина <span class="en">goroutine</span></h3>
+      <p>Легковесный поток выполнения, управляемый runtime Go. Стартует с небольшим стеком, который растёт по мере
+      необходимости; тысячи горутин нормальны для одного процесса.</p>
+      <p class="avoid">Не путать: с OS thread.</p>
+    </article>
+    <article class="term">
+      <h3>GMP-модель</h3>
+      <p>Схема планировщика: <strong>G</strong> — горутина, <strong>M</strong> — OS thread, <strong>P</strong> —
+      процессор с локальной очередью. <code>GOMAXPROCS</code> задаёт число P, а не число горутин.</p>
+      <p class="avoid">Не путать: с пулом потоков.</p>
+    </article>
+    <article class="term">
+      <h3>Escape analysis</h3>
+      <p>Решение компилятора, может ли значение жить на стеке или должно быть перемещено в кучу. Проверяется флагом
+      <code>go build -gcflags=-m</code>.</p>
+      <p class="avoid">Не путать: с ручным управлением памятью.</p>
+    </article>
+    <article class="term">
+      <h3>Context</h3>
+      <p>Дерево отмены, дедлайнов и request-scoped значений. Передаётся первым аргументом вниз по стеку; значения
+      в нём — исключение, а не способ передать зависимости.</p>
+      <p class="avoid">Не путать: с глобальным состоянием.</p>
+    </article>
+    <article class="term">
+      <h3>GOMEMLIMIT</h3>
+      <p>Мягкий лимит памяти процесса, который подсказывает GC, когда собирать агрессивнее. Не заменяет лимиты
+      cgroups и не гарантирует отсутствие OOM.</p>
+      <p class="avoid">Не путать: с жёстким memory limit контейнера.</p>
+    </article>
+    <article class="term">
+      <h3>Утечка горутин <span class="en">goroutine leak</span></h3>
+      <p>Горутина, которая навсегда заблокирована на канале, мьютексе или сетевом вызове и не может завершиться.
+      Ловится <code>goleak</code> и профилем goroutine.</p>
+      <p class="avoid">Не путать: с утечкой памяти — причина может быть общей, но симптом другой.</p>
+    </article>
+  </div>
+
+  <h2 id="data">Данные и SQL</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>N+1 запрос</h3>
+      <p>Антипаттерн: один запрос за списком, затем по одному запросу на каждую строку. Лечится JOIN, batch-запросом
+      или предзагрузкой.</p>
+      <p class="avoid">Не путать: с N+1 в Kafka.</p>
+    </article>
+    <article class="term">
+      <h3>Уровень изоляции</h3>
+      <p>Компромисс между конкурентностью и строгостью видимости транзакций: Read Committed, Repeatable Read,
+      Serializable. В PostgreSQL Serializable реализован через SSI и требует retry при ошибке <code>40001</code>.</p>
+      <p class="avoid">Не путать: с уровнем блокировок.</p>
+    </article>
+    <article class="term">
+      <h3>Write skew</h3>
+      <p>Аномалия: две транзакции читают пересекающиеся данные, пишут в разные строки и вместе нарушают инвариант.
+      Классический пример — два врача одновременно уходят на дежурство, и в итоге никто не работает.</p>
+      <p class="avoid">Не путать: с lost update.</p>
+    </article>
+    <article class="term">
+      <h3>Идемпотентность</h3>
+      <p>Свойство операции давать один и тот же эффект при повторном выполнении с тем же ключом. В API — заголовок
+      <code>Idempotency-Key</code> плюс уникальный индекс в БД.</p>
+      <p class="avoid">Не путать: с retry — повтор без идемпотентности создаёт дубликаты.</p>
+    </article>
+    <article class="term">
+      <h3>Double-entry ledger</h3>
+      <p>Учёт, где каждая операция порождает равные дебет и кредит, а сумма проводок по каждому счёту сходится.
+      Проводки неизменяемы; исправления — компенсирующие операции.</p>
+      <p class="avoid">Не путать: с простым журналом транзакций.</p>
+    </article>
+    <article class="term">
+      <h3>Outbox</h3>
+      <p>Паттерн: бизнес-изменение и событие пишутся в одной транзакции БД, затем relay-процесс публикует событие
+      в брокер. Убирает dual write.</p>
+      <p class="avoid">Не путать: с transactional messaging «из коробки» — его обычно нет.</p>
+    </article>
+  </div>
+
+  <h2 id="distributed">Распределённые системы</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Партиция</h3>
+      <p>Упорядоченный лог внутри топика. Порядок гарантирован только внутри одной партиции; ключ сообщения
+      определяет, в какую партицию оно попадёт.</p>
+      <p class="avoid">Не путать: с репликой — реплика это копия для отказоустойчивости.</p>
+    </article>
+    <article class="term">
+      <h3>Consumer group</h3>
+      <p>Группа консьюмеров, делящих партиции топика. При изменении состава происходит ребаланс; во время него
+      обработка может приостановиться.</p>
+      <p class="avoid">Не путать: с подпиской на топик.</p>
+    </article>
+    <article class="term">
+      <h3>At-least-once</h3>
+      <p>Гарантия доставки «хотя бы один раз»: сообщение не потеряется, но дубликаты возможны. На практике
+      превращается в effectively-once через идемпотентного консьюмера.</p>
+      <p class="avoid">Не путать: с exactly-once — это свойство всей цепочки, а не одного брокера.</p>
+    </article>
+    <article class="term">
+      <h3>Backpressure</h3>
+      <p>Сигнал «я не успеваю»: производитель или отправитель замедляется, когда потребитель перегружен.
+      В Go — ограниченные каналы, семафоры, лимиты батчей.</p>
+      <p class="avoid">Не путать: с rate limiting — там ограничение входа, а не реакция на перегрузку.</p>
+    </article>
+    <article class="term">
+      <h3>SLO / SLI / error budget</h3>
+      <p><strong>SLI</strong> — измерение (например, доля успешных запросов). <strong>SLO</strong> — цель по SLI
+      (99.9% за 30 дней). <strong>Error budget</strong> — допустимая доля ошибок; когда она сгорает, релизы
+      замедляются.</p>
+      <p class="avoid">Не путать: с SLA — юридическим обещанием.</p>
+    </article>
+    <article class="term">
+      <h3>Идемпотентный консьюмер</h3>
+      <p>Консьюмер, который при повторной доставке сообщения не создаёт повторный эффект: дедупликация по
+      <code>event_id</code> в той же транзакции, что и бизнес-изменение.</p>
+      <p class="avoid">Не путать: с «просто unique index» без транзакции.</p>
+    </article>
+  </div>
+
+  <h2 id="infra">Инфраструктура и эксплуатация</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Reconcile loop</h3>
+      <p>Цикл контроллера Kubernetes: сравнить желаемое состояние с наблюдаемым и сделать шаг к их сближению.
+      Level-triggered: повторный запуск безопасен.</p>
+      <p class="avoid">Не путать: с event handler.</p>
+    </article>
+    <article class="term">
+      <h3>CRD</h3>
+      <p>Custom Resource Definition — расширение API Kubernetes, добавляющее новый тип ресурса со схемой и
+      валидацией.</p>
+      <p class="avoid">Не путать: с ConfigMap.</p>
+    </article>
+    <article class="term">
+      <h3>mTLS</h3>
+      <p>Mutual TLS: обе стороны предъявляют и проверяют сертификаты. Используется для service-to-service
+      аутентификации.</p>
+      <p class="avoid">Не путать: с обычным TLS.</p>
+    </article>
+    <article class="term">
+      <h3>Наблюдаемость</h3>
+      <p>Способность понять внутреннее состояние системы по внешним сигналам: метрикам, логам, трейсам.
+      Мониторинг отвечает на известные вопросы; наблюдаемость помогает задавать новые.</p>
+      <p class="avoid">Не путать: с дашбордами ради дашбордов.</p>
+    </article>
+    <article class="term">
+      <h3>GitOps</h3>
+      <p>Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует
+      кластер с репозиторием.</p>
+      <p class="avoid">Не путать: с CI, который просто запускает тесты.</p>
+    </article>
+  </div>
+
+  <h2 id="ai">AI / RAG</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Эмбеддинг</h3>
+      <p>Вектор фиксированной размерности, кодирующий семантику текста. Близкие по смыслу тексты дают близкие
+      векторы; сравнение — cosine similarity или dot product.</p>
+      <p class="avoid">Не путать: с токеном.</p>
+    </article>
+    <article class="term">
+      <h3>Chunking</h3>
+      <p>Разбиение документа на фрагменты для индексации и подстановки в контекст. Размер, overlap и метаданные
+      влияют на recall сильнее, чем выбор модели эмбеддингов.</p>
+      <p class="avoid">Не путать: с токенизацией.</p>
+    </article>
+    <article class="term">
+      <h3>RAG</h3>
+      <p>Retrieval-Augmented Generation: модель генерирует ответ, опираясь на найденные во внешнем индексе
+      фрагменты. Знания не зашиваются в веса, а подставляются в контекст.</p>
+      <p class="avoid">Не путать: с fine-tuning.</p>
+    </article>
+    <article class="term">
+      <h3>Recall@k</h3>
+      <p>Доля запросов, для которых релевантный документ попал в топ-k результатов поиска. Основная метрика
+      retrieval-части RAG.</p>
+      <p class="avoid">Не путать: с точностью ответа LLM.</p>
+    </article>
+  </div>
+
+  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту курса</a> или к
+  <a href="stack-map.html">карте стека</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. Канонический список: <code>GLOSSARY.md</code>.</p>
+</footer>
+</body>
+</html>

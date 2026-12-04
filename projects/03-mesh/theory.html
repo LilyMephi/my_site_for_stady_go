@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesh — теория проекта 03 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0003-project-mesh.html">Проект 03</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 03 · теория · 35–40 минут</p>
+  <h1>Mesh: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 03: protobuf, gRPC, дедлайны, service discovery, Kubernetes, Helm и отказоустойчивость вызовов. Прочитайте перед M0–M2.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · protobuf · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle · gRPC</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#protobuf-контракт-который-переживёт-версии">3.1. Protobuf: контракт, который переживёт версии</a>
+      <a href="#grpc-unary-streaming-deadlines-interceptors">3.2. gRPC: unary, streaming, deadlines, interceptors</a>
+      <a href="#service-discovery-и-балансировка">3.3. Service discovery и балансировка</a>
+      <a href="#отказоустойчивость-вызовов">3.4. Отказоустойчивость вызовов</a>
+      <a href="#наблюдаемость-между-сервисами">3.5. Наблюдаемость между сервисами</a>
+      <a href="#kubernetes-минимум-для-продакшена">3.6. Kubernetes: минимум для продакшена</a>
+      <a href="#helm-и-локальный-кластер">3.7. Helm и локальный кластер</a>
+      <a href="#архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs, ошибки</a>
+      <a href="#summary">Конспект</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="protobuf-контракт-который-переживёт-версии">3.1. Protobuf:
+контракт, который переживёт версии</h2>
+<p>Protobuf — бинарный формат и IDL. Контракт живёт дольше кода: клиенты
+обновляются независимо, старые версии должны работать.</p>
+<pre class="proto"><code class="language-proto">syntax = &quot;proto3&quot;;
+
+package catalog.v1;
+option go_package = &quot;github.com/you/mesh/gen/catalog/v1;catalogv1&quot;;
+
+message Product {
+  string id = 1;
+  string name = 2;
+  int64 price_cents = 3;
+  repeated string tags = 4;
+  optional string description = 5;
+}
+
+message GetProductRequest {
+  string id = 1;
+}
+
+service CatalogService {
+  rpc GetProduct(GetProductRequest) returns (Product);
+  rpc WatchProducts(WatchProductsRequest) returns (stream Product);
+}</code></pre>
+<p>Правила совместимости:</p>
+<ul>
+<li><strong>Никогда не переиспользуйте номера полей.</strong> Удалённое
+поле помечайте <code>reserved 7; reserved "old_name";</code>.</li>
+<li><strong>Добавляйте новые поля</strong>, не меняйте смысл старых.
+Старый клиент просто не увидит новое поле.</li>
+<li><strong><code>optional</code></strong> даёт presence: можно отличить
+«не задано» от нулевого значения.</li>
+<li><strong><code>oneof</code></strong> для взаимоисключающих вариантов;
+<strong><code>map</code></strong> для словарей.</li>
+<li>Не меняйте тип поля без анализа wire-совместимости
+(<code>int32</code>/<code>int64</code>/<code>bool</code> совместимы по
+wire, но семантика — нет).</li>
+<li>Версионируйте пакет: <code>catalog.v1</code>,
+<code>catalog.v2</code>. Не ломайте <code>v1</code>.</li>
+</ul>
+<p><code>buf</code> в CI:</p>
+<pre class="bash"><code class="language-bash">buf lint
+buf breaking --against &#39;.git#branch=main&#39;
+buf generate</code></pre>
+<p>Это ловит удаление поля или смену типа до того, как сломается
+прод.</p>
+<h2 id="grpc-unary-streaming-deadlines-interceptors">3.2. gRPC: unary,
+streaming, deadlines, interceptors</h2>
+<p>gRPC работает поверх HTTP/2: один connection, мультиплексирование,
+бинарные кадры. Четыре режима:</p>
+<ul>
+<li><strong>Unary</strong> — один запрос, один ответ (большинство
+вызовов).</li>
+<li><strong>Server streaming</strong> — один запрос, поток ответов
+(<code>WatchProducts</code>).</li>
+<li><strong>Client streaming</strong> — поток запросов, один ответ
+(загрузка файла).</li>
+<li><strong>Bidirectional</strong> — оба потока (чат,
+синхронизация).</li>
+</ul>
+<p><strong>Deadlines.</strong> В gRPC дедлайн — часть контракта вызова.
+Он передаётся заголовком <code>grpc-timeout</code> и превращается в
+<code>context.DeadlineExceeded</code>. Всегда ставьте дедлайн на
+клиенте; сервер должен его уважать и прерывать работу.</p>
+<pre class="go"><code class="language-go">ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+defer cancel()
+resp, err := client.GetProduct(ctx, &amp;catalogv1.GetProductRequest{Id: id})</code></pre>
+<p><strong>Metadata</strong> — аналог заголовков:
+<code>authorization</code>, <code>x-request-id</code>,
+<code>traceparent</code>. Не кладите туда большие данные и PII.</p>
+<p><strong>Status codes.</strong> gRPC использует свои коды:
+<code>NotFound</code>, <code>InvalidArgument</code>,
+<code>PermissionDenied</code>, <code>Unauthenticated</code>,
+<code>DeadlineExceeded</code>, <code>Unavailable</code>,
+<code>ResourceExhausted</code>. Маппинг в HTTP делает gateway.</p>
+<p><strong>Interceptors</strong> — middleware для gRPC:</p>
+<pre class="go"><code class="language-go">srv := grpc.NewServer(
+    grpc.ChainUnaryInterceptor(
+        recoveryInterceptor,
+        requestIDInterceptor,
+        authInterceptor,
+        otelInterceptor,
+    ),
+)</code></pre>
+<p>Для стримингов нужны отдельные <code>StreamInterceptor</code>.</p>
+<p><strong>Health.</strong> Подключите стандартный
+<code>grpc_health_v1</code> и обновляйте статус при готовности
+зависимостей.</p>
+<p><strong>Graceful stop.</strong> <code>GracefulStop()</code> ждёт
+завершения активных RPC; оберните в таймаут и только потом
+<code>Stop()</code>.</p>
+<h2 id="service-discovery-и-балансировка">3.3. Service discovery и
+балансировка</h2>
+<p>В Kubernetes не нужно вручную регистрировать адреса: есть DNS.</p>
+<ul>
+<li><strong>ClusterIP Service</strong> — стабильный виртуальный IP,
+kube-proxy балансирует на поды.</li>
+<li><strong>Headless Service</strong> (<code>clusterIP: None</code>) —
+DNS возвращает IP подов; клиент может балансировать сам.</li>
+<li><strong>gRPC + ClusterIP</strong> имеет нюанс: HTTP/2 connection
+долгоживущий, поэтому L4-балансировка закрепляет поток на одном поде.
+Варианты: headless + client-side LB, service mesh (Envoy/Linkerd), или
+отдельный proxy.</li>
+</ul>
+<pre class="go"><code class="language-go">conn, err := grpc.NewClient(
+    &quot;dns:///catalog:50051&quot;,
+    grpc.WithTransportCredentials(insecure.NewCredentials()),
+    grpc.WithDefaultServiceConfig(`{&quot;loadBalancingConfig&quot;:[{&quot;round_robin&quot;:{}}]}`),
+)</code></pre>
+<p><code>wait-for-ready</code> включайте осознанно: иначе первый вызов
+упадёт, пока поды стартуют.</p>
+<h2 id="отказоустойчивость-вызовов">3.4. Отказоустойчивость вызовов</h2>
+<ul>
+<li><strong>Timeout</strong> на каждый вызов, меньше бюджета
+родительского запроса.</li>
+<li><strong>Retry</strong> только для идемпотентных методов и кодов
+<code>Unavailable</code>, <code>DeadlineExceeded</code>; с backoff и
+лимитом.</li>
+<li><strong>Circuit breaker</strong> — после серии ошибок перестать
+долбить упавший сервис, отдавать fallback/ошибку.</li>
+<li><strong>Bulkhead</strong> — отдельные пулы/лимиты для разных
+зависимостей, чтобы одна не съела все ресурсы.</li>
+<li><strong>Load shedding</strong> — при перегрузке отклонять часть
+запросов быстро (429/ResourceExhausted), а не копить очередь.</li>
+<li><strong>Hedged requests</strong> — дублировать запрос при высокой
+latency; осторожно, удваивает нагрузку.</li>
+</ul>
+<p>Ключевая идея: <strong>таймаут родителя должен быть больше таймаута
+ребёнка</strong>, иначе вы отмените полезную работу.</p>
+<h2 id="наблюдаемость-между-сервисами">3.5. Наблюдаемость между
+сервисами</h2>
+<p>OpenTelemetry в Go:</p>
+<ul>
+<li><code>otelgrpc</code> interceptor создаёт span на каждый RPC и
+прокидывает <code>traceparent</code> через metadata.</li>
+<li><code>otelhttp</code> — для REST gateway.</li>
+<li>Метрики: длительность, коды ответов, размеры сообщений.</li>
+<li>Логи коррелируются по <code>trace_id</code> и
+<code>request_id</code>.</li>
+</ul>
+<p>Экспорт: OTLP → Collector → Tempo/Jaeger + Prometheus. В курсе
+достаточно Collector + Jaeger all-in-one.</p>
+<h2 id="kubernetes-минимум-для-продакшена">3.6. Kubernetes: минимум для
+продакшена</h2>
+<ul>
+<li><strong>Deployment</strong> — replicas, strategy, labels.</li>
+<li><strong>Service</strong> — доступ внутри кластера.</li>
+<li><strong>Ingress</strong> — внешний HTTP-вход (в kind — nginx
+ingress).</li>
+<li><strong>ConfigMap/Secret</strong> — конфигурация; секреты не в
+git.</li>
+<li><strong>Probes</strong>:
+<ul>
+<li><code>readinessProbe</code> — можно ли отправлять трафик;</li>
+<li><code>livenessProbe</code> — жив ли процесс (не делайте её зависимой
+от БД, иначе рестарт-петля);</li>
+<li><code>startupProbe</code> — для медленного старта.</li>
+</ul></li>
+<li><strong>Resources</strong>: requests/limits для CPU и памяти; без
+них планировщик не может работать.</li>
+<li><strong>HPA</strong> — автомасштабирование по CPU/RPS.</li>
+<li><strong>PDB</strong> — не убить все поды при обслуживании узла.</li>
+<li><strong>Security context</strong>: non-root, read-only root FS,
+dropped capabilities.</li>
+</ul>
+<h2 id="helm-и-локальный-кластер">3.7. Helm и локальный кластер</h2>
+<p>Структура чарта:</p>
+<pre><code class="language-plaintext">charts/mesh/
+├── Chart.yaml
+├── values.yaml
+└── templates/
+    ├── deployment.yaml
+    ├── service.yaml
+    ├── ingress.yaml
+    ├── hpa.yaml
+    └── _helpers.tpl</code></pre>
+<pre class="bash"><code class="language-bash">helm lint charts/mesh
+helm template mesh charts/mesh -f values-local.yaml
+helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
+<p>Локально: <code>kind create cluster</code>,
+<code>kubectl apply</code>, ingress-nginx. Не пытайтесь воспроизвести
+весь прод — цель понять объекты и петлю деплоя.</p>
+<h2 id="архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs,
+ошибки</h2>
+<pre><code class="language-plaintext">client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
+                                      │        │         │
+                                      └────────┴─────────┘
+                                           PostgreSQL</code></pre>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Решение</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>REST gateway + gRPC</td>
+<td>внешний REST, внутренний контракт</td>
+<td>два слоя</td>
+<td>публичный API</td>
+</tr>
+<tr class="even">
+<td>Чистый gRPC</td>
+<td>скорость, типы</td>
+<td>сложнее клиентам</td>
+<td>внутренние сервисы</td>
+</tr>
+<tr class="odd">
+<td>ClusterIP</td>
+<td>просто</td>
+<td>L4-закрепление HTTP/2</td>
+<td>простые случаи</td>
+</tr>
+<tr class="even">
+<td>Headless + LB</td>
+<td>реальная балансировка</td>
+<td>сложнее</td>
+<td>gRPC в проде</td>
+</tr>
+<tr class="odd">
+<td>Монолит</td>
+<td>нет сети</td>
+<td>связность</td>
+<td>до 3–5 команд</td>
+</tr>
+<tr class="even">
+<td>Микросервисы</td>
+<td>независимый деплой</td>
+<td>распределённые сбои</td>
+<td>реальная потребность</td>
+</tr>
+</tbody>
+</table>
+<p>Частые ошибки:</p>
+<ul>
+<li>Переиспользование номера поля в proto → старый клиент читает
+мусор.</li>
+<li>Нет дедлайнов → каскадные зависания.</li>
+<li><code>livenessProbe</code> проверяет БД → рестарт-петля при
+недоступной БД.</li>
+<li>Нет requests/limits → OOM/eviction.</li>
+<li>Секреты в <code>values.yaml</code>.</li>
+<li>gRPC-клиент через ClusterIP и удивление, что весь трафик на одном
+поде.</li>
+<li><code>context.Background()</code> в interceptor → отмена не
+работает.</li>
+<li>Нет <code>reserved</code> при удалении поля.</li>
+</ul>
+
+
+      <section id="summary">
+        <h2>Конспект в шесть строк</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Proto: не переиспользовать номера, <code>reserved</code>, добавлять поля; <code>buf breaking</code> в CI.</li><li>gRPC: unary/streaming, deadlines, metadata, interceptors.</li><li>gRPC + ClusterIP: HTTP/2 закрепляет поток; headless/client-side LB или mesh.</li><li>Resilience: timeout, retry только идемпотентных, breaker, load shedding.</li><li>K8s: readiness ≠ liveness, resources, HPA, PDB, non-root.</li><li>Helm: chart, values, lint/template; GitOps.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Теория прочитана — переходите к практике. Не пытайтесь запомнить всё: возвращайтесь в нужный
+        раздел, когда milestone требует соответствующего решения.</p>
+        <ul>
+          <li><a href="../../lessons/0003-project-mesh.html">Брифинг проекта 03</a> — quiz и критерии готовности.</li>
+          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
+        </ul>
+        <div class="callout">
+          <span class="callout-title">Спросите учителя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          на вашем примере, а не на абстрактном.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../../lessons/0002-project-pulse.html">← Проект 02 · Pulse</a>
+    <a class="next" href="../../lessons/0004-project-ledger.html">Проект 04 · Ledger →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 03, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+</body>
+</html>

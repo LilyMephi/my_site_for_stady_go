@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 01 — TaskFlow | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 01</p>
+  <p class="kicker">Проект 01 · база · 40–50 часов</p>
+  <h1>TaskFlow: API, который не стыдно показать</h1>
+  <p class="lede">Первый артефакт портфолио: REST API с PostgreSQL, аутентификацией, миграциями, тестами, Docker
+  и CI. Здесь вы собираете фундамент, без которого остальные семь проектов превращаются в копипаст.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Production-ready CRUD API</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · PostgreSQL · pgx · Docker</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">HTTP · SQL · errors · tests</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">GitHub-репозиторий + OpenAPI</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>В анализе вакансий PostgreSQL встречается в <strong>43%</strong> российских и <strong>44%</strong> зарубежных
+  описаний, Docker — в 29% и 25%, а «отказоустойчивость и выдерживаемые нагрузки» — прямая формулировка из вакансии
+  Ozon. Почти любое интервью Middle Go начинается с HTTP, SQL и тестов. TaskFlow закрывает этот минимум одним
+  работающим сервисом, а не тремя разрозненными упражнениями.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §1.3 и §4.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>Слои handler → service → repo и интерфейсы на стороне потребителя.</li>
+    <li>HTTP-сервер с таймаутами, middleware и graceful shutdown.</li>
+    <li>Ошибки: <code>%w</code>, <code>errors.Is/As</code>, честный маппинг в HTTP-коды.</li>
+    <li>PostgreSQL: схема, индексы, <code>EXPLAIN</code>, транзакции, keyset-пагинация.</li>
+    <li>Тесты: table-driven, <code>httptest</code>, testcontainers, <code>-race</code>.</li>
+    <li>Docker multi-stage и CI с линтером.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория с кодом и trade-offs — в <a href="../projects/01-taskflow/theory.html">веб-версии
+  PROJECT.md §3</a>. Ниже — пять идей, которые нужно унести из брифинга.</p>
+
+  <h3>1. Зависимости направлены внутрь</h3>
+  <p>Handler знает про service, service — про интерфейс repo, repo — про pgx. Domain-типы не импортируют HTTP и SQL.
+  Интерфейс объявляет <em>потребитель</em>: так тесты подставляют fake без пакета-реализации.</p>
+
+  <h3>2. У сервера должны быть таймауты</h3>
+  <p><code>ReadHeaderTimeout</code> защищает от slowloris, <code>WriteTimeout</code> — от медленного клиента,
+  <code>IdleTimeout</code> — от вечно висящих keep-alive соединений. Без них горутины живут дольше, чем нужно.</p>
+
+  <h3>3. Ошибка — значение, а не текст</h3>
+  <p>Sentinel-ошибки для ожидаемых исходов, <code>fmt.Errorf("...: %w", err)</code> для контекста,
+  <code>errors.Is/As</code> для проверки. Наружу — стабильный код, внутрь — детали и request ID.</p>
+
+  <h3>4. Индекс — под запрос, а не «на всякий случай»</h3>
+  <p>Для ленты команды нужен составной индекс <code>(team_id, status, created_at desc)</code>. Для «моих задач» —
+  partial index по <code>assignee_id</code>. Проверка — <code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не интуиция.</p>
+
+  <h3>5. Идемпотентность — это уникальный ключ в БД</h3>
+  <p><code>Idempotency-Key</code> + таблица с хешем тела и сохранённым ответом. Повтор возвращает тот же результат;
+  другое тело с тем же ключом — 409. Память процесса для этого не подходит.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Правило проекта</span>
+    <p>Каждый milestone заканчивается работающим сервисом и тестом. Не пишите M3, пока M1 не завершается по SIGTERM
+    без потери in-flight запросов.</p>
+  </div>
+
+  <h2 id="plan">План: шесть milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Каркас (4 ч)</strong> — репозиторий, Makefile, docker-compose с PostgreSQL, CI-заготовка.</div>
+    <div class="step"><strong>M1 · HTTP-скелет (6 ч)</strong> — конфиг, slog, health, таймауты, graceful shutdown.</div>
+    <div class="step"><strong>M2 · Схема (8 ч)</strong> — миграции, pgxpool, repo, индексы, EXPLAIN.</div>
+    <div class="step"><strong>M3 · Auth + CRUD (10 ч)</strong> — bcrypt, JWT, RBAC, задачи, комментарии, валидация.</div>
+    <div class="step"><strong>M4 · Hardening (8 ч)</strong> — idempotency, rate limit, keyset, optimistic locking.</div>
+    <div class="step"><strong>M5 · Тесты и CI (8 ч)</strong> — unit, httptest, testcontainers, race, линтер.</div>
+    <div class="step"><strong>M6 · Документация (6 ч)</strong> — OpenAPI, README, runbook, бенчмарк, mock-интервью.</div>
+  </div>
+  <p>Детальные задачи и acceptance-критерии каждого шага — в
+  <a href="../projects/01-taskflow/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="done">Критерии готовности</h2>
+  <ul>
+    <li><code>docker compose up</code> поднимает API и БД, миграции применяются автоматически.</li>
+    <li>Тесты проходят с <code>-race</code>, CI зелёный, секретов в репозитории нет.</li>
+    <li>OpenAPI совпадает с реализацией; README позволяет запустить проект за 10 минут.</li>
+    <li>Есть тесты на graceful shutdown и идемпотентность.</li>
+  </ul>
+
+  <h2 id="quiz">Проверьте себя</h2>
+  <p>Ответьте не подглядывая. Если ошиблись — вернитесь к соответствующему разделу теории.</p>
+
+  <div class="quiz" data-quiz data-explanation="Именно ReadHeaderTimeout ограничивает время чтения заголовков и защищает от slowloris; остальные таймауты покрывают другие фазы.">
+    <p class="quiz-q">1. Какой этап запроса защищает <code>ReadHeaderTimeout</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Запись ответа</button>
+      <button data-correct="true">Чтение заголовков</button>
+      <button data-correct="false">Простой соединения</button>
+      <button data-correct="false">Чтение тела</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Ноль обновлённых строк означает, что версия уже изменилась конкурентом. Это конфликт состояния, а не отсутствие ресурса.">
+    <p class="quiz-q">2. Что корректно вернуть, если <code>UPDATE ... WHERE version = $1</code> обновил 0 строк?</p>
+    <div class="quiz-options">
+      <button data-correct="false">200</button>
+      <button data-correct="false">404</button>
+      <button data-correct="false">422</button>
+      <button data-correct="true">409</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Интерфейс объявляет тот, кто его использует. Иначе пакет-реализация диктует форму зависимости и тянет за собой лишние импорты.">
+    <p class="quiz-q">3. Где объявлять интерфейс, который использует service?</p>
+    <div class="quiz-options">
+      <button data-correct="true">В пакете service</button>
+      <button data-correct="false">В пакете postgres</button>
+      <button data-correct="false">В пакете main</button>
+      <button data-correct="false">В пакете models</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M1</span>
+    <h3><a href="https://go.dev/doc/effective_go">Effective Go</a></h3>
+    <p>Официальный гайд по идиоматичному Go. Читайте разделы про interfaces, errors, concurrency и defer — они
+    понадобятся в каждом milestone. Дополнительно: <a href="https://pkg.go.dev/net/http">net/http</a> и
+    <a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL EXPLAIN</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Застряли на архитектуре, SQL или тестах? Вернитесь в чат и задайте вопрос — я разберу ваш код, предложу
+    альтернативу и проведу code review. Это не экзамен; цель — довести проект до Definition of Done.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0000-course-map.html">← Маршрут курса</a>
+    <a class="next" href="0002-project-pulse.html">Проект 02 · Pulse →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01. Полная теория и план: <a href="../projects/01-taskflow/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

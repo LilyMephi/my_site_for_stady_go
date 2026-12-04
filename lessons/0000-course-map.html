@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Middle Go: маршрут из 8 проектов | Курс</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="kicker">Курс · 8 проектов · 6–9 месяцев</p>
+  <h1>Middle Go: маршрут, который заканчивается оффером</h1>
+  <p class="lede">Переход C++ → Go для удалённой работы за рубежом. Восемь крупных проектов, собранных из требований
+  рынка в <a href="../go_middle_market.md">go_middle_market.md</a>. В каждом — файл <code>PROJECT.md</code>
+  с теорией, архитектурой и планом реализации по milestone'ам.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Проектов</span><span class="value">8, включая capstone</span></div>
+    <div class="meta"><span class="label">Темп</span><span class="value">2–3 ч/день · 14–21 ч/нед</span></div>
+    <div class="meta"><span class="label">Горизонт</span><span class="value">6–9 месяцев</span></div>
+    <div class="meta"><span class="label">Цель</span><span class="value">Remote Go за рубежом</span></div>
+  </div>
+
+  <h2 id="analysis">Что показал анализ рынка</h2>
+  <div class="stat-grid">
+    <div class="stat"><span class="num">43 / 44%</span><span class="desc">PostgreSQL: РФ / зарубеж</span></div>
+    <div class="stat"><span class="num">43 / 21%</span><span class="desc">Kafka: РФ / зарубеж</span></div>
+    <div class="stat"><span class="num">21 / 56%</span><span class="desc">Kubernetes: РФ / зарубеж</span></div>
+    <div class="stat"><span class="num">7 / 58%</span><span class="desc">Observability: РФ / зарубеж</span></div>
+  </div>
+  <p>Ядро стека одинаковое: <strong>Go + PostgreSQL + Kafka + Docker + Kubernetes + CI/CD + Linux</strong>.
+  Различия — в акцентах: РФ сильнее в highload, ClickHouse и concurrency; зарубеж — в AWS, Terraform,
+  observability и on-call. Так как цель — <strong>remote abroad</strong>, курс делает приоритетом
+  Kubernetes, Terraform/AWS, observability, GitOps и английский; РФ-специфика остаётся как fallback
+  и сильный плюс.</p>
+  <p class="small">Полная матрица «требование → проект → артефакт»: <a href="../reference/stack-map.html">карта стека</a>.</p>
+
+  <h2 id="projects">Восемь проектов</h2>
+  <div class="project-grid">
+    <a class="project-card" href="0001-project-taskflow.html">
+      <span class="num">01 · база</span>
+      <h3>TaskFlow</h3>
+      <p>REST API с PostgreSQL, аутентификацией, миграциями, тестами, Docker и CI. Фундамент всего курса.</p>
+      <div class="stack"><span class="tag">HTTP</span><span class="tag">PostgreSQL</span><span class="tag">tests</span></div>
+    </a>
+    <a class="project-card" href="0002-project-pulse.html">
+      <span class="num">02 · middle</span>
+      <h3>Pulse</h3>
+      <p>Event pipeline: ingest → outbox → Kafka → агрегаты + ClickHouse. Идемпотентность и DLQ.</p>
+      <div class="stack"><span class="tag">Kafka</span><span class="tag">Redis</span><span class="tag">ClickHouse</span></div>
+    </a>
+    <a class="project-card" href="0003-project-mesh.html">
+      <span class="num">03 · middle</span>
+      <h3>Mesh</h3>
+      <p>Три gRPC-сервиса, REST-шлюз, Helm и Kubernetes. Контракты, дедлайны, probes.</p>
+      <div class="stack"><span class="tag">gRPC</span><span class="tag">protobuf</span><span class="tag">K8s</span></div>
+    </a>
+    <a class="project-card" href="0004-project-ledger.html">
+      <span class="num">04 · middle+</span>
+      <h3>Ledger</h3>
+      <p>Финтех-ядро: double-entry, изоляция, идемпотентные переводы, антифрод, сверка.</p>
+      <div class="stack"><span class="tag">SERIALIZABLE</span><span class="tag">money</span><span class="tag">reconciliation</span></div>
+    </a>
+    <a class="project-card" href="0005-project-beacon.html">
+      <span class="num">05 · middle+</span>
+      <h3>Beacon</h3>
+      <p>Производительность и наблюдаемость: pprof, benchstat, k6, Prometheus, OTel, SLO.</p>
+      <div class="stack"><span class="tag">pprof</span><span class="tag">k6</span><span class="tag">SLO</span></div>
+    </a>
+    <a class="project-card" href="0006-project-operator.html">
+      <span class="num">06 · middle+</span>
+      <h3>Operator</h3>
+      <p>CRD и reconcile loop, webhooks, Helm, Terraform, LocalStack, Argo CD.</p>
+      <div class="stack"><span class="tag">controller-runtime</span><span class="tag">Terraform</span><span class="tag">GitOps</span></div>
+    </a>
+    <a class="project-card" href="0007-project-gate.html">
+      <span class="num">07 · middle+</span>
+      <h3>Gate</h3>
+      <p>TLS/PKI gateway: SNI, mTLS, rate limiting, circuit breaker, hot reload, Linux.</p>
+      <div class="stack"><span class="tag">crypto/tls</span><span class="tag">mTLS</span><span class="tag">Redis</span></div>
+    </a>
+    <a class="project-card" href="0008-project-sage.html">
+      <span class="num">08 · capstone</span>
+      <h3>Sage</h3>
+      <p>RAG-сервис: chunking, pgvector, hybrid search, цитаты, eval, стоимость. Собирает всё вместе.</p>
+      <div class="stack"><span class="tag">pgvector</span><span class="tag">RAG</span><span class="tag">eval</span></div>
+    </a>
+  </div>
+
+  <h2 id="how">Как устроен каждый проект</h2>
+  <div class="timeline">
+    <div class="step"><strong>1. Брифинг (15–20 мин)</strong> — урок с теорией за 10 минут и quiz. Вы получаете карту проекта и проверяете базу.</div>
+    <div class="step"><strong>2. Теория (1–2 ч)</strong> — <code>PROJECT.md §3</code>: концепции, код, trade-offs, частые ошибки. Не конспектируйте, читайте с проектом в руках.</div>
+    <div class="step"><strong>3. Milestones (30–50 ч)</strong> — <code>PROJECT.md §4</code>: M0–M6, у каждого задачи и acceptance-критерии. Один milestone = один рабочий сервис.</div>
+    <div class="step"><strong>4. Проверка (1–2 ч)</strong> — Definition of Done, self-review, code review с учителем, mock-интервью.</div>
+    <div class="step"><strong>5. Артефакт</strong> — README, CI, тесты, схема, runbook. Это то, что вы показываете на собеседовании.</div>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-title">Ритм дня</span>
+    <p>2–3 часа в день: 30–40 минут теории, 90–120 минут кода и тестов, 15 минут review. Раз в неделю —
+    45–60 минут mock-интервью или английского. Лучше стабильные 14–21 час в неделю, чем 30 за выходные
+    и месяц простоя. Milestone не закрыт, пока не пройдены acceptance-критерии.</p>
+  </div>
+
+  <h2 id="diagnostic">Диагностика: с чего начать</h2>
+  <p>Ответьте на шесть вопросов, не подглядывая. Это не экзамен, а калибровка зоны ближайшего развития.
+  Результат подскажет, сколько времени уделить проекту 01.</p>
+
+  <div class="quiz" data-quiz data-explanation="WithTimeout создаёт дочерний context, который отменяется по дедлайну или при вызове cancel. Отмена доходит до БД и внешних вызовов.">
+    <p class="quiz-q">1. Что делает <code>context.WithTimeout</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Ставит дедлайн</button>
+      <button data-correct="false">Логирует запрос</button>
+      <button data-correct="false">Шифрует данные</button>
+      <button data-correct="false">Повторяет запрос</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="errors.Is разворачивает цепочку обёрток (%w) и сравнивает с sentinel. == сравнивает только верхний уровень.">
+    <p class="quiz-q">2. Чем <code>errors.Is</code> отличается от <code>==</code>?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Сравнивает типы</button>
+      <button data-correct="false">Печатает стек</button>
+      <button data-correct="true">Раскрывает цепочку</button>
+      <button data-correct="false">Меняет код</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="N+1 — это один запрос за списком и по одному запросу на каждую строку. Лечится JOIN, batch-запросом или предзагрузкой.">
+    <p class="quiz-q">3. Что такое N+1 запрос?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Один JOIN</button>
+      <button data-correct="true">Цикл запросов</button>
+      <button data-correct="false">Пул соединений</button>
+      <button data-correct="false">Индекс ключа</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Consumer group делит партиции между консьюмерами. Одна партиция в момент времени читается одним участником группы.">
+    <p class="quiz-q">4. Зачем нужна consumer group?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Шифрует сообщения</button>
+      <button data-correct="false">Хранит offsets</button>
+      <button data-correct="false">Сжимает батчи</button>
+      <button data-correct="true">Делит партиции</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Readiness управляет трафиком: неготовый под убирают из Service. Liveness перезапускает процесс.">
+    <p class="quiz-q">5. Что делает readiness probe?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Перезапускает под</button>
+      <button data-correct="false">Масштабирует кластер</button>
+      <button data-correct="true">Снимает трафик</button>
+      <button data-correct="false">Собирает метрики</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="heap показывает живые объекты на момент снятия профиля. CPU показывает profile, аллокации — allocs.">
+    <p class="quiz-q">6. Что показывает pprof heap?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Профиль CPU</button>
+      <button data-correct="true">Живые объекты</button>
+      <button data-correct="false">Сетевые пакеты</button>
+      <button data-correct="false">Логи приложения</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Как читать результат</span>
+    <p><strong>0–2 верных:</strong> начните с проекта 01 и не пропускайте M0–M2 — они дают базу. <strong>3–4:</strong>
+    проект 01 можно пройти быстрее, но уделите время SQL, тестам и graceful shutdown. <strong>5–6:</strong>
+    начните с M2 проекта 01, но всё равно сделайте M0–M1: структура и CI сэкономят недели. С C++-бэкграундом
+    и pet-проектами обычно 4–6 верных: идите быстрее по базовому синтаксису, но не пропускайте Go-идиомы
+    (context, errors, interfaces) и acceptance-критерии. Диагностика — самоотчёт, а не допуск.</p>
+  </div>
+
+  <h2 id="teacher">Как работать с учителем</h2>
+  <ul>
+    <li><strong>Вопросы по теории</strong> — вернитесь в чат и спросите: «объясни write skew на моём ledger».</li>
+    <li><strong>Code review</strong> — принесите diff или ссылку на репозиторий; разберём архитектуру, ошибки, тесты.</li>
+    <li><strong>Mock-интервью</strong> — 45 минут по вопросам из <code>PROJECT.md §6</code>, с обратной связью.</li>
+    <li><strong>English mock</strong> — с проекта 03 часть интервью на английском: technical + behavioral,
+      чтобы к офферу не было языкового барьера.</li>
+    <li><strong>Разбор инцидента</strong> — логи, метрики, профиль; вместе найдём причину.</li>
+  </ul>
+  <p>После каждого milestone в <code>learning-records/</code> появляется запись: что вы поняли, что осталось
+  шатким, что менять в следующем проекте. Это не журнал, а карта вашего уровня.</p>
+
+  <h2 id="start">Первый шаг</h2>
+  <p>Откройте <a href="0001-project-taskflow.html">брифинг проекта 01</a>, затем
+  <a href="../projects/01-taskflow/PROJECT.md">PROJECT.md</a> и начните с M0. Если хотите сначала увидеть всю
+  карту требований — откройте <a href="../reference/stack-map.html">карту стека</a>.</p>
+
+  <div class="source-card">
+    <span class="label">Первоисточник курса</span>
+    <h3><a href="https://go.dev/tour/">A Tour of Go</a> + <a href="https://go.dev/doc/effective_go">Effective Go</a></h3>
+    <p>Tour — быстрый синтаксический вход; Effective Go — идиомы, которые понадобятся в каждом проекте. Если
+    синтаксис уже знаком, начните с Effective Go и <a href="../reference/go-cheatsheet.html">шпаргалки</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Не знаете, с какого проекта начать, или хотите изменить маршрут под свой рынок? Напишите в чат: цель
+    (РФ/зарубеж), текущий уровень, часы в неделю. Я пересоберу последовательность и обновлю
+    <code>MISSION.md</code>.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="../reference/stack-map.html">Карта стека →</a>
+    <a class="next" href="0001-project-taskflow.html">Проект 01 · TaskFlow →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. 8 проектов, 8 <code>PROJECT.md</code> с теорией и планом. Источник рынка:
+  <code>go_middle_market.md</code>, срез 04.12.2026.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

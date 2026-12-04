@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 02 — Pulse | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 02</p>
+  <p class="kicker">Проект 02 · middle · 45–55 часов</p>
+  <h1>Pulse: события, которые не теряются</h1>
+  <p class="lede">Первый распределённый сервис: HTTP ingest, outbox, Kafka, идемпотентные консьюмеры, агрегаты
+  в PostgreSQL, сырые события в ClickHouse и кэш в Redis. Здесь вы учитесь думать о сбоях как о норме.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Надёжный event pipeline</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Kafka · Postgres · Redis · ClickHouse</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Outbox · идемпотентность · lag</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Pipeline + дашборд + runbook</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>Kafka встречается в <strong>43%</strong> вакансий РФ и <strong>21%</strong> зарубежных, ClickHouse — в 21% РФ,
+  event-driven — в 25% зарубежных описаний. Это первый проект, где появляется настоящая распределённая система:
+  брокер, два хранилища, кэш и несколько процессов, которые падают независимо.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §1.3, §2.3, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>Партиции, offset, consumer groups и ребалансы.</li>
+    <li>At-least-once + идемпотентный консьюмер вместо мифического exactly-once.</li>
+    <li>Outbox и relay с <code>FOR UPDATE SKIP LOCKED</code>.</li>
+    <li>Retry, DLQ, backpressure и manual commit.</li>
+    <li>Redis: cache-aside, TTL с jitter, singleflight, rate limit.</li>
+    <li>ClickHouse: MergeTree, батчи, агрегаты.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/02-pulse/theory.html">веб-версии PROJECT.md §3</a>. Пять идей брифинга:</p>
+
+  <h3>1. Kafka — лог, а не очередь</h3>
+  <p>Сообщения читаются по offset и хранятся по retention. Порядок гарантирован <strong>только внутри партиции</strong>.
+  Ключ сообщения определяет партицию: один <code>user_id</code> — одна партиция — один порядок.</p>
+
+  <h3>2. Exactly-once — это про идемпотентность</h3>
+  <p>На практике выбирают at-least-once и делают консьюмер идемпотентным: <code>event_id</code> в
+  <code>processed_events</code> с уникальным индексом, в одной транзакции с побочным эффектом.</p>
+
+  <h3>3. Outbox убирает dual write</h3>
+  <p>Бизнес-изменение и событие пишутся в одной транзакции БД. Relay читает outbox через
+  <code>SKIP LOCKED</code> и публикует в Kafka. Падение после публикации даёт дубль — его ловит идемпотентный
+  консьюмер.</p>
+
+  <h3>4. Сбой — нормальный режим</h3>
+  <p>Retry только для временных ошибок, backoff с jitter, DLQ после лимита. Poison message не должен вечно
+  блокировать партицию. Lag — главный сигнал, что пайплайн отстаёт.</p>
+
+  <h3>5. OLTP и OLAP — разные инструменты</h3>
+  <p>PostgreSQL — транзакции и агрегаты. ClickHouse — колоночное хранение и аналитика; вставляйте батчами,
+  выбирайте <code>ORDER BY</code> под запросы, помните про eventual consistency.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p>Коммит offset до обработки. При падении событие потеряно навсегда. Коммитьте offset только после успешной
+    транзакции в БД.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Инфраструктура (4 ч)</strong> — Redpanda, Postgres, Redis, ClickHouse в compose.</div>
+    <div class="step"><strong>M1 · Ingest + outbox (6 ч)</strong> — валидация, транзакция, идемпотентность.</div>
+    <div class="step"><strong>M2 · Relay (6 ч)</strong> — SKIP LOCKED, ключ, acks=all, метрика.</div>
+    <div class="step"><strong>M3 · Консьюмеры (10 ч)</strong> — агрегаты, dedupe, manual commit, DLQ, ClickHouse.</div>
+    <div class="step"><strong>M4 · Redis (8 ч)</strong> — cache-aside, singleflight, rate limit.</div>
+    <div class="step"><strong>M5 · Наблюдаемость (8 ч)</strong> — lag, DLQ, тесты, нагрузка.</div>
+    <div class="step"><strong>M6 · Документация (6 ч)</strong> — runbook, replay, mock-интервью.</div>
+  </div>
+  <p>Задачи и acceptance-критерии — в <a href="../projects/02-pulse/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Kafka гарантирует порядок только внутри партиции; между партициями порядка нет.">
+    <p class="quiz-q">1. Где Kafka гарантирует порядок сообщений?</p>
+    <div class="quiz-options">
+      <button data-correct="true">В партиции</button>
+      <button data-correct="false">В топике</button>
+      <button data-correct="false">В группе</button>
+      <button data-correct="false">В реплике</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Outbox решает проблему двух независимых записей: БД и брокер обновляются в одной транзакции, а публикация происходит отдельно.">
+    <p class="quiz-q">2. Какую проблему решает паттерн outbox?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Schema drift</button>
+      <button data-correct="false">Consumer lag</button>
+      <button data-correct="true">Dual write</button>
+      <button data-correct="false">Рост очереди</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Offset коммитится после успешной обработки и коммита БД. Иначе при падении событие будет потеряно.">
+    <p class="quiz-q">3. Когда консьюмеру коммитить offset?</p>
+    <div class="quiz-options">
+      <button data-correct="false">До чтения</button>
+      <button data-correct="false">После чтения</button>
+      <button data-correct="true">После обработки</button>
+      <button data-correct="false">При ребалансе</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M3</span>
+    <h3><a href="https://kafka.apache.org/documentation/#design">Kafka: Design</a></h3>
+    <p>Официальный раздел о логе, партициях, репликации и гарантиях. После него прочитайте
+    <a href="https://redis.io/docs/latest/develop/use/patterns/distributed-locks/">Redis: Distributed Locks</a> —
+    важно понять ограничения, а не просто скопировать рецепт.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Не сходится lag? Дублируются агрегаты? Принесите логи и схему топиков — разберём, где именно рвётся
+    гарантия доставки.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0001-project-taskflow.html">← Проект 01 · TaskFlow</a>
+    <a class="next" href="0003-project-mesh.html">Проект 03 · Mesh →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 02. Полная теория и план: <a href="../projects/02-pulse/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

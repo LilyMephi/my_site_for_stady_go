@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект 06 — Operator | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 06</p>
+  <p class="kicker">Проект 06 · middle+ · 50–60 часов</p>
+  <h1>Operator: научить Kubernetes вашему приложению</h1>
+  <p class="lede">CRD, reconcile loop, webhooks, Helm, Terraform и GitOps. Вы напишете контроллер, который
+  идемпотентно приводит кластер к желаемому состоянию, и поймёте, почему это не «скрипт на Go».</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Kubernetes-оператор</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">controller-runtime · Helm · Terraform</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">CRD · reconcile · GitOps</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Оператор + чарт + инфра</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>Kubernetes требуется в 21% вакансий РФ и <strong>56%</strong> зарубежных, Terraform — в 15%, CI/CD — в 48%.
+  Платформенная разработка (Cloud.ru, Базис, Ozon) — отдельный высокооплачиваемый сегмент. Оператор — лучший
+  способ понять K8s изнутри, а не только <code>kubectl apply</code>.</p>
+  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §2.3, §4, §5.</p>
+
+  <h2 id="learn">Что вы освоите</h2>
+  <ul class="checklist">
+    <li>Control loop, level-triggered reconcile и идемпотентность.</li>
+    <li>CRD: OpenAPI-схема, версии, status subresource, printer columns.</li>
+    <li>controller-runtime: manager, cache, client, predicates.</li>
+    <li>Finalizers, ownerReferences, status conditions, конфликты.</li>
+    <li>Validating/mutating webhooks и минимальный RBAC.</li>
+    <li>Helm, Terraform (state, modules, drift), Argo CD.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a href="../projects/06-operator/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+
+  <h3>1. Reconcile — это сверка, а не обработка события</h3>
+  <p>Контроллер смотрит на текущее состояние кластера и делает шаг к желаемому. Повторный вызов при том же
+  состоянии ничего не меняет. Не храните состояние в памяти — спрашивайте API-сервер.</p>
+
+  <h3>2. CRD — это контракт кластера</h3>
+  <p>Без OpenAPI-схемы API-сервер не валидирует объект. <code>status</code> — отдельный subresource, его пишет
+  контроллер. Версионируйте и добавляйте printer columns, иначе <code>kubectl get</code> бесполезен.</p>
+
+  <h3>3. Finalizer — это обещание</h3>
+  <p>Он не даёт удалить объект, пока контроллер не почистит внешние ресурсы. Забытый finalizer — утечка;
+  удалённый слишком рано — потеря данных.</p>
+
+  <h3>4. Terraform state — не git</h3>
+  <p>State сопоставляет ресурсы с реальностью. Храните его в S3 + lock, читайте plan, ловите drift. Git — история
+  конфигурации, state — карта мира.</p>
+
+  <h3>5. GitOps замыкает петлю</h3>
+  <p>Argo CD синхронизирует кластер с git. Коммит — единственный способ изменить прод; drift виден и
+  исправляется автоматически.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p>Выдавать оператору <code>cluster-admin</code> «чтобы работало». Минимальный RBAC — часть Definition of Done,
+    а не опция.</p>
+  </div>
+
+  <h2 id="plan">План: семь milestone'ов</h2>
+  <div class="timeline">
+    <div class="step"><strong>M0 · Окружение (5 ч)</strong> — kind, kubebuilder, LocalStack, CI.</div>
+    <div class="step"><strong>M1 · CRD (7 ч)</strong> — тип, схема, status, printer columns.</div>
+    <div class="step"><strong>M2 · Reconciler (10 ч)</strong> — Deployment/Service, ownerRefs, finalizer.</div>
+    <div class="step"><strong>M3 · Webhooks/RBAC (7 ч)</strong> — validation, defaults, least privilege.</div>
+    <div class="step"><strong>M4 · Helm/Terraform (10 ч)</strong> — чарт, модули, remote state.</div>
+    <div class="step"><strong>M5 · GitOps (8 ч)</strong> — Argo CD, CI, sync waves, drift.</div>
+    <div class="step"><strong>M6 · Тесты (7 ч)</strong> — envtest, e2e, runbook, mock.</div>
+  </div>
+  <p>Детали — в <a href="../projects/06-operator/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Reconcile вызывается многократно и после рестартов. Он должен принимать решение по текущему состоянию, а не по факту события.">
+    <p class="quiz-q">1. Каким обязан быть reconcile?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Асинхронным</button>
+      <button data-correct="false">Одноразовым</button>
+      <button data-correct="true">Идемпотентным</button>
+      <button data-correct="false">Рекурсивным</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="ownerReference связывает дочерний объект с родителем; при удалении родителя Kubernetes собирает мусор.">
+    <p class="quiz-q">2. Зачем нужен ownerReference?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Для сборки мусора</button>
+      <button data-correct="false">Для шифрования данных</button>
+      <button data-correct="false">Для балансировки трафика</button>
+      <button data-correct="false">Для логирования событий</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="State — это сопоставление ресурсов Terraform с реальными объектами. Потеря state означает потерю управления инфраструктурой.">
+    <p class="quiz-q">3. Что хранит Terraform state?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Секреты приложения</button>
+      <button data-correct="false">Исходный код</button>
+      <button data-correct="false">Логи деплоя</button>
+      <button data-correct="true">Карту ресурсов</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Читать до M1</span>
+    <h3><a href="https://book.kubebuilder.io/">Kubebuilder Book</a></h3>
+    <p>Пошаговый первоисточник по операторам: CRD, controller, webhooks, testing. После него —
+    <a href="https://developer.hashicorp.com/terraform/docs">Terraform Docs</a> про state и modules.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросите учителя</span>
+    <p>Оператор в CrashLoop? CRD не обновляется? Принесите <code>kubectl describe</code> и логи контроллера —
+    разберём reconcile по шагам.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0005-project-beacon.html">← Проект 05 · Beacon</a>
+    <a class="next" href="0007-project-gate.html">Проект 07 · Gate →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 06. Полная теория и план: <a href="../projects/06-operator/PROJECT.md">PROJECT.md</a>.</p>
+</footer>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
