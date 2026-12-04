@@ -26,6 +26,11 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Creates the Pages site on first run if it is not enabled yet.
+          # If this still fails with "Not Found", enable Pages manually:
+          # Settings → Pages → Source: GitHub Actions.
+          enablement: true
 
       - name: Prepare static site
         run: |

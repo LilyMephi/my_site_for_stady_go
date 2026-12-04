@@ -62,6 +62,43 @@ git push
 
 Все внутренние ссылки относительные, поэтому сайт работает в любом подкаталоге.
 
+## Ошибка `configure-pages`: `Get Pages site failed / Not Found`
+
+Это не ошибка кода. GitHub отвечает 404, когда **Pages ещё не включён** для репозитория или его источник
+не настроен на GitHub Actions.
+
+### Быстрое исправление
+
+1. Откройте `https://github.com/<username>/<repo>/settings/pages`.
+2. **Build and deployment → Source:** выберите **GitHub Actions**.
+3. Нажмите **Save**.
+4. Вернитесь в **Actions** → выберите упавший workflow → **Re-run all jobs**.
+
+После этого `actions/configure-pages` найдёт Pages site и деплой продолжится.
+
+### Если не помогло
+
+- **Репозиторий приватный, а план бесплатный.** GitHub Pages для приватных репозиториев доступен на платных
+  планах. Сделайте репозиторий публичным (`Settings → General → Danger Zone → Change visibility`) или
+  используйте Cloudflare Pages / Netlify — они умеют деплоить из приватных репозиториев.
+- **Организация запрещает Pages.** Проверьте Organization settings → Pages; возможно, нужен админ.
+- **Источник стоит `Deploy from a branch`.** Для workflow нужен именно `GitHub Actions`. Либо переключите
+  источник, либо откажитесь от workflow и выберите ветку `main` / `/ (root)` — сайт статический, ему
+  workflow не обязателен.
+- **`enablement: true` не сработал.** В workflow уже добавлен этот параметр. Если GitHub всё равно отвечает
+  `Resource not accessible by integration`, включите Pages вручную по шагам выше. Альтернатива — PAT
+  с доступом к Pages в секрете `PAGES_TOKEN` и `token: ${{ secrets.PAGES_TOKEN }}` в `configure-pages`.
+
+### Самый простой обход
+
+Если не хотите разбираться с Actions:
+
+1. **Settings → Pages → Source:** `Deploy from a branch`.
+2. **Branch:** `main`, **Folder:** `/ (root)`.
+3. **Save**.
+
+GitHub сам опубликует статику из корня. Workflow можно не использовать.
+
 ## Локальная проверка «со всех устройств» в одной Wi-Fi сети
 
 Запустите статический сервер:
