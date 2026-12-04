@@ -391,6 +391,7 @@ def build_page(project_dir: str, meta: dict) -> None:
 <script src="../../assets/highlight-languages/protobuf.min.js"></script>
 <script src="../../assets/highlight-languages/ini.min.js"></script>
 <script src="../../assets/code.js"></script>
+<script src="../../assets/progress.js"></script>
 </body>
 </html>
 """
