@@ -88,7 +88,7 @@
   Первоисточник: топики, партиции, consumer groups, гарантии. Использовать для: теория.
 - [Kafka: Design](https://kafka.apache.org/documentation/#design)
   Внутреннее устройство. Использовать для: почему порядок только внутри партиции.
-- [Redpanda Docs](https://docs.redpanda.com/)
+- [Redpanda Docs](https://docs.redpanda.com/home/)
   Kafka-совместимый брокер для локальной разработки. Использовать для: docker-compose без ZooKeeper.
 - [franz-go](https://github.com/twmb/franz-go)
   Идиоматичный Kafka-клиент. Использовать для: producer/consumer.
@@ -222,8 +222,9 @@
   Форум с архивом ответов. Использовать для: поиск по ошибкам.
 - [Stack Overflow: go](https://stackoverflow.com/questions/tagged/go)
   База ответов. Использовать для: конкретные ошибки компиляции/рантайма.
-- [CNCF Slack](https://communityinviter.com/apps/cloud-native/cncf)
-  Kubernetes, Prometheus, OTel. Использовать для: инфраструктурные вопросы.
+- [CNCF Slack](https://cloud-native.slack.com/)
+  Kubernetes, Prometheus, OTel. Вход по приглашению; актуальную ссылку ищите на `cncf.io`.
+  Использовать для: инфраструктурные вопросы.
 - [r/ExperiencedDevs](https://www.reddit.com/r/ExperiencedDevs/)
   Карьера и интервью. Использовать для: обсуждение уровня и офферов.
 - [ODS / Highload++](https://ods.ai/)

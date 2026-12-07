@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -84,9 +87,12 @@ service CatalogService {
 «не задано» от нулевого значения.</li>
 <li><strong><code>oneof</code></strong> для взаимоисключающих вариантов;
 <strong><code>map</code></strong> для словарей.</li>
-<li>Не меняйте тип поля без анализа wire-совместимости
-(<code>int32</code>/<code>int64</code>/<code>bool</code> совместимы по
-wire, но семантика — нет).</li>
+<li>Не меняйте тип поля без анализа wire-совместимости:
+<code>int32</code>/<code>int64</code>/<code>bool</code> формально
+совместимы по wire-формату, но семантика при такой замене меняется.
+Помните, что <code>sint32</code>/<code>sint64</code> используют zigzag и
+не совместимы с <code>int32</code>/<code>int64</code> по
+wire-формату.</li>
 <li>Версионируйте пакет: <code>catalog.v1</code>,
 <code>catalog.v2</code>. Не ломайте <code>v1</code>.</li>
 </ul>
@@ -155,19 +161,23 @@ DNS возвращает IP подов; клиент может балансир
 отдельный proxy.</li>
 </ul>
 <pre class="go"><code class="language-go">conn, err := grpc.NewClient(
-    &quot;dns:///catalog:50051&quot;,
+    &quot;dns:///catalog-headless:50051&quot;, // headless Service: DNS отдаёт IP подов
     grpc.WithTransportCredentials(insecure.NewCredentials()),
     grpc.WithDefaultServiceConfig(`{&quot;loadBalancingConfig&quot;:[{&quot;round_robin&quot;:{}}]}`),
 )</code></pre>
+<p>С обычным ClusterIP DNS вернёт один виртуальный IP, и
+<code>round_robin</code> будет балансировать в пустоту. Для client-side
+LB нужен именно headless Service.</p>
 <p><code>wait-for-ready</code> включайте осознанно: иначе первый вызов
 упадёт, пока поды стартуют.</p>
 <h2 id="отказоустойчивость-вызовов">3.4. Отказоустойчивость вызовов</h2>
 <ul>
 <li><strong>Timeout</strong> на каждый вызов, меньше бюджета
 родительского запроса.</li>
-<li><strong>Retry</strong> только для идемпотентных методов и кодов
-<code>Unavailable</code>, <code>DeadlineExceeded</code>; с backoff и
-лимитом.</li>
+<li><strong>Retry</strong> только для идемпотентных методов и кода
+<code>Unavailable</code>; <code>DeadlineExceeded</code> повторяйте
+только если дедлайн был на одну попытку и бюджет родителя ещё позволяет
+повтор.</li>
 <li><strong>Circuit breaker</strong> — после серии ошибок перестать
 долбить упавший сервис, отдавать fallback/ошибку.</li>
 <li><strong>Bulkhead</strong> — отдельные пулы/лимиты для разных
@@ -208,9 +218,11 @@ git.</li>
 от БД, иначе рестарт-петля);</li>
 <li><code>startupProbe</code> — для медленного старта.</li>
 </ul></li>
-<li><strong>Resources</strong>: requests/limits для CPU и памяти; без
-них планировщик не может работать.</li>
-<li><strong>HPA</strong> — автомасштабирование по CPU/RPS.</li>
+<li><strong>Resources</strong>: requests/limits для CPU и памяти. Без
+requests поды всё равно запустятся, но получат <code>BestEffort</code>:
+их первыми вытеснят, а HPA по CPU не сможет считать утилизацию.</li>
+<li><strong>HPA</strong> — автомасштабирование по CPU (из коробки) и по
+RPS/кастомным метрикам (через adapter).</li>
 <li><strong>PDB</strong> — не убить все поды при обслуживании узла.</li>
 <li><strong>Security context</strong>: non-root, read-only root FS,
 dropped capabilities.</li>
@@ -238,6 +250,9 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
                                       │        │         │
                                       └────────┴─────────┘
                                            PostgreSQL</code></pre>
+<p>Общая БД на три сервиса — упрощение курса. В проде у каждого сервиса
+обычно своя схема или своя БД, иначе микросервисы снова делят одно
+состояние.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -327,6 +342,8 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
           <li><a href="../../lessons/0003-project-mesh.html">Брифинг проекта 03</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

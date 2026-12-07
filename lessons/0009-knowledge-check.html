@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка знаний — 24 вопроса | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="0000-course-map.html">Маршрут</a>
+      <a href="0009-knowledge-check.html">Тесты</a>
+      <a href="0010-qa.html">Q&amp;A</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проверка знаний</p>
+  <p class="kicker">Практика · 24 вопроса · 8 проектов</p>
+  <h1>Проверка знаний по курсу</h1>
+  <p class="lede">Три вопроса по каждому проекту. Отвечайте без подсказок: это retrieval practice, а не экзамен.
+  После каждого ответа появится объяснение, в конце — общий результат.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Как пользоваться</span>
+    <p>Сначала ответьте на все вопросы, затем разберите ошибки по ссылкам на теорию. 80% и выше — хороший сигнал
+    переходить к mock-интервью. 60–79% — вернитесь к слабым темам. Ниже 60% — перечитайте теорию и пройдите тест
+    снова через день.</p>
+  </div>
+
+  <div class="test-status" aria-live="polite">
+    <div class="test-status-grid">
+      <div class="test-stat"><span class="label">Отвечено</span><strong data-test-answered>0 / 24</strong></div>
+      <div class="test-stat"><span class="label">Правильно</span><strong data-test-correct>0</strong></div>
+      <div class="test-stat"><span class="label">Результат</span><strong data-test-percent>0%</strong></div>
+      <span class="small" data-test-best>Лучший результат: —</span>
+      <button class="button ghost" type="button" data-test-reset>Пройти заново</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" data-test-fill></div></div>
+  </div>
+
+  <nav class="jump-nav" aria-label="Перейти к проекту">
+    <a href="#p01">01 TaskFlow</a>
+    <a href="#p02">02 Pulse</a>
+    <a href="#p03">03 Mesh</a>
+    <a href="#p04">04 Ledger</a>
+    <a href="#p05">05 Beacon</a>
+    <a href="#p06">06 Operator</a>
+    <a href="#p07">07 Gate</a>
+    <a href="#p08">08 Sage</a>
+  </nav>
+
+  <div data-test>
+    <section class="test-section" id="p01">
+      <h2>01 · TaskFlow</h2>
+      <p class="small">Теория: <a href="../projects/01-taskflow/theory.html">TaskFlow</a> · план: <a href="../projects/01-taskflow/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Интерфейс объявляет потребитель: service определяет, что ему нужно от repo. Пакет-реализация не должен диктовать форму зависимости.">
+        <p class="quiz-q"><span class="test-num">01</span> Где объявлять интерфейс, который использует service?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">В пакете service</button>
+          <button type="button" data-correct="false">В пакете postgres</button>
+          <button type="button" data-correct="false">В пакете main</button>
+          <button type="button" data-correct="false">В пакете models</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Ноль обновлённых строк означает, что версия уже изменилась конкурентом. Это конфликт состояния, а не отсутствие ресурса.">
+        <p class="quiz-q"><span class="test-num">02</span> Что вернуть, если <code>UPDATE ... WHERE version = $1</code> обновил 0 строк?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">200</button>
+          <button type="button" data-correct="false">404</button>
+          <button type="button" data-correct="true">409</button>
+          <button type="button" data-correct="false">422</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Для keyset-пагинации нужен индекс, который поддерживает и фильтр, и порядок, и tiebreaker по id: (team_id, created_at desc, id desc).">
+        <p class="quiz-q"><span class="test-num">03</span> Какой индекс лучше для keyset-ленты команды?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">(team_id, created_at desc, id desc)</button>
+          <button type="button" data-correct="false">(created_at desc)</button>
+          <button type="button" data-correct="false">(team_id, status)</button>
+          <button type="button" data-correct="false">(id)</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p02">
+      <h2>02 · Pulse</h2>
+      <p class="small">Теория: <a href="../projects/02-pulse/theory.html">Pulse</a> · план: <a href="../projects/02-pulse/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Kafka гарантирует порядок только внутри партиции. Ключ сообщения определяет партицию.">
+        <p class="quiz-q"><span class="test-num">04</span> Где Kafka гарантирует порядок?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">В партиции</button>
+          <button type="button" data-correct="false">В топике</button>
+          <button type="button" data-correct="false">В группе</button>
+          <button type="button" data-correct="false">В реплике</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Outbox убирает dual write: бизнес-изменение и событие пишутся в одной транзакции БД, а relay публикует событие позже.">
+        <p class="quiz-q"><span class="test-num">05</span> Какую проблему решает outbox?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Schema drift</button>
+          <button type="button" data-correct="false">Consumer lag</button>
+          <button type="button" data-correct="true">Dual write</button>
+          <button type="button" data-correct="false">Рост очереди</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Offset коммитится после успешной обработки и коммита БД. Иначе при падении событие будет потеряно.">
+        <p class="quiz-q"><span class="test-num">06</span> Когда консьюмеру коммитить offset?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">До чтения</button>
+          <button type="button" data-correct="false">После чтения</button>
+          <button type="button" data-correct="true">После обработки</button>
+          <button type="button" data-correct="false">При ребалансе</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p03">
+      <h2>03 · Mesh</h2>
+      <p class="small">Теория: <a href="../projects/03-mesh/theory.html">Mesh</a> · план: <a href="../projects/03-mesh/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Номер поля — ключ в wire-формате. Если переиспользовать его для нового поля, старый клиент прочитает чужие данные.">
+        <p class="quiz-q"><span class="test-num">07</span> Что критично для совместимости proto?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Менять тип поля</button>
+          <button type="button" data-correct="false">Удалять без reserved</button>
+          <button type="button" data-correct="true">Номера не менять</button>
+          <button type="button" data-correct="false">Схема в коде</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Readiness управляет трафиком: неготовый под убирают из Service. Liveness перезапускает процесс.">
+        <p class="quiz-q"><span class="test-num">08</span> Что делает readiness probe?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Снимает трафик</button>
+          <button type="button" data-correct="false">Гасит контейнер</button>
+          <button type="button" data-correct="false">Ждёт старта</button>
+          <button type="button" data-correct="false">Проверяет порт</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="HTTP/2 держит одно долгоживущее соединение, поэтому L4-балансировщик закрепляет поток на одном поде. Нужен headless Service, client-side LB или mesh.">
+        <p class="quiz-q"><span class="test-num">09</span> Почему gRPC через ClusterIP балансирует плохо?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">DNS не работает</button>
+          <button type="button" data-correct="false">Service без IP</button>
+          <button type="button" data-correct="true">HTTP/2 держит поток</button>
+          <button type="button" data-correct="false">gRPC не умеет HTTP</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p04">
+      <h2>04 · Ledger</h2>
+      <p class="small">Теория: <a href="../projects/04-ledger/theory.html">Ledger</a> · план: <a href="../projects/04-ledger/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Минимальные единицы валюты в int64: копейки, центы, тиыны. Float теряет точность и ломает аудит.">
+        <p class="quiz-q"><span class="test-num">10</span> Как хранить деньги в базе?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">float64</button>
+          <button type="button" data-correct="true">int64 в копейках</button>
+          <button type="button" data-correct="false">string с запятой</button>
+          <button type="button" data-correct="false">decimal в JSON</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="PostgreSQL Repeatable Read предотвращает фантомы, но не write skew: транзакции пишут в разные строки и вместе нарушают инвариант.">
+        <p class="quiz-q"><span class="test-num">11</span> Какая аномалия возможна при Repeatable Read?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Dirty read</button>
+          <button type="button" data-correct="false">Phantom read</button>
+          <button type="button" data-correct="false">Lost update</button>
+          <button type="button" data-correct="true">Write skew</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="40001 означает, что транзакция не применена из-за конфликта сериализации. Её нужно выполнить заново с новым снимком.">
+        <p class="quiz-q"><span class="test-num">12</span> Что делать при ошибке <code>40001</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Повторить целиком</button>
+          <button type="button" data-correct="false">Вернуть ошибку</button>
+          <button type="button" data-correct="false">Удалить проводки</button>
+          <button type="button" data-correct="false">Сменить изоляцию</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p05">
+      <h2>05 · Beacon</h2>
+      <p class="small">Теория: <a href="../projects/05-beacon/theory.html">Beacon</a> · план: <a href="../projects/05-beacon/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="heap показывает живые объекты на момент снятия профиля. CPU показывает profile, аллокации — allocs.">
+        <p class="quiz-q"><span class="test-num">13</span> Что показывает профиль <code>heap</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Профиль CPU</button>
+          <button type="button" data-correct="true">Живые объекты</button>
+          <button type="button" data-correct="false">Сетевые пакеты</button>
+          <button type="button" data-correct="false">Логи приложения</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="GOMEMLIMIT — мягкий лимит: GC начинает работать агрессивнее, но жёсткой гарантии против OOM нет.">
+        <p class="quiz-q"><span class="test-num">14</span> Что делает <code>GOMEMLIMIT</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Жёсткий лимит CPU</button>
+          <button type="button" data-correct="true">Мягкий лимит памяти</button>
+          <button type="button" data-correct="false">Полный запрет GC</button>
+          <button type="button" data-correct="false">Ускоритель сборки</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Среднее скрывает хвост: редкие медленные запросы — это и есть боль пользователей. Поэтому смотрят p99.">
+        <p class="quiz-q"><span class="test-num">15</span> Почему смотрят p99, а не среднее?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Среднее скрывает хвост</button>
+          <button type="button" data-correct="false">p99 проще считать</button>
+          <button type="button" data-correct="false">Среднее всегда завышено</button>
+          <button type="button" data-correct="false">p99 не зависит от RPS</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p06">
+      <h2>06 · Operator</h2>
+      <p class="small">Теория: <a href="../projects/06-operator/theory.html">Operator</a> · план: <a href="../projects/06-operator/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Reconcile вызывается многократно и после рестартов. Он должен принимать решение по текущему состоянию, а не по факту события.">
+        <p class="quiz-q"><span class="test-num">16</span> Каким обязан быть reconcile?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Асинхронным</button>
+          <button type="button" data-correct="false">Одноразовым</button>
+          <button type="button" data-correct="true">Идемпотентным</button>
+          <button type="button" data-correct="false">Рекурсивным</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="ownerReference связывает дочерний объект с родителем; при удалении родителя Kubernetes собирает мусор.">
+        <p class="quiz-q"><span class="test-num">17</span> Зачем нужен ownerReference?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Сборка мусора</button>
+          <button type="button" data-correct="false">Шифрование данных</button>
+          <button type="button" data-correct="false">Балансировка трафика</button>
+          <button type="button" data-correct="false">Логирование событий</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="State — это сопоставление ресурсов Terraform с реальными объектами. Потеря state означает потерю управления инфраструктурой.">
+        <p class="quiz-q"><span class="test-num">18</span> Что хранит Terraform state?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Секреты приложения</button>
+          <button type="button" data-correct="false">Исходный код</button>
+          <button type="button" data-correct="false">Логи деплоя</button>
+          <button type="button" data-correct="true">Карту ресурсов</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p07">
+      <h2>07 · Gate</h2>
+      <p class="small">Теория: <a href="../projects/07-gate/theory.html">Gate</a> · план: <a href="../projects/07-gate/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="SNI передаёт имя домена в ClientHello, и сервер выбирает сертификат. Так один IP обслуживает много доменов.">
+        <p class="quiz-q"><span class="test-num">19</span> Что делает SNI?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Шифрует DNS</button>
+          <button type="button" data-correct="true">Выбирает сертификат</button>
+          <button type="button" data-correct="false">Ускоряет TCP</button>
+          <button type="button" data-correct="false">Меняет cipher</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="mTLS требует клиентский сертификат и проверяет его цепочку. Это аутентификация клиента, а не его права.">
+        <p class="quiz-q"><span class="test-num">20</span> Что проверяет mTLS?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Пароль клиента</button>
+          <button type="button" data-correct="false">Заголовок JWT</button>
+          <button type="button" data-correct="false">IP клиента</button>
+          <button type="button" data-correct="true">Сертификат клиента</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Circuit breaker перестаёт отправлять запросы в упавший upstream и периодически пробует снова, не давая каскаду отказа.">
+        <p class="quiz-q"><span class="test-num">21</span> Что делает circuit breaker?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Отключает упавший upstream</button>
+          <button type="button" data-correct="false">Шифрует весь трафик</button>
+          <button type="button" data-correct="false">Балансирует все запросы</button>
+          <button type="button" data-correct="false">Хранит все сертификаты</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="test-section" id="p08">
+      <h2>08 · Sage</h2>
+      <p class="small">Теория: <a href="../projects/08-sage/theory.html">Sage</a> · план: <a href="../projects/08-sage/PROJECT.md#4-план-реализации">M0–M6</a></p>
+
+      <div class="quiz test-question" data-test-question data-explanation="Если релевантный фрагмент не попал в контекст, генерация не может дать правильный ответ. Поэтому retrieval — главный рычаг качества.">
+        <p class="quiz-q"><span class="test-num">22</span> Что сильнее влияет на качество RAG?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Длина промпта</button>
+          <button type="button" data-correct="false">Выбор модели</button>
+          <button type="button" data-correct="true">Качество поиска</button>
+          <button type="button" data-correct="false">Формат ответа</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="HNSW быстрый, но требует памяти и времени на построение; ef_search управляет компромиссом recall/latency.">
+        <p class="quiz-q"><span class="test-num">23</span> Чем платят за скорость HNSW?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Память, построение</button>
+          <button type="button" data-correct="false">Потеря транзакций</button>
+          <button type="button" data-correct="false">Отказ фильтров</button>
+          <button type="button" data-correct="false">Рост latency</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+
+      <div class="quiz test-question" data-test-question data-explanation="Recall@k — доля найденных релевантных чанков из всех размеченных. Если на вопрос один gold-чанк, это hit rate@k.">
+        <p class="quiz-q"><span class="test-num">24</span> Что измеряет recall@k?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Скорость генерации</button>
+          <button type="button" data-correct="false">Стоимость токенов</button>
+          <button type="button" data-correct="false">Точность эмбеддинга</button>
+          <button type="button" data-correct="true">Доля попаданий</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="test-result" data-test-result hidden></div>
+
+  <div class="callout">
+    <span class="callout-title">Что дальше</span>
+    <p>После теста откройте <a href="0010-qa.html">Q&amp;A</a> и разберите вопросы, где были ошибки. Затем
+    вернитесь к <a href="../projects/01-taskflow/PROJECT.md#6-self-review-и-вопросы-на-интервью">вопросам
+    на интервью</a> в плане проекта.</p>
+  </div>
+
+  <nav class="lesson-nav">
+    <a href="0000-course-map.html">← Маршрут курса</a>
+    <a class="next" href="0010-qa.html">Q&amp;A →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проверка знаний. 24 вопроса по восьми проектам. Прогресс теста хранится в этом браузере.</p>
+</footer>
+<script src="../assets/test.js"></script>
+</body>
+</html>

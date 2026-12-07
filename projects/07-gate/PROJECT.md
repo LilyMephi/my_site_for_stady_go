@@ -61,7 +61,8 @@ TLS 1.3 handshake (упрощённо):
 1. ClientHello: версии, cipher suites, SNI, ALPN, key share.
 2. ServerHello: выбранная версия/cipher, key share.
 3. Сертификат сервера и доказательство владения ключом.
-4. Проверка цепочки до доверенного CA, срока, SAN, revocation.
+4. Проверка цепочки до доверенного CA, срока и SAN. Revocation TLS handshake не проверяет — в Go её нужно
+   реализовать отдельно (см. §3.2).
 5. Установка сессионных ключей, encrypted application data.
 
 Ключевые понятия:
@@ -88,6 +89,8 @@ root CA (offline, 10 лет)
 - **CSR** — запрос на сертификат с публичным ключом и identity.
 - **Rotation** — короткоживущие leaf-сертификаты, автоматическое обновление (ACME, cert-manager, step-ca).
 - **Revocation** — CRL или OCSP; в mTLS проверяйте, иначе украденный клиентский сертификат живёт до истечения.
+  Go не делает этого сам: нужен `VerifyConnection`/`VerifyPeerCertificate` с `x509.ParseRevocationList` или
+  короткоживущие сертификаты (90 дней) с автоматической ротацией.
 - **mTLS** — сервер требует клиентский сертификат (`ClientAuth: RequireAndVerifyClientCert`) и проверяет
   цепочку. Это аутентификация сервиса, но не авторизация: RBAC по identity — отдельно.
 - **Private key** — никогда в git; права `0600`, желательно HSM/KMS для прода.
@@ -106,7 +109,7 @@ cfg := &tls.Config{
 }
 ```
 
-- `GetCertificate` вызывается на каждый handshake — держите сертификаты в памяти, обновляйте атомарно.
+- `GetCertificate` может вызываться на каждый handshake — держите сертификаты в памяти, обновляйте атомарно.
 - `GetConfigForClient` позволяет менять конфиг по SNI (например, разные mTLS-политики).
 - `VerifyPeerCertificate` — дополнительная проверка (pin, allowlist), но не отменяйте стандартную.
 - Не ставьте `InsecureSkipVerify: true` в проде. Для тестов — отдельный флаг.
@@ -147,18 +150,23 @@ proxy := &httputil.ReverseProxy{
 ### 3.5. Rate limiting и защита
 
 - **Token bucket** — средняя скорость + burst. В одном процессе — `x/time/rate`.
-- **Distributed** — Redis + Lua: атомарно `GET`, проверить, `INCR`, `EXPIRE`. Ключ — IP/user/route.
+- **Fixed window** в Redis — `INCR` + `EXPIRE` (EXPIRE ставьте только при создании ключа, иначе окно
+  сдвигается). Это не token bucket, а более грубый счётчик.
+- **Distributed token bucket** — Redis + Lua: в hash храните `{tokens, timestamp}` и атомарно пересчитывайте
+  токены. Ключ — IP/user/route.
 - **Sliding window** — точнее, дороже; для API-лимитов часто достаточно token bucket.
 - **429** + `Retry-After` + `X-RateLimit-*`.
 - **Защита**: лимит заголовков, лимит тела, таймауты, запрет опасных методов на публичных маршрутах,
-  HSTS, security headers, request smuggling (не смешивайте `Content-Length` и `Transfer-Encoding`).
+  HSTS, security headers, защита от request smuggling (не принимайте запросы с одновременно
+  `Content-Length` и `Transfer-Encoding`; `net/http` уже отклоняет такие).
 - **DDoS** — rate limit не спасёт от объёмной атаки; нужен upstream-фильтр/CDN.
 
 ### 3.6. Отказоустойчивость и пулы соединений
 
 - **Circuit breaker**: closed → open после N ошибок → half-open с пробным запросом. Не путайте с retry.
 - **Retry budget**: ограничьте долю retry, иначе шторм.
-- **Hedged requests**: второй запрос через p95; удваивает нагрузку, только для идемпотентных.
+- **Hedged requests**: второй запрос через p95; добавляет нагрузку пропорционально доле медленных запросов,
+  только для идемпотентных.
 - **Connection pooling**: `MaxIdleConnsPerHost` под нагрузку; слишком мало — новые TCP/TLS handshake,
   слишком много — память и файловые дескрипторы.
 - **Keep-alive** и `IdleConnTimeout` должны быть согласованы с upstream.
@@ -194,7 +202,7 @@ Runbook должен объяснять, что смотреть в каждом
 eBPF позволяет запускать программы в ядре на события (kprobe, tracepoint, XDP) без модулей ядра. На Go —
 `cilium/ebpf`. Применения: latency-трейсинг syscall'ов, счётчики по соединениям, XDP-фильтрация.
 
-Ограничения: нужен Linux 4.19+/5.x, права root/CAP_BPF, CO-RE для переносимости, сложная отладка. В курсе —
+Ограничения: 4.19+ для базовых kprobe-программ, 5.2+ для CO-RE/BTF; права root/CAP_BPF, сложная отладка. В курсе —
 опциональный трек: посчитать latency `accept`/`read` или drops. Не тащите eBPF в MVP gateway.
 
 ### 3.9. Архитектура, trade-offs, ошибки
@@ -234,6 +242,7 @@ client ──TLS──► Gate (SNI, mTLS, rate limit)
 
 - [ ] Конфиг из YAML/env, роутинг по host/path.
 - [ ] `httputil.ReverseProxy`, таймауты, лимит тела.
+- [ ] WebSocket upgrade (hijack) + таймауты.
 - [ ] Access-логи, request ID.
 - [ ] Health/readiness.
 
@@ -243,10 +252,13 @@ client ──TLS──► Gate (SNI, mTLS, rate limit)
 
 - [ ] Свой CA (step-ca или openssl-скрипт), server/client сертификаты.
 - [ ] TLS termination, SNI-роутинг, HTTP/2.
-- [ ] mTLS для одного маршрута.
+- [ ] mTLS на отдельном listener'е или SNI через `GetConfigForClient`; для route-level — `RequestClientCert`
+  и проверка `r.TLS.PeerCertificates` в handler'е.
 - [ ] Проверка цепочки и срока; тест с истёкшим сертификатом.
+- [ ] Проверка revocation через `VerifyConnection` + CRL или короткоживущие сертификаты.
 
-**Acceptance:** `curl --cacert` работает; без клиентского сертификата mTLS-маршрут отдаёт 495/400.
+**Acceptance:** `curl --cacert` работает; без клиентского сертификата handshake завершается TLS alert
+(`curl` exit 35/56). HTTP 400 возможен только при `RequestClientCert` + проверке в handler'е.
 
 ### M2. Rate limit и resilience — 10 ч
 
@@ -280,10 +292,12 @@ client ──TLS──► Gate (SNI, mTLS, rate limit)
 
 - [ ] Security headers, HSTS, лимиты заголовков.
 - [ ] Проверка на request smuggling.
-- [ ] k6: 5k RPS, p99; TLS handshake benchmark.
+- [ ] k6: 5k RPS, p99; TLS handshake benchmark. Цель зависит от железа — зафиксируйте baseline.
 - [ ] Тест с 10k idle connections.
+- [ ] Опционально: eBPF-трейс `accept`/`read` или счётчик drops.
 
-**Acceptance:** p99 < 100 мс на 5k RPS; нет роста памяти/дескрипторов.
+**Acceptance:** p99 стабилен на 5k RPS (цель — < 100 мс на вашем железе); нет роста памяти и файловых
+дескрипторов.
 
 ### M6. Документация — 7 ч
 
@@ -302,7 +316,7 @@ client ──TLS──► Gate (SNI, mTLS, rate limit)
 - Circuit breaker и таймауты не дают каскадного отказа.
 - Hot reload конфига и сертификатов без обрыва соединений.
 - Метрики и трейсы покрывают handshake и upstream.
-- Нагрузочный тест 5k RPS с p99 и отсутствием утечек.
+- Нагрузочный тест 5k RPS с p99 на вашем железе и отсутствием утечек.
 - Runbook описывает ротацию и три инцидента.
 
 ## 6. Self-review и вопросы на интервью

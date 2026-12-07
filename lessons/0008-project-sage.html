@@ -12,9 +12,12 @@
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="0000-course-map.html">Маршрут</a>
+      <a href="0009-knowledge-check.html">Тесты</a>
+      <a href="0010-qa.html">Q&amp;A</a>
       <a href="../reference/stack-map.html">Стек</a>
       <a href="../reference/glossary.html">Словарь</a>
       <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -45,7 +48,7 @@
     <li>Chunking: recursive, overlap, parent-child, метаданные.</li>
     <li>Эмбеддинги: batch, кэш, нормализация, версия модели.</li>
     <li>pgvector: HNSW, distance, фильтры, recall vs latency.</li>
-    <li>Hybrid search (BM25 + vector), RRF, rerank.</li>
+    <li>Hybrid search (полнотекст + vector), RRF, rerank.</li>
     <li>Eval: golden set, recall@k, faithfulness, cost.</li>
   </ul>
 
@@ -54,7 +57,7 @@
 
   <h3>1. Качество RAG — это retrieval</h3>
   <p>Если нужный фрагмент не найден, никакой prompt не спасёт. Сначала измеряйте recall@k, потом улучшайте
-  генерацию. 80% усилий — в ingestion, chunking и поиск.</p>
+  генерацию. Большая часть усилий — в ingestion, chunking и поиск.</p>
 
   <h3>2. Chunking решает больше, чем модель</h3>
   <p>Фрагмент должен содержать законченную мысль и ссылку на источник. Recursive + overlap + метаданные —
@@ -65,8 +68,9 @@
   <code>ef_search</code> управляют recall vs latency. Фильтры применяйте так, чтобы не обнулить выдачу.</p>
 
   <h3>4. Hybrid ловит то, что пропускает вектор</h3>
-  <p>Вектор — синонимы и смысл; BM25 — точные термины, артикулы, имена. RRF объединяет ранжирования, rerank
-  повышает точность ценой latency.</p>
+  <p>Вектор — синонимы и смысл; полнотекст (<code>ts_rank_cd</code>) — точные термины, артикулы, имена.
+  Настоящий BM25 — через ParadeDB <code>pg_search</code> или OpenSearch. RRF объединяет ранжирования,
+  rerank повышает точность ценой latency.</p>
 
   <h3>5. Без eval это демо</h3>
   <p>Golden set, recall@k, faithfulness, latency, cost. LLM-as-judge удобен, но смещён — калибруйте на ручной

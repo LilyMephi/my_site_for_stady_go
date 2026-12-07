@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -52,9 +55,9 @@
     <div class="theory-content">
 <h2 id="control-loop-reconcile-как-образ-мышления">3.1. Control loop:
 reconcile как образ мышления</h2>
-<p>Kubernetes — набор контроллеров, каждый из которых смотрит на
-<strong>желаемое</strong> состояние (spec) и
-<strong>наблюдаемое</strong> (status) и делает шаг к их сближению. Цикл
+<p>Kubernetes — набор контроллеров, каждый из которых сравнивает
+<strong>spec</strong> (желаемое) с фактическим состоянием дочерних
+объектов в API и записывает результат в <strong>status</strong>. Цикл
 level-triggered: контроллер получает событие, но принимает решение по
 текущему состоянию, а не по диффу события.</p>
 <p>Следствия:</p>
@@ -63,8 +66,9 @@ level-triggered: контроллер получает событие, но пр
 вызов при том же состоянии ничего не меняет.</li>
 <li>Не храните состояние в памяти контроллера; источник истины —
 API-сервер.</li>
-<li>Ошибка → <code>Requeue</code> с backoff; успех →
-<code>RequeueAfter</code> для периодической сверки.</li>
+<li>Ошибка → вернуть <code>error</code>: controller-runtime сделает
+rate-limited requeue. Успех → <code>RequeueAfter</code> для
+периодической сверки.</li>
 <li>Не делайте «умный» контроллер, который помнит, что уже создал.
 Спрашивайте кластер.</li>
 </ul>
@@ -113,6 +117,9 @@ spec:
                       type: {type: string}
                       status: {type: string}
                       reason: {type: string}
+                      message: {type: string}
+                      lastTransitionTime: {type: string, format: date-time}
+                      observedGeneration: {type: integer}
       subresources:
         status: {}
       additionalPrinterColumns:
@@ -185,9 +192,10 @@ election, health probes.</li>
 <li><strong>Create-or-update</strong>: <code>Get</code> → если
 <code>NotFound</code>, <code>Create</code>; иначе сравнить и
 <code>Update</code> только при отличии.</li>
-<li><strong>Server-side apply</strong> (<code>Patch</code> с
-<code>client.Apply</code>) уменьшает конфликты, но требует аккуратности
-с ownership.</li>
+<li><strong>Server-side apply</strong> уменьшает конфликты, но требует
+field manager:
+<code>r.Patch(ctx, obj, client.Apply, client.FieldOwner("appservice-operator"))</code>.
+При необходимости добавьте <code>client.ForceOwnership</code>.</li>
 <li><strong>Conflict (409)</strong>: объект изменился между чтением и
 записью; перечитайте и повторите.</li>
 <li><strong>Finalizer</strong> — маркер, который не даёт удалить объект,
@@ -205,8 +213,9 @@ Deployment/Service.</li>
 управляемые поля.</p>
 <h2 id="webhooks-и-rbac">3.5. Webhooks и RBAC</h2>
 <ul>
-<li><strong>Validating webhook</strong> — отклонить невалидный spec
-(например, <code>replicas &gt; 10</code>).</li>
+<li><strong>Validating webhook</strong> — отклонить то, что не выразить
+схемой: например, image только из allow-list registry или запрет менять
+immutable-поле после создания.</li>
 <li><strong>Mutating webhook</strong> — проставить defaults (порт,
 labels, ресурсы).</li>
 <li>Webhook требует TLS-сертификат; в курсе — cert-manager или
@@ -229,7 +238,9 @@ replicas, resources, leader election. <code>helm lint</code> и
 <li><strong>Provider</strong> — плагин к API (AWS, Kubernetes,
 Helm).</li>
 <li><strong>State</strong> — сопоставление ресурсов Terraform с
-реальными объектами. Храните в S3 + DynamoDB lock, не в git.</li>
+реальными объектами. Храните в S3; с Terraform 1.10+ используйте
+нативный lock <code>use_lockfile = true</code>. DynamoDB-lock —
+легаси-вариант, упомяните как альтернативу.</li>
 <li><strong>Module</strong> — переиспользуемый набор ресурсов с
 input/output.</li>
 <li><strong>Plan</strong> — что изменится; <strong>Apply</strong> —
@@ -279,7 +290,7 @@ Git repo (manifests/helm) ──► Argo CD ──► kind/EKS
                                      ├── Service
                                      ├── ConfigMap
                                      └── HPA
-Terraform ──► S3/IAM/EKS (LocalStack локально)</code></pre>
+Terraform ──► S3/IAM (LocalStack локально); EKS — вне этого проекта</code></pre>
 <table>
 <thead>
 <tr class="header">
@@ -354,6 +365,8 @@ Terraform ──► S3/IAM/EKS (LocalStack локально)</code></pre>
           <li><a href="../../lessons/0006-project-operator.html">Брифинг проекта 06</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

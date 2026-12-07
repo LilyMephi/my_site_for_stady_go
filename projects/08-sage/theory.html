@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -61,8 +64,8 @@
 query → embed → retrieve → rerank → build prompt → generate → cite
                                   │
                               evaluate / log / cost</code></pre>
-<p>Ошибка новичка — начать с промпта. На практике 80% качества
-определяется <strong>retrieval</strong>: если нужный фрагмент не найден,
+<p>Ошибка новичка — начать с промпта. На практике основной рычаг
+качества — <strong>retrieval</strong>: если нужный фрагмент не найден,
 никакой prompt не спасёт. Поэтому в проекте сначала измеряется recall@k,
 потом уже генерация.</p>
 <h2 id="ingestion-и-парсинг">3.2. Ingestion и парсинг</h2>
@@ -98,14 +101,17 @@ query → embed → retrieve → rerank → build prompt → generate → cite
 на границе.</li>
 </ul>
 <p>Метаданные чанка: <code>document_id</code>, <code>chunk_index</code>,
-<code>section</code>, <code>token_count</code>. Храните текст и
-эмбеддинг.</p>
+<code>section</code>, <code>token_count</code>, <code>tenant_id</code>,
+<code>source</code>. Храните текст и эмбеддинг; <code>tenant_id</code> и
+<code>source</code> понадобятся для фильтров.</p>
 <h2 id="эмбеддинги">3.4. Эмбеддинги</h2>
 <ul>
 <li>Модель превращает текст в вектор фиксированной размерности
 (например, 768 или 1536).</li>
-<li>Для поиска нормализуйте векторы и используйте cosine similarity (или
-inner product).</li>
+<li>Выберите одну стратегию: <code>vector_cosine_ops</code> +
+<code>&lt;=&gt;</code> (нормализация не нужна) <strong>или</strong>
+нормализация + <code>vector_ip_ops</code> + <code>&lt;#&gt;</code>. Не
+смешивайте их в одной таблице.</li>
 <li><strong>Batch</strong> запросы к провайдеру: по одному тексту —
 дорого и медленно.</li>
 <li><strong>Cache</strong> по <code>content_hash</code>: повторная
@@ -118,6 +124,18 @@ inner product).</li>
 <h2 id="векторный-поиск-в-pgvector">3.5. Векторный поиск в pgvector</h2>
 <pre class="sql"><code class="language-sql">create extension if not exists vector;
 
+create table documents (
+    id           bigserial primary key,
+    tenant_id    bigint not null,
+    source       text not null,
+    title        text not null,
+    content_hash bytea not null,
+    version      int not null default 1,
+    active       boolean not null default true,
+    created_at   timestamptz not null default now(),
+    unique (tenant_id, source, content_hash)
+);
+
 create table chunks (
     id           bigserial primary key,
     document_id  bigint not null references documents(id) on delete cascade,
@@ -126,16 +144,21 @@ create table chunks (
     token_count  int not null,
     embedding    vector(1536) not null,
     metadata     jsonb not null default &#39;{}&#39;,
+    tenant_id    bigint not null,
+    source       text not null,
     active       boolean not null default true
 );
 
 create index chunks_embedding_idx on chunks
 using hnsw (embedding vector_cosine_ops)
-with (m = 16, ef_construction = 64);</code></pre>
+with (m = 16, ef_construction = 64);
+
+create index chunks_tenant_idx on chunks (tenant_id, active);
+create index chunks_source_idx on chunks (source);</code></pre>
 <p>Запрос:</p>
 <pre class="sql"><code class="language-sql">select id, content, 1 - (embedding &lt;=&gt; $1) as score
 from chunks
-where active and metadata-&gt;&gt;&#39;tenant_id&#39; = $2
+where active and tenant_id = $2
 order by embedding &lt;=&gt; $1
 limit 20;</code></pre>
 <ul>
@@ -146,14 +169,20 @@ limit 20;</code></pre>
 <li><strong>IVFFlat</strong> — кластеры; быстрее строится, требует
 <code>lists</code> и данных для обучения.</li>
 <li><strong>Фильтры</strong> (<code>tenant_id</code>,
-<code>source</code>) применяйте до/вместе с ANN; иначе можно получить
-меньше результатов.</li>
+<code>source</code>) применяйте вместе с ANN. С pgvector ≥ 0.8 включите
+<code>SET hnsw.iterative_scan = relaxed_order</code> (или
+<code>strict_order</code>), иначе при селективном фильтре можно получить
+меньше <code>limit</code> строк. Альтернативы — partial index или
+партиционирование по tenant.</li>
 <li><strong>Recall@k</strong> измеряйте на golden set, а не доверяйте
 «индекс есть».</li>
 </ul>
 <h2 id="hybrid-search-и-rerank">3.6. Hybrid search и rerank</h2>
 <p>Векторный поиск плохо ловит точные термины, артикулы, имена.
-BM25/полнотекст ловит их, но не синонимы. Hybrid:</p>
+Полнотекстовый поиск ловит их, но не синонимы. Важно:
+<code>ts_rank_cd</code> в PostgreSQL — не BM25. Если нужен настоящий
+BM25, берите ParadeDB <code>pg_search</code> или
+OpenSearch/Elasticsearch. Hybrid:</p>
 <ol type="1">
 <li>Векторный топ-N.</li>
 <li>Полнотекстовый топ-N (Postgres <code>tsvector</code> или
@@ -163,8 +192,8 @@ Elasticsearch).</li>
 <li><strong>Rerank</strong> cross-encoder’ом (например, BGE reranker)
 топ-20 → топ-5.</li>
 </ol>
-<p>Rerank улучшает точность, но добавляет latency и стоимость. В MVP
-можно без него; в capstone — с замером влияния на recall@5.</p>
+<p>Rerank улучшает точность, но добавляет latency и стоимость. В M3 он
+опционален; в M5 — обязательный замер с/без rerank на golden set.</p>
 <h2 id="генерация-цитаты-injection">3.7. Генерация, цитаты,
 injection</h2>
 <p>Prompt:</p>
@@ -195,9 +224,10 @@ injection</h2>
 <p>Без оценки RAG — это демо. Минимальный eval:</p>
 <ul>
 <li><strong>Golden set</strong>: 50–100 вопросов с эталонными ответами и
-<code>document_id</code>.</li>
-<li><strong>Recall@k</strong> — доля вопросов, где релевантный чанк
-попал в топ-k.</li>
+<code>document_id</code>/<code>chunk_id</code>.</li>
+<li><strong>Recall@k</strong> — доля найденных релевантных чанков из
+всех размеченных. Если на вопрос один gold-чанк, это hit rate@k —
+укажите, какую метрику используете.</li>
 <li><strong>MRR</strong> — насколько высоко релевантный результат.</li>
 <li><strong>Faithfulness</strong> — ответ подтверждается контекстом
 (LLM-as-judge или ручная разметка).</li>
@@ -308,7 +338,8 @@ ingest → Kafka → chunker → embedder → pgvector
 <li>Оценивать «на глаз», без golden set.</li>
 <li>Chunking без overlap и метаданных.</li>
 <li>Эмбеддинги без нормализации и версии модели.</li>
-<li>Фильтр после ANN → пустые результаты.</li>
+<li>Фильтр после ANN → меньше <code>k</code> результатов, вплоть до
+пустой выдачи при селективном фильтре.</li>
 <li>Промпт без citations и refusal.</li>
 <li>Игнорировать prompt injection из документов.</li>
 <li>Нет лимита токенов и кэша → счёт растёт.</li>
@@ -334,6 +365,8 @@ ingest → Kafka → chunker → embedder → pgvector
           <li><a href="../../lessons/0008-project-sage.html">Брифинг проекта 08</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

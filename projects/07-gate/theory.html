@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -57,7 +60,9 @@
 <li>ClientHello: версии, cipher suites, SNI, ALPN, key share.</li>
 <li>ServerHello: выбранная версия/cipher, key share.</li>
 <li>Сертификат сервера и доказательство владения ключом.</li>
-<li>Проверка цепочки до доверенного CA, срока, SAN, revocation.</li>
+<li>Проверка цепочки до доверенного CA, срока и SAN. Revocation TLS
+handshake не проверяет — в Go её нужно реализовать отдельно (см.
+§3.2).</li>
 <li>Установка сессионных ключей, encrypted application data.</li>
 </ol>
 <p>Ключевые понятия:</p>
@@ -88,7 +93,11 @@ identity.</li>
 <li><strong>Rotation</strong> — короткоживущие leaf-сертификаты,
 автоматическое обновление (ACME, cert-manager, step-ca).</li>
 <li><strong>Revocation</strong> — CRL или OCSP; в mTLS проверяйте, иначе
-украденный клиентский сертификат живёт до истечения.</li>
+украденный клиентский сертификат живёт до истечения. Go не делает этого
+сам: нужен
+<code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> с
+<code>x509.ParseRevocationList</code> или короткоживущие сертификаты (90
+дней) с автоматической ротацией.</li>
 <li><strong>mTLS</strong> — сервер требует клиентский сертификат
 (<code>ClientAuth: RequireAndVerifyClientCert</code>) и проверяет
 цепочку. Это аутентификация сервиса, но не авторизация: RBAC по identity
@@ -107,8 +116,8 @@ identity.</li>
     NextProtos: []string{&quot;h2&quot;, &quot;http/1.1&quot;},
 }</code></pre>
 <ul>
-<li><code>GetCertificate</code> вызывается на каждый handshake — держите
-сертификаты в памяти, обновляйте атомарно.</li>
+<li><code>GetCertificate</code> может вызываться на каждый handshake —
+держите сертификаты в памяти, обновляйте атомарно.</li>
 <li><code>GetConfigForClient</code> позволяет менять конфиг по SNI
 (например, разные mTLS-политики).</li>
 <li><code>VerifyPeerCertificate</code> — дополнительная проверка (pin,
@@ -156,17 +165,21 @@ flush после каждого write.</li>
 <ul>
 <li><strong>Token bucket</strong> — средняя скорость + burst. В одном
 процессе — <code>x/time/rate</code>.</li>
-<li><strong>Distributed</strong> — Redis + Lua: атомарно
-<code>GET</code>, проверить, <code>INCR</code>, <code>EXPIRE</code>.
-Ключ — IP/user/route.</li>
+<li><strong>Fixed window</strong> в Redis — <code>INCR</code> +
+<code>EXPIRE</code> (EXPIRE ставьте только при создании ключа, иначе
+окно сдвигается). Это не token bucket, а более грубый счётчик.</li>
+<li><strong>Distributed token bucket</strong> — Redis + Lua: в hash
+храните <code>{tokens, timestamp}</code> и атомарно пересчитывайте
+токены. Ключ — IP/user/route.</li>
 <li><strong>Sliding window</strong> — точнее, дороже; для API-лимитов
 часто достаточно token bucket.</li>
 <li><strong>429</strong> + <code>Retry-After</code> +
 <code>X-RateLimit-*</code>.</li>
 <li><strong>Защита</strong>: лимит заголовков, лимит тела, таймауты,
 запрет опасных методов на публичных маршрутах, HSTS, security headers,
-request smuggling (не смешивайте <code>Content-Length</code> и
-<code>Transfer-Encoding</code>).</li>
+защита от request smuggling (не принимайте запросы с одновременно
+<code>Content-Length</code> и <code>Transfer-Encoding</code>;
+<code>net/http</code> уже отклоняет такие).</li>
 <li><strong>DDoS</strong> — rate limit не спасёт от объёмной атаки;
 нужен upstream-фильтр/CDN.</li>
 </ul>
@@ -177,8 +190,9 @@ request smuggling (не смешивайте <code>Content-Length</code> и
 half-open с пробным запросом. Не путайте с retry.</li>
 <li><strong>Retry budget</strong>: ограничьте долю retry, иначе
 шторм.</li>
-<li><strong>Hedged requests</strong>: второй запрос через p95; удваивает
-нагрузку, только для идемпотентных.</li>
+<li><strong>Hedged requests</strong>: второй запрос через p95; добавляет
+нагрузку пропорционально доле медленных запросов, только для
+идемпотентных.</li>
 <li><strong>Connection pooling</strong>:
 <code>MaxIdleConnsPerHost</code> под нагрузку; слишком мало — новые
 TCP/TLS handshake, слишком много — память и файловые дескрипторы.</li>
@@ -218,10 +232,10 @@ sysctl net.core.somaxconn   # очередь accept</code></pre>
 tracepoint, XDP) без модулей ядра. На Go — <code>cilium/ebpf</code>.
 Применения: latency-трейсинг syscall’ов, счётчики по соединениям,
 XDP-фильтрация.</p>
-<p>Ограничения: нужен Linux 4.19+/5.x, права root/CAP_BPF, CO-RE для
-переносимости, сложная отладка. В курсе — опциональный трек: посчитать
-latency <code>accept</code>/<code>read</code> или drops. Не тащите eBPF
-в MVP gateway.</p>
+<p>Ограничения: 4.19+ для базовых kprobe-программ, 5.2+ для CO-RE/BTF;
+права root/CAP_BPF, сложная отладка. В курсе — опциональный трек:
+посчитать latency <code>accept</code>/<code>read</code> или drops. Не
+тащите eBPF в MVP gateway.</p>
 <h2 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
 ошибки</h2>
 <pre><code class="language-plaintext">client ──TLS──► Gate (SNI, mTLS, rate limit)
@@ -316,6 +330,8 @@ latency <code>accept</code>/<code>read</code> или drops. Не тащите eB
           <li><a href="../../lessons/0007-project-gate.html">Брифинг проекта 07</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

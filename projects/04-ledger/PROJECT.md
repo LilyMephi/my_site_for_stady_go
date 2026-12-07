@@ -101,18 +101,34 @@ transfer 100 ₽ from A to B:
 create table accounts (
     id            bigserial primary key,
     owner_id      bigint not null,
+    kind          text not null default 'user' check (kind in ('user','external')),
     currency      char(3) not null,
     balance_minor bigint not null default 0,
     version       bigint not null default 1,
     status        text not null default 'active'
 );
 
+create table transfers (
+    id               uuid primary key,
+    client_id        bigint not null,
+    idempotency_key  text not null,
+    request_hash     bytea not null,
+    from_account_id  bigint not null references accounts(id),
+    to_account_id    bigint not null references accounts(id),
+    amount_minor     bigint not null check (amount_minor > 0),
+    currency         char(3) not null,
+    status           text not null check (status in ('pending','posted','settled','failed')),
+    provider_ref     text unique,
+    response         jsonb,
+    created_at       timestamptz not null default now(),
+    unique (client_id, idempotency_key)
+);
+
 create table ledger_transactions (
-    id              uuid primary key,
-    idempotency_key text not null unique,
-    request_hash    bytea not null,
-    status          text not null check (status in ('pending','posted','failed')),
-    created_at      timestamptz not null default now()
+    id          uuid primary key,
+    transfer_id uuid not null unique references transfers(id),
+    status      text not null check (status in ('pending','posted','failed')),
+    created_at  timestamptz not null default now()
 );
 
 create table entries (
@@ -136,6 +152,10 @@ create index entries_account_idx on entries (account_id, created_at desc);
 
 Исправление — не `UPDATE`, а **компенсирующая транзакция** с противоположными знаками и ссылкой на исходную.
 
+Пополнение и вывод не создают деньги из воздуха: нужен системный счёт `kind='external'`. Пополнение на 100 ₽ —
+это две проводки: `external -10000` и `user +10000`. Тогда `sum(entries)=0` и `balance=sum(entries)` держатся
+и для внешних операций.
+
 ### 3.3. Транзакции, изоляция, аномалии
 
 ACID — не лозунг, а набор гарантий. В PostgreSQL уровни изоляции ведут себя так:
@@ -158,7 +178,8 @@ ACID — не лозунг, а набор гарантий. В PostgreSQL уро
 - constraint/триггер, который проверяет инвариант в БД.
 
 **Retry.** При `40001` (serialization failure) транзакция не применена; её нужно выполнить целиком заново с
-новым снимком. Не retry'те `23505` (unique violation) вслепую — это может быть идемпотентный повтор.
+новым снимком. Не retry'те `23505` (unique violation) вслепую: часто это идемпотентный повтор того же
+запроса, а не конфликт.
 Экспоненциальный backoff + jitter + лимит попыток.
 
 ### 3.4. Блокировки и дедлоки
@@ -169,7 +190,8 @@ ACID — не лозунг, а набор гарантий. В PostgreSQL уро
 - `SKIP LOCKED` — для очередей, не для денег.
 - **Порядок блокировок** должен быть одинаковым во всех транзакциях (например, всегда меньший `account_id`
   первым), иначе дедлок.
-- Дедлок — это не «баг Postgres», а ошибка дизайна транзакции. Ловите `40P01`, повторяйте с backoff.
+- Дедлок обычно означает, что транзакции захватывают блокировки в разном порядке. Это ошибка дизайна,
+  а не сбой PostgreSQL. Ловите `40P01`, повторяйте с backoff.
 
 Для перевода:
 
@@ -186,33 +208,20 @@ for _, id := range ids {
 
 Клиент может повторить запрос из-за таймаута. Без идемпотентности получится два перевода.
 
-```sql
-create table transfers (
-    id              uuid primary key,
-    idempotency_key text not null,
-    request_hash    bytea not null,
-    from_account_id bigint not null,
-    to_account_id   bigint not null,
-    amount_minor    bigint not null,
-    currency        char(3) not null,
-    status          text not null,
-    created_at      timestamptz not null default now(),
-    unique (idempotency_key)
-);
-```
-
-Алгоритм:
+Схема `transfers` уже показана в §3.2: она хранит ключ, хеш тела, `response` и `provider_ref`. Алгоритм:
 
 1. Начать транзакцию.
-2. Попытаться вставить `transfers` с ключом и хешем тела.
-3. Если `23505`: прочитать существующую запись.
-   - тот же `request_hash` → вернуть сохранённый результат (200);
+2. `INSERT INTO transfers (...) VALUES (...) ON CONFLICT (client_id, idempotency_key) DO NOTHING RETURNING id`.
+3. Если строка не вставилась — прочитать существующую по `(client_id, idempotency_key)`.
+   - тот же `request_hash` → вернуть сохранённый `response` (200); если `response` ещё пуст — собрать его
+     из `transfer` и его проводок;
    - другой хеш → 409.
-4. Если вставка успешна — выполнить проводки и обновить балансы.
+4. Если вставка успешна — создать `ledger_transactions`, проводки, обновить балансы и сохранить `response`.
 5. Закоммитить.
 
-Ключ должен быть **глобально уникальным** для клиента (или `(client_id, key)`), а хеш — покрывать все
-семантически значимые поля. Иначе подмена суммы с тем же ключом пройдёт как «повтор».
+`ON CONFLICT` не прерывает транзакцию, в отличие от простого `23505`. Ключ уникален **в рамках клиента**:
+`unique (client_id, idempotency_key)`. Хеш должен покрывать все семантически значимые поля, иначе подмена
+суммы с тем же ключом пройдёт как «повтор».
 
 ### 3.6. Состояния, компенсации, сверка
 
@@ -229,7 +238,8 @@ pending → posted → settled
 - `settled` — провайдер подтвердил расчёт.
 - `failed` — операция не состоялась; если деньги уже списаны, создаётся компенсация.
 
-**Сверка (reconciliation):** ежедневно сравнивайте ledger с выпиской провайдера по `provider_ref`:
+**Сверка (reconciliation):** ежедневно сравнивайте ledger с выпиской провайдера по
+`(provider_ref, amount_minor, currency)`:
 
 - есть в ledger, нет у провайдера → подозрение на потерянный платёж;
 - есть у провайдера, нет в ledger → пропущенное начисление;
@@ -248,9 +258,10 @@ pending → posted → settled
 - **Списки**: заблокированные счета, подозрительные merchant'ы.
 - **Risk score**: сумма правил → 0–100; выше порога — hold.
 
-Реализация: синхронные быстрые проверки в транзакции (лимиты), асинхронные тяжёлые — через Kafka. Не делайте
-антифрод единственной точкой отказа: если сервис правил недоступен, решите заранее — fail-open или fail-closed
-(для денег обычно fail-closed с очередью на ручную проверку).
+Реализация: лимиты по состоянию в БД проверяйте в транзакции; velocity в Redis — приблизительный счётчик,
+не атомарный с переводом. Тяжёлые проверки выполняйте асинхронно через Kafka. Не делайте антифрод единственной
+точкой отказа: если сервис правил недоступен, решите заранее — fail-open или fail-closed (для денег обычно
+fail-closed с очередью на ручную проверку).
 
 ### 3.8. Аналитика и аудит
 
@@ -260,7 +271,7 @@ ClickHouse — для отчётов, а не для источника исти
 create table ledger_events (
     event_id    UUID,
     tx_id       UUID,
-    account_id  UInt64,
+    account_id  Int64,
     amount_minor Int64,
     currency    LowCardinality(String),
     event_type  LowCardinality(String),
@@ -273,6 +284,21 @@ order by (account_id, occurred_at, tx_id);
 
 Аудит: кто, что, когда, с какого IP, какой `request_id`, какая версия кода. Логи финансовых операций нельзя
 удалять; retention определяется регуляторикой. PII — маскировать.
+
+```sql
+create table audit_log (
+    id         bigserial primary key,
+    actor_id   bigint,
+    action     text not null,
+    entity     text not null,
+    entity_id  text not null,
+    request_id text not null,
+    payload    jsonb not null,
+    created_at timestamptz not null default now()
+);
+
+create index audit_log_entity_idx on audit_log (entity, entity_id, created_at desc);
+```
 
 ### 3.9. Архитектура, trade-offs, ошибки
 
@@ -339,9 +365,12 @@ client → API → transfer service → PostgreSQL (ledger, source of truth)
 
 - [ ] Перевод под `SERIALIZABLE` + retry на `40001`.
 - [ ] Детерминированный порядок блокировок.
+- [ ] Advisory lock (`pg_advisory_xact_lock`) для бизнес-ключа; освобождается при commit/rollback.
 - [ ] Тест на write skew (правило «хотя бы один»).
 - [ ] Тест на дедлок и успешный retry.
 - [ ] Метрика `transfer_retries_total`.
+
+Основной путь — `SERIALIZABLE`; `FOR UPDATE` и advisory lock — альтернативы для сравнения в README.
 
 **Acceptance:** под нагрузкой нет потерянных обновлений; при конфликте транзакция повторяется.
 
@@ -352,16 +381,18 @@ client → API → transfer service → PostgreSQL (ledger, source of truth)
 - [ ] Outbox → Kafka события `transfer.posted`.
 - [ ] Идемпотентный консьюмер уведомлений.
 
-**Acceptance:** серия быстрых переводов уходит в hold; событие публикуется ровно с эффектом.
+**Acceptance:** серия быстрых переводов уходит в hold; событие публикуется атомарно с эффектом (outbox).
 
 ### M5. Сверка и аналитика — 8 ч
 
 - [ ] Импорт settlement-файла провайдера.
 - [ ] Отчёт: missing/extra/mismatch.
 - [ ] ClickHouse-таблица и батчевая вставка.
+- [ ] Audit log: кто, что, когда, `request_id`; без PII.
 - [ ] Ежедневная job'а сверки + алерт.
 
-**Acceptance:** искусственное расхождение попадает в отчёт, а не «исчезает».
+**Acceptance:** искусственное расхождение попадает в отчёт, а не «исчезает»; по audit log можно восстановить
+историю операции.
 
 ### M6. Тесты и документация — 8 ч
 
@@ -404,5 +435,5 @@ client → API → transfer service → PostgreSQL (ledger, source of truth)
 - [Use The Index, Luke!](https://use-the-index-luke.com/)
 - [Designing Data-Intensive Applications](https://dataintensive.net/) — главы про транзакции и консистентность.
 - [ClickHouse Docs](https://clickhouse.com/docs)
-- [OWASP: Financial Services](https://owasp.org/www-project-top-ten/) — контекст безопасности.
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — контекст безопасности веб-приложений.
 - [Go: math/big](https://pkg.go.dev/math/big) — если нужна десятичная арифметика.

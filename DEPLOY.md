@@ -3,6 +3,23 @@
 Сайт полностью статический: HTML + CSS + JS, без сборки и сервера. Любой статический хостинг подойдёт.
 Ниже — три варианта, от простого к гибкому.
 
+## Текущий деплой этого проекта
+
+- **Репозиторий:** `https://github.com/LilyMephi/my_site_for_stady_go`
+- **Сайт:** `https://lilymephi.github.io/my_site_for_stady_go/`
+- **Ветка:** `main`
+- **Проверка доступности:** `curl -I https://lilymephi.github.io/my_site_for_stady_go/`
+
+Если сайт доступен, но новая страница не появилась, проверьте, что изменения закоммичены и запушены:
+
+```bash
+git status --short
+git log --oneline -3
+git push origin main
+```
+
+GitHub Pages обновляется после push не мгновенно: обычно 1–2 минуты, иногда дольше.
+
 ## Вариант 1. GitHub Pages из ветки (самый простой)
 
 1. Создайте репозиторий на GitHub, например `middle-go`.
@@ -162,4 +179,22 @@ www.example.com  →  <username>.github.io
 - [ ] Нет секретов и `.env`.
 - [ ] `.nojekyll` лежит в корне.
 - [ ] Теории 01–08 открываются, подсветка и кнопка «Копировать» работают.
-- [ ] Проверена мобильная ширина 390–430 px.
+- [ ] Навигация содержит «Тесты», «Q&A», «Гид» на всех страницах.
+- [ ] Тест `lessons/0009-knowledge-check.html` отвечает, считает результат и сбрасывается.
+- [ ] Q&A `lessons/0010-qa.html` фильтруется поиском и раскрывает ответы.
+- [ ] Гид `reference/site-guide.html` открывается с любой страницы.
+- [ ] Прогресс сохраняется, «Продолжить» ведёт к следующему шагу, экспорт/импорт работает.
+- [ ] Проверена мобильная ширина 390–430 px, нет горизонтального скролла.
+- [ ] После push проверены главная, тест, Q&A и одна теория на живом сайте.
+
+## Проверка после деплоя
+
+```bash
+curl -I https://lilymephi.github.io/my_site_for_stady_go/
+curl -I https://lilymephi.github.io/my_site_for_stady_go/lessons/0009-knowledge-check.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/lessons/0010-qa.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/reference/site-guide.html
+```
+
+Все четыре запроса должны вернуть `200`. Затем откройте сайт в браузере и пройдите тест на телефоне или
+в DevTools с шириной 390 px.

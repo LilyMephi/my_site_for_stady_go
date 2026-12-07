@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -58,8 +61,8 @@ append-only, читаются по offset, хранятся заданное в�
 <li><strong>Topic</strong> — именованный лог, разбитый на партиции.</li>
 <li><strong>Partition</strong> — упорядоченная последовательность.
 <strong>Порядок гарантирован только внутри партиции.</strong></li>
-<li><strong>Key</strong> — хеш ключа определяет партицию. Все события
-одного пользователя с одним ключом идут по порядку.</li>
+<li><strong>Key</strong> — хеш ключа определяет партицию. События с
+одинаковым ключом попадают в одну партицию и читаются по порядку.</li>
 <li><strong>Consumer group</strong> — консьюмеры делят партиции; одна
 партиция в один момент читается одним консьюмером группы.</li>
 <li><strong>Rebalance</strong> — перераспределение партиций при
@@ -70,7 +73,7 @@ append-only, читаются по offset, хранятся заданное в�
 <li>Если нужен порядок по сущности — используйте стабильный ключ
 (<code>user_id</code>, <code>order_id</code>).</li>
 <li>Число партиций задаёт верхнюю границу параллелизма консьюмеров.</li>
-<li>Не делайте ключ случайным, если порядок важен; и не делайте ключ
+<li>Не делайте ключ случайным, если порядок важен. И не делайте ключ
 «горячим», если важна равномерность.</li>
 <li>Коммитьте offset <strong>после</strong> успешной обработки, иначе
 потеряете события при падении.</li>
@@ -104,7 +107,8 @@ append-only, читаются по offset, хранятся заданное в�
 <tr class="odd">
 <td>Exactly-once</td>
 <td>ровно один раз</td>
-<td>сложно, дорого, только в рамках транзакции</td>
+<td>сложно, дорого; в пределах Kafka-транзакции, для внешних систем
+нужен идемпотентный приёмник</td>
 </tr>
 </tbody>
 </table>
@@ -114,7 +118,7 @@ append-only, читаются по offset, хранятся заданное в�
 <li>Начинает транзакцию БД.</li>
 <li>Вставляет <code>event_id</code> в <code>processed_events</code> с
 уникальным индексом.</li>
-<li>Если конфликт — событие уже обработано, коммитит offset и
+<li>Если конфликт — откатывает транзакцию БД, затем коммитит offset и
 выходит.</li>
 <li>Иначе применяет бизнес-изменение и коммитит транзакцию.</li>
 <li>Только после коммита коммитит offset в Kafka.</li>
@@ -128,6 +132,9 @@ append-only, читаются по offset, хранятся заданное в�
 <p>Ключевой момент: <strong>дедупликация и побочный эффект — в одной
 транзакции</strong>. Иначе можно записать эффект, но не записать факт
 обработки (или наоборот).</p>
+<p><code>processed_events</code> тоже растёт. Чистите её по retention
+(например, 7–30 дней) или партиционируйте по <code>processed_at</code>;
+иначе таблица станет больше самих событий.</p>
 <h2 id="outbox-убрать-dual-write">3.3. Outbox: убрать dual write</h2>
 <p>Проблема: нужно одновременно записать событие в БД и отправить в
 Kafka. Если сделать два вызова, один может упасть — данные разойдутся.
@@ -135,7 +142,16 @@ Kafka. Если сделать два вызова, один может упас
 <p>Outbox: в одной транзакции пишем бизнес-данные и строку в
 <code>outbox</code>. Отдельный relay читает непубликованные строки и
 отправляет в Kafka, затем помечает опубликованными.</p>
-<pre class="sql"><code class="language-sql">create table outbox (
+<pre class="sql"><code class="language-sql">create table events (
+    event_id    uuid primary key,
+    event_type  text not null,
+    user_id     bigint not null,
+    payload     jsonb not null,
+    occurred_at timestamptz not null,
+    created_at  timestamptz not null default now()
+);
+
+create table outbox (
     id          bigserial primary key,
     topic       text not null,
     key         text not null,
@@ -170,7 +186,8 @@ relay-инстансов без дублей. Публикация и обнов
 консьюмер. Не блокируйте партицию бесконечно: после лимита отправляйте в
 DLQ и двигайтесь дальше.</li>
 <li><strong>Backpressure</strong> — ограниченный буфер, батчи,
-<code>max.poll.records</code>. Если консьюмер не успевает, lag растёт;
+<code>MaxPollRecords</code> в franz-go (в Java-клиенте —
+<code>max.poll.records</code>). Если консьюмер не успевает, lag растёт;
 это сигнал масштабировать или оптимизировать, а не копить в памяти.</li>
 <li><strong>Batching</strong> — меньше сетевых вызовов, но больше
 задержка. Для аналитики это нормально; для платежей — нет.</li>
@@ -196,9 +213,9 @@ limit</h2>
 <h2 id="clickhouse-аналитика-без-oltp-боли">3.6. ClickHouse: аналитика
 без OLTP-боли</h2>
 <p>ClickHouse — колоночная OLAP-БД. Она не заменяет PostgreSQL: нет
-полноценных транзакций и точечных обновлений, зато есть сжатие и
-скорость на миллиардах строк.</p>
-<pre class="sql"><code class="language-sql">create table events (
+OLTP-транзакций и дешёвых построчных <code>UPDATE</code>, зато есть
+сжатие и скорость на миллиардах строк.</p>
+<pre class="sql"><code class="language-sql">create table events_raw (
     event_id   UUID,
     event_type LowCardinality(String),
     user_id    UInt64,
@@ -208,14 +225,17 @@ limit</h2>
 engine = MergeTree
 partition by toYYYYMM(occurred_at)
 order by (event_type, occurred_at, user_id);</code></pre>
+<p><code>events_raw</code> — аналитическая копия. Не путайте её с
+PostgreSQL-таблицей <code>events</code>, которая кормит outbox.</p>
 <ul>
 <li><code>ORDER BY</code> — это первичный ключ и главный фактор
 скорости; выбирайте под типовые фильтры.</li>
 <li>Партиционирование по месяцу помогает TTL и удалению старых
 данных.</li>
 <li><code>LowCardinality(String)</code> для повторяющихся значений.</li>
-<li>Материализованные представления считают агрегаты на вставке; данные
-в них eventual.</li>
+<li>Материализованные представления срабатывают на вставку и не
+обрабатывают уже лежащие данные — историю нужно перелить отдельно. После
+вставки данные видны сразу.</li>
 <li>Батчевые вставки обязательны: по одной строке — антипаттерн.</li>
 </ul>
 <h2 id="наблюдаемость-пайплайна">3.7. Наблюдаемость пайплайна</h2>
@@ -241,14 +261,14 @@ ingest API ──tx──► PostgreSQL (events + outbox)
                         │
                         │ relay (SKIP LOCKED)
                         ▼
-                     Kafka  topic: events
-                    /      |       \
-          aggregator   raw sink    DLQ
-               │           │
-        PostgreSQL    ClickHouse
-          aggregates
-               │
-            Redis cache</code></pre>
+                 Kafka topic: events
+                   /              \
+          aggregator/raw sink   ошибки после N попыток
+             │        │                 │
+      PostgreSQL  ClickHouse        events-dlq
+       aggregates
+             │
+        Redis cache</code></pre>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -335,6 +355,8 @@ relay дублируют.</li>
           <li><a href="../../lessons/0002-project-pulse.html">Брифинг проекта 02</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

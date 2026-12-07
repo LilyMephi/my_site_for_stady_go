@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -93,8 +96,9 @@ const (
     StatusDoing Status = "doing"
     StatusDone  Status = "done"
 )</code></pre>
-        <p><code>Status</code> — именованный тип, а не <code>string</code>: компилятор ловит опечатки,
-        а <code>Validate()</code> — недопустимые значения.</p>
+        <p><code>Status</code> — именованный тип, а не <code>string</code>: он не даёт случайно передать
+        <code>string</code>-переменную и путать <code>Status</code> с <code>string</code>. Опечатки в строковых
+        литералах компилятор не поймает — для этого нужен <code>Validate()</code>.</p>
       </section>
 
       <section id="http">
@@ -130,11 +134,24 @@ mux.HandleFunc("POST /api/v1/tasks", h.Create)</code></pre>
         отмену.</p>
 
         <p><strong>Graceful shutdown.</strong> По <code>SIGTERM</code> перестаньте принимать новые соединения
-        и дайте текущим до 10 секунд:</p>
+        и дайте текущим до 10 секунд. Если порт занят, процесс не должен молча висеть: отправьте ошибку
+        <code>ListenAndServe</code> в канал и завершитесь.</p>
 <pre><code class="language-go">ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 defer stop()
-go func() { _ = srv.ListenAndServe() }()
-&lt;-ctx.Done()
+
+errCh := make(chan error, 1)
+go func() {
+    if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+        errCh &lt;- err
+    }
+}()
+
+select {
+case err := &lt;-errCh:
+    slog.Error("server", "err", err)
+case &lt;-ctx.Done():
+}
+
 shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 _ = srv.Shutdown(shutdownCtx)</code></pre>
@@ -188,7 +205,9 @@ func mapError(err error) (int, string) {
         <h2>3.4. PostgreSQL: схема, индексы, транзакции</h2>
         <p>Схема (упрощённо):</p>
 
-<pre><code class="language-sql">create table users (
+<pre><code class="language-sql">create extension if not exists citext;
+
+create table users (
     id            bigserial primary key,
     email         citext not null unique,
     password_hash text not null,
@@ -213,13 +232,16 @@ create table tasks (
     updated_at  timestamptz not null default now()
 );
 
-create index tasks_team_status_idx on tasks (team_id, status, created_at desc);
+create index tasks_team_created_idx on tasks (team_id, created_at desc, id desc);
+create index tasks_team_status_created_idx on tasks (team_id, status, created_at desc, id desc);
 create index tasks_assignee_idx on tasks (assignee_id) where assignee_id is not null;</code></pre>
 
-        <p><strong>Индексы.</strong> Индекс нужен под конкретный запрос. Для «задачи команды, новые сверху» —
-        составной <code>(team_id, status, created_at desc)</code>. Для «мои задачи» — partial index по
-        <code>assignee_id</code>. Проверяйте <code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не гадайте. Индекс
-        замедляет вставки и занимает место — не индексируйте всё.</p>
+        <p><strong>Индексы.</strong> Индекс нужен под конкретный запрос. Для ленты без фильтра —
+        <code>(team_id, created_at desc, id desc)</code>. Для фильтра по статусу —
+        <code>(team_id, status, created_at desc, id desc)</code>. <code>id</code> в конце нужен как tiebreaker
+        для keyset-пагинации. Для «мои задачи» — partial index по <code>assignee_id</code>. Проверяйте
+        <code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не гадайте. Индекс замедляет вставки и занимает место —
+        не индексируйте всё.</p>
 
         <p><strong>N+1.</strong> Список задач + исполнители: один запрос с <code>join</code> или batch-запрос
         по <code>id = any($1)</code>. Цикл с <code>QueryRow</code> внутри — классическая ошибка.</p>
@@ -255,7 +277,7 @@ returning version;</code></pre>
       <section id="testing">
         <h2>3.5. Тестирование без иллюзий</h2>
         <p>Пирамида: много unit-тестов на service, меньше handler-тестов через <code>httptest</code>, немного
-        интеграционных с реальной БД. Моки нужны на границах (repo, внешний клиент), а не на каждом чихе.</p>
+        интеграционных с реальной БД. Моки нужны на границах (repo, внешний клиент), а не на каждом шаге.</p>
         <ul>
           <li><strong>Table-driven</strong> — стандарт: <code>tests := []struct{...}</code>, <code>t.Run</code>,
           <code>t.Parallel</code>.</li>
@@ -291,6 +313,8 @@ returning version;</code></pre>
     created_at  timestamptz not null default now(),
     primary key (user_id, key)
 );</code></pre>
+        <p>Старые ключи не храните вечно: задайте TTL (например, 24 часа) и удаляйте их фоновой job'ой. Иначе
+        таблица растёт быстрее, чем приходят полезные повторы.</p>
 
         <p><strong>Rate limiting.</strong> Для одного инстанса — token bucket в памяти
         (<code>golang.org/x/time/rate</code>). Для нескольких — Redis с Lua-скриптом. На интервью важно сказать,
@@ -311,14 +335,17 @@ returning version;</code></pre>
 
       <section id="docker-ci">
         <h2>3.7. Docker и CI</h2>
-        <p>Multi-stage: сборка в <code>golang:1.24</code>, запуск в <code>distroless/static:nonroot</code>.
-        <code>CGO_ENABLED=0</code>, <code>-trimpath</code>, <code>-ldflags="-s -w"</code>. Не запускайте от root,
-        не копируйте <code>.env</code> в образ.</p>
+        <p>Multi-stage: сборка в <code>golang:1.26</code>, запуск в <code>distroless/static:nonroot</code>.
+        <code>CGO_ENABLED=0</code>, <code>-trimpath</code>, <code>-ldflags="-s -w"</code>. Версия в примере
+        зафиксирована для воспроизводимости; на декабрь 2026 актуальна 1.26+, проверьте
+        <a href="https://go.dev/dl/">go.dev/dl</a> перед стартом. Не запускайте от root, не копируйте
+        <code>.env</code> в образ.</p>
 
         <p>CI: <code>go vet</code>, <code>golangci-lint</code>, <code>go test -race -count=1 ./...</code>, сборка
         образа. Кэшируйте модули и слои. Секреты — только через GitHub Secrets, не в YAML.</p>
 
-<pre><code class="language-dockerfile">FROM golang:1.24 AS build
+<pre><code class="language-dockerfile"># Pin for reproducibility; check go.dev/dl for the current stable.
+FROM golang:1.26 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -354,7 +381,8 @@ ENTRYPOINT ["/api"]</code></pre>
         <ul>
           <li>Нет таймаутов у сервера и БД → висящие горутины.</li>
           <li><code>context.Background()</code> в handler → отмена не доходит.</li>
-          <li><code>sql.ErrNoRows</code> утекает как 500.</li>
+          <li><code>pgx.ErrNoRows</code> (или <code>sql.ErrNoRows</code> при <code>database/sql</code>)
+          утекает как 500.</li>
           <li>N+1 в списке задач.</li>
           <li>Пароль хранится в открытом виде или MD5; нужен bcrypt/argon2id.</li>
           <li>JWT без проверки <code>exp</code>, <code>iss</code>, <code>aud</code>; секрет в коде.</li>
@@ -388,6 +416,8 @@ ENTRYPOINT ["/api"]</code></pre>
           <li><a href="../../lessons/0001-project-taskflow.html">Брифинг проекта 01</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

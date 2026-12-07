@@ -56,15 +56,16 @@ CI/CD и GitOps через Argo CD.
 
 ### 3.1. Control loop: reconcile как образ мышления
 
-Kubernetes — набор контроллеров, каждый из которых смотрит на **желаемое** состояние (spec) и **наблюдаемое**
-(status) и делает шаг к их сближению. Цикл level-triggered: контроллер получает событие, но принимает решение
-по текущему состоянию, а не по диффу события.
+Kubernetes — набор контроллеров, каждый из которых сравнивает **spec** (желаемое) с фактическим состоянием
+дочерних объектов в API и записывает результат в **status**. Цикл level-triggered: контроллер получает событие,
+но принимает решение по текущему состоянию, а не по диффу события.
 
 Следствия:
 
 - Reconcile должен быть **идемпотентным**: повторный вызов при том же состоянии ничего не меняет.
 - Не храните состояние в памяти контроллера; источник истины — API-сервер.
-- Ошибка → `Requeue` с backoff; успех → `RequeueAfter` для периодической сверки.
+- Ошибка → вернуть `error`: controller-runtime сделает rate-limited requeue. Успех → `RequeueAfter` для
+  периодической сверки.
 - Не делайте «умный» контроллер, который помнит, что уже создал. Спрашивайте кластер.
 
 ### 3.2. CRD: схема, версии, status
@@ -114,6 +115,9 @@ spec:
                       type: {type: string}
                       status: {type: string}
                       reason: {type: string}
+                      message: {type: string}
+                      lastTransitionTime: {type: string, format: date-time}
+                      observedGeneration: {type: integer}
       subresources:
         status: {}
       additionalPrinterColumns:
@@ -184,7 +188,9 @@ func (r *AppServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request) 
 ### 3.4. Идемпотентность, конфликты, finalizers
 
 - **Create-or-update**: `Get` → если `NotFound`, `Create`; иначе сравнить и `Update` только при отличии.
-- **Server-side apply** (`Patch` с `client.Apply`) уменьшает конфликты, но требует аккуратности с ownership.
+- **Server-side apply** уменьшает конфликты, но требует field manager:
+  `r.Patch(ctx, obj, client.Apply, client.FieldOwner("appservice-operator"))`. При необходимости добавьте
+  `client.ForceOwnership`.
 - **Conflict (409)**: объект изменился между чтением и записью; перечитайте и повторите.
 - **Finalizer** — маркер, который не даёт удалить объект, пока контроллер не сделает cleanup (удалить внешние
   ресурсы, снять DNS, закрыть счёт). Удаляйте finalizer только после успешного cleanup.
@@ -196,7 +202,8 @@ func (r *AppServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request) 
 
 ### 3.5. Webhooks и RBAC
 
-- **Validating webhook** — отклонить невалидный spec (например, `replicas > 10`).
+- **Validating webhook** — отклонить то, что не выразить схемой: например, image только из allow-list
+  registry или запрет менять immutable-поле после создания.
 - **Mutating webhook** — проставить defaults (порт, labels, ресурсы).
 - Webhook требует TLS-сертификат; в курсе — cert-manager или самоподписанный с rotator.
 - **RBAC**: ServiceAccount оператору, Role/ClusterRole только на нужные ресурсы. Не давайте `cluster-admin`.
@@ -211,7 +218,8 @@ CRD обновляйте осторожно: `helm upgrade` не всегда о
 ### 3.7. Terraform: инфраструктура как код
 
 - **Provider** — плагин к API (AWS, Kubernetes, Helm).
-- **State** — сопоставление ресурсов Terraform с реальными объектами. Храните в S3 + DynamoDB lock, не в git.
+- **State** — сопоставление ресурсов Terraform с реальными объектами. Храните в S3; с Terraform 1.10+
+  используйте нативный lock `use_lockfile = true`. DynamoDB-lock — легаси-вариант, упомяните как альтернативу.
 - **Module** — переиспользуемый набор ресурсов с input/output.
 - **Plan** — что изменится; **Apply** — применить. Всегда читайте plan.
 - **Drift** — реальность разошлась со state; `terraform plan` покажет.
@@ -255,7 +263,7 @@ Git repo (manifests/helm) ──► Argo CD ──► kind/EKS
                                      ├── Service
                                      ├── ConfigMap
                                      └── HPA
-Terraform ──► S3/IAM/EKS (LocalStack локально)
+Terraform ──► S3/IAM (LocalStack локально); EKS — вне этого проекта
 ```
 
 | Решение | Плюсы | Минусы | Когда |
@@ -287,7 +295,7 @@ Terraform ──► S3/IAM/EKS (LocalStack локально)
 - [ ] Makefile: `kind-up`, `install`, `run`, `deploy`, `test`.
 - [ ] Базовый CI.
 
-**Acceptance:** `make kind-up && make install` ставит CRD, `kubectl get crd` её видит.
+**Acceptance:** `make kind-up && make install` ставит CRD; `kubectl get crd | grep appservices` её находит.
 
 ### M1. CRD и API — 7 ч
 
@@ -297,20 +305,24 @@ Terraform ──► S3/IAM/EKS (LocalStack локально)
 - [ ] `make manifests`, `make generate`.
 
 **Acceptance:** `kubectl apply` невалидного объекта отклоняется; `kubectl get apps` показывает Ready/Image.
+Опционально: добавьте `v1beta1` → `v1` и conversion webhook.
 
 ### M2. Reconciler — 10 ч
 
 - [ ] Deployment + Service + ConfigMap.
 - [ ] ownerReferences, create-or-update, сравнение полей.
-- [ ] Finalizer и cleanup.
+- [ ] Сравнить create-or-update и server-side apply (`client.FieldOwner`).
+- [ ] S3 prefix/bucket через AWS SDK (LocalStack) как внешний ресурс.
+- [ ] Finalizer: удалить S3 prefix и только потом снять finalizer.
 - [ ] Status: Ready/Progressing/Degraded.
 - [ ] Requeue при ошибках.
 
-**Acceptance:** изменение `spec.replicas` приводит к масштабированию; удаление CR удаляет дочерние ресурсы.
+**Acceptance:** изменение `spec.replicas` приводит к масштабированию; удаление CR удаляет дочерние ресурсы
+и S3 prefix; e2e проверяет, что prefix действительно исчез.
 
 ### M3. Webhooks и RBAC — 7 ч
 
-- [ ] Validating webhook (replicas, image).
+- [ ] Validating webhook (image allow-list, immutable field).
 - [ ] Mutating webhook (defaults).
 - [ ] ServiceAccount + Role/ClusterRole по минимуму.
 - [ ] Security context.
@@ -321,7 +333,7 @@ Terraform ──► S3/IAM/EKS (LocalStack локально)
 
 - [ ] Helm-чарт оператора, values, CRD.
 - [ ] Terraform-модули: bucket, IAM (LocalStack), kind namespace.
-- [ ] Remote state (S3 + lock) для «прод»-профиля.
+- [ ] Remote state: S3 + `use_lockfile = true` (Terraform 1.10+); DynamoDB-lock — легаси-вариант.
 - [ ] `terraform plan` в CI, apply — вручную.
 
 **Acceptance:** `helm upgrade --install` обновляет оператор; `terraform apply` создаёт bucket; plan читается.
@@ -349,7 +361,7 @@ Terraform ──► S3/IAM/EKS (LocalStack локально)
 
 - `make kind-up && make deploy` поднимает оператор и пример CR.
 - Reconcile идемпотентен: повторный запуск не создаёт дублей.
-- Finalizer корректно чистит внешние ресурсы.
+- Finalizer удаляет S3 prefix; e2e проверяет, что после удаления CR внешний ресурс исчез.
 - RBAC минимален; pod non-root.
 - Helm-чарт и Terraform-модули проходят lint/plan.
 - Argo CD синхронизирует git и ловит drift.

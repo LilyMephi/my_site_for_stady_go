@@ -86,7 +86,9 @@ service CatalogService {
 - **Добавляйте новые поля**, не меняйте смысл старых. Старый клиент просто не увидит новое поле.
 - **`optional`** даёт presence: можно отличить «не задано» от нулевого значения.
 - **`oneof`** для взаимоисключающих вариантов; **`map`** для словарей.
-- Не меняйте тип поля без анализа wire-совместимости (`int32`/`int64`/`bool` совместимы по wire, но семантика — нет).
+- Не меняйте тип поля без анализа wire-совместимости: `int32`/`int64`/`bool` формально совместимы по
+  wire-формату, но семантика при такой замене меняется. Помните, что `sint32`/`sint64` используют zigzag
+  и не совместимы с `int32`/`int64` по wire-формату.
 - Версионируйте пакет: `catalog.v1`, `catalog.v2`. Не ломайте `v1`.
 
 `buf` в CI:
@@ -153,18 +155,22 @@ srv := grpc.NewServer(
 
 ```go
 conn, err := grpc.NewClient(
-    "dns:///catalog:50051",
+    "dns:///catalog-headless:50051", // headless Service: DNS отдаёт IP подов
     grpc.WithTransportCredentials(insecure.NewCredentials()),
     grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`),
 )
 ```
+
+С обычным ClusterIP DNS вернёт один виртуальный IP, и `round_robin` будет балансировать в пустоту. Для
+client-side LB нужен именно headless Service.
 
 `wait-for-ready` включайте осознанно: иначе первый вызов упадёт, пока поды стартуют.
 
 ### 3.4. Отказоустойчивость вызовов
 
 - **Timeout** на каждый вызов, меньше бюджета родительского запроса.
-- **Retry** только для идемпотентных методов и кодов `Unavailable`, `DeadlineExceeded`; с backoff и лимитом.
+- **Retry** только для идемпотентных методов и кода `Unavailable`; `DeadlineExceeded` повторяйте только
+  если дедлайн был на одну попытку и бюджет родителя ещё позволяет повтор.
 - **Circuit breaker** — после серии ошибок перестать долбить упавший сервис, отдавать fallback/ошибку.
 - **Bulkhead** — отдельные пулы/лимиты для разных зависимостей, чтобы одна не съела все ресурсы.
 - **Load shedding** — при перегрузке отклонять часть запросов быстро (429/ResourceExhausted), а не копить очередь.
@@ -193,8 +199,9 @@ OpenTelemetry в Go:
   - `readinessProbe` — можно ли отправлять трафик;
   - `livenessProbe` — жив ли процесс (не делайте её зависимой от БД, иначе рестарт-петля);
   - `startupProbe` — для медленного старта.
-- **Resources**: requests/limits для CPU и памяти; без них планировщик не может работать.
-- **HPA** — автомасштабирование по CPU/RPS.
+- **Resources**: requests/limits для CPU и памяти. Без requests поды всё равно запустятся, но получат
+  `BestEffort`: их первыми вытеснят, а HPA по CPU не сможет считать утилизацию.
+- **HPA** — автомасштабирование по CPU (из коробки) и по RPS/кастомным метрикам (через adapter).
 - **PDB** — не убить все поды при обслуживании узла.
 - **Security context**: non-root, read-only root FS, dropped capabilities.
 
@@ -232,6 +239,9 @@ client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
                                            PostgreSQL
 ```
 
+Общая БД на три сервиса — упрощение курса. В проде у каждого сервиса обычно своя схема или своя БД,
+иначе микросервисы снова делят одно состояние.
+
 | Решение | Плюсы | Минусы | Когда |
 |---|---|---|---|
 | REST gateway + gRPC | внешний REST, внутренний контракт | два слоя | публичный API |
@@ -258,7 +268,8 @@ client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
 
 - [ ] `buf.yaml`, `buf.gen.yaml`, структура `proto/`.
 - [ ] `auth.v1`, `catalog.v1`, `orders.v1`.
-- [ ] Генерация Go-кода, `buf lint`, `buf breaking` в CI.
+- [ ] Генерация Go-кода, `buf lint`, `buf breaking` в CI (в `actions/checkout` — `fetch-depth: 0`,
+  иначе не с чем сравнивать).
 - [ ] Health-сервис в каждом.
 
 **Acceptance:** `buf generate` воспроизводим; CI падает при удалении поля.
@@ -293,19 +304,23 @@ client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
 
 ### M4. Kubernetes + Helm — 10 ч
 
-- [ ] kind-кластер, ingress-nginx.
+- [ ] kind-кластер, ingress-nginx, metrics-server.
 - [ ] Deployment/Service/ConfigMap/Secret для трёх сервисов.
-- [ ] Probes, resources, HPA, PDB.
+- [ ] Headless Service для catalog + `round_robin`; сравнить распределение с ClusterIP.
+- [ ] Probes, resources (requests/limits), HPA, PDB.
+- [ ] Makefile: `kind-up`, `deploy`, `undeploy`.
 - [ ] Helm-чарт с `values-local.yaml`.
 - [ ] `helm upgrade --install` и smoke-тест.
 
-**Acceptance:** поды проходят readiness; убийство пода не роняет сервис; HPA масштабирует при нагрузке.
+**Acceptance:** поды проходят readiness; убийство пода не роняет сервис; HPA масштабирует при нагрузке
+(для этого установлен metrics-server и заданы CPU requests).
 
 ### M5. Observability и resilience — 8 ч
 
 - [ ] OTel interceptors, экспорт в Collector/Jaeger.
 - [ ] Prometheus-метрики по RPC.
 - [ ] Retry с backoff, circuit breaker на клиенте.
+- [ ] Bulkhead/load shedding на gateway; hedged requests — обсудить, не включать по умолчанию.
 - [ ] Health/readiness, graceful stop.
 
 **Acceptance:** в Jaeger виден трейс из gateway через три сервиса; при падении Catalog gateway отдаёт 503,

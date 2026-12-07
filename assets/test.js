@@ -1,0 +1,171 @@
+/* Scored knowledge-check page.
+ *
+ * Markup:
+ * <div data-test>
+ *   <section data-test-section>
+ *     <div class="quiz" data-test-question data-explanation="...">
+ *       <p class="quiz-q">...</p>
+ *       <div class="quiz-options">
+ *         <button type="button" data-correct="true">...</button>
+ *       </div>
+ *       <p class="quiz-feedback" aria-live="polite"></p>
+ *     </div>
+ *   </section>
+ * </div>
+ */
+(function () {
+  "use strict";
+
+  var BEST_KEY = "middle-go-test-best-v1";
+
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else {
+      fn();
+    }
+  }
+
+  function loadBest() {
+    try {
+      var raw = window.localStorage.getItem(BEST_KEY);
+      var value = raw ? parseInt(raw, 10) : 0;
+      return Number.isFinite(value) ? value : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function saveBest(value) {
+    try {
+      window.localStorage.setItem(BEST_KEY, String(value));
+    } catch (err) {
+      /* localStorage may be blocked on file:// */
+    }
+  }
+
+  function init() {
+    var root = document.querySelector("[data-test]");
+    if (!root) return;
+
+    var questions = Array.prototype.slice.call(root.querySelectorAll("[data-test-question]"));
+    if (!questions.length) return;
+
+    var total = questions.length;
+    var best = loadBest();
+    var answeredEl = document.querySelector("[data-test-answered]");
+    var correctEl = document.querySelector("[data-test-correct]");
+    var percentEl = document.querySelector("[data-test-percent]");
+    var fillEl = document.querySelector("[data-test-fill]");
+    var resultEl = document.querySelector("[data-test-result]");
+    var bestEl = document.querySelector("[data-test-best]");
+    var resetEl = document.querySelector("[data-test-reset]");
+
+    function renderBest() {
+      if (bestEl) {
+        bestEl.textContent = best > 0 ? "Лучший результат: " + best + " из " + total : "Лучший результат: —";
+      }
+    }
+
+    function update() {
+      var answered = 0;
+      var correct = 0;
+
+      questions.forEach(function (question) {
+        if (question.getAttribute("data-answered") === "true") {
+          answered += 1;
+          if (question.getAttribute("data-result") === "correct") correct += 1;
+        }
+      });
+
+      var answeredPercent = Math.round((answered / total) * 100);
+      var correctPercent = Math.round((correct / total) * 100);
+
+      if (answeredEl) answeredEl.textContent = answered + " / " + total;
+      if (correctEl) correctEl.textContent = String(correct);
+      if (percentEl) percentEl.textContent = correctPercent + "%";
+      if (fillEl) fillEl.style.width = answeredPercent + "%";
+
+      if (answered === total && resultEl) {
+        resultEl.hidden = false;
+        resultEl.classList.remove("is-good", "is-bad");
+        var message;
+        if (correctPercent >= 80) {
+          resultEl.classList.add("is-good");
+          message = "Отлично: " + correct + " из " + total + ". Можно переходить к mock-интервью.";
+        } else if (correctPercent >= 60) {
+          resultEl.classList.add("is-good");
+          message = "Хорошо: " + correct + " из " + total + ". Вернитесь к темам, где были ошибки.";
+        } else {
+          resultEl.classList.add("is-bad");
+          message = "Пока " + correct + " из " + total + ". Перечитайте теорию по слабым темам и пройдите тест снова.";
+        }
+        resultEl.innerHTML = "<strong>" + message + "</strong>";
+
+        if (correct > best) {
+          best = correct;
+          saveBest(best);
+          renderBest();
+        }
+      } else if (resultEl) {
+        resultEl.hidden = true;
+      }
+    }
+
+    questions.forEach(function (question) {
+      var buttons = Array.prototype.slice.call(question.querySelectorAll(".quiz-options button"));
+      var feedback = question.querySelector(".quiz-feedback");
+      var explanation = question.getAttribute("data-explanation") || "";
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (question.getAttribute("data-answered") === "true") return;
+          question.setAttribute("data-answered", "true");
+
+          var isCorrect = button.getAttribute("data-correct") === "true";
+          question.setAttribute("data-result", isCorrect ? "correct" : "wrong");
+
+          buttons.forEach(function (item) {
+            item.disabled = true;
+            if (item.getAttribute("data-correct") === "true") {
+              item.classList.add("is-correct");
+            }
+          });
+          if (!isCorrect) button.classList.add("is-wrong");
+
+          if (feedback) {
+            feedback.textContent = (isCorrect ? "Верно. " : "Неверно. ") + explanation;
+            feedback.className = "quiz-feedback " + (isCorrect ? "ok" : "bad");
+          }
+
+          update();
+        });
+      });
+    });
+
+    if (resetEl) {
+      resetEl.addEventListener("click", function () {
+        questions.forEach(function (question) {
+          question.removeAttribute("data-answered");
+          question.removeAttribute("data-result");
+          var feedback = question.querySelector(".quiz-feedback");
+          if (feedback) {
+            feedback.textContent = "";
+            feedback.className = "quiz-feedback";
+          }
+          question.querySelectorAll(".quiz-options button").forEach(function (button) {
+            button.disabled = false;
+            button.classList.remove("is-correct", "is-wrong");
+          });
+        });
+        update();
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    renderBest();
+    update();
+  }
+
+  ready(init);
+})();

@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -93,18 +96,34 @@ func (m Money) Add(other Money) (Money, error) {
 <pre class="sql"><code class="language-sql">create table accounts (
     id            bigserial primary key,
     owner_id      bigint not null,
+    kind          text not null default &#39;user&#39; check (kind in (&#39;user&#39;,&#39;external&#39;)),
     currency      char(3) not null,
     balance_minor bigint not null default 0,
     version       bigint not null default 1,
     status        text not null default &#39;active&#39;
 );
 
+create table transfers (
+    id               uuid primary key,
+    client_id        bigint not null,
+    idempotency_key  text not null,
+    request_hash     bytea not null,
+    from_account_id  bigint not null references accounts(id),
+    to_account_id    bigint not null references accounts(id),
+    amount_minor     bigint not null check (amount_minor &gt; 0),
+    currency         char(3) not null,
+    status           text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;settled&#39;,&#39;failed&#39;)),
+    provider_ref     text unique,
+    response         jsonb,
+    created_at       timestamptz not null default now(),
+    unique (client_id, idempotency_key)
+);
+
 create table ledger_transactions (
-    id              uuid primary key,
-    idempotency_key text not null unique,
-    request_hash    bytea not null,
-    status          text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;failed&#39;)),
-    created_at      timestamptz not null default now()
+    id          uuid primary key,
+    transfer_id uuid not null unique references transfers(id),
+    status      text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;failed&#39;)),
+    created_at  timestamptz not null default now()
 );
 
 create table entries (
@@ -130,6 +149,11 @@ job’ой:</p>
 <p>Исправление — не <code>UPDATE</code>, а <strong>компенсирующая
 транзакция</strong> с противоположными знаками и ссылкой на
 исходную.</p>
+<p>Пополнение и вывод не создают деньги из воздуха: нужен системный счёт
+<code>kind='external'</code>. Пополнение на 100 ₽ — это две проводки:
+<code>external -10000</code> и <code>user +10000</code>. Тогда
+<code>sum(entries)=0</code> и <code>balance=sum(entries)</code> держатся
+и для внешних операций.</p>
 <h2 id="транзакции-изоляция-аномалии">3.3. Транзакции, изоляция,
 аномалии</h2>
 <p>ACID — не лозунг, а набор гарантий. В PostgreSQL уровни изоляции
@@ -196,9 +220,9 @@ job’ой:</p>
 </ul>
 <p><strong>Retry.</strong> При <code>40001</code> (serialization
 failure) транзакция не применена; её нужно выполнить целиком заново с
-новым снимком. Не retry’те <code>23505</code> (unique violation) вслепую
-— это может быть идемпотентный повтор. Экспоненциальный backoff + jitter
-+ лимит попыток.</p>
+новым снимком. Не retry’те <code>23505</code> (unique violation)
+вслепую: часто это идемпотентный повтор того же запроса, а не конфликт.
+Экспоненциальный backoff + jitter + лимит попыток.</p>
 <h2 id="блокировки-и-дедлоки">3.4. Блокировки и дедлоки</h2>
 <ul>
 <li><code>SELECT ... FOR UPDATE</code> — блокирует строку до конца
@@ -211,7 +235,8 @@ FK-проверки.</li>
 <li><strong>Порядок блокировок</strong> должен быть одинаковым во всех
 транзакциях (например, всегда меньший <code>account_id</code> первым),
 иначе дедлок.</li>
-<li>Дедлок — это не «баг Postgres», а ошибка дизайна транзакции. Ловите
+<li>Дедлок обычно означает, что транзакции захватывают блокировки в
+разном порядке. Это ошибка дизайна, а не сбой PostgreSQL. Ловите
 <code>40P01</code>, повторяйте с backoff.</li>
 </ul>
 <p>Для перевода:</p>
@@ -225,36 +250,29 @@ for _, id := range ids {
 операции</h2>
 <p>Клиент может повторить запрос из-за таймаута. Без идемпотентности
 получится два перевода.</p>
-<pre class="sql"><code class="language-sql">create table transfers (
-    id              uuid primary key,
-    idempotency_key text not null,
-    request_hash    bytea not null,
-    from_account_id bigint not null,
-    to_account_id   bigint not null,
-    amount_minor    bigint not null,
-    currency        char(3) not null,
-    status          text not null,
-    created_at      timestamptz not null default now(),
-    unique (idempotency_key)
-);</code></pre>
-<p>Алгоритм:</p>
+<p>Схема <code>transfers</code> уже показана в §3.2: она хранит ключ,
+хеш тела, <code>response</code> и <code>provider_ref</code>.
+Алгоритм:</p>
 <ol type="1">
 <li>Начать транзакцию.</li>
-<li>Попытаться вставить <code>transfers</code> с ключом и хешем
-тела.</li>
-<li>Если <code>23505</code>: прочитать существующую запись.
+<li><code>INSERT INTO transfers (...) VALUES (...) ON CONFLICT (client_id, idempotency_key) DO NOTHING RETURNING id</code>.</li>
+<li>Если строка не вставилась — прочитать существующую по
+<code>(client_id, idempotency_key)</code>.
 <ul>
-<li>тот же <code>request_hash</code> → вернуть сохранённый результат
-(200);</li>
+<li>тот же <code>request_hash</code> → вернуть сохранённый
+<code>response</code> (200); если <code>response</code> ещё пуст —
+собрать его из <code>transfer</code> и его проводок;</li>
 <li>другой хеш → 409.</li>
 </ul></li>
-<li>Если вставка успешна — выполнить проводки и обновить балансы.</li>
+<li>Если вставка успешна — создать <code>ledger_transactions</code>,
+проводки, обновить балансы и сохранить <code>response</code>.</li>
 <li>Закоммитить.</li>
 </ol>
-<p>Ключ должен быть <strong>глобально уникальным</strong> для клиента
-(или <code>(client_id, key)</code>), а хеш — покрывать все семантически
-значимые поля. Иначе подмена суммы с тем же ключом пройдёт как
-«повтор».</p>
+<p><code>ON CONFLICT</code> не прерывает транзакцию, в отличие от
+простого <code>23505</code>. Ключ уникален <strong>в рамках
+клиента</strong>: <code>unique (client_id, idempotency_key)</code>. Хеш
+должен покрывать все семантически значимые поля, иначе подмена суммы с
+тем же ключом пройдёт как «повтор».</p>
 <h2 id="состояния-компенсации-сверка">3.6. Состояния, компенсации,
 сверка</h2>
 <p>Машина состояний перевода:</p>
@@ -270,7 +288,8 @@ for _, id := range ids {
 списаны, создаётся компенсация.</li>
 </ul>
 <p><strong>Сверка (reconciliation):</strong> ежедневно сравнивайте
-ledger с выпиской провайдера по <code>provider_ref</code>:</p>
+ledger с выпиской провайдера по
+<code>(provider_ref, amount_minor, currency)</code>:</p>
 <ul>
 <li>есть в ledger, нет у провайдера → подозрение на потерянный
 платёж;</li>
@@ -293,17 +312,18 @@ merchant’ы.</li>
 <li><strong>Risk score</strong>: сумма правил → 0–100; выше порога —
 hold.</li>
 </ul>
-<p>Реализация: синхронные быстрые проверки в транзакции (лимиты),
-асинхронные тяжёлые — через Kafka. Не делайте антифрод единственной
-точкой отказа: если сервис правил недоступен, решите заранее — fail-open
-или fail-closed (для денег обычно fail-closed с очередью на ручную
-проверку).</p>
+<p>Реализация: лимиты по состоянию в БД проверяйте в транзакции;
+velocity в Redis — приблизительный счётчик, не атомарный с переводом.
+Тяжёлые проверки выполняйте асинхронно через Kafka. Не делайте антифрод
+единственной точкой отказа: если сервис правил недоступен, решите
+заранее — fail-open или fail-closed (для денег обычно fail-closed с
+очередью на ручную проверку).</p>
 <h2 id="аналитика-и-аудит">3.8. Аналитика и аудит</h2>
 <p>ClickHouse — для отчётов, а не для источника истины:</p>
 <pre class="sql"><code class="language-sql">create table ledger_events (
     event_id    UUID,
     tx_id       UUID,
-    account_id  UInt64,
+    account_id  Int64,
     amount_minor Int64,
     currency    LowCardinality(String),
     event_type  LowCardinality(String),
@@ -315,6 +335,18 @@ order by (account_id, occurred_at, tx_id);</code></pre>
 <p>Аудит: кто, что, когда, с какого IP, какой <code>request_id</code>,
 какая версия кода. Логи финансовых операций нельзя удалять; retention
 определяется регуляторикой. PII — маскировать.</p>
+<pre class="sql"><code class="language-sql">create table audit_log (
+    id         bigserial primary key,
+    actor_id   bigint,
+    action     text not null,
+    entity     text not null,
+    entity_id  text not null,
+    request_id text not null,
+    payload    jsonb not null,
+    created_at timestamptz not null default now()
+);
+
+create index audit_log_entity_idx on audit_log (entity, entity_id, created_at desc);</code></pre>
 <h2 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
 ошибки</h2>
 <pre><code class="language-plaintext">client → API → transfer service → PostgreSQL (ledger, source of truth)
@@ -409,6 +441,8 @@ order by (account_id, occurred_at, tx_id);</code></pre>
           <li><a href="../../lessons/0004-project-ledger.html">Брифинг проекта 04</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

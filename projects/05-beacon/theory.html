@@ -13,9 +13,12 @@
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
     <nav>
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
     </nav>
   </div>
 </header>
@@ -69,9 +72,12 @@
 <li><code>b.ReportAllocs()</code> — аллокации часто важнее
 наносекунд.</li>
 <li>Не используйте результат, который компилятор может выбросить;
-сохраняйте в <code>b.Result</code>/глобальную переменную.</li>
-<li><code>-benchmem</code>, <code>-cpu=1,2,4</code>,
-<code>-count=10</code> для стабильности.</li>
+сохраняйте его в глобальную переменную-приёмник (sink).
+<code>b.ReportMetric</code> — для собственных единиц, он не заменяет
+sink.</li>
+<li><code>-benchmem</code> для аллокаций, <code>-count=10</code> для
+стабильности. <code>-cpu=1,2,4</code> проверяет чувствительность к
+<code>GOMAXPROCS</code>, а не стабильность.</li>
 <li>Сравнивайте через <code>benchstat old.txt new.txt</code>, а не «на
 глаз».</li>
 <li>Микробенчмарк не равен продакшену: кэш, сеть, БД и конкурентность
@@ -85,6 +91,9 @@
 go func() {
     _ = http.ListenAndServe(&quot;localhost:6060&quot;, nil)
 }()</code></pre>
+<p>Этот вариант использует <code>http.DefaultServeMux</code>. Если
+основной сервер тоже на нём, pprof окажется на публичном порту. Для
+прода поднимите отдельный mux или закройте pprof авторизацией.</p>
 <p>Профили:</p>
 <table>
 <thead>
@@ -127,6 +136,10 @@ go func() {
 </tr>
 </tbody>
 </table>
+<p><code>block</code> и <code>mutex</code> по умолчанию выключены.
+Включите <code>runtime.SetBlockProfileRate(1)</code> и
+<code>runtime.SetMutexProfileFraction(1)</code>, иначе профили будут
+пустыми.</p>
 <pre class="bash"><code class="language-bash">go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
 go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
 go tool pprof -http=:8081 http://localhost:6060/debug/pprof/goroutine</code></pre>
@@ -139,8 +152,10 @@ analysis</h2>
 <pre class="bash"><code class="language-bash">go build -gcflags=&quot;-m -m&quot; ./... 2&gt;&amp;1 | grep -E &quot;escapes|moved to heap&quot;</code></pre>
 <p>Типичные причины escape:</p>
 <ul>
-<li>возврат указателя на локальную переменную (не всегда — компилятор
-умён);</li>
+<li>возврат <code>&amp;x</code>: объект обычно перемещается в кучу,
+потому что должен жить после возврата; компилятор может оставить его на
+стеке только после инлайна и доказательства, что указатель не
+утечёт;</li>
 <li>интерфейс, в который кладут значение;</li>
 <li>замыкание, захватывающее переменную;</li>
 <li>слишком большой объект для стека;</li>
@@ -157,8 +172,9 @@ pool не бесплатен).</li>
 </ul>
 <h2 id="структуры-данных-и-gc">3.4. Структуры данных и GC</h2>
 <ul>
-<li><strong>Slice</strong> растёт амортизированно; capacity удваивается
-(примерно). Частые <code>append</code> без <code>make</code> дают лишние
+<li><strong>Slice</strong> растёт амортизированно: для небольших слайсов
+capacity примерно удваивается, для больших растёт примерно на 25%.
+Частые <code>append</code> без <code>make</code> дают лишние
 копирования.</li>
 <li><strong>Map</strong> — хеш-таблица; итерация неупорядочена;
 конкурентная запись паникует. Для конкурентных счётчиков —
@@ -179,8 +195,8 @@ pool не бесплатен).</li>
 <li>горутина пишет в канал, который никто не читает;</li>
 <li>читает из канала, который никто не пишет;</li>
 <li><code>time.Ticker</code> не остановлен;</li>
-<li>HTTP-клиент без
-<code>Timeout</code>/<code>CloseIdleConnections</code>;</li>
+<li>HTTP-клиент без <code>Timeout</code> и с незакрытым
+<code>resp.Body</code> (<code>defer resp.Body.Close()</code>);</li>
 <li>забытый <code>cancel()</code> у context.</li>
 </ul>
 <p>Диагностика: профиль <code>goroutine</code> (с <code>debug=2</code> —
@@ -192,11 +208,12 @@ pool не бесплатен).</li>
 <li><strong>k6</strong> — сценарии на JS, метрики p95/p99,
 thresholds.</li>
 <li><strong>Open model</strong> (постоянный RPS) лучше отражает прод,
-чем closed model (N пользователей в цикле): при закрытой модели клиент
-ждёт ответа и не создаёт нагрузку, которую создал бы прод.</li>
-<li><strong>Warmup</strong> обязателен: соединения, кэши, GC,
-JIT-эффекты (в Go — компиляция уже сделана, но прогрев кэшей и пулов
-реален).</li>
+чем closed model (N пользователей в цикле). В closed model генератор
+ждёт ответа: при деградации сервера нагрузка падает, и хвост занижается
+(coordinated omission). Open model держит arrival rate постоянным.</li>
+<li><strong>Warmup</strong> обязателен: соединения, кэши, пулы и GC. JIT
+в Go нет, но прогрев кэшей и пулов всё равно влияет на первые минуты
+теста.</li>
 <li><strong>Coordinated omission</strong>: если генератор ждёт ответа,
 он занижает хвост. k6 с <code>constant-arrival-rate</code>
 помогает.</li>
@@ -213,6 +230,7 @@ export const options = {
       timeUnit: &quot;1s&quot;,
       duration: &quot;5m&quot;,
       preAllocatedVUs: 100,
+      maxVUs: 500,
     },
   },
   thresholds: {
@@ -234,8 +252,9 @@ export default function () {
 считайте в Prometheus (<code>histogram_quantile</code>).</li>
 <li><strong>SLI</strong> — измерение, <strong>SLO</strong> — цель,
 <strong>error budget</strong> — допустимая доля ошибок.</li>
-<li>Алерт по <strong>burn rate</strong>: если бюджет сгорает в 14 раз
-быстрее нормы — страница; в 2 раза — тикет.</li>
+<li>Алерт по <strong>burn rate</strong>: 14.4× за 1 час и 6× за 6 часов
+— страница; 1× за 3 дня — тикет. Это схема multiwindow из SRE
+Workbook.</li>
 <li>Не алертите на каждый 5xx: шум убивает on-call.</li>
 </ul>
 <p>Пример SLO: 99.9% успешных <code>GET /tasks</code> за 30 дней, p99
@@ -263,6 +282,8 @@ JSON-сериализация».</li>
 <li><strong>Запиши результат</strong> и откати, если стало хуже.</li>
 </ol>
 <p>Без шага 3 это не оптимизация, а гадание.</p>
+<p>Оптимизация SQL и JSON — по материалу проекта 01; здесь вы измеряете
+эффект и фиксируете цифры.</p>
 
 
       <section id="summary">
@@ -283,6 +304,8 @@ JSON-сериализация».</li>
           <li><a href="../../lessons/0005-project-beacon.html">Брифинг проекта 05</a> — quiz и критерии готовности.</li>
           <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
+          <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
+          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
           <li><a href="../../reference/glossary.html">Словарь</a> — если встретили незнакомый термин.</li>
         </ul>
         <div class="callout">

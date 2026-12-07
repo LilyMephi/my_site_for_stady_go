@@ -31,8 +31,9 @@
 Построить **Sage** — RAG-сервис по внутренней документации: загрузка документов, chunking, эмбеддинги,
 векторный поиск, hybrid retrieval, генерация ответа с цитатами, стриминг и оценка качества.
 
-Зачем это рынку: AI/LLM-интеграции — растущий сегмент и в РФ, и за рубежом (Яндекс LLM, RAG/векторный поиск
-из вакансии). Go здесь — язык оркестрации: API, ingestion pipeline, кэш, очереди, наблюдаемость. Модели можно
+Зачем это рынку: AI/LLM-интеграции — растущий сегмент и в РФ, и за рубежом (например, требования
+«RAG/векторный поиск» в вакансиях Яндекса и финтеха). Go здесь — язык оркестрации: API, ingestion pipeline,
+кэш, очереди, наблюдаемость. Модели можно
 вызвать по HTTP или вынести в Python-sidecar; ценность Go-инженера — надёжный пайплайн и стоимость.
 
 **Главный win:** вы можете показать RAG-сервис с измеримым recall@k, трейсами по стадиям и контролем стоимости,
@@ -46,7 +47,7 @@
 | Chunking | §3.3 | recursive, overlap, parent-child | `internal/chunk` |
 | Embeddings | §3.4 | batch, cache, нормализация | `internal/embed` |
 | pgvector | §3.5 | HNSW, distance, filters | `migrations/` |
-| Hybrid search | §3.6 | BM25 + vector, RRF, rerank | `internal/search` |
+| Hybrid search | §3.6 | полнотекст + vector, RRF, rerank | `internal/search` |
 | Generation | §3.7 | prompt, citations, streaming | `internal/generate` |
 | Evaluation | §3.8 | golden set, recall@k, faithfulness | `eval/` |
 | Observability | §3.9 | spans, tokens, cost | `internal/otel` |
@@ -68,7 +69,7 @@ query → embed → retrieve → rerank → build prompt → generate → cite
                               evaluate / log / cost
 ```
 
-Ошибка новичка — начать с промпта. На практике 80% качества определяется **retrieval**: если нужный фрагмент
+Ошибка новичка — начать с промпта. На практике основной рычаг качества — **retrieval**: если нужный фрагмент
 не найден, никакой prompt не спасёт. Поэтому в проекте сначала измеряется recall@k, потом уже генерация.
 
 ### 3.2. Ingestion и парсинг
@@ -95,12 +96,14 @@ query → embed → retrieve → rerank → build prompt → generate → cite
   документов.
 - **Overlap** — 10–20% перекрытия, чтобы не терять мысль на границе.
 
-Метаданные чанка: `document_id`, `chunk_index`, `section`, `token_count`. Храните текст и эмбеддинг.
+Метаданные чанка: `document_id`, `chunk_index`, `section`, `token_count`, `tenant_id`, `source`.
+Храните текст и эмбеддинг; `tenant_id` и `source` понадобятся для фильтров.
 
 ### 3.4. Эмбеддинги
 
 - Модель превращает текст в вектор фиксированной размерности (например, 768 или 1536).
-- Для поиска нормализуйте векторы и используйте cosine similarity (или inner product).
+- Выберите одну стратегию: `vector_cosine_ops` + `<=>` (нормализация не нужна) **или** нормализация +
+  `vector_ip_ops` + `<#>`. Не смешивайте их в одной таблице.
 - **Batch** запросы к провайдеру: по одному тексту — дорого и медленно.
 - **Cache** по `content_hash`: повторная индексация не должна платить за те же тексты.
 - Версионируйте модель: смена модели = переиндексация; храните `embedding_model` рядом с вектором.
@@ -112,6 +115,18 @@ query → embed → retrieve → rerank → build prompt → generate → cite
 ```sql
 create extension if not exists vector;
 
+create table documents (
+    id           bigserial primary key,
+    tenant_id    bigint not null,
+    source       text not null,
+    title        text not null,
+    content_hash bytea not null,
+    version      int not null default 1,
+    active       boolean not null default true,
+    created_at   timestamptz not null default now(),
+    unique (tenant_id, source, content_hash)
+);
+
 create table chunks (
     id           bigserial primary key,
     document_id  bigint not null references documents(id) on delete cascade,
@@ -120,12 +135,17 @@ create table chunks (
     token_count  int not null,
     embedding    vector(1536) not null,
     metadata     jsonb not null default '{}',
+    tenant_id    bigint not null,
+    source       text not null,
     active       boolean not null default true
 );
 
 create index chunks_embedding_idx on chunks
 using hnsw (embedding vector_cosine_ops)
 with (m = 16, ef_construction = 64);
+
+create index chunks_tenant_idx on chunks (tenant_id, active);
+create index chunks_source_idx on chunks (source);
 ```
 
 Запрос:
@@ -133,7 +153,7 @@ with (m = 16, ef_construction = 64);
 ```sql
 select id, content, 1 - (embedding <=> $1) as score
 from chunks
-where active and metadata->>'tenant_id' = $2
+where active and tenant_id = $2
 order by embedding <=> $1
 limit 20;
 ```
@@ -141,12 +161,16 @@ limit 20;
 - **HNSW** — графовый индекс: быстро, но память и построение дорогие. `m` и `ef_construction` — качество
   построения; `hnsw.ef_search` — recall vs latency на запросе.
 - **IVFFlat** — кластеры; быстрее строится, требует `lists` и данных для обучения.
-- **Фильтры** (`tenant_id`, `source`) применяйте до/вместе с ANN; иначе можно получить меньше результатов.
+- **Фильтры** (`tenant_id`, `source`) применяйте вместе с ANN. С pgvector ≥ 0.8 включите
+  `SET hnsw.iterative_scan = relaxed_order` (или `strict_order`), иначе при селективном фильтре можно получить
+  меньше `limit` строк. Альтернативы — partial index или партиционирование по tenant.
 - **Recall@k** измеряйте на golden set, а не доверяйте «индекс есть».
 
 ### 3.6. Hybrid search и rerank
 
-Векторный поиск плохо ловит точные термины, артикулы, имена. BM25/полнотекст ловит их, но не синонимы.
+Векторный поиск плохо ловит точные термины, артикулы, имена. Полнотекстовый поиск ловит их, но не синонимы.
+Важно: `ts_rank_cd` в PostgreSQL — не BM25. Если нужен настоящий BM25, берите ParadeDB `pg_search` или
+OpenSearch/Elasticsearch.
 Hybrid:
 
 1. Векторный топ-N.
@@ -154,8 +178,8 @@ Hybrid:
 3. **Reciprocal Rank Fusion**: `score = Σ 1/(k + rank_i)`, `k ≈ 60`.
 4. **Rerank** cross-encoder'ом (например, BGE reranker) топ-20 → топ-5.
 
-Rerank улучшает точность, но добавляет latency и стоимость. В MVP можно без него; в capstone — с замером
-влияния на recall@5.
+Rerank улучшает точность, но добавляет latency и стоимость. В M3 он опционален; в M5 — обязательный замер
+с/без rerank на golden set.
 
 ### 3.7. Генерация, цитаты, injection
 
@@ -185,8 +209,9 @@ Prompt:
 
 Без оценки RAG — это демо. Минимальный eval:
 
-- **Golden set**: 50–100 вопросов с эталонными ответами и `document_id`.
-- **Recall@k** — доля вопросов, где релевантный чанк попал в топ-k.
+- **Golden set**: 50–100 вопросов с эталонными ответами и `document_id`/`chunk_id`.
+- **Recall@k** — доля найденных релевантных чанков из всех размеченных. Если на вопрос один gold-чанк,
+  это hit rate@k — укажите, какую метрику используете.
 - **MRR** — насколько высоко релевантный результат.
 - **Faithfulness** — ответ подтверждается контекстом (LLM-as-judge или ручная разметка).
 - **Answer relevance** — ответ отвечает на вопрос.
@@ -241,7 +266,7 @@ ingest → Kafka → chunker → embedder → pgvector
 - Оценивать «на глаз», без golden set.
 - Chunking без overlap и метаданных.
 - Эмбеддинги без нормализации и версии модели.
-- Фильтр после ANN → пустые результаты.
+- Фильтр после ANN → меньше `k` результатов, вплоть до пустой выдачи при селективном фильтре.
 - Промпт без citations и refusal.
 - Игнорировать prompt injection из документов.
 - Нет лимита токенов и кэша → счёт растёт.
@@ -277,12 +302,12 @@ ingest → Kafka → chunker → embedder → pgvector
 
 ### M3. Retrieval — 10 ч
 
-- [ ] Векторный поиск, фильтры по metadata.
-- [ ] Полнотекстовый поиск (tsvector).
+- [ ] Векторный поиск, фильтры по `tenant_id`/`source`.
+- [ ] Полнотекстовый поиск (`tsvector` + `ts_rank_cd`).
 - [ ] RRF, top-k, опциональный rerank.
-- [ ] Golden set, recall@5, замер latency.
+- [ ] Seed golden set (~20 вопросов), recall@5, замер latency.
 
-**Acceptance:** hybrid улучшает recall@5 относительно vector-only на golden set.
+**Acceptance:** hybrid улучшает recall@5 относительно vector-only на seed golden set.
 
 ### M4. Генерация — 8 ч
 
@@ -295,10 +320,11 @@ ingest → Kafka → chunker → embedder → pgvector
 
 ### M5. Eval и observability — 10 ч
 
-- [ ] Golden set 50+ вопросов, recall@k, MRR.
+- [ ] Расширить golden set до 50+ вопросов; recall@k, MRR.
 - [ ] Faithfulness (LLM-judge + ручная выборка).
 - [ ] OTel-спаны по стадиям, токены, cost.
 - [ ] CI-регрессия eval.
+- [ ] Python eval-скрипт, вызываемый из Go по HTTP (или явное решение «только Go» с обоснованием).
 
 **Acceptance:** изменение chunking видно в цифрах; в трейсе видна стоимость запроса.
 

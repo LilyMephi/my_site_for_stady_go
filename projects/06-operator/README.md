@@ -23,7 +23,7 @@ kubectl get apps
 
 ## Стек
 
-Go · kubebuilder · controller-runtime · Kubernetes (kind) · Helm · Terraform · LocalStack · Argo CD · GitHub Actions.
+Go · kubebuilder · controller-runtime · AWS SDK v2 · Kubernetes (kind) · Helm · Terraform · LocalStack · Argo CD · GitHub Actions.
 
 ## Статус
 

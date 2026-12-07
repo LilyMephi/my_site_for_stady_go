@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как пользоваться сайтом | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav>
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+      <a href="site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Гид по сайту</p>
+  <p class="kicker">Документация · как учиться</p>
+  <h1>Как пользоваться сайтом</h1>
+  <p class="lede">Короткая карта сайта: где маршрут, где теория, где тесты и как сохранить прогресс.
+  Начните с маршрута, если открываете курс впервые.</p>
+
+  <div class="guide-grid">
+    <a class="guide-card" href="../lessons/0000-course-map.html">
+      <span class="label">Старт</span>
+      <strong>Маршрут курса</strong>
+      <span>Восемь проектов, диагностика, прогресс и кнопка «Продолжить».</span>
+    </a>
+    <a class="guide-card" href="../lessons/0001-project-taskflow.html">
+      <span class="label">Урок</span>
+      <strong>Брифинг проекта</strong>
+      <span>15–20 минут: зачем проект рынку, теория за 10 минут, план и quiz.</span>
+    </a>
+    <a class="guide-card" href="../projects/01-taskflow/theory.html">
+      <span class="label">Теория</span>
+      <strong>Полная теория</strong>
+      <span>Восемь разделов с кодом, trade-offs, навигацией и копированием кода.</span>
+    </a>
+    <a class="guide-card" href="../lessons/0009-knowledge-check.html">
+      <span class="label">Практика</span>
+      <strong>Проверка знаний</strong>
+      <span>24 вопроса по всем проектам, объяснения и общий результат.</span>
+    </a>
+    <a class="guide-card" href="../lessons/0010-qa.html">
+      <span class="label">Справочник</span>
+      <strong>Вопросы и ответы</strong>
+      <span>34 коротких ответа по Go, SQL, Kafka, K8s, TLS и RAG.</span>
+    </a>
+    <a class="guide-card" href="stack-map.html">
+      <span class="label">Карта</span>
+      <strong>Стек и рынок</strong>
+      <span>Какое требование вакансий закрывает какой проект.</span>
+    </a>
+  </div>
+
+  <h2 id="route">1. Маршрут и прогресс</h2>
+  <p>Откройте <a href="../lessons/0000-course-map.html">маршрут</a>. Наверху — общий прогресс, ниже — карточки
+  восьми проектов. Кнопка <strong>«Продолжить»</strong> ведёт к следующему незакрытому шагу: теории или
+  milestone. Текущий проект подсвечен рамкой.</p>
+  <p>В каждом проекте есть чек-лист: теория и M0–M6. Отмечайте шаги по мере выполнения. Прогресс сохраняется
+  в браузере; заметка в проекте помогает вспомнить, где вы остановились.</p>
+
+  <h2 id="theory">2. Теория и планы</h2>
+  <p>У каждого проекта два слоя:</p>
+  <ul>
+    <li><strong>theory.html</strong> — читаемая теория с оглавлением, кодом и кнопкой «Копировать».</li>
+    <li><strong>PROJECT.md</strong> — канонический исходник: теория, архитектура и план M0–M6 с acceptance-критериями.</li>
+  </ul>
+  <p>Начните с брифинга урока, затем читайте теорию и переходите к первому milestone. Не конспектируйте всё:
+  возвращайтесь в нужный раздел, когда он нужен в коде.</p>
+
+  <h2 id="tests">3. Проверка знаний</h2>
+  <p><a href="../lessons/0009-knowledge-check.html">Тест</a> состоит из 24 вопросов: по три на проект. После
+  каждого ответа показывается объяснение, в конце — результат. 80% и выше — сигнал переходить к mock-интервью;
+  60–79% — вернуться к слабым темам; ниже 60% — перечитать теорию и повторить тест через день.</p>
+
+  <h2 id="qa">4. Вопросы и ответы</h2>
+  <p><a href="../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы и вопросы интервью.
+  Есть поиск по тексту, «Развернуть все» и «Свернуть все». Используйте перед mock-интервью и когда застряли
+  в теории.</p>
+
+  <h2 id="progress">5. Прогресс на нескольких устройствах</h2>
+  <p>Прогресс хранится в <code>localStorage</code> браузера, а не на сервере. На маршруте есть
+  <strong>Экспорт</strong> и <strong>Импорт</strong> JSON: перенесите файл на другое устройство или сохраните
+  резервную копию. Автоматической синхронизации без backend нет.</p>
+
+  <h2 id="mobile">6. Телефон и офлайн</h2>
+  <p>Сайт адаптивен: на телефоне оглавление теории становится горизонтальным, таблицы прокручиваются, код
+  копируется кнопкой. Все страницы статические, поэтому после загрузки их можно читать без сервера, если
+  браузер сохранил кэш. Для полноценного офлайна откройте страницы заранее или используйте
+  <code>python3 -m http.server</code> локально.</p>
+
+  <h2 id="build">7. Пересборка и деплой</h2>
+  <p>Теории 02–08 генерируются из <code>PROJECT.md</code>:</p>
+  <pre><code>python3 scripts/build_theory.py</code></pre>
+  <p>Проект 01 имеет ручную <code>theory.html</code>. Деплой — GitHub Pages; подробности в
+  <code>DEPLOY.md</code> в корне репозитория. После push проверьте главную, тест, Q&amp;A и одну теорию.</p>
+
+  <h2 id="troubleshooting">8. Если что-то не работает</h2>
+  <ul>
+    <li><strong>Прогресс не сохраняется.</strong> Проверьте, что браузер не блокирует <code>localStorage</code>
+      и вы открываете сайт по <code>https</code>, а не из приватного окна.</li>
+    <li><strong>Кнопка «Копировать» не срабатывает.</strong> Clipboard API требует HTTPS или localhost;
+      на <code>file://</code> может сработать fallback, но не во всех браузерах.</li>
+    <li><strong>Тест показывает старый результат.</strong> Нажмите «Пройти заново»; лучший результат хранится
+      отдельно и не сбрасывается.</li>
+    <li><strong>Теория не обновилась после правки Markdown.</strong> Запустите
+      <code>python3 scripts/build_theory.py</code> и обновите страницу.</li>
+  </ul>
+
+  <nav class="lesson-nav">
+    <a href="../lessons/0010-qa.html">← Q&amp;A</a>
+    <a class="next" href="../lessons/0000-course-map.html">Маршрут курса →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · гид по сайту. Статический курс: HTML, CSS, JavaScript, без backend.</p>
+</footer>
+</body>
+</html>

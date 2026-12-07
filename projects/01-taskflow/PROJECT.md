@@ -98,7 +98,8 @@ const (
 )
 ```
 
-`Status` — именованный тип, а не `string`: компилятор ловит опечатки, а `Validate()` — недопустимые значения.
+`Status` — именованный тип, а не `string`: он не даёт случайно передать `string`-переменную и путать `Status`
+с `string`. Опечатки в строковых литералах компилятор не поймает — для этого нужен `Validate()`.
 
 ### 3.2. HTTP-сервер, который не падает
 
@@ -134,13 +135,26 @@ rate limit → handler. Recovery пишет stack в лог, но наружу �
 **Context.** В handler создавайте дочерний context с таймаутом от `r.Context()`. Не используйте
 `context.Background()` внутри запроса: вы разрываете отмену.
 
-**Graceful shutdown.** По `SIGTERM` перестаньте принимать новые соединения и дайте текущим до 10 секунд:
+**Graceful shutdown.** По `SIGTERM` перестаньте принимать новые соединения и дайте текущим до 10 секунд.
+Если порт занят, процесс не должен молча висеть: отправьте ошибку `ListenAndServe` в канал и завершитесь.
 
 ```go
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 defer stop()
-go func() { _ = srv.ListenAndServe() }()
-<-ctx.Done()
+
+errCh := make(chan error, 1)
+go func() {
+    if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+        errCh <- err
+    }
+}()
+
+select {
+case err := <-errCh:
+    slog.Error("server", "err", err)
+case <-ctx.Done():
+}
+
 shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 _ = srv.Shutdown(shutdownCtx)
@@ -187,6 +201,8 @@ func mapError(err error) (int, string) {
 Схема (упрощённо):
 
 ```sql
+create extension if not exists citext;
+
 create table users (
     id            bigserial primary key,
     email         citext not null unique,
@@ -212,12 +228,14 @@ create table tasks (
     updated_at  timestamptz not null default now()
 );
 
-create index tasks_team_status_idx on tasks (team_id, status, created_at desc);
+create index tasks_team_created_idx on tasks (team_id, created_at desc, id desc);
+create index tasks_team_status_created_idx on tasks (team_id, status, created_at desc, id desc);
 create index tasks_assignee_idx on tasks (assignee_id) where assignee_id is not null;
 ```
 
-**Индексы.** Индекс нужен под конкретный запрос. Для «задачи команды, новые сверху» — составной
-`(team_id, status, created_at desc)`. Для «мои задачи» — partial index по `assignee_id`. Проверяйте
+**Индексы.** Индекс нужен под конкретный запрос. Для ленты без фильтра — `(team_id, created_at desc, id desc)`.
+Для фильтра по статусу — `(team_id, status, created_at desc, id desc)`. `id` в конце нужен как tiebreaker
+для keyset-пагинации. Для «мои задачи» — partial index по `assignee_id`. Проверяйте
 `EXPLAIN (ANALYZE, BUFFERS)`, а не гадайте. Индекс замедляет вставки и занимает место — не индексируйте всё.
 
 **N+1.** Список задач + исполнители: один запрос с `join` или batch-запрос по `id = any($1)`. Цикл с
@@ -245,7 +263,7 @@ returning version;
 ### 3.5. Тестирование без иллюзий
 
 Пирамида: много unit-тестов на service, меньше handler-тестов через `httptest`, немного интеграционных с реальной
-БД. Моки нужны на границах (repo, внешний клиент), а не на каждом чихе.
+БД. Моки нужны на границах (repo, внешний клиент), а не на каждом шаге.
 
 - **Table-driven** — стандарт: `tests := []struct{...}`, `t.Run`, `t.Parallel`.
 - **httptest** — без сети: `httptest.NewRequest`, `httptest.NewRecorder`.
@@ -258,7 +276,7 @@ returning version;
 ### 3.6. Надёжность: shutdown, идемпотентность, лимиты
 
 **Idempotency-Key.** Клиент присылает заголовок, сервер хранит `(user_id, key)` с хешем тела и сохранённым ответом.
-Повтор с тем же ключом возвращает тот же ответ; другой тело с тем же ключом — 409.
+Повтор с тем же ключом возвращает тот же ответ; другое тело с тем же ключом — 409.
 
 ```sql
 create table idempotency_keys (
@@ -272,6 +290,9 @@ create table idempotency_keys (
 );
 ```
 
+Старые ключи не храните вечно: задайте TTL (например, 24 часа) и удаляйте их фоновой job'ой. Иначе таблица
+растёт быстрее, чем приходят полезные повторы.
+
 **Rate limiting.** Для одного инстанса — token bucket в памяти (`golang.org/x/time/rate`). Для нескольких — Redis
 с Lua-скриптом. На интервью важно сказать, что in-memory лимит не работает в кластере.
 
@@ -282,8 +303,9 @@ create table idempotency_keys (
 
 ### 3.7. Docker и CI
 
-Multi-stage: сборка в `golang:1.24`, запуск в `distroless/static:nonroot`. `CGO_ENABLED=0`, `-trimpath`,
-`-ldflags="-s -w"`. Не запускайте от root, не копируйте `.env` в образ.
+Multi-stage: сборка в `golang:1.26`, запуск в `distroless/static:nonroot`. `CGO_ENABLED=0`, `-trimpath`,
+`-ldflags="-s -w"`. Версия в примере зафиксирована для воспроизводимости; на декабрь 2026 актуальна 1.26+,
+проверьте [go.dev/dl](https://go.dev/dl/) перед стартом. Не запускайте от root, не копируйте `.env` в образ.
 
 CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка образа. Кэшируйте модули и слои.
 Секреты — только через GitHub Secrets, не в YAML.
@@ -305,7 +327,7 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 
 - Нет таймаутов у сервера и БД → висящие горутины.
 - `context.Background()` в handler → отмена не доходит.
-- `sql.ErrNoRows` утекает как 500.
+- `pgx.ErrNoRows` (или `sql.ErrNoRows` при `database/sql`) утекает как 500.
 - N+1 в списке задач.
 - Пароль хранится в открытом виде или MD5; нужен bcrypt/argon2id.
 - JWT без проверки `exp`, `iss`, `aud`; секрет в коде.
@@ -324,7 +346,8 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 - [ ] `docker-compose.yml` с PostgreSQL 16.
 - [ ] Пустой GitHub Actions workflow.
 
-**Acceptance:** `make run` поднимает сервер, `/healthz` отвечает 200, `docker compose up -d` поднимает БД.
+**Acceptance:** `make run` собирает и запускает сервер-заглушку, `docker compose up -d` поднимает БД.
+`/healthz` появится в M1.
 
 ### M1. HTTP-скелет — 6 ч
 
@@ -334,7 +357,8 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 - [ ] Таймауты сервера и graceful shutdown.
 - [ ] Recover middleware.
 
-**Acceptance:** сервер корректно завершается по SIGTERM, в логах есть request ID, тест на shutdown.
+**Acceptance:** `/healthz` отвечает 200, сервер корректно завершается по SIGTERM, в логах есть request ID,
+есть тест на shutdown.
 
 ### M2. Схема и доступ к данным — 8 ч
 
@@ -363,6 +387,7 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 - [ ] Rate limit на логин и создание задач.
 - [ ] Keyset-пагинация и фильтры.
 - [ ] Оптимистичная блокировка задачи (`version`).
+- [ ] Retry-хелпер с backoff и лимитом; тест, что 4xx не ретраится.
 - [ ] Структурные логи без PII.
 - [ ] Ограничение тела запроса.
 
