@@ -20,6 +20,17 @@ git push origin main
 
 GitHub Pages обновляется после push не мгновенно: обычно 1–2 минуты, иногда дольше.
 
+## Если `git push` просит пароль
+
+GitHub не принимает пароль аккаунта. Есть два варианта:
+
+- **PAT (personal access token).** Создайте fine-grained token с доступом к репозиторию и правом
+  `Contents: Read and write`. В ответ на `Username` введите логин, на `Password` — токен.
+- **SSH.** Добавьте `~/.ssh/id_rsa.pub` в GitHub → Settings → SSH and GPG keys и переключите remote:
+  `git remote set-url origin git@github.com:LilyMephi/my_site_for_stady_go.git`.
+
+После успешного push проверьте, что GitHub Pages обновился, по URL из раздела «Текущий деплой».
+
 ## Вариант 1. GitHub Pages из ветки (самый простой)
 
 1. Создайте репозиторий на GitHub, например `middle-go`.
