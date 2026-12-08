@@ -49,61 +49,77 @@ Docker — в 29% и 25%, а «отказоустойчивость и выде�
 
 ## 3. Теория
 
-> **Веб-версия этого раздела:** [theory.html](./theory.html) — с навигацией, подсветкой кода и печатной
-> вёрсткой. Markdown ниже остаётся каноническим исходником.
+> **Веб-версия этого раздела:** [theory.html](./theory.html) — с навигацией, подсветкой кода
+> и печатной вёрсткой. Markdown ниже остаётся каноническим исходником.
 
 ### 3.1. Архитектура: handler → service → repo
 
-Начните с **модульного монолита** из трёх слоёв. Микросервисы на этом этапе — способ добавить себе сеть, таймауты
-и распределённые транзакции без пользы.
+**Зачем это знать.** TaskFlow — не набор ручек, а сервис, который должен переживать изменения:
+новые поля, правила, источники данных. Слои нужны не для «красоты», а чтобы изменение в SQL не ломало
+HTTP-контракт, а бизнес-правило можно было протестировать без сети и базы.
 
-```
+**Mental model.** Запрос идёт внутрь: `HTTP → handler → service → repo → PostgreSQL`. Зависимости
+направлены внутрь, к домену. Domain-типы не знают ни про `net/http`, ни про `pgx`; handler не знает
+SQL, repo не знает HTTP-коды. Это позволяет менять транспорт и хранилище независимо.
+
+```text
 HTTP → middleware → handler → service → repo → PostgreSQL
                                   │
                                   └── domain types / errors
 ```
 
-Правила, которые важнее названий слоёв:
+**Механика.** У каждого слоя одна ответственность:
 
-- **Зависимости направлены внутрь.** Handler знает про service, service — про интерфейс repo, repo — про pgx.
-  Domain-типы не импортируют HTTP и SQL.
-- **Интерфейс объявляет потребитель.** Если service нужен `TaskRepo`, интерфейс живёт в пакете `task`, а не в
-  пакете `postgres`. Это делает тесты простыми: подставили fake — проверили бизнес-правило.
-- **Не плодите слой ради слоя.** Если операция — один `SELECT`, handler может вызвать repo. Но как только появляется
-  правило («нельзя закрыть задачу без исполнителя»), оно уходит в service.
-- **DI руками.** В `main.go` соберите pool → repo → service → handler. Это 30 строк, которые видно целиком;
-  `wire`/`fx` добавите, когда граф вырастет.
+- **handler** — разбирает HTTP, валидирует вход, вызывает service и маппит результат/ошибку в HTTP.
+  Он не открывает транзакцию и не пишет SQL.
+- **service** — бизнес-правила и границы транзакций: «нельзя закрыть задачу без исполнителя»,
+  «нельзя дважды списать деньги». Здесь живут инварианты.
+- **repo** — доступ к данным: SQL, `pgx`, маппинг строк в domain-типы. Он не решает, можно ли
+  выполнять операцию.
+- **domain** — типы, значения и sentinel-ошибки. Он не импортирует инфраструктуру.
 
-Типы домена:
+Интерфейс объявляет **потребитель**. Если service нужен `TaskRepo`, интерфейс живёт в пакете `task`,
+а не в пакете `postgres`. Тогда тест подставляет fake, а repo может быть pgx, memory или внешним API.
+Это правило из [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments#interfaces).
 
-```go
-type Task struct {
-    ID          int64
-    TeamID      int64
-    Title       string
-    Description string
-    Status      Status
-    AssigneeID  *int64
-    Version     int64
-    CreatedAt   time.Time
-    UpdatedAt   time.Time
-}
+DI — руками, в `main.go`: pool → repo → service → handler. Это 30 строк, которые видно целиком.
+`wire`/`fx` добавляйте, когда граф действительно вырастет, а не заранее.
 
-type Status string
+**Worked example: `POST /tasks`.**
 
-const (
-    StatusTodo  Status = "todo"
-    StatusDoing Status = "doing"
-    StatusDone  Status = "done"
-)
-```
+1. Handler проверяет `Content-Type`, ограничивает тело, декодирует JSON и валидирует поля.
+2. Handler вызывает `service.CreateTask(ctx, cmd)`; `ctx` — от `r.Context()`, не `Background()`.
+3. Service проверяет бизнес-правила, открывает транзакцию и вызывает `repo.Insert`.
+4. Repo делает `INSERT ... RETURNING id, version, created_at`.
+5. Service коммитит транзакцию и возвращает domain-объект.
+6. Handler отдаёт `201 Created`, `Location: /api/v1/tasks/{id}` и JSON.
 
-`Status` — именованный тип, а не `string`: он не даёт случайно передать `string`-переменную и путать `Status`
-с `string`. Опечатки в строковых литералах компилятор не поймает — для этого нужен `Validate()`.
+Ошибка на любом шаге поднимается наверх как значение; handler маппит её в HTTP-код, не раскрывая
+внутренности.
+
+**Failure modes.**
+
+- Handler вызывает repo напрямую — бизнес-правило размазывается по HTTP-слою.
+- Интерфейс объявлен в пакете repo — service зависит от конкретной реализации.
+- Domain импортирует `net/http` — домен нельзя переиспользовать и тестировать без HTTP.
+- Service возвращает `http.StatusConflict` — транспорт протекает в бизнес-логику.
+- Транзакция открыта в handler — границы транзакции не совпадают с бизнес-операцией.
+- Циклические импорты из-за «общего» пакета `models`.
+
+**Проверь себя.** Где должна жить проверка «нельзя закрыть задачу без исполнителя»? Где должен жить
+интерфейс `TaskRepo`? Что произойдёт с тестами, если service начнёт принимать `*http.Request`?
 
 ### 3.2. HTTP-сервер, который не падает
 
-**Таймауты обязательны.** Без них медленный клиент держит соединение и горутину бесконечно. Минимальный набор:
+**Зачем это знать.** HTTP — это контракт и бюджет времени. Без таймаутов один медленный клиент держит
+горутину и соединение; без корректных кодов клиент не понимает, повторять ли запрос; без graceful
+shutdown деплой рвёт in-flight запросы.
+
+**Mental model.** У каждого запроса есть три бюджета: время, байты и отмена. Таймауты ограничивают
+время, `MaxBytesReader`/`MaxHeaderBytes` — байты, `context` — отмену. Middleware — это цепочка
+функций `func(http.Handler) http.Handler`, где порядок важен.
+
+**Таймауты.** Минимальный набор для `http.Server`:
 
 ```go
 srv := &http.Server{
@@ -111,10 +127,54 @@ srv := &http.Server{
     Handler:           mux,
     ReadHeaderTimeout: 5 * time.Second,  // slowloris
     ReadTimeout:       10 * time.Second,
-    WriteTimeout:      20 * time.Second,
+    WriteTimeout:      20 * time.Second, // осторожно: ломает долгий streaming
     IdleTimeout:       60 * time.Second,
+    MaxHeaderBytes:    1 << 20,
 }
 ```
+
+`ReadHeaderTimeout` защищает от slowloris; `ReadTimeout` ограничивает чтение всего запроса;
+`WriteTimeout` — запись ответа; `IdleTimeout` — keep-alive. Для SSE/streaming `WriteTimeout` должен
+быть больше или управляться через [`http.ResponseController`](https://pkg.go.dev/net/http#ResponseController).
+Поля и значения по умолчанию — в [net/http Server](https://pkg.go.dev/net/http#Server).
+
+**HTTP-семантика.** Метод и код — часть контракта, а не украшение:
+
+| Метод | Safe | Idempotent | Когда использовать |
+|---|---|---|---|
+| `GET` | да | да | чтение |
+| `HEAD` | да | да | метаданные без тела |
+| `PUT` | нет | да | полная замена ресурса |
+| `PATCH` | нет | нет* | частичное обновление |
+| `DELETE` | нет | да | удаление |
+| `POST` | нет | нет | создание/команда |
+
+\* `PATCH` можно сделать идемпотентным, но это свойство конкретной реализации, а не метода.
+Источник: [RFC 9110 §9](https://www.rfc-editor.org/rfc/rfc9110.html#name-method-definitions).
+
+Коды, которые нужно различать:
+
+| Код | Когда |
+|---|---|
+| `201 Created` | ресурс создан; добавьте `Location` |
+| `202 Accepted` | работа принята, но не завершена |
+| `204 No Content` | успех без тела |
+| `400 Bad Request` | синтаксис/тело не разобраны |
+| `401 Unauthorized` | нет/невалидна аутентификация |
+| `403 Forbidden` | аутентификация есть, прав нет |
+| `404 Not Found` | ресурса нет (или скрываем существование) |
+| `409 Conflict` | конфликт версии/уникальности |
+| `413 Content Too Large` | тело больше лимита |
+| `415 Unsupported Media Type` | неверный `Content-Type` |
+| `422 Unprocessable Content` | синтаксис валиден, семантика нет |
+| `429 Too Many Requests` | rate limit; добавьте `Retry-After` |
+
+Источник: [RFC 9110 §15](https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes).
+
+**Условные запросы.** Для `PATCH /tasks/{id}` используйте `ETag`/`If-Match` или поле `version`.
+Клиент присылает версию, сервер обновляет только при совпадении и возвращает `409`, если версия
+устарела. Это optimistic concurrency: дешевле блокировки и хорошо работает в REST.
+Источник: [RFC 9110 §13](https://www.rfc-editor.org/rfc/rfc9110.html#name-conditional-requests).
 
 **Роутинг.** С Go 1.22 стандартный `ServeMux` умеет методы и path-параметры:
 
@@ -123,50 +183,78 @@ mux.HandleFunc("GET /api/v1/tasks/{id}", h.Get)
 mux.HandleFunc("POST /api/v1/tasks", h.Create)
 ```
 
-Этого достаточно для проекта. `chi` добавляет группы и middleware-стек; берите, если стандартного мало, но
-объясните на интервью, что именно вы получили.
+Этого достаточно для проекта. `chi` добавляет группы и middleware-стек; берите, если стандартного
+мало, но объясните на интервью, что именно вы получили.
 
-**Middleware** — это `func(http.Handler) http.Handler`. Порядок важен: recover → request ID → logging → auth →
-rate limit → handler. Recovery пишет stack в лог, но наружу отдаёт 500 без деталей.
+**Middleware.** Порядок: recover → request ID → logging → auth → rate limit → handler. Recovery
+пишет stack в лог, но наружу отдаёт `500` без деталей. Request ID должен попадать в лог и в ответ.
 
-**JSON.** Всегда ограничивайте тело (`http.MaxBytesReader`), отключайте неизвестные поля
+**JSON.** Ограничивайте тело (`http.MaxBytesReader`), отключайте неизвестные поля
 (`DisallowUnknownFields`), проверяйте `Content-Type`, не доверяйте `id` из тела — берите из path.
+`MaxBytesReader` возвращает `*http.MaxBytesError`; маппьте её в `413`.
+Источник: [net/http MaxBytesReader](https://pkg.go.dev/net/http#MaxBytesReader).
 
 **Context.** В handler создавайте дочерний context с таймаутом от `r.Context()`. Не используйте
-`context.Background()` внутри запроса: вы разрываете отмену.
+`context.Background()` внутри запроса: вы разрываете отмену. Если нужен фоновый процесс, который
+должен пережить запрос, это явное решение, а не случайность.
 
 **Graceful shutdown.** По `SIGTERM` перестаньте принимать новые соединения и дайте текущим до 10 секунд.
-Если порт занят, процесс не должен молча висеть: отправьте ошибку `ListenAndServe` в канал и завершитесь.
+Если `ListenAndServe` вернул ошибку, процесс должен завершиться с ненулевым кодом, а не молча
+залогировать её:
 
 ```go
-ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-defer stop()
+func run() error {
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
 
-errCh := make(chan error, 1)
-go func() {
-    if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-        errCh <- err
+    errCh := make(chan error, 1)
+    go func() {
+        if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+            errCh <- err
+        }
+    }()
+
+    var runErr error
+    select {
+    case runErr = <-errCh:
+        slog.Error("server", "err", runErr)
+    case <-ctx.Done():
     }
-}()
 
-select {
-case err := <-errCh:
-    slog.Error("server", "err", err)
-case <-ctx.Done():
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    _ = srv.Shutdown(shutdownCtx)
+    return runErr
 }
 
-shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-defer cancel()
-_ = srv.Shutdown(shutdownCtx)
+func main() {
+    if err := run(); err != nil {
+        os.Exit(1)
+    }
+}
 ```
+
+**Failure modes.**
+
+- Нет таймаутов — медленный клиент держит горутину и соединение.
+- `context.Background()` в handler — отмена не доходит до БД и downstream.
+- `WriteTimeout` меньше времени streaming — SSE/WebSocket рвётся.
+- Нет `MaxBytesReader` — большой JSON съедает память.
+- `id` берётся из тела — клиент может изменить чужой ресурс.
+- `ListenAndServe` ошибка только логируется — процесс висит без порта.
+- Middleware в неправильном порядке — auth обходится recover'ом или rate limit не видит пользователя.
+
+**Проверь себя.** Чем `ReadHeaderTimeout` отличается от `ReadTimeout`? Что вернуть при устаревшей
+версии ресурса? Почему `WriteTimeout` опасен для SSE? Что произойдёт, если убрать `defer stop()`?
 
 ### 3.3. Ошибки и их HTTP-маппинг
 
-В Go ошибка — значение. Три уровня:
+**Зачем это знать.** В Go ошибка — значение. Если не выстроить таксономию, внутренние детали
+(имена таблиц, SQL, пути) утекают клиенту, а `errors.Is` перестаёт работать.
 
-1. **Sentinel** для ожидаемых исходов: `ErrNotFound`, `ErrConflict`, `ErrForbidden`.
-2. **Обёртка** с контекстом: `fmt.Errorf("get task %d: %w", id, err)`.
-3. **Типизированная** ошибка для деталей: `ValidationError{Field: "title"}`.
+**Mental model.** Три уровня: **sentinel** — ожидаемый исход (`ErrNotFound`), **wrap** — контекст
+(`fmt.Errorf("get task %d: %w", id, err)`), **typed** — детали (`ValidationError{Field: "title"}`).
+На границе handler маппит ошибку в транспорт, не наоборот.
 
 ```go
 var (
@@ -189,14 +277,47 @@ func mapError(err error) (int, string) {
 }
 ```
 
-Не отдавайте `err.Error()` наружу для 500: там могут быть имена таблиц, SQL и пути. Логируйте внутреннюю ошибку
-с request ID, клиенту — стабильный код.
+- `%w` сохраняет цепочку; `%v` — нет, поэтому `errors.Is` перестанет работать.
+- `errors.Is` проверяет sentinel, `errors.As` — тип; `errors.Join` объединяет несколько ошибок.
+  Источник: [errors package](https://pkg.go.dev/errors).
+- `pgx.ErrNoRows` (или `sql.ErrNoRows` для `database/sql`) — ожидаемый `404`, а не `500`.
+- `ValidationError` должен реализовать `Error()` и, при необходимости, `Unwrap()`.
 
-Разница статусов, которую спрашивают: **401** — не аутентифицирован, **403** — аутентифицирован, но нельзя,
-**404** — нет ресурса (или нет доступа, если не хотите раскрывать существование), **409** — конфликт версий/уникальности,
-**422** — семантически невалидные данные, **429** — rate limit.
+**HTTP-маппинг.** Держите таблицу в одном месте, чтобы не расползались разные коды для одного исхода:
+
+| Ошибка | HTTP | Комментарий |
+|---|---|---|
+| `ErrNotFound` | `404` | или `403`, если скрываете существование |
+| `ErrConflict` | `409` | версия/уникальность |
+| `ErrForbidden` | `403` | аутентификация есть, прав нет |
+| `ValidationError` | `422` | семантика полей |
+| `ErrUnauthenticated` | `401` | нет/невалиден токен |
+| `ErrRateLimited` | `429` | добавьте `Retry-After` |
+| прочее | `500` | логируйте с request ID, наружу — стабильный код |
+
+Не отдавайте `err.Error()` наружу для `500`: там могут быть имена таблиц, SQL и пути. Логируйте
+внутреннюю ошибку с request ID, клиенту — стабильный код.
+
+**Failure modes.**
+
+- `%v` вместо `%w` — `errors.Is` не находит sentinel.
+- `pgx.ErrNoRows` утекает как `500`.
+- Один sentinel на все случаи — невозможно различить `404` и `409`.
+- `ValidationError` без `Error()`/`Unwrap()` — `errors.As` не работает.
+- Внутренняя ошибка отдаётся клиенту — утечка схемы/путей.
+- Ошибка логируется без request ID — нельзя связать с запросом.
+
+**Проверь себя.** Чем `errors.Is` отличается от `errors.As`? Почему `%w` важен? Какой код вернуть,
+если `INSERT` нарушил unique constraint? Что логировать при `500`?
 
 ### 3.4. PostgreSQL: схема, индексы, транзакции
+
+**Зачем это знать.** Почти каждое собеседование Middle Go начинается с SQL: схема, индекс, план,
+транзакция. Ошибка здесь стоит дороже, чем в HTTP-слое: данные теряются или блокируются.
+
+**Mental model.** PostgreSQL — это MVCC-база: читатель видит снимок и не блокирует писателя;
+писатель не блокирует читателя. Индекс — структура под конкретный запрос, а не «ускорение всего».
+Транзакция — граница атомарности и изоляции.
 
 Схема (упрощённо):
 
@@ -233,19 +354,57 @@ create index tasks_team_status_created_idx on tasks (team_id, status, created_at
 create index tasks_assignee_idx on tasks (assignee_id) where assignee_id is not null;
 ```
 
-**Индексы.** Индекс нужен под конкретный запрос. Для ленты без фильтра — `(team_id, created_at desc, id desc)`.
-Для фильтра по статусу — `(team_id, status, created_at desc, id desc)`. `id` в конце нужен как tiebreaker
-для keyset-пагинации. Для «мои задачи» — partial index по `assignee_id`. Проверяйте
-`EXPLAIN (ANALYZE, BUFFERS)`, а не гадайте. Индекс замедляет вставки и занимает место — не индексируйте всё.
+**Индексы.** Индекс нужен под конкретный запрос. Для ленты без фильтра — `(team_id, created_at desc,
+id desc)`. Для фильтра по статусу — `(team_id, status, created_at desc, id desc)`. `id` в конце нужен
+как tiebreaker для keyset-пагинации. Для «мои задачи» — partial index по `assignee_id`.
+Проверяйте `EXPLAIN (ANALYZE, BUFFERS)`, а не гадайте. Индекс замедляет вставки и занимает место —
+не индексируйте всё. Типы индексов: B-tree, hash, GiST, SP-GiST, GIN, BRIN
+([Index Types](https://www.postgresql.org/docs/current/indexes-types.html)).
 
-**N+1.** Список задач + исполнители: один запрос с `join` или batch-запрос по `id = any($1)`. Цикл с
-`QueryRow` внутри — классическая ошибка.
+**MVCC и VACUUM.** Старые версии строк не исчезают сразу: их убирает `VACUUM`. Долгие транзакции
+держат снимок и мешают cleanup, поэтому «idle in transaction» — плохой паттерн.
+Источник: [Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html).
 
-**Пагинация.** `OFFSET` прост, но на больших таблицах сканирует и выбрасывает строки. Keyset:
-`where (created_at, id) < ($1, $2) order by created_at desc, id desc limit $3`. Для первой страницы — без `where`.
+**Изоляция.** В PostgreSQL три реальных уровня:
 
-**Транзакции.** `BeginTx` + `defer tx.Rollback(ctx)` + `Commit`. Для конкурентного обновления задачи:
-оптимистичная блокировка по `version`:
+| Уровень | Dirty read | Nonrepeatable read | Phantom | Serialization anomaly |
+|---|---|---|---|---|
+| Read Committed | нет | да | да | да |
+| Repeatable Read | нет | нет | нет* | **да** |
+| Serializable | нет | нет | нет | нет |
+
+\* PostgreSQL RR сильнее стандарта и не допускает фантомы, но допускает write skew и другие
+serialization anomalies. Источник: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html).
+
+- `Read Committed` — по умолчанию; каждый запрос видит снимок на момент начала запроса.
+- `Repeatable Read` — снимок на момент начала транзакции; при конфликте обновления возможен `40001`.
+- `Serializable` — SSI: отслеживает read/write dependencies и прерывает транзакцию с `40001`.
+  При `40001` повторяйте **всю транзакцию** с новым снимком.
+- `SERIALIZABLE READ ONLY DEFERRABLE` ждёт безопасный снимок; это единственный случай, когда
+  Serializable блокируется, а RR — нет.
+
+**Блокировки.** Строчные: `FOR UPDATE`, `FOR NO KEY UPDATE`, `FOR SHARE`, `FOR KEY SHARE`.
+`FOR UPDATE` блокирует строку до конца транзакции; `FOR NO KEY UPDATE` слабее и не блокирует
+`FOR KEY SHARE`. `SKIP LOCKED` — для очередей, не для денег. Порядок блокировок должен быть
+одинаковым во всех транзакциях, иначе дедлок. PostgreSQL сам завершает одну из транзакций при
+дедлоке; ловите `40P01` и повторяйте. Источник:
+[Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html).
+
+**Keyset-пагинация.** `OFFSET` прост, но на больших таблицах сканирует и выбрасывает строки. Keyset:
+
+```sql
+select id, title, status, created_at
+from tasks
+where team_id = $1
+  and (created_at, id) < ($2, $3)
+order by created_at desc, id desc
+limit $4;
+```
+
+Для первой страницы — без `where`. `id` в `order by` и в сравнении обязателен: иначе одинаковые
+`created_at` дадут нестабильный порядок.
+
+**Оптимистичная блокировка.** Для конкурентного обновления задачи:
 
 ```sql
 update tasks
@@ -254,61 +413,198 @@ where id = $2 and version = $3
 returning version;
 ```
 
-Если `RowsAffected() == 0` — версия устарела, отдайте 409. Альтернатива — `select ... for update`, но она держит
-блокировку дольше и хуже масштабируется.
+Если `RowsAffected() == 0` — версия устарела, отдайте `409`. Альтернатива — `select ... for update`,
+но она держит блокировку дольше и хуже масштабируется.
 
-**Миграции.** `goose` (или `atlas`), только вперёд, в репозитории. Не меняйте уже применённые миграции. Для
-несовместимых изменений — expand/contract: добавить колонку → заполнить → переключить код → удалить старую.
+**N+1.** Список задач + исполнители: один запрос с `join` или batch-запрос по `id = any($1)`.
+Цикл с `QueryRow` внутри — классическая ошибка.
+
+**Миграции.** `goose` (или `atlas`), только вперёд, в репозитории. Не меняйте уже применённые миграции.
+Для несовместимых изменений — expand/contract: добавить колонку → заполнить → переключить код →
+удалить старую. `CREATE INDEX CONCURRENTLY` не блокирует запись, но не может выполняться внутри
+транзакции.
+
+**Пул.** `pgxpool` настраивается `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`,
+`HealthCheckPeriod` ([pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config)).
+`database/sql` — `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime`
+([database/sql](https://pkg.go.dev/database/sql#DB)). Слишком маленький пул — очередь; слишком
+большой — нагрузка на БД и память.
+
+**Практика.** Для каждого индекса в проекте сохраните вывод `EXPLAIN (ANALYZE, BUFFERS)` до и после
+и добавьте вывод в README. Это готовый ответ на вопрос «как вы выбирали индекс».
+
+**Failure modes.**
+
+- Нет индекса под запрос — seq scan на большой таблице.
+- `OFFSET 100000` — глубокий скан и выброс строк.
+- N+1 в списке задач — latency растёт линейно.
+- Долгая транзакция — bloat, блокировки, vacuum не успевает.
+- `Read Committed` для инварианта, который требует Serializable — write skew.
+- Разный порядок блокировок — дедлоки.
+- `23505` не обработан — `500` вместо `409`.
+- Пул исчерпан — запросы ждут, latency растёт.
+- Миграция «руками» в prod — невоспроизводимая схема.
+
+**Проверь себя.** Почему PostgreSQL RR не допускает phantom, но допускает write skew? Когда нужен
+`FOR UPDATE`, а когда `FOR NO KEY UPDATE`? Почему keyset лучше `OFFSET`? Что делать при `40001`?
+Зачем `EXPLAIN (ANALYZE, BUFFERS)`, а не просто `EXPLAIN`?
 
 ### 3.5. Тестирование без иллюзий
 
-Пирамида: много unit-тестов на service, меньше handler-тестов через `httptest`, немного интеграционных с реальной
-БД. Моки нужны на границах (repo, внешний клиент), а не на каждом шаге.
+**Зачем это знать.** Тест — это не «галочка», а способ зафиксировать поведение. Если тест не падает
+при поломке правила, он бесполезен.
+
+**Mental model.** Пирамида: много unit-тестов на service, меньше handler-тестов через `httptest`,
+немного интеграционных с реальной БД. Моки — на границах (repo, внешний клиент), а не на каждом шаге.
+Тестируйте поведение, а не реализацию.
 
 - **Table-driven** — стандарт: `tests := []struct{...}`, `t.Run`, `t.Parallel`.
 - **httptest** — без сети: `httptest.NewRequest`, `httptest.NewRecorder`.
-- **Интеграционные** — testcontainers-go поднимает PostgreSQL; миграции накатываются в `TestMain`. Это ловит
-  ошибки SQL, которые fake-repo не поймает.
+- **Интеграционные** — testcontainers-go поднимает PostgreSQL; миграции накатываются в `TestMain`.
+  Это ловит ошибки SQL, которые fake-repo не поймает.
 - **`-race`** — обязателен в CI. Гонки в тестах — тоже баги.
-- **Покрытие** — ориентир 70% для service, но не цель. 100% покрытия при отсутствии assert'ов бесполезно.
-- **Бенчмарки** — для горячих ручек (список задач, JSON), с `-benchmem`.
+- **`t.Cleanup`** — освобождайте ресурсы детерминированно.
+- **Fuzzing** — `FuzzXxx` для парсеров/валидаторов; полезен для JSON и path-параметров.
+- **Покрытие** — ориентир 70% для service, но не цель. 100% покрытия при отсутствии assert'ов
+  бесполезно.
+
+**Worked example: table-driven service test.**
+
+```go
+func TestCreateTask(t *testing.T) {
+    tests := []struct {
+        name    string
+        cmd     CreateTask
+        wantErr error
+    }{
+        {"ok", CreateTask{Title: "write docs"}, nil},
+        {"empty title", CreateTask{}, ErrValidation},
+        {"no assignee", CreateTask{Title: "x", Status: StatusDone}, ErrConflict},
+    }
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            t.Parallel()
+            svc := NewService(fakeRepo{})
+            _, err := svc.CreateTask(context.Background(), tt.cmd)
+            if !errors.Is(err, tt.wantErr) {
+                t.Fatalf("got %v, want %v", err, tt.wantErr)
+            }
+        })
+    }
+}
+```
+
+**Критерий качества.** Тест должен падать, если сломать бизнес-правило. Если тест зелёный при удалении
+проверки — это не тест, а декорация.
+
+**Failure modes.**
+
+- Только happy path — ошибки не покрыты.
+- Нет `-race` — гонки проходят в CI.
+- Fake repo скрывает SQL — интеграционные ошибки не ловятся.
+- Тест зависит от локальной БД — CI нестабилен.
+- Покрытие как цель — тесты без assert'ов.
+- `t.Parallel` без `t.Cleanup` — общие ресурсы ломаются.
+- Flaky-тесты игнорируются — доверие к CI падает.
+
+**Проверь себя.** Зачем нужен testcontainers, если есть fake repo? Что ловит `-race`? Почему
+покрытие 100% не гарантирует качество? Где место fuzzing?
 
 ### 3.6. Надёжность: shutdown, идемпотентность, лимиты
 
-**Idempotency-Key.** Клиент присылает заголовок, сервер хранит `(user_id, key)` с хешем тела и сохранённым ответом.
-Повтор с тем же ключом возвращает тот же ответ; другое тело с тем же ключом — 409.
+**Зачем это знать.** Клиент может повторить запрос из-за таймаута; сеть может моргнуть; один
+пользователь может занять все ресурсы. Надёжность — это не «добавить retry», а сделать повтор
+безопасным.
+
+**Mental model.** Retry — это усиление нагрузки. Идемпотентность — лицензия на retry. Health —
+два разных вопроса: «процесс жив?» и «можно ли отправлять трафик?».
+
+**Idempotency-Key.** Клиент присылает заголовок, сервер хранит `(user_id, key)` с хешем тела и
+сохранённым ответом. Повтор с тем же ключом возвращает тот же ответ; другое тело с тем же ключом — `409`.
 
 ```sql
 create table idempotency_keys (
-    user_id     bigint not null,
-    key         text not null,
+    user_id      bigint not null,
+    key          text not null,
     request_hash bytea not null,
-    status_code int not null,
-    response    jsonb not null,
-    created_at  timestamptz not null default now(),
+    status_code  int not null,
+    response     jsonb not null,
+    created_at   timestamptz not null default now(),
     primary key (user_id, key)
 );
 ```
 
-Старые ключи не храните вечно: задайте TTL (например, 24 часа) и удаляйте их фоновой job'ой. Иначе таблица
-растёт быстрее, чем приходят полезные повторы.
+Алгоритм: `INSERT ... ON CONFLICT DO NOTHING RETURNING`; если строки нет — прочитать существующую;
+сравнить `request_hash`; вернуть сохранённый ответ или `409`. Конкурентные запросы с одним ключом
+сериализуются уникальным индексом. Старые ключи не храните вечно: TTL (например, 24 часа) и фоновая
+очистка.
 
-**Rate limiting.** Для одного инстанса — token bucket в памяти (`golang.org/x/time/rate`). Для нескольких — Redis
-с Lua-скриптом. На интервью важно сказать, что in-memory лимит не работает в кластере.
+**Rate limiting.** Для одного инстанса — token bucket в памяти (`golang.org/x/time/rate`). Для
+нескольких — Redis с Lua-скриптом. In-memory лимит не работает в кластере. Ответ — `429` с
+`Retry-After`. Token bucket допускает burst; fixed window проще; sliding window точнее, но дороже.
 
-**Retry.** Повторяйте только идемпотентные операции, с exponential backoff и jitter. Не retry'те 400/401/403/422.
-Ограничьте число попыток и общий deadline.
+**Retry.** Повторяйте только идемпотентные операции, с exponential backoff и jitter. Не retry'те
+`400/401/403/404/422`. Ограничьте число попыток и общий deadline. Бюджет retry должен быть меньше
+бюджета родительского запроса.
 
 **Health.** `/healthz` — процесс жив; `/readyz` — готов принимать трафик (БД доступна). Не смешивайте.
+Liveness не должна зависеть от БД, иначе при недоступной БД оркестратор начнёт перезапускать здоровый
+процесс и устроит рестарт-петлю.
+
+**Failure modes.**
+
+- In-memory rate limit в кластере — лимит не общий.
+- Retry неидемпотентной операции — дубликаты.
+- Нет TTL у idempotency-ключей — таблица растёт.
+- `Retry-After` отсутствует — клиент долбит сразу.
+- `/healthz` зависит от БД — рестарт-петля.
+- Нет общего deadline — retry живёт дольше запроса.
+
+**Проверь себя.** Что делает retry безопасным? Почему in-memory лимит не работает в кластере?
+Чем `/healthz` отличается от `/readyz`? Что вернуть при повторном POST с другим телом?
 
 ### 3.7. Docker и CI
 
-Multi-stage: сборка в `golang:1.26`, запуск в `distroless/static:nonroot`. `CGO_ENABLED=0`, `-trimpath`,
-`-ldflags="-s -w"`. Версия в примере зафиксирована для воспроизводимости; на декабрь 2026 актуальна 1.26+,
-проверьте [go.dev/dl](https://go.dev/dl/) перед стартом. Не запускайте от root, не копируйте `.env` в образ.
+**Зачем это знать.** Проект должен запускаться одной командой у другого человека и в CI. Если
+сборка зависит от локального окружения, это не артефакт, а демо.
 
-CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка образа. Кэшируйте модули и слои.
-Секреты — только через GitHub Secrets, не в YAML.
+**Mental model.** Multi-stage разделяет build и runtime: в финальный образ попадает только бинарник
+и сертификаты. CI — это воспроизводимый запуск тех же команд, что и локально.
+
+```dockerfile
+# Pin for reproducibility; check go.dev/dl for the current stable.
+FROM golang:1.27 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/api /api
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/api"]
+```
+
+- `CGO_ENABLED=0` — статический бинарник; `-trimpath` — воспроизводимость; `-ldflags="-s -w"` —
+  меньше размер.
+- `distroless/static:nonroot` — меньше поверхность атаки и non-root по умолчанию.
+- Версия Go фиксируется (`1.27`); проверяйте [go.dev/dl](https://go.dev/dl/) перед стартом.
+- Секреты — только через GitHub Secrets, не в YAML и не в образе.
+- CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка образа. Кэшируйте модули и слои.
+
+**Failure modes.**
+
+- `docker run` от root — лишние права.
+- `.env` в образе — утечка секретов.
+- `latest` тег — невоспроизводимая сборка.
+- Нет `-count=1` — тесты используют кэш и не перезапускаются.
+- CI не собирает образ — Dockerfile ломается незаметно.
+- Нет кэша — медленный CI.
+
+**Проверь себя.** Зачем multi-stage? Что делает `CGO_ENABLED=0`? Почему non-root? Почему версию
+Go нужно фиксировать?
 
 ### 3.8. Trade-offs и частые ошибки
 
@@ -322,8 +618,12 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 | GORM | быстро стартовать | скрытые запросы, N+1 | прототип, не прод |
 | offset pagination | просто | медленно на глубине | админка |
 | keyset | стабильно быстро | сложнее | лента, API |
+| Read Committed | дефолт, быстро | write skew | простые операции |
+| Serializable | строгие гарантии | `40001`, retry | деньги, инварианты |
+| `FOR UPDATE` | предсказуемо | блокировки, дедлоки | точечные операции |
+| optimistic locking | не держит блокировку | `409` при конфликте | API, редкие конфликты |
 
-Частые ошибки:
+**Частые ошибки.**
 
 - Нет таймаутов у сервера и БД → висящие горутины.
 - `context.Background()` в handler → отмена не доходит.
@@ -335,6 +635,13 @@ CI: `go vet`, `golangci-lint`, `go test -race -count=1 ./...`, сборка об
 - Тесты только на happy path.
 - `docker run` от root.
 - Миграции «руками» в prod.
+- In-memory rate limit в кластере.
+- Retry неидемпотентной операции.
+- `WriteTimeout` меньше времени streaming.
+- `ETag`/`If-Match` не проверяются — потерянные обновления.
+
+**Проверь себя.** Какой уровень изоляции выбрать для перевода денег? Почему optimistic locking
+лучше `FOR UPDATE` для API? Что выбрать: `database/sql` или pgx? Когда `chi` оправдан?
 
 ## 4. План реализации
 

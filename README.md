@@ -9,10 +9,10 @@
 ## Быстрый старт
 
 1. Откройте [`lessons/0000-course-map.html`](./lessons/0000-course-map.html) — маршрут, диагностика, ритм.
-2. Прочитайте [`MISSION.md`](./MISSION.md) — зачем всё это.
+2. Прочитайте [миссию](./reference/mission.html) — зачем всё это.
 3. Начните с [`lessons/0001-project-taskflow.html`](./lessons/0001-project-taskflow.html).
 4. Теория проекта — в [`projects/01-taskflow/theory.html`](./projects/01-taskflow/theory.html),
-   план — в [`projects/01-taskflow/PROJECT.md`](./projects/01-taskflow/PROJECT.md).
+   план — в [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
 5. Проверьте себя в [тесте](./lessons/0009-knowledge-check.html) и найдите ответы в
    [Q&A](./lessons/0010-qa.html).
 
@@ -28,15 +28,17 @@
 
 ## Как устроен курс
 
-```
+```text
 lessons/                 # брифинги 0000–0008, тест 0009, Q&A 0010
 projects/NN-name/
   PROJECT.md             # ГЛАВНЫЙ ФАЙЛ: теория + архитектура + план M0–M6
-  theory.html            # теория в виде сайта
+  theory.html            # §3 теория в виде сайта
+  plan.html              # весь PROJECT.md в HTML: теория + план + DoD
   README.md              # как запустить, статус
-reference/               # стек, словарь, шпаргалка, гид по сайту
+reference/               # стек, словарь, шпаргалка, гид, анализ рынка, миссия
 assets/                  # общий CSS, quiz, прогресс, подсветка, тест, Q&A
-scripts/                 # пересборка теорий из Markdown
+scripts/                 # пересборка теорий, планов, рынка и миссии
+docs/                    # аудит документации и style guide
 learning-records/        # что реально освоено
 MISSION.md               # цель и границы
 RESOURCES.md             # первоисточники и сообщества
@@ -75,13 +77,25 @@ CONTENT-AUDIT.md         # аудит теории и планов
 [07 Gate](./projects/07-gate/theory.html) ·
 [08 Sage](./projects/08-sage/theory.html)
 
-Пересобрать HTML-теории 02–08 после правок Markdown:
+Полный `PROJECT.md` в HTML — цель, теория, план M0–M6, Definition of Done и вопросы:
+
+[01 TaskFlow](./projects/01-taskflow/plan.html) ·
+[02 Pulse](./projects/02-pulse/plan.html) ·
+[03 Mesh](./projects/03-mesh/plan.html) ·
+[04 Ledger](./projects/04-ledger/plan.html) ·
+[05 Beacon](./projects/05-beacon/plan.html) ·
+[06 Operator](./projects/06-operator/plan.html) ·
+[07 Gate](./projects/07-gate/plan.html) ·
+[08 Sage](./projects/08-sage/plan.html)
+
+Пересобрать HTML-страницы из Markdown (теории 01–08, планы, анализ рынка и миссию):
 
 ```bash
 python3 scripts/build_theory.py
 ```
 
-Проект 01 имеет ручную версию `theory.html` (с дополнительным Dockerfile-примером) и не перегенерируется.
+`theory.html` содержит только §3, `plan.html` — весь `PROJECT.md`. Оба файла генерируются из Markdown;
+проверка без записи — `python3 scripts/build_theory.py --check`.
 
 ## Проверка знаний
 
@@ -97,9 +111,16 @@ python3 scripts/build_theory.py
 
 ## Документация
 
+- [Индекс документации](./docs/INDEX.md) — одна точка входа ко всем документам.
 - [Гид по сайту](./reference/site-guide.html) — навигация, прогресс, тесты, мобильная версия, деплой.
+- [Анализ рынка](./reference/market.html) — HTML-версия `go_middle_market.md`, срез 04.12.2026.
+- [Миссия](./reference/mission.html) — HTML-версия `MISSION.md`: цель и границы курса.
 - [DEPLOY.md](./DEPLOY.md) — GitHub Pages, Actions, локальный сервер, проверка после деплоя.
 - [CONTENT-AUDIT.md](./CONTENT-AUDIT.md) — фактические исправления и проверка планов.
+- [DOC-AUDIT.md](./docs/DOC-AUDIT.md) — полный аудит теории: метрики, пробелы, бэклог.
+- [STYLE-GUIDE.md](./docs/STYLE-GUIDE.md) — контракт раздела теории и языковая политика.
+- [Research notes](./reference/research/index.md) — доказательная база P1: Go, HTTP, PostgreSQL
+  и следующие треки.
 
 ## Прогресс
 
@@ -116,7 +137,8 @@ python3 scripts/build_theory.py
 - **Один проект = один артефакт портфолио**, а не учебная песочница.
 - **Теория только под практику**: сначала концепция, затем milestone с acceptance-критериями.
 - **Retrieval practice**: quiz в каждом брифинге, mock-интервью после проекта.
-- **English by default**: README, коммиты и документация — на английском; mock-интервью постепенно тоже.
+- **Язык:** учебный текст — русский; код, имена, термины и коммиты — английский; mock-интервью
+  постепенно переводим на английский.
 - **Проверяемость**: Definition of Done, тесты, CI, нагрузочный тест, runbook.
 - **Рынок → проект**: каждое требование из анализа привязано к конкретному проекту
   ([карта стека](./reference/stack-map.html)).

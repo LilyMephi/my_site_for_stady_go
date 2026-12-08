@@ -50,7 +50,7 @@ git push -u origin main
 5. **Branch:** `main`, **Folder:** `/ (root)`. Нажмите **Save**.
 6. Через 1–2 минуты сайт будет доступен:
 
-```
+```text
 https://<username>.github.io/middle-go/
 ```
 
@@ -157,7 +157,7 @@ hostname -I
 
 На телефоне откройте:
 
-```
+```text
 http://<IP-компьютера>:8000/
 ```
 
@@ -167,21 +167,24 @@ http://<IP-компьютера>:8000/
 
 В **Settings → Pages → Custom domain** укажите домен и создайте у DNS-провайдера CNAME:
 
-```
+```text
 www.example.com  →  <username>.github.io
 ```
 
 Для apex-домена (`example.com`) используйте A-записи GitHub Pages или ALIAS/ANAME у провайдера.
 После DNS-проверки включите **Enforce HTTPS**.
 
-## Важное ограничение Markdown-ссылок
+## Markdown и HTML
 
-Сайт отдаёт `PROJECT.md` и `go_middle_market.md` как обычные файлы. На GitHub Pages браузер покажет их
-как текст, а не отрендеренный Markdown. Варианты:
+Сайт отдаёт `.md` как обычный текст. Для чтения на сайте используйте HTML-версии:
 
-1. Читать планы и анализ в GitHub-интерфейсе (там Markdown рендерится).
-2. Сделать HTML-версии планов (аналогично `theory.html`) — можно добавить отдельным шагом.
-3. Оставить как есть: основной учебный контент (уроки и теории) уже HTML.
+- `projects/*/theory.html` — §3 теория;
+- `projects/*/plan.html` — весь `PROJECT.md`;
+- `reference/market.html` — анализ рынка;
+- `reference/mission.html` — миссия.
+
+Markdown остаётся каноническим источником в репозитории; HTML пересобирается командой
+`python3 scripts/build_theory.py`.
 
 ## Чек-лист перед публикацией
 
@@ -189,14 +192,15 @@ www.example.com  →  <username>.github.io
 - [ ] Все ссылки относительные (проверено: абсолютных `file://` нет).
 - [ ] Нет секретов и `.env`.
 - [ ] `.nojekyll` лежит в корне.
-- [ ] Теории 01–08 открываются, подсветка и кнопка «Копировать» работают.
+- [ ] Теории 01–08 и планы `plan.html` открываются, подсветка и кнопка «Копировать» работают.
+- [ ] `reference/market.html` и `reference/mission.html` открываются.
 - [ ] Навигация содержит «Тесты», «Q&A», «Гид» на всех страницах.
 - [ ] Тест `lessons/0009-knowledge-check.html` отвечает, считает результат и сбрасывается.
 - [ ] Q&A `lessons/0010-qa.html` фильтруется поиском и раскрывает ответы.
 - [ ] Гид `reference/site-guide.html` открывается с любой страницы.
 - [ ] Прогресс сохраняется, «Продолжить» ведёт к следующему шагу, экспорт/импорт работает.
 - [ ] Проверена мобильная ширина 390–430 px, нет горизонтального скролла.
-- [ ] После push проверены главная, тест, Q&A и одна теория на живом сайте.
+- [ ] После push проверены главная, тест, Q&A, одна теория и один `plan.html` на живом сайте.
 
 ## Проверка после деплоя
 
@@ -205,7 +209,9 @@ curl -I https://lilymephi.github.io/my_site_for_stady_go/
 curl -I https://lilymephi.github.io/my_site_for_stady_go/lessons/0009-knowledge-check.html
 curl -I https://lilymephi.github.io/my_site_for_stady_go/lessons/0010-qa.html
 curl -I https://lilymephi.github.io/my_site_for_stady_go/reference/site-guide.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/plan.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/reference/market.html
 ```
 
-Все четыре запроса должны вернуть `200`. Затем откройте сайт в браузере и пройдите тест на телефоне или
+Все запросы должны вернуть `200`. Затем откройте сайт в браузере и пройдите тест на телефоне или
 в DevTools с шириной 390 px.

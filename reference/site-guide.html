@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
@@ -45,6 +45,11 @@
       <strong>Полная теория</strong>
       <span>Восемь разделов с кодом, trade-offs, навигацией и копированием кода.</span>
     </a>
+    <a class="guide-card" href="../projects/01-taskflow/plan.html">
+      <span class="label">План</span>
+      <strong>План и теория</strong>
+      <span>Весь PROJECT.md: цель, теория, M0–M6, DoD и вопросы на интервью.</span>
+    </a>
     <a class="guide-card" href="../lessons/0009-knowledge-check.html">
       <span class="label">Практика</span>
       <strong>Проверка знаний</strong>
@@ -72,8 +77,9 @@
   <h2 id="theory">2. Теория и планы</h2>
   <p>У каждого проекта два слоя:</p>
   <ul>
-    <li><strong>theory.html</strong> — читаемая теория с оглавлением, кодом и кнопкой «Копировать».</li>
-    <li><strong>PROJECT.md</strong> — канонический исходник: теория, архитектура и план M0–M6 с acceptance-критериями.</li>
+    <li><strong>theory.html</strong> — §3 теория с оглавлением, кодом и кнопкой «Копировать».</li>
+    <li><strong>plan.html</strong> — весь <code>PROJECT.md</code>: цель, теория, план M0–M6, DoD и вопросы.</li>
+    <li><strong>PROJECT.md</strong> — канонический Markdown-исходник в репозитории.</li>
   </ul>
   <p>Начните с брифинга урока, затем читайте теорию и переходите к первому milestone. Не конспектируйте всё:
   возвращайтесь в нужный раздел, когда он нужен в коде.</p>
@@ -100,10 +106,11 @@
   <code>python3 -m http.server</code> локально.</p>
 
   <h2 id="build">7. Пересборка и деплой</h2>
-  <p>Теории 02–08 генерируются из <code>PROJECT.md</code>:</p>
-  <pre><code>python3 scripts/build_theory.py</code></pre>
-  <p>Проект 01 имеет ручную <code>theory.html</code>. Деплой — GitHub Pages; подробности в
-  <code>DEPLOY.md</code> в корне репозитория. После push проверьте главную, тест, Q&amp;A и одну теорию.</p>
+  <p>Теории 01–08, <code>plan.html</code>, анализ рынка и миссия генерируются из Markdown:</p>
+  <pre><code>python3 scripts/build_theory.py
+python3 scripts/build_theory.py --check   # проверка без записи</code></pre>
+  <p>Деплой — GitHub Pages; подробности в <code>DEPLOY.md</code> в корне репозитория. После push проверьте
+  главную, тест, Q&amp;A, одну теорию и один <code>plan.html</code>.</p>
 
   <h2 id="troubleshooting">8. Если что-то не работает</h2>
   <ul>
@@ -117,7 +124,7 @@
       <code>python3 scripts/build_theory.py</code> и обновите страницу.</li>
   </ul>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../lessons/0010-qa.html">← Q&amp;A</a>
     <a class="next" href="../lessons/0000-course-map.html">Маршрут курса →</a>
   </nav>

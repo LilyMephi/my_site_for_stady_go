@@ -18,6 +18,7 @@
   - [3.7. Метрики, SLO и алерты](#37-метрики-slo-и-алерты)
   - [3.8. Трейсы и логи](#38-трейсы-и-логи)
   - [3.9. Метод оптимизации](#39-метод-оптимизации)
+  - [3.10. SLO и метрики: точные формулировки](#310-slo-и-метрики-точные-формулировки)
 - [4. План реализации](#4-план-реализации)
 - [5. Definition of Done](#5-definition-of-done)
 - [6. Self-review и вопросы на интервью](#6-self-review-и-вопросы-на-интервью)
@@ -50,9 +51,15 @@ observability обязательна в **58%** зарубежных вакан�
 ## 3. Теория
 
 > **Веб-версия этого раздела:** [theory.html](./theory.html) — с навигацией, подсветкой кода
-> и кнопкой «скопировать код». Markdown ниже остаётся каноническим исходником.
+> и печатной вёрсткой. Markdown ниже остаётся каноническим исходником.
 
 ### 3.1. Бенчмарки, которым можно верить
+
+**Зачем это знать.** «Стало быстрее» без цифр — не оптимизация. Бенчмарк нужен, чтобы отделить
+гипотезу от реальности и не оптимизировать то, что не болит.
+
+**Mental model.** Бенчмарк — эксперимент с контролируемыми условиями. Микробенчмарк измеряет функцию,
+а не прод: кэш, сеть, БД и конкурентность меняют картину.
 
 ```go
 func BenchmarkParseTask(b *testing.B) {
@@ -68,20 +75,32 @@ func BenchmarkParseTask(b *testing.B) {
 }
 ```
 
-Правила:
-
-- `b.ResetTimer()` после подготовки данных.
+- `b.ResetTimer()` — после подготовки данных.
 - `b.ReportAllocs()` — аллокации часто важнее наносекунд.
-- Не используйте результат, который компилятор может выбросить; сохраняйте его в глобальную
-  переменную-приёмник (sink). `b.ReportMetric` — для собственных единиц, он не заменяет sink.
-- `-benchmem` для аллокаций, `-count=10` для стабильности. `-cpu=1,2,4` проверяет чувствительность
-  к `GOMAXPROCS`, а не стабильность.
+- Результат нельзя выбрасывать: сохраняйте в глобальный sink. `b.ReportMetric` не заменяет sink.
+- `-benchmem` — аллокации, `-count=10` — стабильность, `-cpu=1,2,4` — чувствительность к `GOMAXPROCS`.
 - Сравнивайте через `benchstat old.txt new.txt`, а не «на глаз».
-- Микробенчмарк не равен продакшену: кэш, сеть, БД и конкурентность меняют картину.
+
+**Failure modes.**
+
+- Бенчмарк без sink — компилятор выбросил работу.
+- `b.ResetTimer` до подготовки — в результат попала подготовка.
+- Один прогон — шум.
+- Микробенчмарк выдают за прод.
+
+**Проверь себя.** Зачем sink? Что делает `-count`? Почему `-cpu` — не стабильность? Когда нужен
+`benchstat`?
+
+**Источники:** [testing package](https://pkg.go.dev/testing#B),
+[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat).
 
 ### 3.2. pprof: где на самом деле болит
 
-Подключение:
+**Зачем это знать.** Профиль показывает, где CPU/память, а не где «кажется». Без профиля оптимизация
+превращается в гадание.
+
+**Mental model.** Профиль — это выборка. `profile` — CPU, `heap` — живые объекты, `allocs` — все
+аллокации, `goroutine` — стеки, `block`/`mutex` — ожидания. `block`/`mutex` по умолчанию выключены.
 
 ```go
 import _ "net/http/pprof"
@@ -91,10 +110,8 @@ go func() {
 }()
 ```
 
-Этот вариант использует `http.DefaultServeMux`. Если основной сервер тоже на нём, pprof окажется на публичном
-порту. Для прода поднимите отдельный mux или закройте pprof авторизацией.
-
-Профили:
+Этот вариант использует `http.DefaultServeMux`. Если основной сервер тоже на нём, pprof окажется
+на публичном порту. Для прода — отдельный mux или auth.
 
 | Профиль | Что показывает | Когда |
 |---|---|---|
@@ -105,8 +122,8 @@ go func() {
 | `block` | блокировки на каналах/мьютексах | задержки |
 | `mutex` | contention | драки за lock |
 
-`block` и `mutex` по умолчанию выключены. Включите `runtime.SetBlockProfileRate(1)` и
-`runtime.SetMutexProfileFraction(1)`, иначе профили будут пустыми.
+`block` и `mutex` по умолчанию выключены: `runtime.SetBlockProfileRate(1)`,
+`runtime.SetMutexProfileFraction(1)`. `pprof.Do`/`pprof.Labels` добавляют метки запроса.
 
 ```bash
 go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
@@ -114,10 +131,26 @@ go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
 go tool pprof -http=:8081 http://localhost:6060/debug/pprof/goroutine
 ```
 
-Читайте **top** и **flame graph**. Ищите не «медленную функцию», а путь, который даёт наибольшую долю
-CPU/аллокаций. В проде включайте pprof только на localhost или за auth: профиль раскрывает внутренности.
+**Failure modes.**
+
+- pprof на публичном порту — утечка внутренностей.
+- `block`/`mutex` не включены — пустой профиль.
+- Смотрят top, а не flame graph — теряют путь.
+- Профиль снят без нагрузки — нерелевантно.
+
+**Проверь себя.** Чем `heap` отличается от `allocs`? Зачем `SetBlockProfileRate`? Почему pprof нельзя
+на публичный порт? Что даёт flame graph?
+
+**Источники:** [Go Diagnostics](https://go.dev/doc/diagnostics),
+[runtime/pprof](https://pkg.go.dev/runtime/pprof).
 
 ### 3.3. Аллокации и escape analysis
+
+**Зачем это знать.** Аллокации — это GC pressure и latency. Но оптимизировать их нужно после профиля,
+а не «на всякий случай».
+
+**Mental model.** Значение живёт на стеке, если компилятор доказал, что оно не переживёт функцию.
+Иначе — escape to heap. Escape analysis — функция контекста, а не правило языка.
 
 ```bash
 go build -gcflags="-m -m" ./... 2>&1 | grep -E "escapes|moved to heap"
@@ -125,54 +158,99 @@ go build -gcflags="-m -m" ./... 2>&1 | grep -E "escapes|moved to heap"
 
 Типичные причины escape:
 
-- возврат `&x`: объект обычно перемещается в кучу, потому что должен жить после возврата; компилятор может
-  оставить его на стеке только после инлайна и доказательства, что указатель не утечёт;
+- возврат `&x` — объект должен жить после возврата;
 - интерфейс, в который кладут значение;
 - замыкание, захватывающее переменную;
 - слишком большой объект для стека;
 - `[]byte` ↔ `string` конверсии.
 
-Практика:
+Практика: `make([]T, 0, n)`, `strings.Builder`, `sync.Pool` для буферов, reuse JSON decoder.
+`sync.Pool` не бесплатен — измеряйте.
 
-- Предварительно выделяйте слайсы: `make([]T, 0, n)`.
-- `strings.Builder` вместо `+` в цикле.
-- `sync.Pool` для часто создаваемых буферов (но измеряйте: pool не бесплатен).
-- Не оптимизируйте всё: сначала профиль, потом точечные изменения.
+**Failure modes.**
+
+- Prealloc без измерения — лишняя память.
+- `sync.Pool` для редких объектов — overhead.
+- `[]byte(s)` в цикле — копии.
+- Оптимизация без профиля — не туда.
+
+**Проверь себя.** Когда значение escape'ит? Почему `&x` часто в куче? Зачем `strings.Builder`? Когда
+`sync.Pool` помогает?
+
+**Источники:** [GC Guide](https://go.dev/doc/gc-guide),
+[Go Blog: Profiling](https://go.dev/blog/pprof).
 
 ### 3.4. Структуры данных и GC
 
-- **Slice** растёт амортизированно: для небольших слайсов capacity примерно удваивается, для больших растёт
-  примерно на 25%. Частые `append` без `make` дают лишние копирования.
-- **Map** — хеш-таблица; итерация неупорядочена; конкурентная запись паникует. Для конкурентных счётчиков —
-  `sync.Map` только при определённом профиле доступа, иначе `Mutex`.
-- **String** неизменяем; `[]byte(s)` копирует. Для парсинга используйте `[]byte` и избегайте лишних конверсий.
-- **GC**: `GOGC` задаёт целевой рост heap; `GOMEMLIMIT` — мягкий лимит. Уменьшение `GOGC` снижает память,
-  но повышает CPU. Настраивайте по профилю, а не по совету из статьи.
-- `GODEBUG=gctrace=1` показывает паузы и частоту GC.
+**Зачем это знать.** GC — это trade-off CPU ↔ память. `GOGC`/`GOMEMLIMIT` двигают точку, но не
+отменяют сборку.
+
+**Mental model.** Slice растёт амортизированно; map — хеш-таблица; string неизменяем. GC конкурентный,
+non-moving, mark-sweep. `GOGC` задаёт целевой рост heap, `GOMEMLIMIT` — мягкий лимит.
+
+- Slice: для небольших capacity ≈2×, для больших ≈1.25× (implementation detail).
+- Map: итерация неупорядочена; конкурентная запись паникует; `sync.Map` — для особого профиля.
+- String: `[]byte(s)` копирует; для парсинга — `[]byte`.
+- GC: `GOGC` — target heap; `GOMEMLIMIT` — soft limit; `GODEBUG=gctrace=1` — трейс.
+- `runtime/metrics` — стабильные метрики; `debug.SetGCPercent`/`SetMemoryLimit` — управление.
+
+**Failure modes.**
+
+- `GOGC=off` без памяти — OOM.
+- `GOMEMLIMIT` ниже live heap — thrashing.
+- `sync.Map` вместо mutex — медленнее.
+- Конкурентная запись в map — panic.
+
+**Проверь себя.** Чем `GOGC` отличается от `GOMEMLIMIT`? Почему `GOMEMLIMIT` soft? Когда `sync.Map`?
+Почему map нельзя писать конкурентно?
+
+**Источники:** [GC Guide](https://go.dev/doc/gc-guide),
+[runtime/metrics](https://pkg.go.dev/runtime/metrics).
 
 ### 3.5. Утечки горутин
+
+**Зачем это знать.** Горутина, которая никогда не завершится, держит память и соединения. Профиль
+`goroutine` и `goleak` ловят это раньше, чем OOM.
+
+**Mental model.** У каждой горутины должен быть владелец и путь завершения. Канал, ticker, HTTP body,
+context — типичные источники утечек.
 
 Причины:
 
 - горутина пишет в канал, который никто не читает;
 - читает из канала, который никто не пишет;
 - `time.Ticker` не остановлен;
-- HTTP-клиент без `Timeout` и с незакрытым `resp.Body` (`defer resp.Body.Close()`);
+- HTTP-клиент без `Timeout` и незакрытым `resp.Body`;
 - забытый `cancel()` у context.
 
-Диагностика: профиль `goroutine` (с `debug=2` — стеки), `goleak.VerifyTestMain` в тестах, метрика
-`go_goroutines`. Правило: у каждой горутины должен быть владелец и путь завершения.
+Диагностика: профиль `goroutine` (`debug=2`), `goleak.VerifyTestMain`, метрика `go_goroutines`.
+
+**Failure modes.**
+
+- `defer resp.Body.Close()` забыт — соединение/горутина.
+- `Ticker.Stop()` не вызван — утечка.
+- `context.Background()` — отмена не доходит.
+- Нет владельца — никто не завершает.
+
+**Проверь себя.** Почему горутина на канале может утечь? Зачем `goleak`? Что закрывает `resp.Body`?
+Как найти утечку?
+
+**Источники:** [goleak](https://github.com/uber-go/goleak),
+[runtime/pprof](https://pkg.go.dev/runtime/pprof).
 
 ### 3.6. Нагрузочное тестирование
 
-- **k6** — сценарии на JS, метрики p95/p99, thresholds.
-- **Open model** (постоянный RPS) лучше отражает прод, чем closed model (N пользователей в цикле). В closed
-  model генератор ждёт ответа: при деградации сервера нагрузка падает, и хвост занижается (coordinated
-  omission). Open model держит arrival rate постоянным.
-- **Warmup** обязателен: соединения, кэши, пулы и GC. JIT в Go нет, но прогрев кэшей и пулов всё равно
-  влияет на первые минуты теста.
-- **Coordinated omission**: если генератор ждёт ответа, он занижает хвост. k6 с `constant-arrival-rate` помогает.
-- Смотрите p50/p95/p99, а не среднее. Среднее скрывает хвост.
+**Зачем это знать.** p99 на проде важнее среднего. Closed model занижает хвост; open model держит
+arrival rate.
+
+**Mental model.** Нагрузочный тест — это модель прода. Open model (постоянный RPS) лучше отражает
+реальность, чем closed (N пользователей в цикле). Coordinated omission занижает хвост.
+
+- k6: сценарии на JS, метрики p95/p99, thresholds.
+- Open model: `constant-arrival-rate`, `ramping-arrival-rate`.
+- Closed model: `constant-vus` — при деградации нагрузка падает.
+- Warmup: соединения, кэши, пулы, GC.
+- Смотрите p50/p95/p99, а не среднее.
 
 ```js
 import http from "k6/http";
@@ -201,38 +279,143 @@ export default function () {
 }
 ```
 
+**Failure modes.**
+
+- Closed model — заниженный хвост.
+- Нет `maxVUs` — тест не добивает нагрузку.
+- Нет warmup — первые минуты искажают.
+- Среднее вместо p99 — хвост скрыт.
+
+**Проверь себя.** Чем open model отличается от closed? Что такое coordinated omission? Зачем
+`maxVUs`? Почему p99 важнее среднего?
+
+**Источники:** [k6 Executors](https://k6.io/docs/using-k6/scenarios/executors/),
+[k6 Thresholds](https://k6.io/docs/using-k6/thresholds/).
+
 ### 3.7. Метрики, SLO и алерты
 
-- **RED**: Rate (RPS), Errors, Duration (latency).
-- **USE**: Utilization, Saturation, Errors — для ресурсов.
-- **Histogram** для latency, а не average. Квантили считайте в Prometheus (`histogram_quantile`).
-- **SLI** — измерение, **SLO** — цель, **error budget** — допустимая доля ошибок.
-- Алерт по **burn rate**: 14.4× за 1 час и 6× за 6 часов — страница; 1× за 3 дня — тикет. Это схема
-  multiwindow из SRE Workbook.
-- Не алертите на каждый 5xx: шум убивает on-call.
+**Зачем это знать.** Алерт на каждый 5xx — шум. SLO и burn rate дают бюджет на риск и осмысленные
+страницы.
+
+**Mental model.** SLI — измерение, SLO — цель, error budget — допустимая доля ошибок. Burn rate —
+скорость расходования бюджета.
+
+- **RED**: Rate, Errors, Duration.
+- **USE**: Utilization, Saturation, Errors.
+- **Histogram** для latency, не average; квантили — `histogram_quantile`.
+- **SLI** = good / valid; **SLO** = цель за окно; **error budget** = `1 - SLO`.
+- **Burn rate**: 14.4× за 1 час и 6× за 6 часов — page; 1× за 3 дня — ticket.
+- Не алертите на каждый 5xx.
 
 Пример SLO: 99.9% успешных `GET /tasks` за 30 дней, p99 < 300 мс.
 
+**Failure modes.**
+
+- Среднее latency — хвост скрыт.
+- `histogram_quantile` без bucket'ов вокруг SLO — врёт.
+- Алерт на каждый 5xx — шум.
+- SLO без error budget policy — бюджет есть, решения нет.
+
+**Проверь себя.** Чем SLI отличается от SLO? Как считается burn rate? Почему average недостаточно?
+Зачем bucket'ы?
+
+**Источники:** [SRE Workbook](https://sre.google/workbook/alerting-on-slos/),
+[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/).
+
 ### 3.8. Трейсы и логи
 
-- OTel span на handler, на SQL-запрос, на внешний вызов. Атрибуты: `http.method`, `http.route`,
-  `db.statement` (без PII), `messaging.system`.
-- **Sampling**: head-based 1–10% в проде, tail-based для ошибок.
-- **Exemplars** связывают метрику с трейсом.
-- Логи структурные (`slog`), с `trace_id`, `request_id`, без паролей и токенов.
+**Зачем это знать.** Метрики говорят «сколько», трейсы — «где», логи — «что именно». Без корреляции
+по `trace_id` поиск причины медленный.
+
+**Mental model.** Span — операция, trace — путь запроса, `traceparent` — связь. Логи должны содержать
+`trace_id`/`request_id`, но не PII.
+
+- OTel span на handler, SQL, внешний вызов.
+- Атрибуты: `http.request.method`, `http.route`, `db.system`, `messaging.system`.
+- Sampling: head-based 1–10%, tail-based для ошибок.
+- Exemplars связывают метрику с трейсом.
+- `slog` структурный, с `trace_id`, `request_id`, без паролей/токенов.
+
+**Failure modes.**
+
+- Нет propagation — трейс обрывается.
+- Логи без `trace_id` — нельзя связать.
+- PII в логах — утечка.
+- 100% sampling — дорого.
+
+**Проверь себя.** Чем span отличается от trace? Зачем `traceparent`? Что такое exemplar? Какие поля
+обязательны в логе?
+
+**Источники:** [OpenTelemetry Go](https://pkg.go.dev/go.opentelemetry.io/otel),
+[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/).
 
 ### 3.9. Метод оптимизации
 
-1. **Измерь** baseline: latency, RPS, allocs, CPU, память.
-2. **Сформулируй гипотезу**: «60% времени — JSON-сериализация».
-3. **Подтверди профилем**: top/flame graph.
-4. **Измени одну вещь**.
-5. **Измерь снова** тем же сценарием.
-6. **Запиши результат** и откати, если стало хуже.
+**Зачем это знать.** Без метода оптимизация превращается в случайные изменения и регрессии.
 
-Без шага 3 это не оптимизация, а гадание.
+**Mental model.** Baseline → гипотеза → профиль → одно изменение → измерение → запись. Без профиля
+это не оптимизация, а гадание.
 
-Оптимизация SQL и JSON — по материалу проекта 01; здесь вы измеряете эффект и фиксируете цифры.
+1. Измерь baseline: latency, RPS, allocs, CPU, память.
+2. Сформулируй гипотезу: «60% времени — JSON».
+3. Подтверди профилем: top/flame graph.
+4. Измени одну вещь.
+5. Измерь снова тем же сценарием.
+6. Запиши результат; откати, если хуже.
+
+**Failure modes.**
+
+- Несколько изменений сразу — неясно, что помогло.
+- Нет baseline — не с чем сравнить.
+- Профиль без нагрузки — нерелевантно.
+- Нет записи — результат забыт.
+
+**Проверь себя.** Зачем baseline? Почему одно изменение? Что делать, если стало хуже? Где хранить
+результат?
+
+**Источники:** [Go Blog: Profiling](https://go.dev/blog/pprof).
+
+### 3.10. SLO и метрики: точные формулировки
+
+**Mental model.** SLO — ответ на «что для пользователя хорошо?». SLI — `good/valid`; SLO — цель;
+error budget — риск. Метрика — не истина: гистограммы и агрегация влияют на вывод.
+
+**SLI/SLO.** Пример: доля `GET /tasks` с `2xx/3xx` и временем < 300 мс среди валидных запросов;
+SLO 99.9% за 30 дней; error budget = `1 - SLO`. Источник:
+[SRE Workbook](https://sre.google/workbook/alerting-on-slos/).
+
+**Burn rate.** 14.4×/1ч и 6×/6ч — page; 1×/3д — ticket. Числа следуют из бюджета, а не магия.
+
+**Histogram.** `histogram_quantile` зависит от bucket'ов; не усредняйте p95 по подам; bucket'ы вокруг
+SLO; native histograms уменьшают cardinality. Источник:
+[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/).
+
+**OTel.** Semantic conventions (`http.request.method`, `url.path`, `db.system`), head/tail sampling,
+`TracerProvider`/`BatchSpanProcessor`/`Resource`. Источники:
+[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/),
+[OTel Sampling](https://opentelemetry.io/docs/concepts/sampling/).
+
+**Go runtime.** `runtime/metrics`, `debug.SetGCPercent`/`SetMemoryLimit`, `GODEBUG=gctrace=1`,
+`runtime/trace` + `go tool trace`, pprof labels. Источники:
+[runtime/metrics](https://pkg.go.dev/runtime/metrics),
+[runtime/trace](https://pkg.go.dev/runtime/trace).
+
+**k6.** `constant-arrival-rate`, `ramping-arrival-rate`, `constant-vus`, `shared-iterations`;
+thresholds; `maxVUs`. Источник: [k6 Executors](https://k6.io/docs/using-k6/scenarios/executors/).
+
+**Failure modes.**
+
+- SLI без окна/доли — неизмерим.
+- Усреднение p95 — неверный квантиль.
+- Bucket'ы не покрывают SLO.
+- Head sampling 1% — ошибки не видны.
+
+**Проверь себя.** Чем SLI отличается от SLO? Как считается burn rate? Почему нельзя усреднять p95?
+Зачем bucket'ы вокруг SLO?
+
+**Источники:** [SRE Workbook](https://sre.google/workbook/alerting-on-slos/),
+[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/),
+[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/).
 
 ## 4. План реализации
 

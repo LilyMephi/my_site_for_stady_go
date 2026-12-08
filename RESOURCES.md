@@ -3,6 +3,11 @@
 Курируемый набор источников для миссии «Middle Go Developer». Правило: **сначала первоисточник, потом статья**.
 Всё, что не помечено как «мнение», проверяется по официальной документации или книге.
 
+## Research notes
+
+- [reference/research/index.md](./reference/research/index.md) — доказательная база P1: факты, ссылки,
+  следствия для проектов, заблуждения. Начинать проверку спорного утверждения отсюда.
+
 ## Knowledge
 
 ### Go: язык и идиомы
@@ -25,12 +30,17 @@
   Практичный стайлгайд промышленного уровня. Использовать для: структура пакетов, ошибки, concurrency.
 - [Google Go Style Guide](https://google.github.io/styleguide/go/)
   Ещё один промышленный стандарт. Использовать для: спорные вопросы стиля.
+- [A Guide to the Go Garbage Collector](https://go.dev/doc/gc-guide)
+  Официальное объяснение GC, `GOGC`, `GOMEMLIMIT`, escape analysis. Использовать для: проект 05 и вопросы
+  про память на интервью.
 
 ### Concurrency и внутренности
 
 - [Go runtime: `proc.go`](https://github.com/golang/go/blob/master/src/runtime/proc.go)
   Исходник планировщика G-M-P. Использовать для: понимание `GOMAXPROCS`, блокировок, миграции горутин
   (читать вместе с комментариями к `findrunnable` и `schedule`).
+- [Go Memory Model](https://go.dev/ref/mem)
+  Happens-before и data races. Использовать для: `sync`, `atomic`, каналы, `-race`.
 - [Go Blog: Profiling Go Programs](https://go.dev/blog/pprof)
   Практическое введение в pprof. Использовать для: CPU/heap профили.
 - [Diagnostics](https://go.dev/doc/diagnostics)
@@ -60,6 +70,10 @@
   Формат JSON. Использовать для: спорные случаи кодирования.
 - [HTTP Semantics RFC 9110](https://www.rfc-editor.org/rfc/rfc9110)
   Методы, коды, идемпотентность. Использовать для: корректный REST.
+- [HTTP Caching RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html)
+  `Cache-Control`, `ETag`, валидация. Использовать для: кэш и условные запросы.
+- [Problem Details RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
+  Стандартный формат ошибок API. Использовать для: единый error contract.
 - [golangci-lint](https://golangci-lint.run/)
   Мета-линтер. Использовать для: CI и локальный pre-commit.
 
@@ -69,10 +83,22 @@
   Первоисточник по всему. Использовать для: SQL, индексы, транзакции, репликация.
 - [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
   Уровни изоляции и аномалии. Использовать для: финтех-проект и конкурентность.
+- [PostgreSQL: Concurrency Control (MVCC)](https://www.postgresql.org/docs/current/mvcc.html)
+  Снимки, vacuum, SSI. Использовать для: объяснение MVCC и serialization anomalies.
+- [PostgreSQL: Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html)
+  Table/row locks, deadlocks, advisory locks. Использовать для: проект 04 и конкурентные обновления.
+- [PostgreSQL: Index Types](https://www.postgresql.org/docs/current/indexes-types.html)
+  B-tree, GIN, GiST, BRIN. Использовать для: выбор индекса под запрос.
 - [Use The Index, Luke!](https://use-the-index-luke.com/)
   Индексы и планы запросов без воды. Использовать для: EXPLAIN и оптимизация.
 - [PostgreSQL: EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
   Чтение планов. Использовать для: `EXPLAIN (ANALYZE, BUFFERS)`.
+- [PostgreSQL: pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html)
+  Поиск тяжёлых запросов. Использовать для: профилирование SQL.
+- [database/sql](https://pkg.go.dev/database/sql)
+  Пул соединений и настройки. Использовать для: сравнение с pgx.
+- [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool)
+  Пул pgx. Использовать для: `MaxConns`, `MaxConnLifetime`, `HealthCheckPeriod`.
 - [pgx](https://github.com/jackc/pgx)
   Драйвер и пул для PostgreSQL. Использовать для: основной доступ к БД.
 - [sqlc](https://sqlc.dev/)

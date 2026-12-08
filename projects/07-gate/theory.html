@@ -11,7 +11,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
@@ -48,6 +48,7 @@
       <a href="#graceful-reload-и-linux-эксплуатация">3.7. Graceful reload и Linux-эксплуатация</a>
       <a href="#ebpf-обзор-и-границы">3.8. eBPF: обзор и границы</a>
       <a href="#архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs, ошибки</a>
+      <a href="#tlspki-версии-отзыв-и-проверка">3.10. TLS/PKI: версии, отзыв и проверка</a>
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>
@@ -55,57 +56,97 @@
     <div class="theory-content">
 <h2 id="tls-handshake-и-сертификаты">3.1. TLS: handshake и
 сертификаты</h2>
+<p><strong>Зачем это знать.</strong> Gate терминирует TLS и проксирует
+трафик. Ошибка в цепочке, SAN или версии TLS выглядит как «curl не
+работает», а причина — в конфиге.</p>
+<p><strong>Mental model.</strong> TLS аутентифицирует канал и
+договаривается о ключах. Сертификат — identity + ключ + подпись; цепочка
+— leaf → intermediate → root; SAN — список доменов/IP.</p>
 <p>TLS 1.3 handshake (упрощённо):</p>
 <ol type="1">
 <li>ClientHello: версии, cipher suites, SNI, ALPN, key share.</li>
 <li>ServerHello: выбранная версия/cipher, key share.</li>
 <li>Сертификат сервера и доказательство владения ключом.</li>
-<li>Проверка цепочки до доверенного CA, срока и SAN. Revocation TLS
-handshake не проверяет — в Go её нужно реализовать отдельно (см.
-§3.2).</li>
+<li>Проверка цепочки до доверенного CA, срока и SAN. Revocation
+handshake не проверяет — в Go её нужно реализовать отдельно.</li>
 <li>Установка сессионных ключей, encrypted application data.</li>
 </ol>
-<p>Ключевые понятия:</p>
+<p><strong>Ключевые понятия.</strong></p>
 <ul>
 <li><strong>Certificate</strong> — публичный ключ + identity + подпись
 CA.</li>
-<li><strong>Chain</strong> — leaf → intermediate → root. Сервер должен
-отдавать всю цепочку, кроме root.</li>
-<li><strong>SAN</strong> — список доменов/IP, для которых сертификат
-валиден. CN устарел.</li>
+<li><strong>Chain</strong> — leaf → intermediate → root. Сервер отдаёт
+всю цепочку, кроме root.</li>
+<li><strong>SAN</strong> — список доменов/IP; CN устарел.</li>
 <li><strong>SNI</strong> — клиент сообщает домен в ClientHello; сервер
-выбирает сертификат. Один IP — много доменов.</li>
+выбирает сертификат.</li>
 <li><strong>ALPN</strong> — согласование протокола (<code>h2</code>,
 <code>http/1.1</code>).</li>
-<li><strong>Session resumption / 0-RTT</strong> — ускорение повторных
-соединений; 0-RTT имеет риски replay, не для неидемпотентных
-запросов.</li>
+<li><strong>0-RTT</strong> — ускоряет повторное соединение, но допускает
+replay; не для неидемпотентных запросов.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Сервер отдаёт только leaf — клиент не строит цепочку.</li>
+<li>SAN не совпадает с доменом.</li>
+<li><code>MinVersion</code> ниже TLS 1.2.</li>
+<li>0-RTT для платежей — replay.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Что проверяет handshake? Зачем
+intermediate? Чем SAN отличается от CN? Почему 0-RTT опасен?</p>
+<p><strong>Источники:</strong> <a
+href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446</a>, <a
+href="https://www.rfc-editor.org/rfc/rfc5280">RFC 5280</a>.</p>
 <h2 id="pki-и-mtls">3.2. PKI и mTLS</h2>
-<p>Своя PKI для курса:</p>
-<pre><code class="language-plaintext">root CA (offline, 10 лет)
+<p><strong>Зачем это знать.</strong> mTLS — аутентификация сервиса, но
+не авторизация. Без ротации и revocation украденный сертификат живёт до
+истечения.</p>
+<p><strong>Mental model.</strong> PKI — иерархия доверия. Root CA
+offline, intermediate online, leaf короткоживущий. mTLS требует
+клиентский сертификат; RBAC/OPA решают, что можно.</p>
+<pre class="text"><code class="language-text">root CA (offline, 10 лет)
   └── intermediate CA (online, 1–3 года)
         ├── server leaf: gateway.local (90 дней)
         └── client leaf: service-a (90 дней)</code></pre>
 <ul>
 <li><strong>CSR</strong> — запрос на сертификат с публичным ключом и
 identity.</li>
-<li><strong>Rotation</strong> — короткоживущие leaf-сертификаты,
-автоматическое обновление (ACME, cert-manager, step-ca).</li>
-<li><strong>Revocation</strong> — CRL или OCSP; в mTLS проверяйте, иначе
-украденный клиентский сертификат живёт до истечения. Go не делает этого
-сам: нужен
-<code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> с
-<code>x509.ParseRevocationList</code> или короткоживущие сертификаты (90
-дней) с автоматической ротацией.</li>
-<li><strong>mTLS</strong> — сервер требует клиентский сертификат
-(<code>ClientAuth: RequireAndVerifyClientCert</code>) и проверяет
-цепочку. Это аутентификация сервиса, но не авторизация: RBAC по identity
-— отдельно.</li>
-<li><strong>Private key</strong> — никогда в git; права
-<code>0600</code>, желательно HSM/KMS для прода.</li>
+<li><strong>Rotation</strong> — короткоживущие leaf, автоматическое
+обновление (ACME, cert-manager, step-ca).</li>
+<li><strong>Revocation</strong> — CRL/OCSP; в mTLS проверяйте, иначе
+украденный клиентский сертификат живёт. Go не делает этого сам:
+<code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> +
+<code>x509.ParseRevocationList</code> или короткоживущие
+сертификаты.</li>
+<li><strong>mTLS</strong> —
+<code>ClientAuth: RequireAndVerifyClientCert</code>; это аутентификация,
+не авторизация.</li>
+<li><strong>Private key</strong> — никогда в git; <code>0600</code>,
+HSM/KMS для прода.</li>
+<li><strong>SPIFFE/SPIRE</strong> — workload identity;
+<strong>CT</strong> — публичные логи; <strong>OCSP stapling</strong> —
+меньше latency; <strong>ECH</strong> — скрывает SNI.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>ClientAuth</code> без revocation.</li>
+<li>Приватный ключ в git.</li>
+<li>mTLS считают авторизацией.</li>
+<li>Нет ротации — истечение в праздники.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем mTLS отличается от JWT? Почему
+revocation не в handshake? Зачем intermediate? Что такое SPIFFE?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/crypto/x509">crypto/x509</a>, <a
+href="https://www.rfc-editor.org/rfc/rfc5280">RFC 5280</a>.</p>
 <h2 id="cryptotls-в-go">3.3. crypto/tls в Go</h2>
+<p><strong>Зачем это знать.</strong> <code>tls.Config</code> — это не
+«включить TLS», а набор решений: версии, сертификаты, проверка клиента,
+ALPN, revocation.</p>
+<p><strong>Mental model.</strong> <code>GetCertificate</code> выбирает
+сертификат по SNI; <code>GetConfigForClient</code> — конфиг по SNI;
+<code>VerifyConnection</code> — дополнительная проверка после
+стандартной.</p>
 <pre class="go"><code class="language-go">cfg := &amp;tls.Config{
     MinVersion: tls.VersionTLS12, // TLS 1.3 предпочтительнее
     GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
@@ -118,17 +159,34 @@ identity.</li>
 <ul>
 <li><code>GetCertificate</code> может вызываться на каждый handshake —
 держите сертификаты в памяти, обновляйте атомарно.</li>
-<li><code>GetConfigForClient</code> позволяет менять конфиг по SNI
-(например, разные mTLS-политики).</li>
-<li><code>VerifyPeerCertificate</code> — дополнительная проверка (pin,
-allowlist), но не отменяйте стандартную.</li>
-<li>Не ставьте <code>InsecureSkipVerify: true</code> в проде. Для тестов
-— отдельный флаг.</li>
-<li>HTTP/2 включается автоматически при <code>NextProtos</code> и
-<code>ListenAndServeTLS</code>; за прокси — <code>h2c</code> только
-внутри доверенной сети.</li>
+<li><code>GetConfigForClient</code> — разные mTLS-политики по SNI.</li>
+<li><code>VerifyPeerCertificate</code> — pin/allowlist, но не отменяйте
+стандартную проверку.</li>
+<li><code>InsecureSkipVerify: true</code> — только для тестов.</li>
+<li>HTTP/2 включается при <code>NextProtos</code> +
+<code>ListenAndServeTLS</code>; <code>h2c</code> — только в доверенной
+сети.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>InsecureSkipVerify: true</code> в проде.</li>
+<li>Сертификат читается с диска на каждый handshake.</li>
+<li><code>ClientAuth</code> без <code>ClientCAs</code>.</li>
+<li><code>NextProtos</code> без <code>h2</code> — нет HTTP/2.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем <code>GetCertificate</code>? Чем
+<code>GetConfigForClient</code> отличается? Почему нельзя
+<code>InsecureSkipVerify</code>? Как включить HTTP/2?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/crypto/tls">crypto/tls</a>.</p>
 <h2 id="reverse-proxy">3.4. Reverse proxy</h2>
+<p><strong>Зачем это знать.</strong> Gate — reverse proxy. Ошибка в
+таймаутах, заголовках или body limits — это зависшие соединения,
+spoofing или memory exhaustion.</p>
+<p><strong>Mental model.</strong> Proxy принимает запрос, переписывает
+URL/заголовки, отправляет upstream, возвращает ответ.
+<code>Rewrite</code> (Go 1.20+) заменяет <code>Director</code>;
+<code>SetXForwarded</code> заполняет XFF.</p>
 <pre class="go"><code class="language-go">proxy := &amp;httputil.ReverseProxy{
     Rewrite: func(r *httputil.ProxyRequest) {
         r.SetURL(target)
@@ -136,9 +194,9 @@ allowlist), но не отменяйте стандартную.</li>
         r.Out.Host = target.Host
     },
     Transport: &amp;http.Transport{
-        MaxIdleConns:        1000,
-        MaxIdleConnsPerHost: 100,
-        IdleConnTimeout:     90 * time.Second,
+        MaxIdleConns:          1000,
+        MaxIdleConnsPerHost:   100,
+        IdleConnTimeout:       90 * time.Second,
         ResponseHeaderTimeout: 30 * time.Second,
     },
     FlushInterval: 100 * time.Millisecond,
@@ -146,10 +204,9 @@ allowlist), но не отменяйте стандартную.</li>
         http.Error(w, &quot;bad gateway&quot;, http.StatusBadGateway)
     },
 }</code></pre>
-<p>Важно:</p>
 <ul>
-<li><code>Rewrite</code> (Go 1.20+) вместо устаревшего
-<code>Director</code>; не теряйте path/query.</li>
+<li><code>Rewrite</code> вместо устаревшего <code>Director</code>; не
+теряйте path/query.</li>
 <li><code>FlushInterval</code> для streaming/SSE; <code>-1</code> —
 flush после каждого write.</li>
 <li>WebSocket требует hijack; стандартный ReverseProxy умеет, но
@@ -158,64 +215,110 @@ flush после каждого write.</li>
 чтения.</li>
 <li>Не доверяйте <code>X-Forwarded-For</code> от клиента: очищайте и
 заполняйте сами.</li>
-<li>Таймауты транспорта обязательны, иначе медленный upstream держит
-соединение.</li>
+<li>Request smuggling: не принимайте запросы с одновременно
+<code>Content-Length</code> и <code>Transfer-Encoding</code>.</li>
 </ul>
-<h2 id="rate-limiting-и-защита">3.5. Rate limiting и защита</h2>
+<p><strong>Failure modes.</strong></p>
 <ul>
-<li><strong>Token bucket</strong> — средняя скорость + burst. В одном
-процессе — <code>x/time/rate</code>.</li>
-<li><strong>Fixed window</strong> в Redis — <code>INCR</code> +
-<code>EXPIRE</code> (EXPIRE ставьте только при создании ключа, иначе
-окно сдвигается). Это не token bucket, а более грубый счётчик.</li>
-<li><strong>Distributed token bucket</strong> — Redis + Lua: в hash
-храните <code>{tokens, timestamp}</code> и атомарно пересчитывайте
-токены. Ключ — IP/user/route.</li>
-<li><strong>Sliding window</strong> — точнее, дороже; для API-лимитов
-часто достаточно token bucket.</li>
-<li><strong>429</strong> + <code>Retry-After</code> +
-<code>X-RateLimit-*</code>.</li>
-<li><strong>Защита</strong>: лимит заголовков, лимит тела, таймауты,
-запрет опасных методов на публичных маршрутах, HSTS, security headers,
-защита от request smuggling (не принимайте запросы с одновременно
-<code>Content-Length</code> и <code>Transfer-Encoding</code>;
-<code>net/http</code> уже отклоняет такие).</li>
-<li><strong>DDoS</strong> — rate limit не спасёт от объёмной атаки;
-нужен upstream-фильтр/CDN.</li>
+<li>Нет таймаутов — медленный upstream вешает gateway.</li>
+<li>Доверие XFF — spoofing.</li>
+<li>Нет лимита тела — memory exhaustion.</li>
+<li><code>Director</code> вместо <code>Rewrite</code> — потеря
+path/query.</li>
 </ul>
+<p><strong>Проверь себя.</strong> Зачем <code>Rewrite</code>? Что делает
+<code>FlushInterval</code>? Почему нельзя доверять XFF? Что такое
+request smuggling?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/net/http/httputil#ReverseProxy">httputil.ReverseProxy</a>,
+<a href="https://pkg.go.dev/net/http">net/http</a>.</p>
+<h2 id="rate-limiting-и-защита">3.5. Rate limiting и защита</h2>
+<p><strong>Зачем это знать.</strong> Rate limit защищает от abuse и
+перегрузки, но in-memory лимит не работает в кластере.</p>
+<p><strong>Mental model.</strong> Token bucket — средняя скорость +
+burst; fixed window — простое окно; sliding window — точнее, но дороже.
+В кластере нужен общий store (Redis + Lua) или gateway.</p>
+<ul>
+<li><strong>Token bucket</strong> — <code>x/time/rate</code> в
+процессе.</li>
+<li><strong>Fixed window</strong> — <code>INCR</code> +
+<code>EXPIRE</code>; EXPIRE только при создании ключа.</li>
+<li><strong>Distributed token bucket</strong> — Redis + Lua, hash
+<code>{tokens, timestamp}</code>.</li>
+<li><strong>Sliding window</strong> — точнее, дороже.</li>
+<li><code>429</code> + <code>Retry-After</code> +
+<code>X-RateLimit-*</code>.</li>
+<li><strong>Защита</strong>: лимит заголовков/тела, таймауты, HSTS,
+security headers, request smuggling.</li>
+<li><strong>DDoS</strong> — rate limit не спасёт; нужен
+upstream/CDN.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>In-memory лимит в кластере.</li>
+<li><code>INCR</code> без <code>EXPIRE</code> — вечный счётчик.</li>
+<li>Fixed window на границе — двойной burst.</li>
+<li><code>429</code> без <code>Retry-After</code>.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем token bucket лучше fixed window?
+Почему in-memory не для кластера? Что такое sliding window? Зачем
+<code>Retry-After</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/golang.org/x/time/rate">x/time/rate</a>, <a
+href="https://redis.io/docs/latest/">Redis Docs</a>.</p>
 <h2 id="отказоустойчивость-и-пулы-соединений">3.6. Отказоустойчивость и
 пулы соединений</h2>
+<p><strong>Зачем это знать.</strong> Без таймаутов и пулов gateway
+держит соединения и файловые дескрипторы; breaker и load shedding
+предотвращают каскад.</p>
+<p><strong>Mental model.</strong> Breaker — не retry. Retry budget
+ограничивает долю повторов. Pool — это ограниченный ресурс.</p>
 <ul>
-<li><strong>Circuit breaker</strong>: closed → open после N ошибок →
-half-open с пробным запросом. Не путайте с retry.</li>
-<li><strong>Retry budget</strong>: ограничьте долю retry, иначе
-шторм.</li>
-<li><strong>Hedged requests</strong>: второй запрос через p95; добавляет
-нагрузку пропорционально доле медленных запросов, только для
-идемпотентных.</li>
+<li><strong>Circuit breaker</strong>: closed → open → half-open.</li>
+<li><strong>Retry budget</strong>: ограничьте долю retry.</li>
+<li><strong>Hedged requests</strong>: второй запрос через p95; только
+идемпотентные.</li>
 <li><strong>Connection pooling</strong>:
-<code>MaxIdleConnsPerHost</code> под нагрузку; слишком мало — новые
-TCP/TLS handshake, слишком много — память и файловые дескрипторы.</li>
-<li><strong>Keep-alive</strong> и <code>IdleConnTimeout</code> должны
-быть согласованы с upstream.</li>
-<li><strong>Load shedding</strong>: при перегрузке быстро отдавать
-503/429, а не копить очередь.</li>
+<code>MaxIdleConnsPerHost</code> (default 2),
+<code>IdleConnTimeout</code> (90s), <code>ResponseHeaderTimeout</code>,
+<code>TLSHandshakeTimeout</code> (10s).</li>
+<li><strong>Load shedding</strong>: быстро 503/429, не копить
+очередь.</li>
+<li><strong>Keep-alive</strong> согласуйте с upstream.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>MaxIdleConnsPerHost</code> слишком мал — handshake на каждый
+запрос.</li>
+<li>Нет <code>ResponseHeaderTimeout</code> — зависание.</li>
+<li>Retry без бюджета — storm.</li>
+<li>Breaker и retry путают.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем breaker отличается от retry? Зачем
+retry budget? Какие defaults у Transport? Когда hedging оправдан?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/net/http#Transport">net/http Transport</a>, <a
+href="https://sre.google/books/">Google SRE Book</a>.</p>
 <h2 id="graceful-reload-и-linux-эксплуатация">3.7. Graceful reload и
 Linux-эксплуатация</h2>
+<p><strong>Зачем это знать.</strong> Ротация сертификата/конфига не
+должна рвать соединения. Linux-инструменты превращают «оно тормозит» в
+конкретную причину.</p>
+<p><strong>Mental model.</strong> Reload — атомарная подмена указателя;
+ошибка конфига оставляет старый. SIGHUP — триггер, не рестарт.</p>
 <p>Hot reload:</p>
 <ul>
-<li><strong>Сертификаты</strong>: <code>GetCertificate</code> читает из
-atomic pointer; watcher обновляет при изменении файлов.</li>
-<li><strong>Конфиг</strong>: парсите новый конфиг, валидируйте, затем
-атомарно подменяйте указатель. Ошибка — оставить старый.</li>
-<li><strong>SIGHUP</strong>: триггер reload, не рестарт процесса.</li>
-<li><strong>SO_REUSEPORT</strong> / systemd socket activation —
-альтернатива для zero-downtime смены бинарника.</li>
-<li><strong>Graceful shutdown</strong>: перестать принимать, дождаться
-in-flight, закрыть пулы.</li>
+<li>Сертификаты: <code>GetCertificate</code> читает из atomic pointer;
+watcher обновляет.</li>
+<li>Конфиг: парсите, валидируйте, атомарно подменяйте; ошибка — оставить
+старый.</li>
+<li>SIGHUP — reload, не рестарт.</li>
+<li><code>SO_REUSEPORT</code>/systemd socket activation — zero-downtime
+смены бинарника.</li>
+<li>Graceful shutdown: перестать принимать, дождаться in-flight, закрыть
+пулы.</li>
 </ul>
-<p>Linux-инструменты:</p>
+<p>Linux:</p>
 <pre class="bash"><code class="language-bash">ss -s                       # сводка сокетов
 ss -lntp                    # слушающие порты
 tcpdump -i any -nn port 443 # трафик
@@ -223,22 +326,50 @@ strace -p &lt;pid&gt; -f -e trace=network
 lsof -p &lt;pid&gt; | wc -l       # файловые дескрипторы
 ulimit -n                   # лимит
 sysctl net.core.somaxconn   # очередь accept</code></pre>
-<p>Частые прод-проблемы: <code>too many open files</code>,
-<code>connection reset by peer</code>, <code>i/o timeout</code>,
-<code>no route to host</code>. Runbook должен объяснять, что смотреть в
-каждом случае.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Reload через рестарт — обрыв.</li>
+<li>Невалидный конфиг роняет процесс.</li>
+<li><code>too many open files</code> — нет ulimit.</li>
+<li>Нет runbook — инцидент дольше.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему reload атомарный? Зачем SIGHUP?
+Что смотреть при <code>too many open files</code>? Зачем
+<code>SO_REUSEPORT</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/net/http">net/http</a>, <a
+href="https://www.freedesktop.org/software/systemd/man/">systemd</a>.</p>
 <h2 id="ebpf-обзор-и-границы">3.8. eBPF: обзор и границы</h2>
-<p>eBPF позволяет запускать программы в ядре на события (kprobe,
-tracepoint, XDP) без модулей ядра. На Go — <code>cilium/ebpf</code>.
-Применения: latency-трейсинг syscall’ов, счётчики по соединениям,
-XDP-фильтрация.</p>
-<p>Ограничения: 4.19+ для базовых kprobe-программ, 5.2+ для CO-RE/BTF;
-права root/CAP_BPF, сложная отладка. В курсе — опциональный трек:
-посчитать latency <code>accept</code>/<code>read</code> или drops. Не
-тащите eBPF в MVP gateway.</p>
+<p><strong>Зачем это знать.</strong> eBPF даёт глубокую наблюдаемость,
+но требует прав, BTF и сложной отладки. Это опциональный трек, не
+MVP.</p>
+<p><strong>Mental model.</strong> eBPF — программа в ядре на события
+(kprobe, tracepoint, XDP). Go-библиотека <code>cilium/ebpf</code>; CO-RE
+требует BTF. Права <code>CAP_BPF</code>/root.</p>
+<ul>
+<li><code>cilium/ebpf</code> README: &gt;=4.4 should work; CO-RE обычно
+5.2+ (BTF).</li>
+<li><code>bpf2go</code>, maps, ringbuf, verifier.</li>
+<li>Применения: latency syscall’ов, счётчики соединений,
+XDP-фильтрация.</li>
+<li>Ограничения: права, отладка, переносимость.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет BTF — CO-RE не работает.</li>
+<li>Нет прав — программа не загрузится.</li>
+<li>Сложная отладка — не для MVP.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем BTF? Какие права? Что такое
+CO-RE? Почему eBPF не в MVP?</p>
+<p><strong>Источники:</strong> <a
+href="https://github.com/cilium/ebpf">cilium/ebpf</a>.</p>
 <h2 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
 ошибки</h2>
-<pre><code class="language-plaintext">client ──TLS──► Gate (SNI, mTLS, rate limit)
+<p><strong>Mental model.</strong> Client → TLS → Gate (SNI, mTLS, rate
+limit) → upstream A/B. Gate не бизнес-логика; он про безопасность,
+лимиты и маршрутизацию.</p>
+<pre class="text"><code class="language-text">client ──TLS──► Gate (SNI, mTLS, rate limit)
                   │
                   ├── upstream A (HTTP/2)
                   ├── upstream B
@@ -274,7 +405,7 @@ XDP-фильтрация.</p>
 <tr class="odd">
 <td>mTLS</td>
 <td>сильная аутентификация</td>
-<td>ротация сертификатов</td>
+<td>ротация</td>
 <td>service-to-service</td>
 </tr>
 <tr class="even">
@@ -297,19 +428,80 @@ XDP-фильтрация.</p>
 </tr>
 </tbody>
 </table>
-<p>Частые ошибки:</p>
+<p><strong>Частые ошибки.</strong></p>
 <ul>
 <li><code>InsecureSkipVerify: true</code>.</li>
-<li>Сервер отдаёт только leaf без intermediate → клиенты не строят
-цепочку.</li>
-<li><code>ClientAuth</code> без проверки revocation.</li>
-<li>Сертификаты читаются с диска на каждый handshake.</li>
-<li>Нет таймаутов транспорта → медленный upstream вешает gateway.</li>
-<li>Доверие <code>X-Forwarded-For</code> от клиента.</li>
+<li>Сервер отдаёт только leaf.</li>
+<li><code>ClientAuth</code> без revocation.</li>
+<li>Сертификаты с диска на каждый handshake.</li>
+<li>Нет таймаутов транспорта.</li>
+<li>Доверие <code>X-Forwarded-For</code>.</li>
 <li>Rate limit в памяти при нескольких репликах.</li>
-<li>Reload через рестарт → обрыв соединений.</li>
-<li>Нет лимита тела/заголовков → memory exhaustion.</li>
+<li>Reload через рестарт.</li>
+<li>Нет лимита тела/заголовков.</li>
 </ul>
+<p><strong>Проверь себя.</strong> Где граница mTLS/JWT? Почему Envoy в
+проде? Когда eBPF оправдан? Что выбрать: Redis rate limit или
+gateway?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/crypto/tls">crypto/tls</a>, <a
+href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/">OWASP
+API Security</a>.</p>
+<h2 id="tlspki-версии-отзыв-и-проверка">3.10. TLS/PKI: версии, отзыв и
+проверка</h2>
+<p><strong>Mental model.</strong> TLS аутентифицирует канал, не
+пользователя. Сертификат — identity + ключ + подпись; проверка — SAN,
+цепочка, срок, usage. Отзыв — отдельный механизм.</p>
+<p><strong>TLS 1.2 vs 1.3.</strong> 1.3 — 1-RTT, forward secrecy по
+умолчанию, меньше cipher suites; 0-RTT — replay. 1.2 — явные cipher
+suites/curves, нужен для старых клиентов.</p>
+<p><strong>Проверка.</strong> <code>x509.VerifyOptions</code>:
+<code>DNSName</code>, <code>Intermediates</code>, <code>Roots</code>,
+<code>CurrentTime</code>, <code>KeyUsages</code>.
+<code>tls.Config</code>: <code>MinVersion</code>,
+<code>MaxVersion</code>, <code>CipherSuites</code>,
+<code>CurvePreferences</code>, <code>NextProtos</code>,
+<code>GetCertificate</code>, <code>GetConfigForClient</code>,
+<code>VerifyConnection</code>, <code>VerifyPeerCertificate</code>,
+<code>ClientAuth</code>, <code>ClientCAs</code>, <code>RootCAs</code>.
+Источники: <a
+href="https://pkg.go.dev/crypto/x509#VerifyOptions">crypto/x509</a>, <a
+href="https://pkg.go.dev/crypto/tls#Config">crypto/tls</a>.</p>
+<p><strong>Отзыв/CT.</strong> CRL/OCSP; в Go —
+<code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> +
+<code>x509.ParseRevocationList</code> или короткоживущие сертификаты. CT
+— публичные логи; OCSP stapling — latency; ECH — скрывает SNI.</p>
+<p><strong>PKI.</strong> Path length, name constraints, key
+usage/extended key usage, policy constraints; CSR;
+ACME/cert-manager/step-ca; SPIFFE/SPIRE; HSM/KMS.</p>
+<p><strong>Транспорт.</strong> <code>http.Transport</code>:
+<code>MaxIdleConnsPerHost=2</code>, <code>IdleConnTimeout=90s</code>,
+<code>TLSHandshakeTimeout=10s</code>; для нагрузки увеличьте
+<code>MaxIdleConnsPerHost</code>, задайте
+<code>ResponseHeaderTimeout</code>. <code>ReverseProxy</code>:
+<code>Rewrite</code>, <code>SetXForwarded</code>,
+<code>FlushInterval</code>.</p>
+<p><strong>Linux/eBPF.</strong> <code>ss</code>, <code>tcpdump</code>,
+<code>strace</code>, <code>lsof</code>, <code>ulimit</code>,
+<code>sysctl</code>; <code>SO_REUSEPORT</code>/systemd. eBPF: &gt;=4.4,
+CO-RE/BTF 5.2+, <code>CAP_BPF</code>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Сервер отдаёт только leaf.</li>
+<li><code>ClientAuth</code> без revocation.</li>
+<li><code>MinVersion</code> ниже 1.2.</li>
+<li>Нет <code>ResponseHeaderTimeout</code>.</li>
+<li>Доверие XFF.</li>
+<li>eBPF без BTF/прав.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем TLS 1.3 handshake отличается?
+Почему 0-RTT опасен? Что проверяет <code>x509.VerifyOptions</code>?
+Почему revocation не в handshake? Какие defaults у Transport?</p>
+<p><strong>Источники:</strong> <a
+href="https://www.rfc-editor.org/rfc/rfc8446.html">RFC 8446</a>, <a
+href="https://www.rfc-editor.org/rfc/rfc5280">RFC 5280</a>, <a
+href="https://pkg.go.dev/crypto/tls">crypto/tls</a>, <a
+href="https://github.com/cilium/ebpf">cilium/ebpf</a>.</p>
 
 
       <section id="summary">
@@ -328,7 +520,7 @@ XDP-фильтрация.</p>
         раздел, когда milestone требует соответствующего решения.</p>
         <ul>
           <li><a href="../../lessons/0007-project-gate.html">Брифинг проекта 07</a> — quiz и критерии готовности.</li>
-          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="plan.html#план-реализации">plan.html §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
           <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
           <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
@@ -343,14 +535,15 @@ XDP-фильтрация.</p>
     </div>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../../lessons/0006-project-operator.html">← Проект 06 · Operator</a>
     <a class="next" href="../../lessons/0008-project-sage.html">Проект 08 · Sage →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 07, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+  <p>Middle Go · проект 07, теория. Канонический исходник: <code>PROJECT.md</code> в репозитории;
+  веб-версия: <a href="plan.html">plan.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js"></script>
 <script src="../../assets/highlight-languages/yaml.min.js"></script>
@@ -359,6 +552,7 @@ XDP-фильтрация.</p>
 <script src="../../assets/highlight-languages/protobuf.min.js"></script>
 <script src="../../assets/highlight-languages/ini.min.js"></script>
 <script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
 <script src="../../assets/progress.js"></script>
 </body>
 </html>

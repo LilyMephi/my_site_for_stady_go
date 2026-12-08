@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -40,7 +40,7 @@
   <p>Финтех — один из самых высокооплачиваемых доменов для Go: антифрод, биллинг, платёжные шлюзы и
   идемпотентность денежных операций перечислены в §4 анализа. PostgreSQL требуется в 43–44% вакансий, но здесь
   вы учитесь не «использовать Postgres», а доказывать инварианты под нагрузкой.</p>
-  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §4, §5.</p>
+  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §4, §5.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -53,7 +53,7 @@
   </ul>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a href="../projects/04-ledger/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+  <p>Полная теория — в <a href="../projects/04-ledger/theory.html">theory.html</a>. Пять идей:</p>
 
   <h3>1. Деньги — целые числа</h3>
   <p><code>float64</code> не представляет 0.1 точно. Храните минимальные единицы валюты в <code>int64</code>:
@@ -91,7 +91,7 @@
     <div class="step"><strong>M5 · Сверка (8 ч)</strong> — settlement, отчёт, ClickHouse.</div>
     <div class="step"><strong>M6 · Тесты (8 ч)</strong> — property-based, chaos, runbook, mock.</div>
   </div>
-  <p>Детали — в <a href="../projects/04-ledger/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+  <p>Детали — в <a href="../projects/04-ledger/plan.html#план-реализации">план M0–M6</a>.</p>
 
   <h2 id="quiz">Проверьте себя</h2>
 
@@ -142,16 +142,17 @@
     где рвётся инвариант.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="0003-project-mesh.html">← Проект 03 · Mesh</a>
     <a class="next" href="0005-project-beacon.html">Проект 05 · Beacon →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 04. Полная теория и план: <a href="../projects/04-ledger/PROJECT.md">PROJECT.md</a>.</p>
+  <p>Middle Go · проект 04. Полная теория и план: <a href="../projects/04-ledger/plan.html">план и теория</a>.</p>
 </footer>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/progress-data.js"></script>
 <script src="../assets/progress.js"></script>
 </body>
 </html>

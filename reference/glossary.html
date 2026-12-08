@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
@@ -39,39 +39,68 @@
   <div class="glossary-grid">
     <article class="term">
       <h3>Горутина <span class="en">goroutine</span></h3>
-      <p>Легковесный поток выполнения, управляемый runtime Go. Стартует с небольшим стеком, который растёт по мере
-      необходимости; тысячи горутин нормальны для одного процесса.</p>
-      <p class="avoid">Не путать: с OS thread.</p>
+      <p>Легковесный поток выполнения, управляемый runtime Go; стартует с небольшим стеком, который растёт по мере необходимости.</p>
+      <p class="avoid">Не путать: с OS thread — горутин может быть тысячи на один поток.</p>
     </article>
     <article class="term">
       <h3>GMP-модель</h3>
-      <p>Схема планировщика: <strong>G</strong> — горутина, <strong>M</strong> — OS thread, <strong>P</strong> —
-      процессор с локальной очередью. <code>GOMAXPROCS</code> задаёт число P, а не число горутин.</p>
-      <p class="avoid">Не путать: с пулом потоков.</p>
+      <p>Схема планировщика Go: G (goroutine), M (machine/OS thread), P (processor/local run queue).</p>
+      <p class="avoid">Не путать: с GOMAXPROCS — это лишь число P, а не число горутин.</p>
     </article>
     <article class="term">
       <h3>Escape analysis</h3>
-      <p>Решение компилятора, может ли значение жить на стеке или должно быть перемещено в кучу. Проверяется флагом
-      <code>go build -gcflags=-m</code>.</p>
-      <p class="avoid">Не путать: с ручным управлением памятью.</p>
+      <p>Решение компилятора, может ли значение жить на стеке или должно быть перемещено в кучу.</p>
+      <p class="avoid">Не путать: с ручным управлением памятью — в Go его нет.</p>
     </article>
     <article class="term">
       <h3>Context</h3>
-      <p>Дерево отмены, дедлайнов и request-scoped значений. Передаётся первым аргументом вниз по стеку; значения
-      в нём — исключение, а не способ передать зависимости.</p>
-      <p class="avoid">Не путать: с глобальным состоянием.</p>
+      <p>Дерево отмены, дедлайнов и request-scoped значений, которое передаётся первым аргументом вниз по стеку вызовов.</p>
+      <p class="avoid">Не путать: с глобальным состоянием; значения в context — исключение, а не норма.</p>
     </article>
     <article class="term">
       <h3>GOMEMLIMIT</h3>
-      <p>Мягкий лимит памяти процесса, который подсказывает GC, когда собирать агрессивнее. Не заменяет лимиты
-      cgroups и не гарантирует отсутствие OOM.</p>
-      <p class="avoid">Не путать: с жёстким memory limit контейнера.</p>
+      <p>Мягкий лимит на память процесса, который подсказывает GC, когда начинать сборку агрессивнее.</p>
+      <p class="avoid">Не путать: с жёстким лимитом cgroups; OOM killer всё равно возможен.</p>
     </article>
     <article class="term">
       <h3>Утечка горутин <span class="en">goroutine leak</span></h3>
       <p>Горутина, которая навсегда заблокирована на канале, мьютексе или сетевом вызове и не может завершиться.
-      Ловится <code>goleak</code> и профилем goroutine.</p>
+Ловится <code>goleak</code> и профилем <code>goroutine</code>.</p>
       <p class="avoid">Не путать: с утечкой памяти — причина может быть общей, но симптом другой.</p>
+    </article>
+    <article class="term">
+      <h3>Канал <span class="en">channel</span></h3>
+      <p>Типизированный канал связи между горутинами. Буферизованный канал не блокирует отправителя, пока есть место;
+небуферизованный синхронизирует отправителя и получателя.</p>
+      <p class="avoid">Не путать: с очередью задач — канал не даёт at-least-once и не переживает рестарт.</p>
+    </article>
+    <article class="term">
+      <h3><code>select</code></h3>
+      <p>Оператор выбора одной из нескольких операций с каналами. Если готовы несколько — выбор случайный;
+<code>default</code> делает операцию неблокирующей; <code>nil</code>-канал блокируется навсегда.</p>
+      <p class="avoid">Не путать: с <code>switch</code> — <code>select</code> ждёт коммуникации, а не значения.</p>
+    </article>
+    <article class="term">
+      <h3><code>errgroup</code></h3>
+      <p>Пакет <code>golang.org/x/sync/errgroup</code>: группа горутин с распространением первой ошибки и отменой контекста
+через <code>WithContext</code>.</p>
+      <p class="avoid">Не путать: с <code>sync.WaitGroup</code> — там нет ошибок и отмены.</p>
+    </article>
+    <article class="term">
+      <h3><code>singleflight</code></h3>
+      <p>Пакет <code>golang.org/x/sync/singleflight</code>: схлопывает одновременные вызовы с одним ключом в один.</p>
+      <p class="avoid">Не путать: с кэшем — после завершения вызова результат не сохраняется.</p>
+    </article>
+    <article class="term">
+      <h3>Мьютекс <span class="en">mutex</span></h3>
+      <p><code>sync.Mutex</code>/<code>sync.RWMutex</code> защищает разделяемое состояние от одновременного доступа.</p>
+      <p class="avoid">Не путать: с каналом — мьютекс защищает данные, канал передаёт владение.</p>
+    </article>
+    <article class="term">
+      <h3>Гонка данных <span class="en">data race</span></h3>
+      <p>Одновременный доступ к одной памяти, где хотя бы одна операция — запись, без синхронизации.
+Ловится <code>go test -race</code>.</p>
+      <p class="avoid">Не путать: с логической гонкой — она может не быть data race, но ломать инвариант.</p>
     </article>
   </div>
 
@@ -79,151 +108,276 @@
   <div class="glossary-grid">
     <article class="term">
       <h3>N+1 запрос</h3>
-      <p>Антипаттерн: один запрос за списком, затем по одному запросу на каждую строку. Лечится JOIN, batch-запросом
-      или предзагрузкой.</p>
-      <p class="avoid">Не путать: с N+1 в Kafka.</p>
+      <p>Антипаттерн, при котором один запрос порождает N дополнительных запросов в цикле.</p>
+      <p class="avoid">Не путать: с N+1 в Kafka — там это про партиции и консьюмеров.</p>
     </article>
     <article class="term">
-      <h3>Уровень изоляции</h3>
-      <p>Компромисс между конкурентностью и строгостью видимости транзакций: Read Committed, Repeatable Read,
-      Serializable. В PostgreSQL Serializable реализован через SSI и требует retry при ошибке <code>40001</code>.</p>
-      <p class="avoid">Не путать: с уровнем блокировок.</p>
+      <h3>Уровень изоляции <span class="en">isolation level</span></h3>
+      <p>Компромисс между конкурентностью и строгостью видимости транзакций: Read Committed, Repeatable Read, Serializable.</p>
+      <p class="avoid">Не путать: с уровнем блокировок — изоляция описывает наблюдаемые аномалии, а не конкретные lock'и.</p>
+    </article>
+    <article class="term">
+      <h3>MVCC <span class="en">multiversion concurrency control</span></h3>
+      <p>Механизм, при котором читатели видят снимок данных и не блокируют писателей; старые версии строк
+убирает <code>VACUUM</code>.</p>
+      <p class="avoid">Не путать: с блокировками — MVCC снижает конкуренцию, но не отменяет конфликты записи.</p>
+    </article>
+    <article class="term">
+      <h3>WAL <span class="en">write-ahead log</span></h3>
+      <p>Журнал предзаписи: изменение сначала попадает в лог, потом в файлы данных. Обеспечивает durability,
+репликацию и point-in-time recovery.</p>
+      <p class="avoid">Не путать: с binlog — это другой формат/уровень, хотя идея похожа.</p>
+    </article>
+    <article class="term">
+      <h3>SSI <span class="en">serializable snapshot isolation</span></h3>
+      <p>Алгоритм, которым PostgreSQL реализует <code>SERIALIZABLE</code>: отслеживает опасные структуры чтения/записи
+и прерывает транзакцию с <code>40001</code>.</p>
+      <p class="avoid">Не путать: с блокировкой всех строк — SSI работает оптимистично.</p>
     </article>
     <article class="term">
       <h3>Write skew</h3>
-      <p>Аномалия: две транзакции читают пересекающиеся данные, пишут в разные строки и вместе нарушают инвариант.
-      Классический пример — два врача одновременно уходят на дежурство, и в итоге никто не работает.</p>
-      <p class="avoid">Не путать: с lost update.</p>
+      <p>Аномалия, при которой две транзакции читают пересекающиеся данные, пишут в разные строки и вместе нарушают инвариант.</p>
+      <p class="avoid">Не путать: с lost update — там две транзакции пишут в одну и ту же строку.</p>
     </article>
     <article class="term">
-      <h3>Идемпотентность</h3>
-      <p>Свойство операции давать один и тот же эффект при повторном выполнении с тем же ключом. В API — заголовок
-      <code>Idempotency-Key</code> плюс уникальный индекс в БД.</p>
-      <p class="avoid">Не путать: с retry — повтор без идемпотентности создаёт дубликаты.</p>
+      <h3>Идемпотентность <span class="en">idempotency</span></h3>
+      <p>Свойство операции давать один и тот же результат при повторном выполнении с тем же ключом.</p>
+      <p class="avoid">Не путать: с retry — retry без идемпотентности создаёт дубликаты.</p>
     </article>
     <article class="term">
       <h3>Double-entry ledger</h3>
-      <p>Учёт, где каждая операция порождает равные дебет и кредит, а сумма проводок по каждому счёту сходится.
-      Проводки неизменяемы; исправления — компенсирующие операции.</p>
-      <p class="avoid">Не путать: с простым журналом транзакций.</p>
+      <p>Учёт, где каждая операция порождает равные дебет и кредит, а сумма всех проводок по счёту сходится к нулю.</p>
+      <p class="avoid">Не путать: с простым журналом транзакций без парных проводок.</p>
     </article>
     <article class="term">
       <h3>Outbox</h3>
-      <p>Паттерн: бизнес-изменение и событие пишутся в одной транзакции БД, затем relay-процесс публикует событие
-      в брокер. Убирает dual write.</p>
-      <p class="avoid">Не путать: с transactional messaging «из коробки» — его обычно нет.</p>
+      <p>Паттерн записи события в ту же БД-транзакцию, что и бизнес-изменение, с последующей публикацией relay-процессом.</p>
+      <p class="avoid">Не путать: с dual write — там БД и брокер обновляются раздельно и могут разойтись.</p>
+    </article>
+    <article class="term">
+      <h3><code>EXPLAIN</code></h3>
+      <p>Команда PostgreSQL, показывающая план запроса. <code>EXPLAIN (ANALYZE, BUFFERS)</code> выполняет запрос и показывает
+реальные строки, время и чтения страниц.</p>
+      <p class="avoid">Не путать: с оценкой стоимости — план без <code>ANALYZE</code> основан на статистике, а не на факте.</p>
     </article>
   </div>
 
   <h2 id="distributed">Распределённые системы</h2>
   <div class="glossary-grid">
     <article class="term">
-      <h3>Партиция</h3>
-      <p>Упорядоченный лог внутри топика. Порядок гарантирован только внутри одной партиции; ключ сообщения
-      определяет, в какую партицию оно попадёт.</p>
-      <p class="avoid">Не путать: с репликой — реплика это копия для отказоустойчивости.</p>
+      <h3>Партиция <span class="en">partition</span></h3>
+      <p>Упорядоченный лог внутри топика; порядок гарантирован только внутри одной партиции.</p>
+      <p class="avoid">Не путать: с репликой — реплика это копия партиции для отказоустойчивости.</p>
     </article>
     <article class="term">
       <h3>Consumer group</h3>
-      <p>Группа консьюмеров, делящих партиции топика. При изменении состава происходит ребаланс; во время него
-      обработка может приостановиться.</p>
-      <p class="avoid">Не путать: с подпиской на топик.</p>
+      <p>Группа консьюмеров, делящих партиции топика; ребаланс перераспределяет партиции при изменении состава.</p>
+      <p class="avoid">Не путать: с подпиской — подписка на топик не гарантирует, что все консьюмеры получат все сообщения.</p>
     </article>
     <article class="term">
       <h3>At-least-once</h3>
-      <p>Гарантия доставки «хотя бы один раз»: сообщение не потеряется, но дубликаты возможны. На практике
-      превращается в effectively-once через идемпотентного консьюмера.</p>
-      <p class="avoid">Не путать: с exactly-once — это свойство всей цепочки, а не одного брокера.</p>
+      <p>Гарантия, что сообщение будет доставлено хотя бы раз; дубликаты возможны.</p>
+      <p class="avoid">Не путать: с exactly-once — на практике чаще получают effectively-once через идемпотентного консьюмера.</p>
     </article>
     <article class="term">
-      <h3>Backpressure</h3>
-      <p>Сигнал «я не успеваю»: производитель или отправитель замедляется, когда потребитель перегружен.
-      В Go — ограниченные каналы, семафоры, лимиты батчей.</p>
-      <p class="avoid">Не путать: с rate limiting — там ограничение входа, а не реакция на перегрузку.</p>
-    </article>
-    <article class="term">
-      <h3>SLO / SLI / error budget</h3>
-      <p><strong>SLI</strong> — измерение (например, доля успешных запросов). <strong>SLO</strong> — цель по SLI
-      (99.9% за 30 дней). <strong>Error budget</strong> — допустимая доля ошибок; когда она сгорает, релизы
-      замедляются.</p>
-      <p class="avoid">Не путать: с SLA — юридическим обещанием.</p>
+      <h3>Exactly-once</h3>
+      <p>Гарантия «ровно один эффект» для всей цепочки: Kafka-транзакция плюс идемпотентный приёмник.</p>
+      <p class="avoid">Не путать: с настройкой одного брокера — exactly-once не бесплатен и не покрывает внешние системы.</p>
     </article>
     <article class="term">
       <h3>Идемпотентный консьюмер</h3>
       <p>Консьюмер, который при повторной доставке сообщения не создаёт повторный эффект: дедупликация по
-      <code>event_id</code> в той же транзакции, что и бизнес-изменение.</p>
+<code>event_id</code> в той же транзакции, что и бизнес-изменение.</p>
       <p class="avoid">Не путать: с «просто unique index» без транзакции.</p>
+    </article>
+    <article class="term">
+      <h3>ISR <span class="en">in-sync replicas</span></h3>
+      <p>Реплики партиции, которые успевают за лидером. При <code>acks=all</code> запись подтверждается, когда её приняли
+все ISR (с учётом <code>min.insync.replicas</code>).</p>
+      <p class="avoid">Не путать: с числом реплик — реплика может быть вне ISR и не участвовать в подтверждении.</p>
+    </article>
+    <article class="term">
+      <h3>Acks</h3>
+      <p>Режим подтверждения записи в Kafka: <code>0</code> — не ждать, <code>1</code> — ждать лидера, <code>all</code> — ждать ISR.</p>
+      <p class="avoid">Не путать: с гарантией обработки — ack говорит о записи в лог, а не о бизнес-эффекте.</p>
+    </article>
+    <article class="term">
+      <h3>Consumer lag</h3>
+      <p>Разница между последним offset в партиции и закоммиченным offset консьюмера. Главный сигнал отставания.</p>
+      <p class="avoid">Не путать: с ошибкой консьюмера — lag растёт и при медленной обработке, и при остановке.</p>
+    </article>
+    <article class="term">
+      <h3>DLQ <span class="en">dead letter queue</span></h3>
+      <p>Топик/очередь для сообщений, которые не удалось обработать после N попыток.</p>
+      <p class="avoid">Не путать: с основной веткой событий — DLQ требует алерта и процедуры replay.</p>
+    </article>
+    <article class="term">
+      <h3>Schema registry</h3>
+      <p>Хранилище контрактов сообщений (Avro/Protobuf/JSON Schema) с проверкой совместимости.</p>
+      <p class="avoid">Не путать: с API-документацией — registry валидирует схему на границе, а не описывает смысл.</p>
+    </article>
+    <article class="term">
+      <h3>Backpressure</h3>
+      <p>Механизм замедления производителя или отправителя, когда потребитель не успевает обрабатывать поток.</p>
+      <p class="avoid">Не путать: с rate limiting — лимитирование ограничивает вход, backpressure сигнализирует о перегрузке.</p>
+    </article>
+    <article class="term">
+      <h3>Circuit breaker</h3>
+      <p>Защита от каскадного отказа: после серии ошибок breaker открывается и быстро возвращает ошибку,
+затем пробует half-open.</p>
+      <p class="avoid">Не путать: с retry — retry повторяет, breaker прекращает попытки.</p>
+    </article>
+    <article class="term">
+      <h3>Rate limiting</h3>
+      <p>Ограничение скорости запросов. Token bucket допускает burst; fixed window считает в фиксированном окне;
+sliding window — точнее, но дороже.</p>
+      <p class="avoid">Не путать: с backpressure — лимит стоит на входе, а не реагирует на перегрузку потребителя.</p>
+    </article>
+    <article class="term">
+      <h3>Hedged request</h3>
+      <p>Дублирование запроса после p95, чтобы перехватить хвост. Только для идемпотентных операций.</p>
+      <p class="avoid">Не путать: с retry — hedge отправляется параллельно, а не после ошибки.</p>
     </article>
   </div>
 
   <h2 id="infra">Инфраструктура и эксплуатация</h2>
   <div class="glossary-grid">
     <article class="term">
+      <h3>SLO / SLI / error budget</h3>
+      <p><strong>SLI</strong> — измерение (доля успешных запросов), <strong>SLO</strong> — цель по SLI (99.9% за 30 дней),
+<strong>error budget</strong> — допустимая доля ошибок; когда бюджет сгорает, релизы замедляются.</p>
+      <p class="avoid">Не путать: с SLA — юридическим обещанием с санкциями.</p>
+    </article>
+    <article class="term">
       <h3>Reconcile loop</h3>
-      <p>Цикл контроллера Kubernetes: сравнить желаемое состояние с наблюдаемым и сделать шаг к их сближению.
-      Level-triggered: повторный запуск безопасен.</p>
-      <p class="avoid">Не путать: с event handler.</p>
+      <p>Цикл контроллера Kubernetes: сравнить желаемое состояние с наблюдаемым и сделать шаг к их сближению.</p>
+      <p class="avoid">Не путать: с event handler — обработчик события лишь триггерит сверку, а не выполняет бизнес-логику.</p>
     </article>
     <article class="term">
-      <h3>CRD</h3>
-      <p>Custom Resource Definition — расширение API Kubernetes, добавляющее новый тип ресурса со схемой и
-      валидацией.</p>
-      <p class="avoid">Не путать: с ConfigMap.</p>
+      <h3>CRD <span class="en">Custom Resource Definition</span></h3>
+      <p>Расширение API Kubernetes, добавляющее новый тип ресурса со схемой, версиями и status-subresource.</p>
+      <p class="avoid">Не путать: с ConfigMap — CRD описывает схему и поведение, а не просто данные.</p>
     </article>
     <article class="term">
-      <h3>mTLS</h3>
-      <p>Mutual TLS: обе стороны предъявляют и проверяют сертификаты. Используется для service-to-service
-      аутентификации.</p>
-      <p class="avoid">Не путать: с обычным TLS.</p>
+      <h3>Finalizer</h3>
+      <p>Маркер на объекте Kubernetes, который не даёт удалить его, пока контроллер не выполнит cleanup.</p>
+      <p class="avoid">Не путать: с ownerReference — ownerRef управляет сборкой мусора, finalizer тормозит удаление.</p>
     </article>
     <article class="term">
-      <h3>Наблюдаемость</h3>
-      <p>Способность понять внутреннее состояние системы по внешним сигналам: метрикам, логам, трейсам.
-      Мониторинг отвечает на известные вопросы; наблюдаемость помогает задавать новые.</p>
-      <p class="avoid">Не путать: с дашбордами ради дашбордов.</p>
+      <h3>Webhook</h3>
+      <p>Admission-хук Kubernetes: validating отклоняет объект, mutating проставляет defaults. Требует TLS.</p>
+      <p class="avoid">Не путать: с CRD-валидацией — webhook нужен для логики, которую не выразить схемой.</p>
+    </article>
+    <article class="term">
+      <h3>SSA <span class="en">server-side apply</span></h3>
+      <p>Механизм применения манифестов, где API-сервер хранит field ownership и выявляет конфликты.</p>
+      <p class="avoid">Не путать: с <code>kubectl apply</code> на клиенте — SSA переносит merge на сервер.</p>
+    </article>
+    <article class="term">
+      <h3>Leader election</h3>
+      <p>Выбор одного активного экземпляра контроллера, чтобы избежать split-brain.</p>
+      <p class="avoid">Не путать: с балансировкой нагрузки — лидер один, остальные ждут.</p>
+    </article>
+    <article class="term">
+      <h3>mTLS <span class="en">mutual TLS</span></h3>
+      <p>TLS, при котором обе стороны предъявляют и проверяют сертификаты.</p>
+      <p class="avoid">Не путать: с обычным TLS — там сервер аутентифицируется, а клиент обычно нет.</p>
+    </article>
+    <article class="term">
+      <h3>Наблюдаемость <span class="en">observability</span></h3>
+      <p>Способность понять внутреннее состояние системы по её внешним сигналам: метрикам, логам и трейсам.</p>
+      <p class="avoid">Не путать: с мониторингом — мониторинг отвечает на известные вопросы, наблюдаемость помогает задавать новые.</p>
     </article>
     <article class="term">
       <h3>GitOps</h3>
-      <p>Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует
-      кластер с репозиторием.</p>
-      <p class="avoid">Не путать: с CI, который просто запускает тесты.</p>
+      <p>Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует кластер.</p>
+      <p class="avoid">Не путать: с CI — CI собирает и тестирует, GitOps доставляет состояние.</p>
+    </article>
+    <article class="term">
+      <h3>eBPF</h3>
+      <p>Технология запуска программ в ядре Linux на события (kprobe, tracepoint, XDP) без модулей ядра.</p>
+      <p class="avoid">Не путать: с обычным профилированием — eBPF может менять поведение и требует прав.</p>
     </article>
   </div>
 
   <h2 id="ai">AI / RAG</h2>
   <div class="glossary-grid">
     <article class="term">
-      <h3>Эмбеддинг</h3>
-      <p>Вектор фиксированной размерности, кодирующий семантику текста. Близкие по смыслу тексты дают близкие
-      векторы; сравнение — cosine similarity или dot product.</p>
-      <p class="avoid">Не путать: с токеном.</p>
+      <h3>Эмбеддинг <span class="en">embedding</span></h3>
+      <p>Вектор фиксированной размерности, кодирующий семантику текста; близкие по смыслу тексты дают близкие векторы.</p>
+      <p class="avoid">Не путать: с токеном — токен это единица разбиения, а не вектор.</p>
     </article>
     <article class="term">
       <h3>Chunking</h3>
-      <p>Разбиение документа на фрагменты для индексации и подстановки в контекст. Размер, overlap и метаданные
-      влияют на recall сильнее, чем выбор модели эмбеддингов.</p>
-      <p class="avoid">Не путать: с токенизацией.</p>
+      <p>Разбиение документа на фрагменты, которые индексируются и попадают в контекст модели.</p>
+      <p class="avoid">Не путать: с токенизацией — chunking режет документ, tokenization режет текст на токены.</p>
     </article>
     <article class="term">
-      <h3>RAG</h3>
-      <p>Retrieval-Augmented Generation: модель генерирует ответ, опираясь на найденные во внешнем индексе
-      фрагменты. Знания не зашиваются в веса, а подставляются в контекст.</p>
-      <p class="avoid">Не путать: с fine-tuning.</p>
+      <h3>RAG <span class="en">Retrieval-Augmented Generation</span></h3>
+      <p>Подход, при котором модель генерирует ответ, опираясь на найденные во внешнем индексе фрагменты знаний.</p>
+      <p class="avoid">Не путать: с fine-tuning — там знания зашиваются в веса модели, а не подставляются в контекст.</p>
+    </article>
+    <article class="term">
+      <h3>HNSW</h3>
+      <p>Графовый ANN-индекс: многослойный граф с параметрами <code>m</code>, <code>ef_construction</code>, <code>ef_search</code>.
+Быстрый поиск, но дорогое построение и память.</p>
+      <p class="avoid">Не путать: с точным поиском — HNSW обменивает recall на скорость.</p>
+    </article>
+    <article class="term">
+      <h3>IVFFlat</h3>
+      <p>ANN-индекс, который делит векторы на списки и ищет в ближайших. Быстрее строится и меньше ест памяти,
+но обычно проигрывает HNSW по speed-recall.</p>
+      <p class="avoid">Не путать: с HNSW — у IVFFlat есть обучение (<code>lists</code>), у HNSW его нет.</p>
+    </article>
+    <article class="term">
+      <h3>BM25</h3>
+      <p>Лексическая функция ранжирования (частотность + насыщение + длина документа). В PostgreSQL
+<code>ts_rank_cd</code> — не BM25, а cover density.</p>
+      <p class="avoid">Не путать: с векторным поиском — BM25 ловит точные термины, но не синонимы.</p>
+    </article>
+    <article class="term">
+      <h3>RRF <span class="en">Reciprocal Rank Fusion</span></h3>
+      <p>Способ объединить несколько ранжирований: <code>score = Σ 1/(k + rank_i)</code>, обычно <code>k ≈ 60</code>.</p>
+      <p class="avoid">Не путать: с нормализацией score — RRF работает с рангами, а не с абсолютными оценками.</p>
+    </article>
+    <article class="term">
+      <h3>Rerank</h3>
+      <p>Второй этап поиска: cross-encoder переупорядочивает топ-N кандидатов. Точнее, но добавляет latency и cost.</p>
+      <p class="avoid">Не путать: с retrieval — rerank не ищет новые документы, а переставляет найденные.</p>
     </article>
     <article class="term">
       <h3>Recall@k</h3>
-      <p>Доля запросов, для которых релевантный документ попал в топ-k результатов поиска. Основная метрика
-      retrieval-части RAG.</p>
-      <p class="avoid">Не путать: с точностью ответа LLM.</p>
+      <p>Доля релевантных документов, попавших в топ-k. Если на вопрос один gold-документ, это hit rate@k.</p>
+      <p class="avoid">Не путать: с precision — recall отвечает «нашли ли всё», precision — «сколько найденного релевантно».</p>
+    </article>
+    <article class="term">
+      <h3>Faithfulness</h3>
+      <p>Насколько ответ подтверждается найденным контекстом. Измеряется LLM-as-judge или ручной разметкой.</p>
+      <p class="avoid">Не путать: с answer relevance — ответ может быть по теме, но не подтверждаться контекстом.</p>
+    </article>
+    <article class="term">
+      <h3>Golden set</h3>
+      <p>Размеченный набор вопросов с эталонными ответами и <code>document_id</code>/<code>chunk_id</code> для регрессионной оценки RAG.</p>
+      <p class="avoid">Не путать: с обучающей выборкой — golden set не тренирует модель, а проверяет пайплайн.</p>
+    </article>
+    <article class="term">
+      <h3>Prompt injection</h3>
+      <p>Атака, при которой документ или пользовательский ввод содержит инструкции, переопределяющие поведение модели.</p>
+      <p class="avoid">Не путать: с jailbreak — injection приходит через данные, а не через прямой промпт.</p>
+    </article>
+    <article class="term">
+      <h3>LLM-as-judge</h3>
+      <p>Оценка ответов другой моделью. Удобно и дёшево, но смещено; калибруется на ручной разметке.</p>
+      <p class="avoid">Не путать: с истиной — judge может ошибаться и любить свой стиль.</p>
     </article>
   </div>
-
   <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту курса</a> или к
   <a href="stack-map.html">карте стека</a>.</p>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · практический курс. Канонический список: <code>GLOSSARY.md</code>.</p>
+  <p>Middle Go · практический курс. Страница сгенерирована из <code>GLOSSARY.md</code>;
+  пересборка: <code>python3 scripts/build_glossary.py</code>.</p>
 </footer>
 </body>
 </html>

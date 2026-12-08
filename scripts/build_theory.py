@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""Build the HTML theory pages for projects 02–08 from PROJECT.md §3.
+"""Build the HTML pages for the course from Markdown.
 
 Usage:
     python3 scripts/build_theory.py
+    python3 scripts/build_theory.py --check
 
-Requires pandoc (tested with 2.17). The Markdown in PROJECT.md stays the
-canonical source; this script renders it into the course HTML shell and
-adds a table of contents, a summary, and links to the lesson/plan.
+Requires pandoc (tested with 2.17). The Markdown in PROJECT.md and
+go_middle_market.md stays the canonical source. This script renders:
 
-Project 01 has a hand-written theory.html (it includes an extra Dockerfile
-example and a custom intro), so it is intentionally not regenerated here.
+- projects/<id>/theory.html — §3 theory only;
+- projects/<id>/plan.html   — full PROJECT.md;
+- reference/market.html     — full go_middle_market.md.
+
+All projects use the same generator. Project 01 keeps its Dockerfile example
+and interview/practice notes in Markdown, so its theory.html is reproducible.
 """
 
 from __future__ import annotations
 
+import argparse
 import html
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +30,31 @@ PROJECTS_DIR = ROOT / "projects"
 LESSONS_DIR = ROOT / "lessons"
 
 PROJECTS = {
+    "01-taskflow": {
+        "num": "01",
+        "name": "TaskFlow",
+        "lesson": "0001-project-taskflow.html",
+        "prev_lesson": "0000-course-map.html",
+        "prev_label": "Маршрут курса",
+        "next_lesson": "0002-project-pulse.html",
+        "next_label": "Проект 02 · Pulse",
+        "kicker": "Проект 01 · теория · 25–30 минут",
+        "title": "TaskFlow: теория перед кодом",
+        "lede": "Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, "
+                "Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во время реализации.",
+        "sections": "8",
+        "code": "Go · SQL · YAML",
+        "level": "база Go · C++ friendly",
+        "artifact": "теория → M0–M6",
+        "summary": [
+            "Слои внутрь, интерфейс — у потребителя, DI руками.",
+            "Таймауты сервера + context от запроса + graceful shutdown.",
+            "Ошибки — значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-код.",
+            "Индекс под запрос, keyset-пагинация, optimistic locking по <code>version</code>.",
+            "Тесты: unit + <code>httptest</code> + testcontainers, обязательно <code>-race</code>.",
+            "Идемпотентность, rate limit и раздельные <code>/healthz</code> и <code>/readyz</code>.",
+        ],
+    },
     "02-pulse": {
         "num": "02",
         "name": "Pulse",
@@ -291,7 +322,266 @@ def update_lesson_link(lesson_path: Path, project_dir: str) -> None:
         lesson_path.write_text(text.replace(old, new), encoding="utf-8")
 
 
-def build_page(project_dir: str, meta: dict) -> None:
+def strip_web_note(md: str) -> str:
+    """Remove the 'see the web version' blockquote from PROJECT.md."""
+    return re.sub(r"^>\s*\*\*Веб-версия.*?\n\n", "", md, flags=re.M | re.S)
+
+
+def drop_first_h1(body: str) -> str:
+    """The page shell already provides h1; remove the document title from the body."""
+    return re.sub(r"^\s*<h1[^>]*>.*?</h1>\s*", "", body, count=1, flags=re.S)
+
+
+def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
+    md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
+    md = strip_web_note(md_path.read_text(encoding="utf-8"))
+    body = drop_first_h1(render_markdown(md, md_path))
+    body = re.sub(
+        r'Миссия:\s*<a\s+href="\.\./\.\./MISSION\.md">MISSION\.md</a>',
+        'Миссия курса: <a href="../../reference/mission.html">цель и границы</a>',
+        body,
+    )
+    body = body.replace('href="../../MISSION.md"', 'href="../../reference/mission.html"')
+    toc = toc_from_body(body)
+
+    page = f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{meta['name']} — план и теория проекта {meta['num']} | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/{meta['lesson']}">Проект {meta['num']}</a><span>/</span>План и теория</p>
+  <p class="kicker">Проект {meta['num']} · план и теория</p>
+  <h1>{meta['name']}: план и теория</h1>
+  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
+  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
+  <a href="../../lessons/{meta['lesson']}">урок {meta['num']}</a>.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">{meta['code']}</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">{meta['level']}</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">{meta['artifact']}</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      {toc}
+    </aside>
+
+    <div class="theory-content">
+{body}
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a href="../../lessons/{meta['prev_lesson']}">← {meta['prev_label']}</a>
+    <a class="next" href="../../lessons/{meta['next_lesson']}">{meta['next_label']} →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект {meta['num']}, план и теория. Канонический исходник: <code>PROJECT.md</code>
+  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body>
+</html>
+"""
+
+    out_path = PROJECTS_DIR / project_dir / "plan.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
+    out_path.write_text(page, encoding="utf-8")
+    print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines)")
+    return True
+
+
+def build_market_page(check: bool = False) -> bool:
+    md_path = ROOT / "go_middle_market.md"
+    body = drop_first_h1(render_markdown(md_path.read_text(encoding="utf-8"), md_path))
+    toc = toc_from_body(body)
+
+    page = f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ рынка Middle Go | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+      <a href="site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Анализ рынка</p>
+  <p class="kicker">Reference · срез 04.12.2026</p>
+  <h1>Анализ рынка Middle Go</h1>
+  <p class="lede">Вакансии, вилки и требования РФ и зарубежного рынка. Это снимок на 04.12.2026:
+  цифры не обновляются автоматически, ограничения выборки описаны в начале документа.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание анализа">
+      <span class="toc-title">На этой странице</span>
+      {toc}
+    </aside>
+
+    <div class="theory-content">
+{body}
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · анализ рынка. Канонический исходник: <code>go_middle_market.md</code> в репозитории.
+  Срез 04.12.2026.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/code.js"></script>
+</body>
+</html>
+"""
+
+    out_path = ROOT / "reference" / "market.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
+    out_path.write_text(page, encoding="utf-8")
+    print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines)")
+    return True
+
+
+def build_mission_page(check: bool = False) -> bool:
+    md_path = ROOT / "MISSION.md"
+    body = drop_first_h1(render_markdown(md_path.read_text(encoding="utf-8"), md_path))
+    toc = toc_from_body(body)
+
+    page = f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission: Remote Go Developer | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+      <a href="site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Миссия</p>
+  <p class="kicker">Reference · зачем этот курс</p>
+  <h1>Mission: Remote Go Developer</h1>
+  <p class="lede">Цель перехода C++ → Go, критерии успеха, ограничения и границы курса. Все решения
+  о темах и порядке проектов сверяются с этим документом.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание миссии">
+      <span class="toc-title">На этой странице</span>
+      {toc}
+    </aside>
+
+    <div class="theory-content">
+{body}
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · миссия. Канонический исходник: <code>MISSION.md</code> в репозитории.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/code.js"></script>
+</body>
+</html>
+"""
+
+    out_path = ROOT / "reference" / "mission.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
+    out_path.write_text(page, encoding="utf-8")
+    print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines)")
+    return True
+
+
+def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
     theory_md = extract_theory(md_path)
     body = render_markdown(theory_md, md_path)
@@ -319,7 +609,7 @@ def build_page(project_dir: str, meta: dict) -> None:
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
@@ -365,7 +655,7 @@ def build_page(project_dir: str, meta: dict) -> None:
         раздел, когда milestone требует соответствующего решения.</p>
         <ul>
           <li><a href="../../lessons/{meta['lesson']}">Брифинг проекта {meta['num']}</a> — quiz и критерии готовности.</li>
-          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="plan.html#план-реализации">plan.html §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
           <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
           <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
@@ -380,14 +670,15 @@ def build_page(project_dir: str, meta: dict) -> None:
     </div>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../../lessons/{meta['prev_lesson']}">← {meta['prev_label']}</a>
     <a class="next" href="../../lessons/{meta['next_lesson']}">{meta['next_label']} →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект {meta['num']}, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+  <p>Middle Go · проект {meta['num']}, теория. Канонический исходник: <code>PROJECT.md</code> в репозитории;
+  веб-версия: <a href="plan.html">plan.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js"></script>
 <script src="../../assets/highlight-languages/yaml.min.js"></script>
@@ -396,24 +687,43 @@ def build_page(project_dir: str, meta: dict) -> None:
 <script src="../../assets/highlight-languages/protobuf.min.js"></script>
 <script src="../../assets/highlight-languages/ini.min.js"></script>
 <script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
 <script src="../../assets/progress.js"></script>
 </body>
 </html>
 """
 
     out_path = PROJECTS_DIR / project_dir / "theory.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
     out_path.write_text(page, encoding="utf-8")
     print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines, {len(body.splitlines())} body lines)")
 
     ensure_md_link(md_path)
     ensure_readme_link(PROJECTS_DIR / project_dir / "README.md")
     update_lesson_link(LESSONS_DIR / meta["lesson"], project_dir)
+    return True
 
 
-def main() -> None:
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="fail if generated theory pages are stale")
+    args = parser.parse_args()
+
+    ok = True
     for project_dir, meta in PROJECTS.items():
-        build_page(project_dir, meta)
+        ok = build_page(project_dir, meta, check=args.check) and ok
+        ok = build_plan_page(project_dir, meta, check=args.check) and ok
+    ok = build_market_page(check=args.check) and ok
+    ok = build_mission_page(check=args.check) and ok
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -21,6 +21,7 @@
   - [3.9. Наблюдаемость и стоимость](#39-наблюдаемость-и-стоимость)
   - [3.10. Go и Python: границы](#310-go-и-python-границы)
   - [3.11. Архитектура, trade-offs, ошибки](#311-архитектура-trade-offs-ошибки)
+  - [3.12. Eval RAG: метрики и подводные камни](#312-eval-rag-метрики-и-подводные-камни)
 - [4. План реализации](#4-план-реализации)
 - [5. Definition of Done](#5-definition-of-done)
 - [6. Self-review и вопросы на интервью](#6-self-review-и-вопросы-на-интервью)
@@ -55,13 +56,17 @@
 ## 3. Теория
 
 > **Веб-версия этого раздела:** [theory.html](./theory.html) — с навигацией, подсветкой кода
-> и кнопкой «скопировать код». Markdown ниже остаётся каноническим исходником.
+> и печатной вёрсткой. Markdown ниже остаётся каноническим исходником.
 
 ### 3.1. RAG как пайплайн, а не промпт
 
-RAG — это последовательность стадий, каждая из которых может улучшить или испортить ответ:
+**Зачем это знать.** RAG — не «добавить документы в prompt». Это пайплайн, где ошибка на любой стадии
+ухудшает ответ. Главный рычаг качества — retrieval.
 
-```
+**Mental model.** RAG — воронка: ingest → parse → chunk → embed → index; query → embed → retrieve →
+rerank → prompt → generate → cite. Если нужный фрагмент не найден, prompt не спасёт.
+
+```text
 ingest → parse → chunk → embed → index
                                   │
 query → embed → retrieve → rerank → build prompt → generate → cite
@@ -69,48 +74,110 @@ query → embed → retrieve → rerank → build prompt → generate → cite
                               evaluate / log / cost
 ```
 
-Ошибка новичка — начать с промпта. На практике основной рычаг качества — **retrieval**: если нужный фрагмент
-не найден, никакой prompt не спасёт. Поэтому в проекте сначала измеряется recall@k, потом уже генерация.
+**Механика.** Сначала измеряется recall@k на golden set, потом генерация. Ошибка новичка — начать
+с промпта и «починить» им плохой retrieval.
+
+**Failure modes.**
+
+- Оценивают «на глаз» — нет baseline.
+- Начинают с prompt, а не retrieval.
+- Нет golden set — нельзя сравнить.
+
+**Проверь себя.** Где главный рычаг качества? Почему prompt не спасёт? Что измерять первым?
+
+**Источники:** [RAG paper](https://arxiv.org/abs/2005.11401),
+[RAG Survey](https://arxiv.org/abs/2312.10997).
 
 ### 3.2. Ingestion и парсинг
 
+**Зачем это знать.** Мусор на входе даёт мусор на выходе. Без metadata нельзя фильтровать и строить
+цитаты; без идемпотентности — дубликаты.
+
+**Mental model.** Ingestion — это нормализация источников в документы с metadata и версиями.
+`document_id` + `content_hash` — ключ идемпотентности.
+
 Источники: Markdown, HTML, PDF, Confluence/Notion, тикеты. Для каждого — свой парсер:
 
-- **Markdown/HTML** — сохраняйте заголовки и структуру; они помогают chunking.
-- **PDF** — извлекайте текст и таблицы; сканы требуют OCR (вне MVP).
-- **Метаданные** — `source`, `title`, `section`, `url`, `updated_at`, `tenant_id`. Без них нельзя фильтровать
-  и строить цитаты.
+- **Markdown/HTML** — сохраняйте заголовки и структуру.
+- **PDF** — текст и таблицы; сканы требуют OCR (вне MVP).
+- **Метаданные** — `source`, `title`, `section`, `url`, `updated_at`, `tenant_id`.
 
-Идемпотентность: `document_id` + `content_hash`. Повторная загрузка того же файла не должна плодить дубликаты;
-изменённый файл — новая версия, старые чанки помечаются неактивными.
+Идемпотентность: повторная загрузка того же файла не плодит дубликаты; изменённый файл — новая
+версия, старые чанки деактивируются.
+
+**Failure modes.**
+
+- Нет metadata — нельзя фильтровать/цитировать.
+- Нет `content_hash` — дубликаты.
+- PDF-таблицы потеряны.
+- Старые чанки не деактивированы.
+
+**Проверь себя.** Зачем `content_hash`? Какие metadata обязательны? Что делать при изменении файла?
+Когда нужен OCR?
+
+**Источники:** [RAG Survey](https://arxiv.org/abs/2312.10997).
 
 ### 3.3. Chunking
 
-Цель — фрагменты, которые (а) помещаются в контекст, (б) содержат законченную мысль, (в) сохраняют связь с
-источником.
+**Зачем это знать.** Chunking определяет, что вообще попадёт в контекст. Слишком большой чанк
+размывает смысл, слишком маленький теряет связь.
 
-- **Fixed-size** — просто, но режет посреди предложения. Годится как baseline.
-- **Recursive** — сначала по заголовкам/абзацам, потом по предложениям; уважает структуру.
-- **Semantic** — по смене темы (эмбеддинги соседних предложений); дороже, не всегда лучше.
-- **Parent-child** — индексируем маленькие чанки, в контекст отдаём родительский раздел. Хорошо для длинных
-  документов.
-- **Overlap** — 10–20% перекрытия, чтобы не терять мысль на границе.
+**Mental model.** Цель — фрагменты, которые (а) помещаются в контекст, (б) содержат законченную мысль,
+(в) сохраняют связь с источником.
+
+- **Fixed-size** — просто, но режет мысль; baseline.
+- **Recursive** — по заголовкам/абзацам/предложениям; уважает структуру.
+- **Semantic** — по смене темы; дороже, не всегда лучше.
+- **Parent-child** — индексируем маленькие чанки, в контекст отдаём родительский раздел.
+- **Overlap** — 10–20%, чтобы не терять мысль на границе.
 
 Метаданные чанка: `document_id`, `chunk_index`, `section`, `token_count`, `tenant_id`, `source`.
-Храните текст и эмбеддинг; `tenant_id` и `source` понадобятся для фильтров.
+
+**Failure modes.**
+
+- Fixed-size без overlap — рвёт мысль.
+- Нет metadata — нельзя фильтровать.
+- Слишком много overlap — дубли и стоимость.
+- Chunk больше контекста — обрезается.
+
+**Проверь себя.** Чем recursive лучше fixed? Зачем parent-child? Сколько overlap? Какие metadata нужны?
+
+**Источники:** [RAG Survey](https://arxiv.org/abs/2312.10997).
 
 ### 3.4. Эмбеддинги
 
-- Модель превращает текст в вектор фиксированной размерности (например, 768 или 1536).
-- Выберите одну стратегию: `vector_cosine_ops` + `<=>` (нормализация не нужна) **или** нормализация +
-  `vector_ip_ops` + `<#>`. Не смешивайте их в одной таблице.
-- **Batch** запросы к провайдеру: по одному тексту — дорого и медленно.
-- **Cache** по `content_hash`: повторная индексация не должна платить за те же тексты.
-- Версионируйте модель: смена модели = переиндексация; храните `embedding_model` рядом с вектором.
-- Локальные модели (ONNX, Ollama) дешевле, но требуют ресурсов; в курсе — провайдер по HTTP + интерфейс,
-  чтобы можно было подменить.
+**Зачем это знать.** Эмбеддинг — вектор смысла. Модель, расстояние и нормализация должны быть
+согласованы, иначе cosine и inner product дадут разные результаты.
+
+**Mental model.** Модель превращает текст в вектор фиксированной размерности. Одна стратегия:
+`vector_cosine_ops` + `<=>` (нормализация не нужна) **или** нормализация + `vector_ip_ops` + `<#>`.
+Не смешивайте.
+
+- **Batch** запросы — по одному тексту дорого.
+- **Cache** по `content_hash` — повторная индексация не платит за те же тексты.
+- **Версия модели** — смена = переиндексация; храните `embedding_model`.
+- Локальные модели (ONNX/Ollama) дешевле, но требуют ресурсов.
+
+**Failure modes.**
+
+- Смешали cosine и inner product — несравнимые score.
+- Нет версии модели — тихая деградация.
+- Нет кэша — дорогая переиндексация.
+- Batch слишком большой — таймауты.
+
+**Проверь себя.** Чем cosine отличается от inner product? Зачем нормализация? Зачем версия модели?
+Когда нужен кэш?
+
+**Источники:** [OpenAI Cookbook](https://cookbook.openai.com/),
+[pgvector](https://github.com/pgvector/pgvector).
 
 ### 3.5. Векторный поиск в pgvector
+
+**Зачем это знать.** pgvector позволяет хранить векторы рядом с данными, но ANN-индекс — это
+trade-off recall/latency/память. Без настройки фильтров можно получить меньше `k` результатов.
+
+**Mental model.** HNSW — графовый индекс; IVFFlat — кластеры. Фильтры применяются вместе с ANN;
+при селективном фильтре нужен iterative scan/partial index/partitioning.
 
 ```sql
 create extension if not exists vector;
@@ -158,34 +225,62 @@ order by embedding <=> $1
 limit 20;
 ```
 
-- **HNSW** — графовый индекс: быстро, но память и построение дорогие. `m` и `ef_construction` — качество
-  построения; `hnsw.ef_search` — recall vs latency на запросе.
-- **IVFFlat** — кластеры; быстрее строится, требует `lists` и данных для обучения.
-- **Фильтры** (`tenant_id`, `source`) применяйте вместе с ANN. С pgvector ≥ 0.8 включите
-  `SET hnsw.iterative_scan = relaxed_order` (или `strict_order`), иначе при селективном фильтре можно получить
-  меньше `limit` строк. Альтернативы — partial index или партиционирование по tenant.
-- **Recall@k** измеряйте на golden set, а не доверяйте «индекс есть».
+- **HNSW** — быстро, но память/построение дорогие; `m`, `ef_construction`, `ef_search`.
+- **IVFFlat** — кластеры; требует `lists` и данных для обучения.
+- **Фильтры** — вместе с ANN. В 0.8.x включите `SET hnsw.iterative_scan = relaxed_order`
+  (или `strict_order`); в 1.0+ по умолчанию. `hnsw.ef_search` default 40,
+  `hnsw.max_scan_tuples` 20 000, `hnsw.scan_mem_multiplier` 1.
+- **Recall@k** измеряйте на golden set.
+
+**Failure modes.**
+
+- Фильтр после ANN — меньше `k`, вплоть до пустой выдачи.
+- `ef_search` слишком мал — низкий recall.
+- Нет `tenant_id` в фильтре — утечка.
+- Смешали distance ops — несравнимые score.
+
+**Проверь себя.** Чем HNSW отличается от IVFFlat? Что делает `ef_search`? Что будет при селективном
+фильтре? Зачем `tenant_id` в индексе?
+
+**Источники:** [pgvector README](https://github.com/pgvector/pgvector).
 
 ### 3.6. Hybrid search и rerank
 
-Векторный поиск плохо ловит точные термины, артикулы, имена. Полнотекстовый поиск ловит их, но не синонимы.
-Важно: `ts_rank_cd` в PostgreSQL — не BM25. Если нужен настоящий BM25, берите ParadeDB `pg_search` или
-OpenSearch/Elasticsearch.
-Hybrid:
+**Зачем это знать.** Векторный поиск плохо ловит точные термины, артикулы, имена. Полнотекстовый
+ловит их, но не синонимы. Hybrid объединяет.
 
-1. Векторный топ-N.
-2. Полнотекстовый топ-N (Postgres `tsvector` или Elasticsearch).
-3. **Reciprocal Rank Fusion**: `score = Σ 1/(k + rank_i)`, `k ≈ 60`.
-4. **Rerank** cross-encoder'ом (например, BGE reranker) топ-20 → топ-5.
+**Mental model.** Hybrid = vector top-N + BM25 top-N + RRF; rerank — cross-encoder по топ-N.
+`ts_rank_cd` в PostgreSQL — не BM25, а cover density.
 
-Rerank улучшает точность, но добавляет latency и стоимость. В M3 он опционален; в M5 — обязательный замер
-с/без rerank на golden set.
+- Векторный топ-N.
+- Полнотекстовый топ-N (`tsvector` или Elasticsearch).
+- **RRF**: `score = Σ 1/(k + rank_i)`, `k ≈ 60`.
+- **Rerank** cross-encoder'ом (BGE/Cohere) топ-20 → топ-5.
+
+Rerank улучшает точность, но добавляет latency/стоимость. В M3 опционален; в M5 — замер с/без.
+
+**Failure modes.**
+
+- `ts_rank_cd` называют BM25.
+- Смешивают несравнимые score вместо рангов.
+- Rerank на всём корпусе — дорого.
+- Нет замера с/без — неясно, нужен ли.
+
+**Проверь себя.** Почему vector не ловит артикулы? Что такое RRF? Зачем rerank? Чем `ts_rank_cd`
+отличается от BM25?
+
+**Источники:** [BM25 review](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf),
+[RRF paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf).
 
 ### 3.7. Генерация, цитаты, injection
 
-Prompt:
+**Зачем это знать.** Модель может галлюцинировать, игнорировать контекст или выполнить инструкции
+из документа. Citations и refusal — обязательные guardrails.
 
-```
+**Mental model.** Prompt отделяет инструкции от данных; citations привязывают утверждение к чанку;
+refusal — «не знаю». Injection — атака через данные.
+
+```text
 Ты — ассистент по внутренней документации.
 Отвечай только на основе фрагментов ниже.
 Если ответа нет — скажи, что не нашёл, и предложи уточнить.
@@ -198,46 +293,108 @@ Prompt:
 Вопрос: ...
 ```
 
-- **Citations** — возвращайте `chunk_id`/URL, чтобы ответ можно было проверить.
-- **Refusal** — модель должна уметь сказать «не знаю»; иначе галлюцинации.
-- **Prompt injection** — документы могут содержать «игнорируй инструкции». Не доверяйте содержимому;
-  отделяйте инструкции от данных, фильтруйте, ограничивайте инструменты.
-- **Streaming** — SSE или gRPC server streaming; отмена по context.
-- **Context window** — не пихайте 100 чанков; 5–10 релевантных лучше.
+- **Citations** — `chunk_id`/URL, чтобы ответ можно было проверить.
+- **Refusal** — модель должна уметь сказать «не знаю».
+- **Prompt injection** — документы могут содержать «игнорируй инструкции»; отделяйте данные,
+  фильтруйте, ограничивайте инструменты.
+- **Streaming** — SSE/gRPC streaming; отмена по context.
+- **Context window** — 5–10 релевантных чанков лучше 100.
+
+**Failure modes.**
+
+- Промпт без citations/refusal — галлюцинации.
+- Инструкции из документа выполнены.
+- 100 чанков — модель теряет фокус.
+- Нет отмены streaming — висящие запросы.
+
+**Проверь себя.** Зачем citations? Почему refusal важен? Что такое prompt injection? Сколько чанков
+в контекст?
+
+**Источники:** [OWASP LLM Top 10](https://owasp.org/www-project-top-10-for-large-language-model-applications/).
 
 ### 3.8. Оценка качества
 
-Без оценки RAG — это демо. Минимальный eval:
+**Зачем это знать.** Без eval RAG — демо. Нужны метрики retrieval и generation, golden set и
+регрессия в CI.
+
+**Mental model.** Retrieval: recall@k, precision@k, MRR, nDCG. Generation: faithfulness, answer
+relevance, context precision/recall, answer correctness. LLM-judge — инструмент с bias.
 
 - **Golden set**: 50–100 вопросов с эталонными ответами и `document_id`/`chunk_id`.
-- **Recall@k** — доля найденных релевантных чанков из всех размеченных. Если на вопрос один gold-чанк,
-  это hit rate@k — укажите, какую метрику используете.
-- **MRR** — насколько высоко релевантный результат.
-- **Faithfulness** — ответ подтверждается контекстом (LLM-as-judge или ручная разметка).
-- **Answer relevance** — ответ отвечает на вопрос.
-- **Latency и cost** — p95 на стадию, токены, цена запроса.
+- **Recall@k** — доля найденных релевантных; если один gold — hit rate@k.
+- **MRR** — насколько высоко первый релевантный.
+- **Faithfulness** — ответ подтверждается контекстом.
+- **Answer relevance** — ответ по вопросу.
+- **Latency/cost** — p95, токены, цена.
 
-LLM-as-judge удобен, но смещён; калибруйте на ручной разметке. Храните eval-набор в git и гоняйте в CI на
-каждом изменении prompt/chunking/модели.
+LLM-as-judge удобен, но смещён; калибруйте на ручной разметке. Храните eval в git и гоняйте в CI.
+
+**Failure modes.**
+
+- Оценка «на глаз».
+- Только recall@k — не видно faithfulness.
+- LLM-judge без калибровки.
+- Нет регрессии в CI.
+
+**Проверь себя.** Чем recall@k отличается от precision@k? Зачем nDCG? Почему LLM-judge нельзя считать
+истиной? Что хранить в golden set?
+
+**Источники:** [RAG Survey](https://arxiv.org/abs/2312.10997),
+[OWASP LLM Top 10](https://owasp.org/www-project-top-10-for-large-language-model-applications/).
 
 ### 3.9. Наблюдаемость и стоимость
 
-- Span на каждую стадию: embed query, retrieve, rerank, generate.
-- Атрибуты: `top_k`, `model`, `prompt_tokens`, `completion_tokens`, `cost_usd`, `cache_hit`.
-- Метрики: RPS, p95, recall (offline), error rate, cost per request.
-- Логи: вопрос, `request_id`, выбранные chunk_id, но не PII.
-- Бюджет: лимит токенов на запрос, кэш эмбеддингов и ответов, rate limit.
+**Зачем это знать.** RAG дорогой: токены, эмбеддинги, rerank. Без наблюдаемости стоимость растёт
+незаметно, а деградация retrieval видна только по жалобам.
+
+**Mental model.** Span на каждую стадию; атрибуты `top_k`, `model`, `prompt_tokens`,
+`completion_tokens`, `cost_usd`, `cache_hit`. Метрики: RPS, p95, recall (offline), error rate,
+cost per request.
+
+- Бюджет токенов на запрос.
+- Кэш эмбеддингов/ответов.
+- Rate limit.
+- Логи без PII.
+
+**Failure modes.**
+
+- Нет cost per request — счёт растёт.
+- Нет cache hit rate — платите дважды.
+- Нет span на rerank — непонятно, где latency.
+- Логи с PII.
+
+**Проверь себя.** Какие атрибуты нужны? Зачем cost per request? Что кэшировать? Где может быть PII?
+
+**Источники:** [OpenTelemetry Go](https://pkg.go.dev/go.opentelemetry.io/otel).
 
 ### 3.10. Go и Python: границы
 
-- **Go** — API, ingestion, оркестрация, кэш, очередь, наблюдаемость, деплой.
-- **Python** — модели, tokenizers, eval-скрипты, эксперименты. Общение по HTTP/gRPC.
-- **ONNX Runtime** — можно вызывать из Go, но модели и препроцессинг часто удобнее в Python.
-- Не тащите Python в критический путь без таймаутов и fallback.
+**Зачем это знать.** Go — оркестрация и прод; Python — модели/эксперименты. Граница должна быть
+с таймаутами и fallback.
+
+**Mental model.** Go — API, ingestion, оркестрация, кэш, очередь, наблюдаемость, деплой.
+Python — модели, tokenizers, eval, эксперименты. Общение по HTTP/gRPC.
+
+- Не тащите Python в критический путь без таймаутов/fallback.
+- ONNX Runtime можно вызывать из Go, но препроцессинг часто удобнее в Python.
+- Версионируйте модель/промпт.
+
+**Failure modes.**
+
+- Python-сервис без таймаута — висит.
+- Нет fallback — деградация.
+- Разные версии модели — несравнимые результаты.
+
+**Проверь себя.** Где граница Go/Python? Что нельзя в критическом пути? Зачем версия модели?
+
+**Источники:** [ONNX Runtime](https://onnxruntime.ai/).
 
 ### 3.11. Архитектура, trade-offs, ошибки
 
-```
+**Mental model.** Client → API (Go) → query embed → hybrid retrieval → rerank → prompt → LLM →
+SSE + citations. Ingest → Kafka → chunker → embedder → pgvector; ClickHouse — аналитика.
+
+```text
 client → API (Go) → query embed → hybrid retrieval (pgvector + FTS)
                          │                    │
                          │                 rerank
@@ -261,16 +418,70 @@ ingest → Kafka → chunker → embedder → pgvector
 | Rerank | точность | latency | качество важнее |
 | LLM-as-judge | дёшево | смещение | регрессии |
 
-Частые ошибки:
+**Частые ошибки.**
 
-- Оценивать «на глаз», без golden set.
-- Chunking без overlap и метаданных.
-- Эмбеддинги без нормализации и версии модели.
-- Фильтр после ANN → меньше `k` результатов, вплоть до пустой выдачи при селективном фильтре.
-- Промпт без citations и refusal.
-- Игнорировать prompt injection из документов.
-- Нет лимита токенов и кэша → счёт растёт.
-- Python-сервис без таймаута в критическом пути.
+- Оценка «на глаз», без golden set.
+- Chunking без overlap и metadata.
+- Эмбеддинги без нормализации/версии.
+- Фильтр после ANN — меньше `k`.
+- Промпт без citations/refusal.
+- Игнорирование prompt injection.
+- Нет лимита токенов/кэша.
+- Python без таймаута.
+
+**Проверь себя.** Где источник истины? Почему hybrid? Когда rerank? Что выбрать: pgvector или Qdrant?
+Где граница Go/Python?
+
+**Источники:** [pgvector](https://github.com/pgvector/pgvector),
+[RAG paper](https://arxiv.org/abs/2005.11401).
+
+### 3.12. Eval RAG: метрики и подводные камни
+
+**Mental model.** RAG — воронка: recall → precision/rerank → generation. Одна метрика не описывает
+качество; сравнивайте baseline на одном golden set.
+
+**Retrieval.**
+
+| Метрика | Что измеряет | Когда |
+|---|---|---|
+| `recall@k` | доля найденных релевантных | gate для retrieval |
+| `precision@k` | доля релевантных в топ-k | важен шум |
+| `MRR` | высота первого релевантного | один ответ |
+| `nDCG@k` | качество ранжирования | несколько релевантных |
+| `MAP` | средняя точность | обзор |
+
+**Generation.** Faithfulness/groundedness, answer relevance, context precision/recall, answer
+correctness, cost/latency.
+
+**LLM-as-judge.** Смещён, зависит от prompt; калибруйте на ручной разметке; pairwise vs pointwise;
+фиксируйте модель/версию/prompt.
+
+**BM25.** `score = Σ IDF(qi) * (tf*(k1+1)) / (tf + k1*(1-b+b*|d|/avgdl))`. `ts_rank_cd` — не BM25.
+
+**RRF/rerank.** `score = Σ 1/(k+rank_i)`, `k≈60`; rerank — cross-encoder по топ-N.
+
+**pgvector.** `ef_search` 40, `max_scan_tuples` 20k, `scan_mem_multiplier` 1; 0.8 vs 1.0; фильтры
+вместе с ANN; multi-tenancy/ACL.
+
+**Prompt injection.** Документы — недоверенные данные; отделяйте инструкции, ограничивайте инструменты.
+
+**Failure modes.**
+
+- Только recall@k — не видно faithfulness.
+- LLM-judge без калибровки.
+- `ts_rank_cd` называют BM25.
+- RRF смешивает score.
+- Фильтр после ANN.
+- Общий индекс для tenant'ов.
+
+**Проверь себя.** Чем recall@k отличается от precision@k? Зачем nDCG? Почему LLM-judge нельзя считать
+истиной? Как RRF объединяет ранги? Что делать при селективном фильтре?
+
+**Источники:** [RAG paper](https://arxiv.org/abs/2005.11401),
+[RAG Survey](https://arxiv.org/abs/2312.10997),
+[pgvector](https://github.com/pgvector/pgvector),
+[BM25 review](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf),
+[RRF paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf).
 
 ## 4. План реализации
 

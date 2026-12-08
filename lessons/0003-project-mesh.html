@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -40,7 +40,7 @@
   <p>gRPC явно требуется в <strong>29%</strong> вакансий РФ (Cloud.ru, БЮРО 1440), Kubernetes — в 21% РФ и
   <strong>56%</strong> зарубежных. Для платформенных ролей это обязательный навык; для продуктовых — понимание
   контрактов и деплоя отличает Middle от Junior.</p>
-  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §1.3, §2.3, §5.</p>
+  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §1.3, §2.3, §5.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -53,7 +53,7 @@
   </ul>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a href="../projects/03-mesh/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+  <p>Полная теория — в <a href="../projects/03-mesh/theory.html">theory.html</a>. Пять идей:</p>
 
   <h3>1. Контракт живёт дольше кода</h3>
   <p>Никогда не переиспользуйте номера полей. Удалённое поле помечайте <code>reserved</code>. Добавляйте новые
@@ -91,7 +91,7 @@
     <div class="step"><strong>M5 · Observability (8 ч)</strong> — OTel, метрики, retry, circuit breaker.</div>
     <div class="step"><strong>M6 · Тесты и docs (6 ч)</strong> — e2e, нагрузка, runbook, mock.</div>
   </div>
-  <p>Детали — в <a href="../projects/03-mesh/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+  <p>Детали — в <a href="../projects/03-mesh/plan.html#план-реализации">план M0–M6</a>.</p>
 
   <h2 id="quiz">Проверьте себя</h2>
 
@@ -143,16 +143,17 @@
     вместе.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="0002-project-pulse.html">← Проект 02 · Pulse</a>
     <a class="next" href="0004-project-ledger.html">Проект 04 · Ledger →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 03. Полная теория и план: <a href="../projects/03-mesh/PROJECT.md">PROJECT.md</a>.</p>
+  <p>Middle Go · проект 03. Полная теория и план: <a href="../projects/03-mesh/plan.html">план и теория</a>.</p>
 </footer>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/progress-data.js"></script>
 <script src="../assets/progress.js"></script>
 </body>
 </html>

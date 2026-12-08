@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -41,7 +41,7 @@
   описаний, Docker — в 29% и 25%, а «отказоустойчивость и выдерживаемые нагрузки» — прямая формулировка из вакансии
   Ozon. Почти любое интервью Middle Go начинается с HTTP, SQL и тестов. TaskFlow закрывает этот минимум одним
   работающим сервисом, а не тремя разрозненными упражнениями.</p>
-  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §1.3 и §4.</p>
+  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §1.3 и §4.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -54,8 +54,8 @@
   </ul>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория с кодом и trade-offs — в <a href="../projects/01-taskflow/theory.html">веб-версии
-  PROJECT.md §3</a>. Ниже — пять идей, которые нужно унести из брифинга.</p>
+  <p>Полная теория с кодом и trade-offs — в <a href="../projects/01-taskflow/theory.html">theory.html</a>.
+  Ниже — пять идей, которые нужно унести из брифинга.</p>
 
   <h3>1. Зависимости направлены внутрь</h3>
   <p>Handler знает про service, service — про интерфейс repo, repo — про pgx. Domain-типы не импортируют HTTP и SQL.
@@ -94,7 +94,7 @@
     <div class="step"><strong>M6 · Документация (6 ч)</strong> — OpenAPI, README, runbook, бенчмарк, mock-интервью.</div>
   </div>
   <p>Детальные задачи и acceptance-критерии каждого шага — в
-  <a href="../projects/01-taskflow/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+  <a href="../projects/01-taskflow/plan.html#план-реализации">план M0–M6</a>.</p>
 
   <h2 id="done">Критерии готовности</h2>
   <ul>
@@ -155,16 +155,17 @@
     альтернативу и проведу code review. Это не экзамен; цель — довести проект до Definition of Done.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="0000-course-map.html">← Маршрут курса</a>
     <a class="next" href="0002-project-pulse.html">Проект 02 · Pulse →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 01. Полная теория и план: <a href="../projects/01-taskflow/PROJECT.md">PROJECT.md</a>.</p>
+  <p>Middle Go · проект 01. Полная теория и план: <a href="../projects/01-taskflow/plan.html">план и теория</a>.</p>
 </footer>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/progress-data.js"></script>
 <script src="../assets/progress.js"></script>
 </body>
 </html>

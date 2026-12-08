@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission: Remote Go Developer | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+      <a href="site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Миссия</p>
+  <p class="kicker">Reference · зачем этот курс</p>
+  <h1>Mission: Remote Go Developer</h1>
+  <p class="lede">Цель перехода C++ → Go, критерии успеха, ограничения и границы курса. Все решения
+  о темах и порядке проектов сверяются с этим документом.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание миссии">
+      <span class="toc-title">На этой странице</span>
+      <a href="#why">Why</a>
+      <a href="#success-looks-like">Success looks like</a>
+      <a href="#constraints">Constraints</a>
+      <a href="#приоритеты-под-цель-remote-abroad">Приоритеты под цель «remote abroad»</a>
+      <a href="#out-of-scope">Out of scope</a>
+    </aside>
+
+    <div class="theory-content">
+<blockquote>
+<p><strong>Статус:</strong> подтверждено пользователем 04.12.2026.
+Исходные данные: <code>go_middle_market.md</code> (срез рынка
+04.12.2026) + ответы пользователя о целях и темпе.</p>
+</blockquote>
+<h2 id="why">Why</h2>
+<p>Пользователь работает C++-разработчиком в РФ и переходит на Go. Цель
+— <strong>удалённая работа за рубежом (EU/US) на Go-роли</strong>, а
+текущая работа в РФ — мост и финансовый буфер на время перехода. Ему
+нужен не курс «с нуля», а <strong>портфолио из крупных production-like
+проектов</strong>, которое доказывает владение Go-стеком из анализа
+рынка: Go + PostgreSQL + Kafka + Docker/Kubernetes + observability +
+CI/CD + Terraform/AWS.</p>
+<p>C++-бэкграунд даёт понимание памяти, конкурентности и системного
+дизайна, но <strong>не заменяет</strong> знание Go-специфики:
+goroutines/GMP, context, errors, интерфейсы, <code>net/http</code>,
+тесты, идиомы. Эти темы не пропускаются, а проходятся быстрее и глубже —
+через код и trade-offs.</p>
+<h2 id="success-looks-like">Success looks like</h2>
+<ul>
+<li>Получен <strong>удалённый оффер или долгосрочный контракт за
+рубежом</strong> на Go-роль (EU/US, remote).</li>
+<li>Собраны <strong>8 проектов</strong> в GitHub; каждый запускается
+одной командой, имеет тесты, CI и README.</li>
+<li>По каждому проекту пользователь может <strong>объяснить
+trade-offs</strong> и защитить решения на mock-интервью.</li>
+<li>Написаны <strong>3 кейса в резюме</strong> с измеримым результатом
+(latency, throughput, coverage, SLO).</li>
+<li>Пользователь уверенно проходит <strong>интервью на
+английском</strong> по Go, concurrency, PostgreSQL, Kafka, K8s.</li>
+<li>Capstone-проект развёрнут, выдерживает нагрузочный тест и имеет SLO
++ runbook.</li>
+</ul>
+<h2 id="constraints">Constraints</h2>
+<ul>
+<li><strong>Темп:</strong> 2–3 часа в день, то есть <strong>14–21 час в
+неделю</strong>. Горизонт — <strong>6–9 месяцев</strong> до уверенных
+интервью; проекты можно проходить параллельно с работой.</li>
+<li><strong>Стартовый уровень:</strong> не новичок. Есть C++-опыт,
+pet-проекты и понимание базовых принципов. При этом конкретные Go-темы и
+темы проектов (Kafka, gRPC, K8s, observability, fintech, RAG) не
+освоены.</li>
+<li><strong>Все 8 проектов и перечисленные темы сохраняются.</strong>
+Ничего не выкидываем; меняется только акцент и темп.</li>
+<li>Язык обучения — <strong>русский</strong>; код, имена, термины,
+коммиты и резюме — <strong>английский</strong>.</li>
+<li>Формат — <strong>крупные проекты</strong>, а не микро-упражнения.
+Теория и план живут в <code>projects/*/PROJECT.md</code>; веб-версии —
+<code>theory.html</code> (теория) и <code>plan.html</code> (весь
+документ).</li>
+<li>Каждый проект — <strong>самостоятельный артефакт</strong> для
+портфолио, а не учебная песочница.</li>
+<li>Ноутбук/ПК с Linux или macOS, Docker, 8+ ГБ RAM. Облачные ресурсы —
+бесплатные tier’ы / LocalStack / kind.</li>
+<li>Для remote abroad параллельно нужен <strong>английский трек</strong>
+(B2+ → уверенное интервью); без него рынок закрыт.</li>
+</ul>
+<h2 id="приоритеты-под-цель-remote-abroad">Приоритеты под цель «remote
+abroad»</h2>
+<ol type="1">
+<li><strong>Универсальное ядро:</strong> Go, PostgreSQL, Kafka, Docker,
+тесты, Linux, CI/CD — проекты 01–04.</li>
+<li><strong>Cloud-native:</strong> Kubernetes, Helm, Terraform,
+AWS-концепты, GitOps — проекты 03 и 06.</li>
+<li><strong>Observability и эксплуатация:</strong> Prometheus, OTel,
+SLO, on-call, pprof — проекты 02, 05, 08.</li>
+<li><strong>Английский и интервью:</strong> технический английский,
+system design, mock-интервью — параллельно, начиная с проекта 01.</li>
+<li><strong>РФ-специфика</strong> (highload, ClickHouse, ГОСТ/PKI)
+сохраняется как fallback и как сильный плюс, но не определяет порядок
+курса.</li>
+</ol>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>Frontend, мобильная разработка, C++/Rust как отдельные треки.</li>
+<li>ГОСТ-криптография и импортозамещённые ОС — только обзор в проекте
+07, без углубления.</li>
+<li>Сертификации и LeetCode-марафон; interview prep — отдельный короткий
+блок внутри проектов.</li>
+<li>«Выучить Go по видео» без кода: каждый проект заканчивается
+работающим артефактом.</li>
+</ul>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · миссия. Канонический исходник: <code>MISSION.md</code> в репозитории.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/code.js"></script>
+</body>
+</html>

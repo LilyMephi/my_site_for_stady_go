@@ -21,7 +21,34 @@
   --mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Code", Consolas, monospace;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12110f;
+    --ink: #ece7dd;
+    --muted: #a8a196;
+    --accent: #f59e6b;
+    --accent-soft: #2a1a12;
+    --accent-2: #8ab4ff;
+    --line: #33302b;
+    --card: #1b1916;
+    --code-bg: #24211d;
+    --ok: #7ee2a8;
+    --ok-soft: #12301f;
+    --bad: #ff9b9b;
+    --bad-soft: #3a1616;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .site-header { background: rgba(18, 17, 15, 0.92); }
+  pre { background: #0d1117; }
+}
+
 * { box-sizing: border-box; }
+
+:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
 
 html { scroll-behavior: smooth; }
 
@@ -953,6 +980,7 @@ h2[id], h3[id], section[id] { scroll-margin-top: 5.2rem; }
   .project-grid { grid-template-columns: 1fr; }
   .lesson-nav { flex-direction: column; }
   .lesson-nav .next { text-align: left; margin-left: 0; }
+  .theory-content table { display: block; overflow-x: auto; }
   th, td { padding: 0.45rem 0.35rem; }
 }
 

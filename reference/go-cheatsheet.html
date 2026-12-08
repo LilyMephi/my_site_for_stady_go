@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
@@ -237,7 +237,7 @@ go func() { _ = http.ListenAndServe("localhost:6060", nil) }()
 
   <h2 id="docker">Dockerfile: multi-stage</h2>
 <pre><code># Pin for reproducibility; check go.dev/dl for the current stable.
-FROM golang:1.26 AS build
+FROM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -261,7 +261,7 @@ run:
 <pre><code># .github/workflows/ci.yml (фрагмент)
 - uses: actions/setup-go@v5
   with:
-    go-version: "1.26"
+    go-version: "1.27"
 - run: go vet ./...
 - run: golangci-lint run
 - run: go test -race -count=1 ./...</code></pre>

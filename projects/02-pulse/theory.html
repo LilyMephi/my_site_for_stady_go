@@ -11,7 +11,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
@@ -47,6 +47,7 @@
       <a href="#clickhouse-аналитика-без-oltp-боли">3.6. ClickHouse: аналитика без OLTP-боли</a>
       <a href="#наблюдаемость-пайплайна">3.7. Наблюдаемость пайплайна</a>
       <a href="#архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs, ошибки</a>
+      <a href="#гарантии-ребаланс-и-транзакции">3.9. Гарантии, ребаланс и транзакции</a>
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>
@@ -54,32 +55,64 @@
     <div class="theory-content">
 <h2 id="kafka-партиции-offset-consumer-groups">3.1. Kafka: партиции,
 offset, consumer groups</h2>
-<p>Kafka — распределённый <strong>лог</strong>, а не очередь. Сообщения
-append-only, читаются по offset, хранятся заданное время (retention).
-Ключевые понятия:</p>
+<p><strong>Зачем это знать.</strong> Pulse принимает события, пишет их в
+outbox и доставляет в Kafka. Если понять Kafka как «очередь», легко
+потерять порядок, получить дубли и не заметить lag. Kafka — это лог, а
+не очередь.</p>
+<p><strong>Mental model.</strong> Topic — именованный лог, разбитый на
+партиции. Партиция — append-only последовательность; порядок
+гарантирован только внутри неё. Consumer group делит партиции между
+консьюмерами; одна партиция в один момент читается одним консьюмером
+группы.</p>
+<pre class="text"><code class="language-text">producer ── key hash ──► partition 0 ──► consumer A
+                         partition 1 ──► consumer B
+                         partition 2 ──► consumer B</code></pre>
+<p><strong>Механика.</strong></p>
 <ul>
-<li><strong>Topic</strong> — именованный лог, разбитый на партиции.</li>
-<li><strong>Partition</strong> — упорядоченная последовательность.
-<strong>Порядок гарантирован только внутри партиции.</strong></li>
-<li><strong>Key</strong> — хеш ключа определяет партицию. События с
-одинаковым ключом попадают в одну партицию и читаются по порядку.</li>
-<li><strong>Consumer group</strong> — консьюмеры делят партиции; одна
-партиция в один момент читается одним консьюмером группы.</li>
+<li><strong>Key</strong> определяет партицию: одинаковый ключ → одна
+партиция → порядок по сущности.</li>
+<li><strong>Offset</strong> — позиция в партиции; коммит offset означает
+«обработано до этой точки».</li>
 <li><strong>Rebalance</strong> — перераспределение партиций при
-изменении состава группы. Во время него обработка может встать.</li>
+изменении состава группы; во время eager-ребаланса обработка
+останавливается.</li>
+<li><strong>Retention</strong> — время/размер хранения; Kafka не
+«удаляет после прочтения».</li>
 </ul>
-<p>Практические выводы:</p>
+<p><strong>Практические выводы.</strong></p>
 <ul>
-<li>Если нужен порядок по сущности — используйте стабильный ключ
-(<code>user_id</code>, <code>order_id</code>).</li>
+<li>Нужен порядок по сущности — стабильный ключ (<code>user_id</code>,
+<code>order_id</code>).</li>
 <li>Число партиций задаёт верхнюю границу параллелизма консьюмеров.</li>
-<li>Не делайте ключ случайным, если порядок важен. И не делайте ключ
-«горячим», если важна равномерность.</li>
+<li>Случайный ключ ломает порядок; «горячий» ключ перегружает одну
+партицию.</li>
 <li>Коммитьте offset <strong>после</strong> успешной обработки, иначе
 потеряете события при падении.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Ключ случайный, а порядок важен — события одной сущности в разных
+партициях.</li>
+<li>Партиций больше, чем нужно, — overhead и долгий ребаланс.</li>
+<li>Offset закоммичен до обработки — потеря событий.</li>
+<li>Один «горячий» ключ — одна партиция, остальные простаивают.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Где гарантирован порядок? Что задаёт
+ключ? Почему нельзя коммитить offset до обработки? Что произойдёт при
+добавлении консьюмера в группу?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#design">Kafka Design</a>,
+<a href="https://kafka.apache.org/documentation/#consumerapi">Kafka
+Consumer</a>.</p>
 <h2 id="гарантии-доставки-и-идемпотентный-консьюмер">3.2. Гарантии
 доставки и идемпотентный консьюмер</h2>
+<p><strong>Зачем это знать.</strong> Сеть и процессы падают. Вопрос не
+«будет ли дубль», а «что произойдёт, когда он будет». Гарантия доставки
+— свойство всей цепочки, а не одной настройки.</p>
+<p><strong>Mental model.</strong> At-most-once — можно потерять;
+at-least-once — можно получить дубль; exactly-once — нужен идемпотентный
+приёмник и/или транзакция. В реальном сервисе выбирают
+<strong>at-least-once + идемпотентность</strong>.</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -106,42 +139,59 @@ append-only, читаются по offset, хранятся заданное в�
 </tr>
 <tr class="odd">
 <td>Exactly-once</td>
-<td>ровно один раз</td>
-<td>сложно, дорого; в пределах Kafka-транзакции, для внешних систем
-нужен идемпотентный приёмник</td>
+<td>ровно один эффект</td>
+<td>сложно, дорого; только в пределах Kafka-транзакции</td>
 </tr>
 </tbody>
 </table>
-<p>В реальном сервисе выбирают <strong>at-least-once +
-идемпотентность</strong>. Идемпотентный консьюмер:</p>
+<p><strong>Алгоритм идемпотентного консьюмера.</strong></p>
 <ol type="1">
-<li>Начинает транзакцию БД.</li>
-<li>Вставляет <code>event_id</code> в <code>processed_events</code> с
+<li>Начать транзакцию БД.</li>
+<li>Вставить <code>event_id</code> в <code>processed_events</code> с
 уникальным индексом.</li>
-<li>Если конфликт — откатывает транзакцию БД, затем коммитит offset и
-выходит.</li>
-<li>Иначе применяет бизнес-изменение и коммитит транзакцию.</li>
-<li>Только после коммита коммитит offset в Kafka.</li>
+<li>Если конфликт — откатить транзакцию, затем коммитить offset и
+выйти.</li>
+<li>Иначе применить бизнес-изменение и закоммитить транзакцию.</li>
+<li>Только после коммита коммитить offset в Kafka.</li>
 </ol>
 <pre class="sql"><code class="language-sql">create table processed_events (
-    consumer   text not null,
-    event_id   uuid not null,
+    consumer     text not null,
+    event_id     uuid not null,
     processed_at timestamptz not null default now(),
     primary key (consumer, event_id)
 );</code></pre>
 <p>Ключевой момент: <strong>дедупликация и побочный эффект — в одной
 транзакции</strong>. Иначе можно записать эффект, но не записать факт
-обработки (или наоборот).</p>
-<p><code>processed_events</code> тоже растёт. Чистите её по retention
-(например, 7–30 дней) или партиционируйте по <code>processed_at</code>;
-иначе таблица станет больше самих событий.</p>
+обработки (или наоборот). <code>processed_events</code> тоже растёт:
+чистите по retention (7–30 дней) или партиционируйте по
+<code>processed_at</code>.</p>
+<p><strong>Граница exactly-once.</strong> Kafka-транзакция покрывает
+запись в Kafka и offset, но не внешнюю БД, HTTP или ClickHouse. Для
+внешней системы нужен идемпотентный приёмник или outbox.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Дедупликация в памяти — дубли после рестарта.</li>
+<li><code>processed_events</code> без уникального индекса — дубли.</li>
+<li>Коммит offset до коммита БД — потеря.</li>
+<li>Exactly-once «на словах» без идемпотентного sink — дубли во внешней
+системе.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему dedup и эффект должны быть в
+одной транзакции? Где заканчивается exactly-once? Что делать при
+конфликте <code>event_id</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#design">Kafka Design</a>,
+<a href="https://kafka.apache.org/documentation/#transactions">Kafka
+Transactions</a>.</p>
 <h2 id="outbox-убрать-dual-write">3.3. Outbox: убрать dual write</h2>
-<p>Проблема: нужно одновременно записать событие в БД и отправить в
-Kafka. Если сделать два вызова, один может упасть — данные разойдутся.
-Это <strong>dual write</strong>.</p>
-<p>Outbox: в одной транзакции пишем бизнес-данные и строку в
-<code>outbox</code>. Отдельный relay читает непубликованные строки и
-отправляет в Kafka, затем помечает опубликованными.</p>
+<p><strong>Зачем это знать.</strong> Нужно одновременно записать
+бизнес-данные в БД и отправить событие в Kafka. Два вызова не атомарны:
+один может упасть, данные разойдутся. Это <strong>dual
+write</strong>.</p>
+<p><strong>Mental model.</strong> Outbox — очередь в той же транзакции,
+что и бизнес-изменение. Relay забирает строки через
+<code>FOR UPDATE SKIP LOCKED</code>, публикует и помечает
+опубликованными.</p>
 <pre class="sql"><code class="language-sql">create table events (
     event_id    uuid primary key,
     event_type  text not null,
@@ -152,11 +202,11 @@ Kafka. Если сделать два вызова, один может упас
 );
 
 create table outbox (
-    id          bigserial primary key,
-    topic       text not null,
-    key         text not null,
-    payload     jsonb not null,
-    created_at  timestamptz not null default now(),
+    id           bigserial primary key,
+    topic        text not null,
+    key          text not null,
+    payload      jsonb not null,
+    created_at   timestamptz not null default now(),
     published_at timestamptz
 );
 
@@ -169,52 +219,118 @@ order by id
 limit 100
 for update skip locked;</code></pre>
 <p><code>SKIP LOCKED</code> позволяет запускать несколько
-relay-инстансов без дублей. Публикация и обновление
-<code>published_at</code> не атомарны между БД и Kafka: при падении
-после публикации событие уйдёт повторно — поэтому консьюмер всё равно
-должен быть идемпотентным. Альтернатива — CDC (Debezium) по WAL, но для
-курса polling проще и нагляднее.</p>
-<h2 id="retry-dlq-и-backpressure">3.4. Retry, DLQ и backpressure</h2>
+relay-инстансов без одновременного взятия одной строки. Публикация и
+обновление <code>published_at</code> не атомарны между БД и Kafka: при
+падении после публикации событие уйдёт повторно — поэтому консьюмер всё
+равно должен быть идемпотентным.</p>
+<p><strong>Trade-off.</strong> Polling проще и нагляднее; CDC (Debezium)
+по WAL даёт near-real-time, но добавляет инфраструктуру и схему.
+Outbox-таблицу нужно чистить/партиционировать, иначе она растёт быстрее
+событий. Порядок публикации — по <code>id</code>, но при нескольких
+relay порядок между ними не гарантирован; если порядок критичен,
+используйте один relay на ключ/партицию или keyed outbox.</p>
+<p><strong>Failure modes.</strong></p>
 <ul>
-<li><strong>Retry</strong> — только для временных ошибок (сеть, 5xx,
-таймаут). Экспоненциальный backoff + jitter, ограничение попыток и
-общего времени.</li>
-<li><strong>DLQ (dead letter queue)</strong> — топик для сообщений,
-которые не удалось обработать после N попыток. DLQ без алерта и
-процедуры replay бесполезна.</li>
-<li><strong>Poison message</strong> — сообщение, которое всегда валит
-консьюмер. Не блокируйте партицию бесконечно: после лимита отправляйте в
-DLQ и двигайтесь дальше.</li>
-<li><strong>Backpressure</strong> — ограниченный буфер, батчи,
-<code>MaxPollRecords</code> в franz-go (в Java-клиенте —
-<code>max.poll.records</code>). Если консьюмер не успевает, lag растёт;
-это сигнал масштабировать или оптимизировать, а не копить в памяти.</li>
-<li><strong>Batching</strong> — меньше сетевых вызовов, но больше
-задержка. Для аналитики это нормально; для платежей — нет.</li>
+<li><code>SELECT * FROM outbox</code> без <code>SKIP LOCKED</code> — два
+relay дублируют.</li>
+<li>Нет индекса по непубликованным — full scan.</li>
+<li>Outbox не чистится — bloat.</li>
+<li>Считают, что outbox даёт exactly-once сам по себе — нет, нужен
+идемпотентный консьюмер.</li>
 </ul>
+<p><strong>Проверь себя.</strong> Что такое dual write? Почему
+<code>SKIP LOCKED</code> не даёт exactly-once? Что произойдёт, если
+relay упадёт после <code>Produce</code>, но до
+<code>UPDATE published_at</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#design">Kafka Design</a>,
+<a href="https://debezium.io/documentation/">Debezium</a>.</p>
+<h2 id="retry-dlq-и-backpressure">3.4. Retry, DLQ и backpressure</h2>
+<p><strong>Зачем это знать.</strong> Ошибки бывают временными и
+постоянными. Retry временной ошибки помогает; retry «poison message»
+блокирует партицию. Backpressure защищает память, но не решает
+причину.</p>
+<p><strong>Mental model.</strong> Retry — усиление нагрузки; лицензия на
+него — идемпотентность. DLQ — не свалка, а очередь с алертом и
+процедурой replay. Backpressure — сигнал «не успеваю», а не
+«ускорьтесь».</p>
+<ul>
+<li><strong>Retry</strong> — только для временных ошибок (сеть,
+<code>5xx</code>, таймаут). Экспоненциальный backoff + jitter, лимит
+попыток и общего времени.</li>
+<li><strong>DLQ</strong> — топик для сообщений, которые не удалось
+обработать после N попыток. DLQ без алерта и replay бесполезна.</li>
+<li><strong>Poison message</strong> — сообщение, которое всегда валит
+консьюмер. После лимита — в DLQ и дальше.</li>
+<li><strong>Backpressure</strong> — ограниченный буфер, батчи,
+<code>PollRecords(ctx, N)</code> в franz-go (в Java-клиенте —
+<code>max.poll.records</code>). Если консьюмер не успевает, lag
+растёт.</li>
+<li><strong>Batching</strong> — меньше сетевых вызовов, но больше
+задержка; для платежей осторожно.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Бесконечный retry poison message — партиция встала.</li>
+<li>DLQ без алерта — сообщения копятся незаметно.</li>
+<li><code>max.poll.interval.ms</code> меньше времени обработки —
+бесконечные ребалансы.</li>
+<li>Батч больше памяти — OOM.</li>
+<li>Retry неидемпотентной операции — дубли.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Какие ошибки retry’ить? Зачем DLQ? Что
+такое backpressure? Почему <code>PollRecords(ctx, N)</code> влияет на
+lag?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#consumerconfigs">Kafka
+Consumer</a>, <a
+href="https://pkg.go.dev/github.com/twmb/franz-go/pkg/kgo#Client.PollRecords">franz-go
+kgo</a>.</p>
 <h2 id="redis-кэш-ttl-lock-rate-limit">3.5. Redis: кэш, TTL, lock, rate
 limit</h2>
-<p><strong>Cache-aside:</strong> читаем кэш → промах → читаем БД → пишем
-кэш с TTL. TTL с jitter, чтобы ключи не истекали одновременно. При
-высокой нагрузке используйте <code>singleflight</code>, чтобы N
-параллельных промахов не превратились в N запросов к БД.</p>
-<p><strong>Инвалидация:</strong> по ключу при записи; для агрегатов —
-короткий TTL. Не пытайтесь строить «идеальный» кэш: устаревание на
-несколько секунд обычно приемлемо.</p>
-<p><strong>Distributed lock:</strong>
+<p><strong>Зачем это знать.</strong> Redis ускоряет чтение и считает
+лимиты, но добавляет ещё одну систему, которая может устареть, потерять
+данные или стать общим bottleneck.</p>
+<p><strong>Mental model.</strong> Cache-aside: читаем кэш → промах → БД
+→ записываем с TTL. TTL с jitter, чтобы ключи не истекали одновременно.
+<code>singleflight</code> схлопывает параллельные промахи по одному
+ключу.</p>
+<p><strong>Инвалидация.</strong> По ключу при записи; для агрегатов —
+короткий TTL. «Идеальный» кэш не нужен: устаревание на несколько секунд
+обычно приемлемо. Для cache stampede — <code>singleflight</code>; для
+penetration — negative cache; для avalanche — jitter.</p>
+<p><strong>Distributed lock.</strong>
 <code>SET key value NX PX ttl</code> + проверка владельца при удалении
 (Lua). Redlock имеет известные ограничения при сетевых разделах; для
-денег он не заменяет транзакцию в БД. Для дедупликации фоновых задач —
-нормально.</p>
-<p><strong>Rate limit:</strong> token bucket. В одном процессе —
-<code>golang.org/x/time/rate</code>. В кластере — Redis + Lua: атомарно
-проверить и уменьшить счётчик. Ключ — user/IP/API-key; ответ 429 с
-<code>Retry-After</code>.</p>
+денег он не заменяет транзакцию в БД.</p>
+<p><strong>Rate limit.</strong> Token bucket: средняя скорость + burst.
+В одном процессе — <code>golang.org/x/time/rate</code>. В кластере —
+Redis + Lua: атомарно проверить и уменьшить счётчик. Ключ —
+user/IP/API-key; ответ <code>429</code> с <code>Retry-After</code>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Кэш без TTL — вечно устаревшие данные.</li>
+<li>TTL без jitter — лавина промахов.</li>
+<li>Lock без проверки владельца — удаление чужого lock’а.</li>
+<li>In-memory rate limit в кластере — лимит не общий.</li>
+<li>Redis как источник истины — потеря при eviction/restart.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Что такое cache-aside? Зачем jitter?
+Почему Redlock не для денег? Чем token bucket отличается от fixed
+window?</p>
+<p><strong>Источники:</strong> <a
+href="https://redis.io/docs/latest/">Redis Docs</a>, <a
+href="https://redis.io/docs/latest/develop/use/patterns/distributed-locks/">Redis
+distributed locks</a>.</p>
 <h2 id="clickhouse-аналитика-без-oltp-боли">3.6. ClickHouse: аналитика
 без OLTP-боли</h2>
-<p>ClickHouse — колоночная OLAP-БД. Она не заменяет PostgreSQL: нет
-OLTP-транзакций и дешёвых построчных <code>UPDATE</code>, зато есть
-сжатие и скорость на миллиардах строк.</p>
+<p><strong>Зачем это знать.</strong> PostgreSQL — источник истины и
+OLTP; ClickHouse — аналитика на миллиардах строк. Если перепутать роли,
+получите медленные отчёты или «потерянные» данные.</p>
+<p><strong>Mental model.</strong> ClickHouse — колоночная OLAP-БД. Она
+не заменяет PostgreSQL: нет OLTP-транзакций и дешёвых построчных
+<code>UPDATE</code>, зато есть сжатие и скорость на больших
+агрегатах.</p>
 <pre class="sql"><code class="language-sql">create table events_raw (
     event_id   UUID,
     event_type LowCardinality(String),
@@ -225,20 +341,35 @@ OLTP-транзакций и дешёвых построчных <code>UPDATE</c
 engine = MergeTree
 partition by toYYYYMM(occurred_at)
 order by (event_type, occurred_at, user_id);</code></pre>
-<p><code>events_raw</code> — аналитическая копия. Не путайте её с
-PostgreSQL-таблицей <code>events</code>, которая кормит outbox.</p>
 <ul>
-<li><code>ORDER BY</code> — это первичный ключ и главный фактор
-скорости; выбирайте под типовые фильтры.</li>
+<li><code>ORDER BY</code> — первичный ключ и главный фактор скорости;
+выбирайте под типовые фильтры.</li>
 <li>Партиционирование по месяцу помогает TTL и удалению старых
 данных.</li>
 <li><code>LowCardinality(String)</code> для повторяющихся значений.</li>
 <li>Материализованные представления срабатывают на вставку и не
-обрабатывают уже лежащие данные — историю нужно перелить отдельно. После
-вставки данные видны сразу.</li>
+обрабатывают уже лежащие данные — историю нужно перелить отдельно.</li>
 <li>Батчевые вставки обязательны: по одной строке — антипаттерн.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>ORDER BY</code> не под запросы — full scan.</li>
+<li>Вставка по одной строке — parts explosion.</li>
+<li>MV считают, что забэкфиллят историю — нет.</li>
+<li>ClickHouse используют как источник истины — нет транзакций.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем ClickHouse отличается от
+PostgreSQL? Зачем <code>ORDER BY</code>? Что делает MV при вставке?
+Почему батчи обязательны?</p>
+<p><strong>Источники:</strong> <a
+href="https://clickhouse.com/docs">ClickHouse Docs</a>.</p>
 <h2 id="наблюдаемость-пайплайна">3.7. Наблюдаемость пайплайна</h2>
+<p><strong>Зачем это знать.</strong> Пайплайн ломается тихо: outbox
+растёт, lag увеличивается, DLQ наполняется. Без метрик вы узнаете об
+этом от пользователей.</p>
+<p><strong>Mental model.</strong> Наблюдаемость пайплайна — три сигнала:
+lag, outbox, DLQ. Логи и трейсы помогают найти конкретное событие, но не
+заменяют метрики.</p>
 <p>Минимальные метрики:</p>
 <ul>
 <li><code>ingest_requests_total{status}</code> — приём.</li>
@@ -252,9 +383,27 @@ PostgreSQL-таблицей <code>events</code>, которая кормит out
 <p>Логи — структурные, с <code>event_id</code>, <code>consumer</code>,
 <code>partition</code>, <code>offset</code>. Трейс — по возможности, с
 propagation через Kafka headers.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет алерта на lag/DLQ — инцидент замечают поздно.</li>
+<li>Lag смотрят только по одной партиции.</li>
+<li>Логи без <code>event_id</code> — нельзя найти событие.</li>
+<li>Метрики без label <code>consumer</code> — непонятно, кто
+отстаёт.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Какие три сигнала главные? Что
+означает <code>outbox_unpublished</code>? Зачем <code>event_id</code> в
+логах? Почему lag по партиции важнее общего?</p>
+<p><strong>Источники:</strong> <a
+href="https://prometheus.io/docs/">Prometheus Docs</a>, <a
+href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
+Go</a>.</p>
 <h2 id="архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs,
 ошибки</h2>
-<pre><code class="language-plaintext">client
+<p><strong>Mental model.</strong> Ingest API пишет в PostgreSQL (events
++ outbox) одной транзакцией; relay публикует в Kafka; консьюмеры пишут
+агрегаты в PostgreSQL, сырые события — в ClickHouse, кэш — в Redis.</p>
+<pre class="text"><code class="language-text">client
   │ POST /v1/events
   ▼
 ingest API ──tx──► PostgreSQL (events + outbox)
@@ -323,7 +472,7 @@ ingest API ──tx──► PostgreSQL (events + outbox)
 </tr>
 </tbody>
 </table>
-<p>Частые ошибки:</p>
+<p><strong>Частые ошибки.</strong></p>
 <ul>
 <li>Коммит offset до обработки → потеря событий.</li>
 <li>Дедупликация в памяти → дубли после рестарта.</li>
@@ -335,6 +484,99 @@ relay дублируют.</li>
 <li>Вставка в ClickHouse по одной строке.</li>
 <li>Нет алерта на consumer lag и DLQ.</li>
 </ul>
+<p><strong>Проверь себя.</strong> Где граница транзакции в ingest?
+Почему outbox не даёт exactly-once? Что масштабировать при росте lag:
+партиции, консьюмеры или обработку? Где хранить агрегаты, а где сырые
+события?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#design">Kafka Design</a>,
+<a href="https://clickhouse.com/docs">ClickHouse Docs</a>, <a
+href="https://redis.io/docs/latest/">Redis Docs</a>.</p>
+<h2 id="гарантии-ребаланс-и-транзакции">3.9. Гарантии, ребаланс и
+транзакции</h2>
+<p><strong>Mental model.</strong> Durability в Kafka — это кворум, а не
+«магия брокера». Запись надёжна настолько, насколько её подтвердили
+реплики из ISR; порядок гарантирован только внутри партиции;
+exactly-once — свойство всей цепочки.</p>
+<p><strong>ISR и <code>acks</code>.</strong> ISR (in-sync replicas) —
+реплики, которые успевают за лидером. <code>acks=all</code> ждёт
+подтверждения от ISR с учётом <code>min.insync.replicas</code>; если ISR
+меньше минимума, запись отклоняется.</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>acks</code></th>
+<th>Что ждём</th>
+<th>Риск</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0</code></td>
+<td>ничего</td>
+<td>потеря при падении лидера</td>
+</tr>
+<tr class="even">
+<td><code>1</code></td>
+<td>лидера</td>
+<td>потеря при падении лидера до репликации</td>
+</tr>
+<tr class="odd">
+<td><code>all</code></td>
+<td>все ISR</td>
+<td>выше latency, нужен <code>min.insync.replicas</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Idempotent producer.</strong>
+<code>enable.idempotence=true</code>; клиент выставит
+<code>acks=all</code>, <code>retries&gt;0</code> и ограничит
+<code>max.in.flight.requests.per.connection&lt;=5</code>. Это
+дедупликация в рамках producer session, а не глобальная гарантия.</p>
+<p><strong>Транзакции.</strong> Для atomic write across partitions и
+offsets: <code>transactional.id</code>, <code>initTransactions</code>,
+<code>beginTransaction</code>, <code>sendOffsetsToTransaction</code>,
+<code>commitTransaction</code>. Консьюмер с
+<code>isolation.level=read_committed</code> не видит незакоммиченные
+записи. Exactly-once ограничен Kafka: внешняя система всё равно должна
+быть идемпотентной.</p>
+<p><strong>Ребаланс.</strong> Eager-ребаланс останавливает всю группу;
+cooperative sticky перераспределяет инкрементально. Static membership
+(<code>group.instance.id</code>) уменьшает ребалансы при рестартах.
+<code>max.poll.interval.ms</code> ограничивает время между
+<code>poll</code>; превышение — ребаланс.</p>
+<p><strong>Consumer lag.</strong> Lag = log-end-offset - committed
+offset, по каждой партиции. Он растёт и при медленной обработке, и при
+остановке консьюмера; смотрите на тренд, а не на одно число.</p>
+<p><strong>Schema registry.</strong> Контракты Avro/Protobuf/JSON Schema
+и режимы совместимости (BACKWARD/FORWARD/FULL). Без registry изменение
+схемы ломает консьюмеров.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>acks=all</code> без <code>min.insync.replicas</code> —
+подтверждение от одного ISR.</li>
+<li>Idempotent producer выключен — дубли после retry.</li>
+<li><code>max.poll.interval.ms</code> меньше времени обработки —
+бесконечные ребалансы.</li>
+<li><code>read_committed</code> не включён — видны незакоммиченные
+записи.</li>
+<li>Lag смотрят только по одной партиции — «горячая» партиция остаётся
+незамеченной.</li>
+<li>Нет schema registry — несовместимое изменение ломает прод.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Что гарантирует <code>acks=all</code>?
+Чем idempotent producer отличается от транзакции? Почему cooperative
+rebalance лучше eager? Что означает lag по партиции? Где заканчивается
+exactly-once?</p>
+<p><strong>Источники:</strong> <a
+href="https://kafka.apache.org/documentation/#design">Kafka Design</a>,
+<a
+href="https://kafka.apache.org/documentation/#producerconfigs">Producer
+Configs</a>, <a
+href="https://kafka.apache.org/documentation/#consumerconfigs">Consumer
+Configs</a>, <a
+href="https://kafka.apache.org/documentation/#transactions">Kafka
+Transactions</a>.</p>
 
 
       <section id="summary">
@@ -353,7 +595,7 @@ relay дублируют.</li>
         раздел, когда milestone требует соответствующего решения.</p>
         <ul>
           <li><a href="../../lessons/0002-project-pulse.html">Брифинг проекта 02</a> — quiz и критерии готовности.</li>
-          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="plan.html#план-реализации">plan.html §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
           <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
           <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
@@ -368,14 +610,15 @@ relay дублируют.</li>
     </div>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../../lessons/0001-project-taskflow.html">← Проект 01 · TaskFlow</a>
     <a class="next" href="../../lessons/0003-project-mesh.html">Проект 03 · Mesh →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 02, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+  <p>Middle Go · проект 02, теория. Канонический исходник: <code>PROJECT.md</code> в репозитории;
+  веб-версия: <a href="plan.html">plan.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js"></script>
 <script src="../../assets/highlight-languages/yaml.min.js"></script>
@@ -384,6 +627,7 @@ relay дублируют.</li>
 <script src="../../assets/highlight-languages/protobuf.min.js"></script>
 <script src="../../assets/highlight-languages/ini.min.js"></script>
 <script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
 <script src="../../assets/progress.js"></script>
 </body>
 </html>

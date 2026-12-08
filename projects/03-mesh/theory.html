@@ -11,7 +11,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
@@ -47,6 +47,7 @@
       <a href="#kubernetes-минимум-для-продакшена">3.6. Kubernetes: минимум для продакшена</a>
       <a href="#helm-и-локальный-кластер">3.7. Helm и локальный кластер</a>
       <a href="#архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs, ошибки</a>
+      <a href="#grpc-под-нагрузкой-лимиты-балансировка-ошибки">3.9. gRPC под нагрузкой: лимиты, балансировка, ошибки</a>
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>
@@ -54,8 +55,14 @@
     <div class="theory-content">
 <h2 id="protobuf-контракт-который-переживёт-версии">3.1. Protobuf:
 контракт, который переживёт версии</h2>
-<p>Protobuf — бинарный формат и IDL. Контракт живёт дольше кода: клиенты
-обновляются независимо, старые версии должны работать.</p>
+<p><strong>Зачем это знать.</strong> В Mesh три сервиса общаются по
+gRPC. Контракт живёт дольше кода: клиенты обновляются независимо, старые
+версии должны работать. Ошибка в proto-номере ломает совместимость тихо,
+без ошибки компиляции.</p>
+<p><strong>Mental model.</strong> Protobuf — бинарный формат и IDL.
+Номер поля — это адрес в wire-формате, а не «порядковый номер». Поменяли
+номер — сломали совместимость; переиспользовали — старый клиент
+прочитает мусор.</p>
 <pre class="proto"><code class="language-proto">syntax = &quot;proto3&quot;;
 
 package catalog.v1;
@@ -77,49 +84,62 @@ service CatalogService {
   rpc GetProduct(GetProductRequest) returns (Product);
   rpc WatchProducts(WatchProductsRequest) returns (stream Product);
 }</code></pre>
-<p>Правила совместимости:</p>
+<p><strong>Правила совместимости.</strong></p>
 <ul>
-<li><strong>Никогда не переиспользуйте номера полей.</strong> Удалённое
-поле помечайте <code>reserved 7; reserved "old_name";</code>.</li>
-<li><strong>Добавляйте новые поля</strong>, не меняйте смысл старых.
-Старый клиент просто не увидит новое поле.</li>
-<li><strong><code>optional</code></strong> даёт presence: можно отличить
-«не задано» от нулевого значения.</li>
-<li><strong><code>oneof</code></strong> для взаимоисключающих вариантов;
-<strong><code>map</code></strong> для словарей.</li>
-<li>Не меняйте тип поля без анализа wire-совместимости:
-<code>int32</code>/<code>int64</code>/<code>bool</code> формально
-совместимы по wire-формату, но семантика при такой замене меняется.
-Помните, что <code>sint32</code>/<code>sint64</code> используют zigzag и
-не совместимы с <code>int32</code>/<code>int64</code> по
-wire-формату.</li>
+<li>Никогда не переиспользуйте номера полей. Удалённое поле помечайте
+<code>reserved 7; reserved "old_name";</code>.</li>
+<li>Добавляйте новые поля, не меняйте смысл старых. Старый клиент не
+увидит новое поле.</li>
+<li><code>optional</code> даёт presence: можно отличить «не задано» от
+нулевого значения.</li>
+<li><code>oneof</code> — для взаимоисключающих вариантов;
+<code>map</code> — для словарей.</li>
+<li><code>int32</code>/<code>int64</code>/<code>bool</code> формально
+совместимы по wire-формату, но семантика меняется.
+<code>sint32</code>/<code>sint64</code> используют zigzag и не
+совместимы с <code>int32</code>/<code>int64</code>.</li>
 <li>Версионируйте пакет: <code>catalog.v1</code>,
-<code>catalog.v2</code>. Не ломайте <code>v1</code>.</li>
+<code>catalog.v2</code>; не ломайте <code>v1</code>.</li>
 </ul>
 <p><code>buf</code> в CI:</p>
 <pre class="bash"><code class="language-bash">buf lint
 buf breaking --against &#39;.git#branch=main&#39;
 buf generate</code></pre>
-<p>Это ловит удаление поля или смену типа до того, как сломается
-прод.</p>
+<p><code>buf breaking</code> ловит удаление поля или смену типа до
+прода. В GitHub Actions нужен <code>fetch-depth: 0</code>, иначе не с
+чем сравнивать.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Переиспользован номер поля — старый клиент читает мусор.</li>
+<li>Удалено поле без <code>reserved</code> — номер можно случайно занять
+снова.</li>
+<li><code>sint32</code> заменил <code>int32</code> —
+wire-несовместимость.</li>
+<li>Нет <code>buf breaking</code> — ошибка находится в проде.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему номер поля важнее имени? Что
+делает <code>reserved</code>? Чем <code>sint32</code> отличается от
+<code>int32</code>? Зачем <code>fetch-depth: 0</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://protobuf.dev/programming-guides/proto3/">Protobuf
+proto3</a>, <a href="https://buf.build/docs/">Buf Docs</a>.</p>
 <h2 id="grpc-unary-streaming-deadlines-interceptors">3.2. gRPC: unary,
 streaming, deadlines, interceptors</h2>
-<p>gRPC работает поверх HTTP/2: один connection, мультиплексирование,
-бинарные кадры. Четыре режима:</p>
+<p><strong>Зачем это знать.</strong> gRPC — не «REST по-другому». Это
+HTTP/2 с мультиплексированием, дедлайнами и своими кодами ошибок. Если
+не поставить дедлайн, запрос может висеть до таймаута ОС.</p>
+<p><strong>Mental model.</strong> Один HTTP/2 connection несёт много
+streams. Дедлайн — часть контракта вызова: он передаётся заголовком
+<code>grpc-timeout</code> и превращается в
+<code>context.DeadlineExceeded</code>. Сервер обязан его уважать.</p>
+<p>Четыре режима:</p>
 <ul>
-<li><strong>Unary</strong> — один запрос, один ответ (большинство
-вызовов).</li>
+<li><strong>Unary</strong> — один запрос, один ответ.</li>
 <li><strong>Server streaming</strong> — один запрос, поток ответов
 (<code>WatchProducts</code>).</li>
-<li><strong>Client streaming</strong> — поток запросов, один ответ
-(загрузка файла).</li>
-<li><strong>Bidirectional</strong> — оба потока (чат,
-синхронизация).</li>
+<li><strong>Client streaming</strong> — поток запросов, один ответ.</li>
+<li><strong>Bidirectional</strong> — оба потока.</li>
 </ul>
-<p><strong>Deadlines.</strong> В gRPC дедлайн — часть контракта вызова.
-Он передаётся заголовком <code>grpc-timeout</code> и превращается в
-<code>context.DeadlineExceeded</code>. Всегда ставьте дедлайн на
-клиенте; сервер должен его уважать и прерывать работу.</p>
 <pre class="go"><code class="language-go">ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 defer cancel()
 resp, err := client.GetProduct(ctx, &amp;catalogv1.GetProductRequest{Id: id})</code></pre>
@@ -141,23 +161,43 @@ resp, err := client.GetProduct(ctx, &amp;catalogv1.GetProductRequest{Id: id})</c
     ),
 )</code></pre>
 <p>Для стримингов нужны отдельные <code>StreamInterceptor</code>.</p>
-<p><strong>Health.</strong> Подключите стандартный
-<code>grpc_health_v1</code> и обновляйте статус при готовности
-зависимостей.</p>
-<p><strong>Graceful stop.</strong> <code>GracefulStop()</code> ждёт
-завершения активных RPC; оберните в таймаут и только потом
-<code>Stop()</code>.</p>
+<p><strong>Health.</strong> Подключите <code>grpc_health_v1</code> и
+обновляйте статус при готовности зависимостей. <strong>Graceful
+stop.</strong> <code>GracefulStop()</code> ждёт активные RPC; оберните в
+таймаут и только потом <code>Stop()</code>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет дедлайна — каскадные зависания.</li>
+<li><code>context.Background()</code> в interceptor — отмена не
+работает.</li>
+<li>Нет <code>StreamInterceptor</code> — стриминг без auth/logging.</li>
+<li><code>GracefulStop()</code> без таймаута — деплой висит.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем unary отличается от server
+streaming? Как передаётся дедлайн? Зачем
+<code>ChainUnaryInterceptor</code>? Что делает
+<code>GracefulStop</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC Core
+Concepts</a>, <a
+href="https://pkg.go.dev/google.golang.org/grpc">grpc-go</a>.</p>
 <h2 id="service-discovery-и-балансировка">3.3. Service discovery и
 балансировка</h2>
-<p>В Kubernetes не нужно вручную регистрировать адреса: есть DNS.</p>
+<p><strong>Зачем это знать.</strong> В Kubernetes <code>ClusterIP</code>
+выглядит как балансировщик, но для gRPC он закрепляет долгий
+HTTP/2-поток на одном поде. Без headless Service и client-side LB весь
+трафик может уйти в один под.</p>
+<p><strong>Mental model.</strong> L4-балансировщик видит TCP-соединение,
+а не RPC. gRPC мультиплексирует RPC в одном соединении, поэтому
+балансировка должна работать на уровне соединений/адресов.</p>
 <ul>
 <li><strong>ClusterIP Service</strong> — стабильный виртуальный IP,
-kube-proxy балансирует на поды.</li>
+kube-proxy балансирует L4.</li>
 <li><strong>Headless Service</strong> (<code>clusterIP: None</code>) —
-DNS возвращает IP подов; клиент может балансировать сам.</li>
-<li><strong>gRPC + ClusterIP</strong> имеет нюанс: HTTP/2 connection
-долгоживущий, поэтому L4-балансировка закрепляет поток на одном поде.
-Варианты: headless + client-side LB, service mesh (Envoy/Linkerd), или
+DNS возвращает IP подов; клиент балансирует сам.</li>
+<li><strong>gRPC + ClusterIP</strong> — поток закрепляется на одном
+поде.</li>
+<li>Варианты: headless + client-side LB, service mesh (Envoy/Linkerd),
 отдельный proxy.</li>
 </ul>
 <pre class="go"><code class="language-go">conn, err := grpc.NewClient(
@@ -165,71 +205,147 @@ DNS возвращает IP подов; клиент может балансир
     grpc.WithTransportCredentials(insecure.NewCredentials()),
     grpc.WithDefaultServiceConfig(`{&quot;loadBalancingConfig&quot;:[{&quot;round_robin&quot;:{}}]}`),
 )</code></pre>
-<p>С обычным ClusterIP DNS вернёт один виртуальный IP, и
-<code>round_robin</code> будет балансировать в пустоту. Для client-side
-LB нужен именно headless Service.</p>
-<p><code>wait-for-ready</code> включайте осознанно: иначе первый вызов
-упадёт, пока поды стартуют.</p>
+<p><code>grpc.NewClient</code> не соединяется сразу; соединение
+устанавливается на первом RPC. <code>grpc.Dial</code>/
+<code>WithBlock</code> — легаси. <code>wait-for-ready</code> включайте
+осознанно: иначе первый вызов упадёт, пока поды стартуют.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>gRPC через ClusterIP — весь трафик на одном поде.</li>
+<li><code>round_robin</code> с ClusterIP — балансировка «в
+пустоту».</li>
+<li><code>wait-for-ready</code> всегда — запрос висит вместо быстрого
+fail.</li>
+<li>Нет headless Service — client-side LB не видит поды.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему ClusterIP не балансирует gRPC?
+Когда нужен headless? Чем <code>grpc.NewClient</code> отличается от
+<code>Dial</code>? Что делает <code>wait-for-ready</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://kubernetes.io/docs/concepts/services-networking/service/">Kubernetes
+Service</a>, <a
+href="https://grpc.io/docs/guides/custom-name-resolution/">gRPC Name
+Resolution</a>.</p>
 <h2 id="отказоустойчивость-вызовов">3.4. Отказоустойчивость вызовов</h2>
+<p><strong>Зачем это знать.</strong> В распределённой системе сбой
+одного сервиса не должен ронять весь заказ. Но retry без бюджета
+превращает сбой в шторм.</p>
+<p><strong>Mental model.</strong> Таймаут — бюджет. Таймаут родителя
+больше таймаута ребёнка, иначе вы отмените полезную работу. Retry —
+только для идемпотентных методов; breaker — не retry.</p>
 <ul>
 <li><strong>Timeout</strong> на каждый вызов, меньше бюджета
-родительского запроса.</li>
-<li><strong>Retry</strong> только для идемпотентных методов и кода
-<code>Unavailable</code>; <code>DeadlineExceeded</code> повторяйте
-только если дедлайн был на одну попытку и бюджет родителя ещё позволяет
-повтор.</li>
+родителя.</li>
+<li><strong>Retry</strong> только для идемпотентных методов и
+<code>Unavailable</code>; <code>DeadlineExceeded</code> — только если
+бюджет позволяет.</li>
 <li><strong>Circuit breaker</strong> — после серии ошибок перестать
-долбить упавший сервис, отдавать fallback/ошибку.</li>
-<li><strong>Bulkhead</strong> — отдельные пулы/лимиты для разных
-зависимостей, чтобы одна не съела все ресурсы.</li>
-<li><strong>Load shedding</strong> — при перегрузке отклонять часть
-запросов быстро (429/ResourceExhausted), а не копить очередь.</li>
+долбить упавший сервис.</li>
+<li><strong>Bulkhead</strong> — отдельные пулы/лимиты для
+зависимостей.</li>
+<li><strong>Load shedding</strong> — быстро отклонять часть запросов
+(429/ResourceExhausted).</li>
 <li><strong>Hedged requests</strong> — дублировать запрос при высокой
-latency; осторожно, удваивает нагрузку.</li>
+latency; только идемпотентные.</li>
 </ul>
-<p>Ключевая идея: <strong>таймаут родителя должен быть больше таймаута
-ребёнка</strong>, иначе вы отмените полезную работу.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Retry <code>DeadlineExceeded</code> без бюджета — каскадное
+усиление.</li>
+<li>Breaker и retry путают — storm.</li>
+<li>Нет bulkhead — одна зависимость съедает все ресурсы.</li>
+<li>Hedging на неидемпотентном методе — дубли.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему таймаут родителя больше? Когда
+retry безопасен? Чем breaker отличается от retry? Когда hedging
+оправдан?</p>
+<p><strong>Источники:</strong> <a
+href="https://grpc.io/docs/guides/retry/">gRPC Retry</a>, <a
+href="https://sre.google/books/">Google SRE Book</a>.</p>
 <h2 id="наблюдаемость-между-сервисами">3.5. Наблюдаемость между
 сервисами</h2>
+<p><strong>Зачем это знать.</strong> В микросервисах ошибка может быть в
+gateway, auth, catalog или orders. Без трейсов и корреляции логов поиск
+причины превращается в гадание.</p>
+<p><strong>Mental model.</strong> Trace — путь запроса; span — одна
+операция; <code>traceparent</code> связывает сервисы. Метрики отвечают
+«сколько», трейсы — «где», логи — «что именно».</p>
 <p>OpenTelemetry в Go:</p>
 <ul>
 <li><code>otelgrpc</code> interceptor создаёт span на каждый RPC и
 прокидывает <code>traceparent</code> через metadata.</li>
 <li><code>otelhttp</code> — для REST gateway.</li>
-<li>Метрики: длительность, коды ответов, размеры сообщений.</li>
+<li>Метрики: длительность, коды, размеры сообщений.</li>
 <li>Логи коррелируются по <code>trace_id</code> и
 <code>request_id</code>.</li>
 </ul>
 <p>Экспорт: OTLP → Collector → Tempo/Jaeger + Prometheus. В курсе
 достаточно Collector + Jaeger all-in-one.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет propagation — трейс обрывается на gateway.</li>
+<li>Логи без <code>trace_id</code> — нельзя связать с трейсом.</li>
+<li>100% sampling в проде — дорого; 1% — ошибки не видны.</li>
+<li>Нет метрик по кодам — непонятно, где деградация.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем span отличается от trace? Зачем
+<code>traceparent</code>? Что выбрать: head или tail sampling? Как
+связать лог и трейс?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry Go</a>,
+<a
+href="https://opentelemetry.io/docs/concepts/semantic-conventions/">OTel
+Semantic Conventions</a>.</p>
 <h2 id="kubernetes-минимум-для-продакшена">3.6. Kubernetes: минимум для
 продакшена</h2>
+<p><strong>Зачем это знать.</strong> Pod, который запускается локально,
+и pod, который переживает eviction, HPA и rolling update, — разные вещи.
+Минимум ниже закрывает большую часть прод-проблем.</p>
+<p><strong>Mental model.</strong> Kubernetes управляет желаемым
+состоянием. Probes отвечают на разные вопросы: readiness — «можно ли
+отправлять трафик», liveness — «жив ли процесс», startup — «запустился
+ли». Resources/QoS определяют, кого вытеснят первым.</p>
 <ul>
 <li><strong>Deployment</strong> — replicas, strategy, labels.</li>
-<li><strong>Service</strong> — доступ внутри кластера.</li>
-<li><strong>Ingress</strong> — внешний HTTP-вход (в kind — nginx
-ingress).</li>
+<li><strong>Service</strong> — доступ внутри кластера;
+<strong>Ingress</strong> — внешний HTTP-вход.</li>
 <li><strong>ConfigMap/Secret</strong> — конфигурация; секреты не в
 git.</li>
-<li><strong>Probes</strong>:
-<ul>
-<li><code>readinessProbe</code> — можно ли отправлять трафик;</li>
-<li><code>livenessProbe</code> — жив ли процесс (не делайте её зависимой
-от БД, иначе рестарт-петля);</li>
-<li><code>startupProbe</code> — для медленного старта.</li>
-</ul></li>
-<li><strong>Resources</strong>: requests/limits для CPU и памяти. Без
-requests поды всё равно запустятся, но получат <code>BestEffort</code>:
-их первыми вытеснят, а HPA по CPU не сможет считать утилизацию.</li>
-<li><strong>HPA</strong> — автомасштабирование по CPU (из коробки) и по
-RPS/кастомным метрикам (через adapter).</li>
+<li><strong>Probes:</strong> readiness, liveness, startup; liveness не
+зависит от БД.</li>
+<li><strong>Resources:</strong> requests/limits; без requests —
+<code>BestEffort</code>, HPA по CPU не работает.</li>
+<li><strong>HPA</strong> — CPU из коробки, RPS/кастомные метрики через
+adapter; нужен metrics-server.</li>
 <li><strong>PDB</strong> — не убить все поды при обслуживании узла.</li>
-<li><strong>Security context</strong>: non-root, read-only root FS,
+<li><strong>Security context:</strong> non-root, read-only root FS,
 dropped capabilities.</li>
+<li><strong>EndpointSlice, NetworkPolicy, QoS</strong> —
+масштабируемость, изоляция, eviction.</li>
 </ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>livenessProbe</code> проверяет БД — рестарт-петля.</li>
+<li>Нет requests/limits — OOM/eviction.</li>
+<li>HPA без metrics-server — не масштабирует.</li>
+<li>Секреты в <code>values.yaml</code>/git.</li>
+<li>Нет PDB — обслуживание узла убивает все поды.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем readiness отличается от liveness?
+Зачем startup probe? Что такое QoS? Почему HPA нужен metrics-server?</p>
+<p><strong>Источники:</strong> <a
+href="https://kubernetes.io/docs/">Kubernetes Docs</a>, <a
+href="https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/">QoS</a>.</p>
 <h2 id="helm-и-локальный-кластер">3.7. Helm и локальный кластер</h2>
-<p>Структура чарта:</p>
-<pre><code class="language-plaintext">charts/mesh/
+<p><strong>Зачем это знать.</strong> Helm упаковывает манифесты в
+версионируемый чарт; локальный kind позволяет проверить деплой без
+облака. Ошибка в шаблоне видна только при
+<code>helm template</code>/<code>upgrade</code>.</p>
+<p><strong>Mental model.</strong> Chart — шаблоны + values;
+<code>helm template</code> рендерит, <code>helm upgrade --install</code>
+применяет. CRD обновляются отдельно: <code>helm upgrade</code> не всегда
+обновляет CRD.</p>
+<pre class="text"><code class="language-text">charts/mesh/
 ├── Chart.yaml
 ├── values.yaml
 └── templates/
@@ -244,15 +360,28 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
 <p>Локально: <code>kind create cluster</code>,
 <code>kubectl apply</code>, ingress-nginx. Не пытайтесь воспроизвести
 весь прод — цель понять объекты и петлю деплоя.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>CRD не обновился при <code>helm upgrade</code>.</li>
+<li>Секреты в <code>values.yaml</code>.</li>
+<li>Нет <code>helm lint</code>/<code>template</code> в CI — шаблон
+ломается в проде.</li>
+<li><code>latest</code> тег — невоспроизводимый деплой.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем <code>helm template</code>
+отличается от <code>upgrade</code>? Почему CRD обновляют отдельно? Зачем
+<code>helm lint</code>? Что даёт kind?</p>
+<p><strong>Источники:</strong> <a href="https://helm.sh/docs/">Helm
+Docs</a>, <a href="https://kind.sigs.k8s.io/">kind</a>.</p>
 <h2 id="архитектура-trade-offs-ошибки">3.8. Архитектура, trade-offs,
 ошибки</h2>
-<pre><code class="language-plaintext">client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
+<p><strong>Mental model.</strong> Внешний REST gateway → внутренние
+gRPC-сервисы. Общая БД — упрощение курса; в проде у каждого сервиса своя
+схема/БД, иначе микросервисы снова делят состояние.</p>
+<pre class="text"><code class="language-text">client → Ingress → gateway (REST) → auth / catalog / orders (gRPC)
                                       │        │         │
                                       └────────┴─────────┘
                                            PostgreSQL</code></pre>
-<p>Общая БД на три сервиса — упрощение курса. В проде у каждого сервиса
-обычно своя схема или своя БД, иначе микросервисы снова делят одно
-состояние.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -307,21 +436,69 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
 </tr>
 </tbody>
 </table>
-<p>Частые ошибки:</p>
+<p><strong>Частые ошибки.</strong></p>
 <ul>
-<li>Переиспользование номера поля в proto → старый клиент читает
-мусор.</li>
-<li>Нет дедлайнов → каскадные зависания.</li>
-<li><code>livenessProbe</code> проверяет БД → рестарт-петля при
-недоступной БД.</li>
-<li>Нет requests/limits → OOM/eviction.</li>
+<li>Переиспользование номера поля в proto.</li>
+<li>Нет дедлайнов — каскадные зависания.</li>
+<li><code>livenessProbe</code> проверяет БД — рестарт-петля.</li>
+<li>Нет requests/limits — OOM/eviction.</li>
 <li>Секреты в <code>values.yaml</code>.</li>
-<li>gRPC-клиент через ClusterIP и удивление, что весь трафик на одном
-поде.</li>
-<li><code>context.Background()</code> в interceptor → отмена не
-работает.</li>
+<li>gRPC через ClusterIP — весь трафик на одном поде.</li>
+<li><code>context.Background()</code> в interceptor.</li>
 <li>Нет <code>reserved</code> при удалении поля.</li>
 </ul>
+<p><strong>Проверь себя.</strong> Где граница REST/gRPC? Почему общая БД
+— упрощение? Что выбрать: ClusterIP или headless? Когда монолит лучше
+микросервисов?</p>
+<p><strong>Источники:</strong> <a href="https://grpc.io/docs/">gRPC
+Docs</a>, <a href="https://kubernetes.io/docs/">Kubernetes Docs</a>.</p>
+<h2 id="grpc-под-нагрузкой-лимиты-балансировка-ошибки">3.9. gRPC под
+нагрузкой: лимиты, балансировка, ошибки</h2>
+<p><strong>Mental model.</strong> gRPC-соединение — долгий HTTP/2-поток.
+Лимиты и keepalive защищают память и соединения; resolver/balancer
+выбирают адрес; retry/hedging управляют хвостом.</p>
+<p><strong>HTTP/2 и лимиты.</strong> <code>MaxRecvMsgSize</code>,
+<code>MaxSendMsgSize</code>, <code>MaxConcurrentStreams</code>,
+keepalive (<code>Time</code>, <code>Timeout</code>,
+<code>PermitWithoutStream</code>). Без keepalive «мёртвое» соединение
+живёт до таймаута ОС; без лимитов большой ответ съедает память.</p>
+<p><strong>Балансировка.</strong> Headless +
+<code>round_robin</code>/<code>pick_first</code>; <code>dns:///</code>;
+<code>grpc.NewClient</code>; <code>wait-for-ready</code>. Источник: <a
+href="https://pkg.go.dev/google.golang.org/grpc#NewClient">grpc.NewClient</a>.</p>
+<p><strong>Retry и hedging.</strong> Service config:
+<code>maxAttempts</code>, <code>initialBackoff</code>,
+<code>maxBackoff</code>, <code>backoffMultiplier</code>,
+<code>retryableStatusCodes</code>. Только идемпотентные методы.
+Источник: <a href="https://grpc.io/docs/guides/retry/">gRPC
+Retry</a>.</p>
+<p><strong>Ошибки с деталями.</strong> <code>status.WithDetails</code> +
+<code>errdetails.BadRequest</code>/<code>RetryInfo</code>/<code>ErrorInfo</code>.
+Не отдавайте stack trace. Источник: <a
+href="https://pkg.go.dev/google.golang.org/grpc/status">gRPC
+Status</a>.</p>
+<p><strong>Kubernetes-детали.</strong> <code>EndpointSlice</code>,
+<code>NetworkPolicy</code>, QoS, PDB. Источники: <a
+href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/">EndpointSlice</a>,
+<a
+href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">NetworkPolicy</a>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет keepalive — «мёртвые» соединения.</li>
+<li>Нет <code>MaxRecvMsgSize</code> — OOM.</li>
+<li>Retry на <code>DeadlineExceeded</code> без бюджета — каскад.</li>
+<li>Нет NetworkPolicy — поды видят все сервисы.</li>
+<li><code>wait-for-ready</code> всегда — запрос висит.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем
+<code>MaxConcurrentStreams</code>? Чем <code>pick_first</code>
+отличается от <code>round_robin</code>? Когда retry опасен? Зачем
+<code>status.WithDetails</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://grpc.io/docs/what-is-grpc/core-concepts/">gRPC Core
+Concepts</a>, <a href="https://grpc.io/docs/guides/retry/">gRPC
+Retry</a>, <a href="https://kubernetes.io/docs/">Kubernetes
+Docs</a>.</p>
 
 
       <section id="summary">
@@ -340,7 +517,7 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
         раздел, когда milestone требует соответствующего решения.</p>
         <ul>
           <li><a href="../../lessons/0003-project-mesh.html">Брифинг проекта 03</a> — quiz и критерии готовности.</li>
-          <li><a href="PROJECT.md#4-план-реализации">PROJECT.md §4</a> — план M0–M6 с acceptance-критериями.</li>
+          <li><a href="plan.html#план-реализации">plan.html §4</a> — план M0–M6 с acceptance-критериями.</li>
           <li><a href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> — синтаксис, который нужен каждый день.</li>
           <li><a href="../../lessons/0009-knowledge-check.html">Проверка знаний</a> — 24 вопроса по всем проектам.</li>
           <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — короткие ответы на частые вопросы.</li>
@@ -355,14 +532,15 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
     </div>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../../lessons/0002-project-pulse.html">← Проект 02 · Pulse</a>
     <a class="next" href="../../lessons/0004-project-ledger.html">Проект 04 · Ledger →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 03, теория. Канонический исходник: <a href="PROJECT.md#3-теория">PROJECT.md §3</a>.</p>
+  <p>Middle Go · проект 03, теория. Канонический исходник: <code>PROJECT.md</code> в репозитории;
+  веб-версия: <a href="plan.html">plan.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js"></script>
 <script src="../../assets/highlight-languages/yaml.min.js"></script>
@@ -371,6 +549,7 @@ helm upgrade --install mesh charts/mesh -n mesh --create-namespace</code></pre>
 <script src="../../assets/highlight-languages/protobuf.min.js"></script>
 <script src="../../assets/highlight-languages/ini.min.js"></script>
 <script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
 <script src="../../assets/progress.js"></script>
 </body>
 </html>

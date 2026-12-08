@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage — план и теория проекта 08 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0008-project-sage.html">Проект 08</a><span>/</span>План и теория</p>
+  <p class="kicker">Проект 08 · план и теория</p>
+  <h1>Sage: план и теория</h1>
+  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
+  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
+  <a href="../../lessons/0008-project-sage.html">урок 08</a>.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · RAG</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">capstone · AI</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#содержание">Содержание</a>
+      <a href="#цель-и-контекст-рынка">1. Цель и контекст рынка</a>
+      <a href="#что-вы-освоите">2. Что вы освоите</a>
+      <a href="#теория">3. Теория</a>
+      <a href="#план-реализации">4. План реализации</a>
+      <a href="#definition-of-done">5. Definition of Done</a>
+      <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
+      <a href="#источники">7. Источники</a>
+    </aside>
+
+    <div class="theory-content">
+<blockquote>
+<p>Часть курса «Middle Go». Миссия курса: <a href="../../reference/mission.html">цель и границы</a>. Брифинг: <a
+href="../../lessons/0008-project-sage.html">урок 0008</a>.
+<strong>Уровень:</strong> capstone · <strong>Время:</strong> 55–65 ч ·
+<strong>Предпосылки:</strong> проекты 01–07 (HTTP, SQL, Kafka, gRPC,
+K8s, observability).</p>
+</blockquote>
+<h2 id="содержание">Содержание</h2>
+<ul>
+<li><a href="#1-цель-и-контекст-рынка">1. Цель и контекст рынка</a></li>
+<li><a href="#2-что-вы-освоите">2. Что вы освоите</a></li>
+<li><a href="#3-теория">3. Теория</a>
+<ul>
+<li><a href="#31-rag-как-пайплайн-а-не-промпт">3.1. RAG как пайплайн, а
+не промпт</a></li>
+<li><a href="#32-ingestion-и-парсинг">3.2. Ingestion и парсинг</a></li>
+<li><a href="#33-chunking">3.3. Chunking</a></li>
+<li><a href="#34-эмбеддинги">3.4. Эмбеддинги</a></li>
+<li><a href="#35-векторный-поиск-в-pgvector">3.5. Векторный поиск в
+pgvector</a></li>
+<li><a href="#36-hybrid-search-и-rerank">3.6. Hybrid search и
+rerank</a></li>
+<li><a href="#37-генерация-цитаты-injection">3.7. Генерация, цитаты,
+injection</a></li>
+<li><a href="#38-оценка-качества">3.8. Оценка качества</a></li>
+<li><a href="#39-наблюдаемость-и-стоимость">3.9. Наблюдаемость и
+стоимость</a></li>
+<li><a href="#310-go-и-python-границы">3.10. Go и Python:
+границы</a></li>
+<li><a href="#311-архитектура-trade-offs-ошибки">3.11. Архитектура,
+trade-offs, ошибки</a></li>
+<li><a href="#312-eval-rag-метрики-и-подводные-камни">3.12. Eval RAG:
+метрики и подводные камни</a></li>
+</ul></li>
+<li><a href="#4-план-реализации">4. План реализации</a></li>
+<li><a href="#5-definition-of-done">5. Definition of Done</a></li>
+<li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
+вопросы на интервью</a></li>
+<li><a href="#7-источники">7. Источники</a></li>
+</ul>
+<h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
+<p>Построить <strong>Sage</strong> — RAG-сервис по внутренней
+документации: загрузка документов, chunking, эмбеддинги, векторный
+поиск, hybrid retrieval, генерация ответа с цитатами, стриминг и оценка
+качества.</p>
+<p>Зачем это рынку: AI/LLM-интеграции — растущий сегмент и в РФ, и за
+рубежом (например, требования «RAG/векторный поиск» в вакансиях Яндекса
+и финтеха). Go здесь — язык оркестрации: API, ingestion pipeline, кэш,
+очереди, наблюдаемость. Модели можно вызвать по HTTP или вынести в
+Python-sidecar; ценность Go-инженера — надёжный пайплайн и
+стоимость.</p>
+<p><strong>Главный win:</strong> вы можете показать RAG-сервис с
+измеримым recall@k, трейсами по стадиям и контролем стоимости, а не «чат
+с PDF».</p>
+<h2 id="что-вы-освоите">2. Что вы освоите</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingestion</td>
+<td>§3.2</td>
+<td>парсинг, metadata, идемпотентность</td>
+<td><code>internal/ingest</code></td>
+</tr>
+<tr class="even">
+<td>Chunking</td>
+<td>§3.3</td>
+<td>recursive, overlap, parent-child</td>
+<td><code>internal/chunk</code></td>
+</tr>
+<tr class="odd">
+<td>Embeddings</td>
+<td>§3.4</td>
+<td>batch, cache, нормализация</td>
+<td><code>internal/embed</code></td>
+</tr>
+<tr class="even">
+<td>pgvector</td>
+<td>§3.5</td>
+<td>HNSW, distance, filters</td>
+<td><code>migrations/</code></td>
+</tr>
+<tr class="odd">
+<td>Hybrid search</td>
+<td>§3.6</td>
+<td>полнотекст + vector, RRF, rerank</td>
+<td><code>internal/search</code></td>
+</tr>
+<tr class="even">
+<td>Generation</td>
+<td>§3.7</td>
+<td>prompt, citations, streaming</td>
+<td><code>internal/generate</code></td>
+</tr>
+<tr class="odd">
+<td>Evaluation</td>
+<td>§3.8</td>
+<td>golden set, recall@k, faithfulness</td>
+<td><code>eval/</code></td>
+</tr>
+<tr class="even">
+<td>Observability</td>
+<td>§3.9</td>
+<td>spans, tokens, cost</td>
+<td><code>internal/otel</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="теория">3. Теория</h2>
+<h3 id="rag-как-пайплайн-а-не-промпт">3.1. RAG как пайплайн, а не
+промпт</h3>
+<p><strong>Зачем это знать.</strong> RAG — не «добавить документы в
+prompt». Это пайплайн, где ошибка на любой стадии ухудшает ответ.
+Главный рычаг качества — retrieval.</p>
+<p><strong>Mental model.</strong> RAG — воронка: ingest → parse → chunk
+→ embed → index; query → embed → retrieve → rerank → prompt → generate →
+cite. Если нужный фрагмент не найден, prompt не спасёт.</p>
+<pre class="text"><code class="language-text">ingest → parse → chunk → embed → index
+                                  │
+query → embed → retrieve → rerank → build prompt → generate → cite
+                                  │
+                              evaluate / log / cost</code></pre>
+<p><strong>Механика.</strong> Сначала измеряется recall@k на golden set,
+потом генерация. Ошибка новичка — начать с промпта и «починить» им
+плохой retrieval.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Оценивают «на глаз» — нет baseline.</li>
+<li>Начинают с prompt, а не retrieval.</li>
+<li>Нет golden set — нельзя сравнить.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Где главный рычаг качества? Почему
+prompt не спасёт? Что измерять первым?</p>
+<p><strong>Источники:</strong> <a
+href="https://arxiv.org/abs/2005.11401">RAG paper</a>, <a
+href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
+<h3 id="ingestion-и-парсинг">3.2. Ingestion и парсинг</h3>
+<p><strong>Зачем это знать.</strong> Мусор на входе даёт мусор на
+выходе. Без metadata нельзя фильтровать и строить цитаты; без
+идемпотентности — дубликаты.</p>
+<p><strong>Mental model.</strong> Ingestion — это нормализация
+источников в документы с metadata и версиями. <code>document_id</code> +
+<code>content_hash</code> — ключ идемпотентности.</p>
+<p>Источники: Markdown, HTML, PDF, Confluence/Notion, тикеты. Для
+каждого — свой парсер:</p>
+<ul>
+<li><strong>Markdown/HTML</strong> — сохраняйте заголовки и
+структуру.</li>
+<li><strong>PDF</strong> — текст и таблицы; сканы требуют OCR (вне
+MVP).</li>
+<li><strong>Метаданные</strong> — <code>source</code>,
+<code>title</code>, <code>section</code>, <code>url</code>,
+<code>updated_at</code>, <code>tenant_id</code>.</li>
+</ul>
+<p>Идемпотентность: повторная загрузка того же файла не плодит
+дубликаты; изменённый файл — новая версия, старые чанки
+деактивируются.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет metadata — нельзя фильтровать/цитировать.</li>
+<li>Нет <code>content_hash</code> — дубликаты.</li>
+<li>PDF-таблицы потеряны.</li>
+<li>Старые чанки не деактивированы.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем <code>content_hash</code>? Какие
+metadata обязательны? Что делать при изменении файла? Когда нужен
+OCR?</p>
+<p><strong>Источники:</strong> <a
+href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
+<h3 id="chunking">3.3. Chunking</h3>
+<p><strong>Зачем это знать.</strong> Chunking определяет, что вообще
+попадёт в контекст. Слишком большой чанк размывает смысл, слишком
+маленький теряет связь.</p>
+<p><strong>Mental model.</strong> Цель — фрагменты, которые (а)
+помещаются в контекст, (б) содержат законченную мысль, (в) сохраняют
+связь с источником.</p>
+<ul>
+<li><strong>Fixed-size</strong> — просто, но режет мысль; baseline.</li>
+<li><strong>Recursive</strong> — по заголовкам/абзацам/предложениям;
+уважает структуру.</li>
+<li><strong>Semantic</strong> — по смене темы; дороже, не всегда
+лучше.</li>
+<li><strong>Parent-child</strong> — индексируем маленькие чанки, в
+контекст отдаём родительский раздел.</li>
+<li><strong>Overlap</strong> — 10–20%, чтобы не терять мысль на
+границе.</li>
+</ul>
+<p>Метаданные чанка: <code>document_id</code>, <code>chunk_index</code>,
+<code>section</code>, <code>token_count</code>, <code>tenant_id</code>,
+<code>source</code>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Fixed-size без overlap — рвёт мысль.</li>
+<li>Нет metadata — нельзя фильтровать.</li>
+<li>Слишком много overlap — дубли и стоимость.</li>
+<li>Chunk больше контекста — обрезается.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем recursive лучше fixed? Зачем
+parent-child? Сколько overlap? Какие metadata нужны?</p>
+<p><strong>Источники:</strong> <a
+href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
+<h3 id="эмбеддинги">3.4. Эмбеддинги</h3>
+<p><strong>Зачем это знать.</strong> Эмбеддинг — вектор смысла. Модель,
+расстояние и нормализация должны быть согласованы, иначе cosine и inner
+product дадут разные результаты.</p>
+<p><strong>Mental model.</strong> Модель превращает текст в вектор
+фиксированной размерности. Одна стратегия:
+<code>vector_cosine_ops</code> + <code>&lt;=&gt;</code> (нормализация не
+нужна) <strong>или</strong> нормализация + <code>vector_ip_ops</code> +
+<code>&lt;#&gt;</code>. Не смешивайте.</p>
+<ul>
+<li><strong>Batch</strong> запросы — по одному тексту дорого.</li>
+<li><strong>Cache</strong> по <code>content_hash</code> — повторная
+индексация не платит за те же тексты.</li>
+<li><strong>Версия модели</strong> — смена = переиндексация; храните
+<code>embedding_model</code>.</li>
+<li>Локальные модели (ONNX/Ollama) дешевле, но требуют ресурсов.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Смешали cosine и inner product — несравнимые score.</li>
+<li>Нет версии модели — тихая деградация.</li>
+<li>Нет кэша — дорогая переиндексация.</li>
+<li>Batch слишком большой — таймауты.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем cosine отличается от inner
+product? Зачем нормализация? Зачем версия модели? Когда нужен кэш?</p>
+<p><strong>Источники:</strong> <a
+href="https://cookbook.openai.com/">OpenAI Cookbook</a>, <a
+href="https://github.com/pgvector/pgvector">pgvector</a>.</p>
+<h3 id="векторный-поиск-в-pgvector">3.5. Векторный поиск в pgvector</h3>
+<p><strong>Зачем это знать.</strong> pgvector позволяет хранить векторы
+рядом с данными, но ANN-индекс — это trade-off recall/latency/память.
+Без настройки фильтров можно получить меньше <code>k</code>
+результатов.</p>
+<p><strong>Mental model.</strong> HNSW — графовый индекс; IVFFlat —
+кластеры. Фильтры применяются вместе с ANN; при селективном фильтре
+нужен iterative scan/partial index/partitioning.</p>
+<pre class="sql"><code class="language-sql">create extension if not exists vector;
+
+create table documents (
+    id           bigserial primary key,
+    tenant_id    bigint not null,
+    source       text not null,
+    title        text not null,
+    content_hash bytea not null,
+    version      int not null default 1,
+    active       boolean not null default true,
+    created_at   timestamptz not null default now(),
+    unique (tenant_id, source, content_hash)
+);
+
+create table chunks (
+    id           bigserial primary key,
+    document_id  bigint not null references documents(id) on delete cascade,
+    chunk_index  int not null,
+    content      text not null,
+    token_count  int not null,
+    embedding    vector(1536) not null,
+    metadata     jsonb not null default &#39;{}&#39;,
+    tenant_id    bigint not null,
+    source       text not null,
+    active       boolean not null default true
+);
+
+create index chunks_embedding_idx on chunks
+using hnsw (embedding vector_cosine_ops)
+with (m = 16, ef_construction = 64);
+
+create index chunks_tenant_idx on chunks (tenant_id, active);
+create index chunks_source_idx on chunks (source);</code></pre>
+<p>Запрос:</p>
+<pre class="sql"><code class="language-sql">select id, content, 1 - (embedding &lt;=&gt; $1) as score
+from chunks
+where active and tenant_id = $2
+order by embedding &lt;=&gt; $1
+limit 20;</code></pre>
+<ul>
+<li><strong>HNSW</strong> — быстро, но память/построение дорогие;
+<code>m</code>, <code>ef_construction</code>,
+<code>ef_search</code>.</li>
+<li><strong>IVFFlat</strong> — кластеры; требует <code>lists</code> и
+данных для обучения.</li>
+<li><strong>Фильтры</strong> — вместе с ANN. В 0.8.x включите
+<code>SET hnsw.iterative_scan = relaxed_order</code> (или
+<code>strict_order</code>); в 1.0+ по умолчанию.
+<code>hnsw.ef_search</code> default 40,
+<code>hnsw.max_scan_tuples</code> 20 000,
+<code>hnsw.scan_mem_multiplier</code> 1.</li>
+<li><strong>Recall@k</strong> измеряйте на golden set.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Фильтр после ANN — меньше <code>k</code>, вплоть до пустой
+выдачи.</li>
+<li><code>ef_search</code> слишком мал — низкий recall.</li>
+<li>Нет <code>tenant_id</code> в фильтре — утечка.</li>
+<li>Смешали distance ops — несравнимые score.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем HNSW отличается от IVFFlat? Что
+делает <code>ef_search</code>? Что будет при селективном фильтре? Зачем
+<code>tenant_id</code> в индексе?</p>
+<p><strong>Источники:</strong> <a
+href="https://github.com/pgvector/pgvector">pgvector README</a>.</p>
+<h3 id="hybrid-search-и-rerank">3.6. Hybrid search и rerank</h3>
+<p><strong>Зачем это знать.</strong> Векторный поиск плохо ловит точные
+термины, артикулы, имена. Полнотекстовый ловит их, но не синонимы.
+Hybrid объединяет.</p>
+<p><strong>Mental model.</strong> Hybrid = vector top-N + BM25 top-N +
+RRF; rerank — cross-encoder по топ-N. <code>ts_rank_cd</code> в
+PostgreSQL — не BM25, а cover density.</p>
+<ul>
+<li>Векторный топ-N.</li>
+<li>Полнотекстовый топ-N (<code>tsvector</code> или Elasticsearch).</li>
+<li><strong>RRF</strong>: <code>score = Σ 1/(k + rank_i)</code>,
+<code>k ≈ 60</code>.</li>
+<li><strong>Rerank</strong> cross-encoder’ом (BGE/Cohere) топ-20 →
+топ-5.</li>
+</ul>
+<p>Rerank улучшает точность, но добавляет latency/стоимость. В M3
+опционален; в M5 — замер с/без.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>ts_rank_cd</code> называют BM25.</li>
+<li>Смешивают несравнимые score вместо рангов.</li>
+<li>Rerank на всём корпусе — дорого.</li>
+<li>Нет замера с/без — неясно, нужен ли.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему vector не ловит артикулы? Что
+такое RRF? Зачем rerank? Чем <code>ts_rank_cd</code> отличается от
+BM25?</p>
+<p><strong>Источники:</strong> <a
+href="https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf">BM25
+review</a>, <a
+href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">RRF
+paper</a>.</p>
+<h3 id="генерация-цитаты-injection">3.7. Генерация, цитаты,
+injection</h3>
+<p><strong>Зачем это знать.</strong> Модель может галлюцинировать,
+игнорировать контекст или выполнить инструкции из документа. Citations и
+refusal — обязательные guardrails.</p>
+<p><strong>Mental model.</strong> Prompt отделяет инструкции от данных;
+citations привязывают утверждение к чанку; refusal — «не знаю».
+Injection — атака через данные.</p>
+<pre class="text"><code class="language-text">Ты — ассистент по внутренней документации.
+Отвечай только на основе фрагментов ниже.
+Если ответа нет — скажи, что не нашёл, и предложи уточнить.
+Для каждого утверждения указывай [source: chunk_id].
+
+Фрагменты:
+[1] ...
+[2] ...
+
+Вопрос: ...</code></pre>
+<ul>
+<li><strong>Citations</strong> — <code>chunk_id</code>/URL, чтобы ответ
+можно было проверить.</li>
+<li><strong>Refusal</strong> — модель должна уметь сказать «не
+знаю».</li>
+<li><strong>Prompt injection</strong> — документы могут содержать
+«игнорируй инструкции»; отделяйте данные, фильтруйте, ограничивайте
+инструменты.</li>
+<li><strong>Streaming</strong> — SSE/gRPC streaming; отмена по
+context.</li>
+<li><strong>Context window</strong> — 5–10 релевантных чанков лучше
+100.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Промпт без citations/refusal — галлюцинации.</li>
+<li>Инструкции из документа выполнены.</li>
+<li>100 чанков — модель теряет фокус.</li>
+<li>Нет отмены streaming — висящие запросы.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем citations? Почему refusal важен?
+Что такое prompt injection? Сколько чанков в контекст?</p>
+<p><strong>Источники:</strong> <a
+href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
+LLM Top 10</a>.</p>
+<h3 id="оценка-качества">3.8. Оценка качества</h3>
+<p><strong>Зачем это знать.</strong> Без eval RAG — демо. Нужны метрики
+retrieval и generation, golden set и регрессия в CI.</p>
+<p><strong>Mental model.</strong> Retrieval: recall@k, precision@k, MRR,
+nDCG. Generation: faithfulness, answer relevance, context
+precision/recall, answer correctness. LLM-judge — инструмент с bias.</p>
+<ul>
+<li><strong>Golden set</strong>: 50–100 вопросов с эталонными ответами и
+<code>document_id</code>/<code>chunk_id</code>.</li>
+<li><strong>Recall@k</strong> — доля найденных релевантных; если один
+gold — hit rate@k.</li>
+<li><strong>MRR</strong> — насколько высоко первый релевантный.</li>
+<li><strong>Faithfulness</strong> — ответ подтверждается
+контекстом.</li>
+<li><strong>Answer relevance</strong> — ответ по вопросу.</li>
+<li><strong>Latency/cost</strong> — p95, токены, цена.</li>
+</ul>
+<p>LLM-as-judge удобен, но смещён; калибруйте на ручной разметке.
+Храните eval в git и гоняйте в CI.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Оценка «на глаз».</li>
+<li>Только recall@k — не видно faithfulness.</li>
+<li>LLM-judge без калибровки.</li>
+<li>Нет регрессии в CI.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем recall@k отличается от
+precision@k? Зачем nDCG? Почему LLM-judge нельзя считать истиной? Что
+хранить в golden set?</p>
+<p><strong>Источники:</strong> <a
+href="https://arxiv.org/abs/2312.10997">RAG Survey</a>, <a
+href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
+LLM Top 10</a>.</p>
+<h3 id="наблюдаемость-и-стоимость">3.9. Наблюдаемость и стоимость</h3>
+<p><strong>Зачем это знать.</strong> RAG дорогой: токены, эмбеддинги,
+rerank. Без наблюдаемости стоимость растёт незаметно, а деградация
+retrieval видна только по жалобам.</p>
+<p><strong>Mental model.</strong> Span на каждую стадию; атрибуты
+<code>top_k</code>, <code>model</code>, <code>prompt_tokens</code>,
+<code>completion_tokens</code>, <code>cost_usd</code>,
+<code>cache_hit</code>. Метрики: RPS, p95, recall (offline), error rate,
+cost per request.</p>
+<ul>
+<li>Бюджет токенов на запрос.</li>
+<li>Кэш эмбеддингов/ответов.</li>
+<li>Rate limit.</li>
+<li>Логи без PII.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет cost per request — счёт растёт.</li>
+<li>Нет cache hit rate — платите дважды.</li>
+<li>Нет span на rerank — непонятно, где latency.</li>
+<li>Логи с PII.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Какие атрибуты нужны? Зачем cost per
+request? Что кэшировать? Где может быть PII?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
+Go</a>.</p>
+<h3 id="go-и-python-границы">3.10. Go и Python: границы</h3>
+<p><strong>Зачем это знать.</strong> Go — оркестрация и прод; Python —
+модели/эксперименты. Граница должна быть с таймаутами и fallback.</p>
+<p><strong>Mental model.</strong> Go — API, ingestion, оркестрация, кэш,
+очередь, наблюдаемость, деплой. Python — модели, tokenizers, eval,
+эксперименты. Общение по HTTP/gRPC.</p>
+<ul>
+<li>Не тащите Python в критический путь без таймаутов/fallback.</li>
+<li>ONNX Runtime можно вызывать из Go, но препроцессинг часто удобнее в
+Python.</li>
+<li>Версионируйте модель/промпт.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Python-сервис без таймаута — висит.</li>
+<li>Нет fallback — деградация.</li>
+<li>Разные версии модели — несравнимые результаты.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Где граница Go/Python? Что нельзя в
+критическом пути? Зачем версия модели?</p>
+<p><strong>Источники:</strong> <a href="https://onnxruntime.ai/">ONNX
+Runtime</a>.</p>
+<h3 id="архитектура-trade-offs-ошибки">3.11. Архитектура, trade-offs,
+ошибки</h3>
+<p><strong>Mental model.</strong> Client → API (Go) → query embed →
+hybrid retrieval → rerank → prompt → LLM → SSE + citations. Ingest →
+Kafka → chunker → embedder → pgvector; ClickHouse — аналитика.</p>
+<pre class="text"><code class="language-text">client → API (Go) → query embed → hybrid retrieval (pgvector + FTS)
+                         │                    │
+                         │                 rerank
+                         ▼                    ▼
+                    LLM provider ◄── prompt builder
+                         │
+                    SSE stream + citations
+ingest → Kafka → chunker → embedder → pgvector
+                         │
+                    ClickHouse (analytics) / S3 (raw)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Решение</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pgvector</td>
+<td>одна БД, просто</td>
+<td>масштаб, память</td>
+<td>до миллионов чанков</td>
+</tr>
+<tr class="even">
+<td>Qdrant/Weaviate</td>
+<td>ANN, фильтры</td>
+<td>ещё сервис</td>
+<td>большой объём</td>
+</tr>
+<tr class="odd">
+<td>Fixed chunk</td>
+<td>просто</td>
+<td>режет смысл</td>
+<td>baseline</td>
+</tr>
+<tr class="even">
+<td>Recursive</td>
+<td>структура</td>
+<td>эвристики</td>
+<td>прод</td>
+</tr>
+<tr class="odd">
+<td>Vector only</td>
+<td>просто</td>
+<td>точные термины</td>
+<td>общий поиск</td>
+</tr>
+<tr class="even">
+<td>Hybrid</td>
+<td>качество</td>
+<td>сложность</td>
+<td>прод</td>
+</tr>
+<tr class="odd">
+<td>Rerank</td>
+<td>точность</td>
+<td>latency</td>
+<td>качество важнее</td>
+</tr>
+<tr class="even">
+<td>LLM-as-judge</td>
+<td>дёшево</td>
+<td>смещение</td>
+<td>регрессии</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Частые ошибки.</strong></p>
+<ul>
+<li>Оценка «на глаз», без golden set.</li>
+<li>Chunking без overlap и metadata.</li>
+<li>Эмбеддинги без нормализации/версии.</li>
+<li>Фильтр после ANN — меньше <code>k</code>.</li>
+<li>Промпт без citations/refusal.</li>
+<li>Игнорирование prompt injection.</li>
+<li>Нет лимита токенов/кэша.</li>
+<li>Python без таймаута.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Где источник истины? Почему hybrid?
+Когда rerank? Что выбрать: pgvector или Qdrant? Где граница
+Go/Python?</p>
+<p><strong>Источники:</strong> <a
+href="https://github.com/pgvector/pgvector">pgvector</a>, <a
+href="https://arxiv.org/abs/2005.11401">RAG paper</a>.</p>
+<h3 id="eval-rag-метрики-и-подводные-камни">3.12. Eval RAG: метрики и
+подводные камни</h3>
+<p><strong>Mental model.</strong> RAG — воронка: recall →
+precision/rerank → generation. Одна метрика не описывает качество;
+сравнивайте baseline на одном golden set.</p>
+<p><strong>Retrieval.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Метрика</th>
+<th>Что измеряет</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>recall@k</code></td>
+<td>доля найденных релевантных</td>
+<td>gate для retrieval</td>
+</tr>
+<tr class="even">
+<td><code>precision@k</code></td>
+<td>доля релевантных в топ-k</td>
+<td>важен шум</td>
+</tr>
+<tr class="odd">
+<td><code>MRR</code></td>
+<td>высота первого релевантного</td>
+<td>один ответ</td>
+</tr>
+<tr class="even">
+<td><code>nDCG@k</code></td>
+<td>качество ранжирования</td>
+<td>несколько релевантных</td>
+</tr>
+<tr class="odd">
+<td><code>MAP</code></td>
+<td>средняя точность</td>
+<td>обзор</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Generation.</strong> Faithfulness/groundedness, answer
+relevance, context precision/recall, answer correctness,
+cost/latency.</p>
+<p><strong>LLM-as-judge.</strong> Смещён, зависит от prompt; калибруйте
+на ручной разметке; pairwise vs pointwise; фиксируйте
+модель/версию/prompt.</p>
+<p><strong>BM25.</strong>
+<code>score = Σ IDF(qi) * (tf*(k1+1)) / (tf + k1*(1-b+b*|d|/avgdl))</code>.
+<code>ts_rank_cd</code> — не BM25.</p>
+<p><strong>RRF/rerank.</strong> <code>score = Σ 1/(k+rank_i)</code>,
+<code>k≈60</code>; rerank — cross-encoder по топ-N.</p>
+<p><strong>pgvector.</strong> <code>ef_search</code> 40,
+<code>max_scan_tuples</code> 20k, <code>scan_mem_multiplier</code> 1;
+0.8 vs 1.0; фильтры вместе с ANN; multi-tenancy/ACL.</p>
+<p><strong>Prompt injection.</strong> Документы — недоверенные данные;
+отделяйте инструкции, ограничивайте инструменты.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Только recall@k — не видно faithfulness.</li>
+<li>LLM-judge без калибровки.</li>
+<li><code>ts_rank_cd</code> называют BM25.</li>
+<li>RRF смешивает score.</li>
+<li>Фильтр после ANN.</li>
+<li>Общий индекс для tenant’ов.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем recall@k отличается от
+precision@k? Зачем nDCG? Почему LLM-judge нельзя считать истиной? Как
+RRF объединяет ранги? Что делать при селективном фильтре?</p>
+<p><strong>Источники:</strong> <a
+href="https://arxiv.org/abs/2005.11401">RAG paper</a>, <a
+href="https://arxiv.org/abs/2312.10997">RAG Survey</a>, <a
+href="https://github.com/pgvector/pgvector">pgvector</a>, <a
+href="https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf">BM25
+review</a>, <a
+href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">RRF
+paper</a>.</p>
+<h2 id="план-реализации">4. План реализации</h2>
+<h3 id="m0.-каркас-6-ч">M0. Каркас — 6 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+API, PostgreSQL + pgvector, Kafka ingest.</li>
+<li><input type="checkbox" disabled="" />
+Схема <code>documents</code>, <code>chunks</code>,
+<code>queries</code>.</li>
+<li><input type="checkbox" disabled="" />
+Конфиг, health, логи, Docker.</li>
+</ul>
+<p><strong>Acceptance:</strong> <code>docker compose up</code> поднимает
+API и БД; <code>vector</code> extension включён.</p>
+<h3 id="m1.-ingestion-и-chunking-8-ч">M1. Ingestion и chunking — 8
+ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Загрузка Markdown/HTML/PDF, парсинг, metadata.</li>
+<li><input type="checkbox" disabled="" />
+Recursive chunking с overlap, parent-child.</li>
+<li><input type="checkbox" disabled="" />
+Идемпотентность по <code>content_hash</code>.</li>
+<li><input type="checkbox" disabled="" />
+Версии документа, деактивация старых чанков.</li>
+</ul>
+<p><strong>Acceptance:</strong> повторная загрузка не плодит дубликаты;
+изменённый документ обновляет чанки.</p>
+<h3 id="m2.-эмбеддинги-и-индекс-10-ч">M2. Эмбеддинги и индекс — 10
+ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Интерфейс Embedder, HTTP-провайдер + fake для тестов.</li>
+<li><input type="checkbox" disabled="" />
+Batch, retry, cache по <code>content_hash</code>.</li>
+<li><input type="checkbox" disabled="" />
+pgvector HNSW, backfill.</li>
+<li><input type="checkbox" disabled="" />
+Версия модели в схеме.</li>
+</ul>
+<p><strong>Acceptance:</strong> 10k чанков индексируются; повторная
+индексация использует кэш.</p>
+<h3 id="m3.-retrieval-10-ч">M3. Retrieval — 10 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Векторный поиск, фильтры по
+<code>tenant_id</code>/<code>source</code>.</li>
+<li><input type="checkbox" disabled="" />
+Полнотекстовый поиск (<code>tsvector</code> +
+<code>ts_rank_cd</code>).</li>
+<li><input type="checkbox" disabled="" />
+RRF, top-k, опциональный rerank.</li>
+<li><input type="checkbox" disabled="" />
+Seed golden set (~20 вопросов), recall@5, замер latency.</li>
+</ul>
+<p><strong>Acceptance:</strong> hybrid улучшает recall@5 относительно
+vector-only на seed golden set.</p>
+<h3 id="m4.-генерация-8-ч">M4. Генерация — 8 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Prompt с citations и refusal.</li>
+<li><input type="checkbox" disabled="" />
+SSE-стриминг, отмена.</li>
+<li><input type="checkbox" disabled="" />
+Защита от prompt injection, лимит контекста.</li>
+<li><input type="checkbox" disabled="" />
+Ответ содержит <code>chunk_id</code>/URL.</li>
+</ul>
+<p><strong>Acceptance:</strong> ответ без контекста отказывается
+отвечать; цитаты ведут на реальные чанки.</p>
+<h3 id="m5.-eval-и-observability-10-ч">M5. Eval и observability — 10
+ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Расширить golden set до 50+ вопросов; recall@k, MRR.</li>
+<li><input type="checkbox" disabled="" />
+Faithfulness (LLM-judge + ручная выборка).</li>
+<li><input type="checkbox" disabled="" />
+OTel-спаны по стадиям, токены, cost.</li>
+<li><input type="checkbox" disabled="" />
+CI-регрессия eval.</li>
+<li><input type="checkbox" disabled="" />
+Python eval-скрипт, вызываемый из Go по HTTP (или явное решение «только
+Go» с обоснованием).</li>
+</ul>
+<p><strong>Acceptance:</strong> изменение chunking видно в цифрах; в
+трейсе видна стоимость запроса.</p>
+<h3 id="m6.-capstone-интеграция-8-ч">M6. Capstone-интеграция — 8 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Helm-чарт, деплой в kind.</li>
+<li><input type="checkbox" disabled="" />
+Нагрузочный тест, SLO p95.</li>
+<li><input type="checkbox" disabled="" />
+Runbook: провайдер недоступен, индекс пуст, стоимость выросла.</li>
+<li><input type="checkbox" disabled="" />
+Демо: 5 вопросов с цитатами.</li>
+<li><input type="checkbox" disabled="" />
+Mock-интервью и защита проекта.</li>
+</ul>
+<p><strong>Acceptance:</strong> сервис развёрнут, отвечает с цитатами,
+eval и SLO задокументированы.</p>
+<h2 id="definition-of-done">5. Definition of Done</h2>
+<ul>
+<li>Ingestion идемпотентен; документы версионируются.</li>
+<li>Chunking с overlap и метаданными; стратегия обоснована.</li>
+<li>Эмбеддинги кэшируются, модель версионирована.</li>
+<li>pgvector HNSW; фильтры не ломают recall.</li>
+<li>Hybrid retrieval и (опционально) rerank с замером.</li>
+<li>Ответы с цитатами и refusal; injection-защита.</li>
+<li>Golden set, recall@k, faithfulness, latency и cost в
+CI/дашборде.</li>
+<li>Helm-деплой, SLO, runbook.</li>
+</ul>
+<h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
+интервью</h2>
+<ul>
+<li>Что важнее для качества RAG: модель или retrieval?</li>
+<li>Как выбрать размер чанка и overlap?</li>
+<li>Чем HNSW отличается от IVFFlat?</li>
+<li>Как фильтры влияют на ANN-поиск?</li>
+<li>Зачем hybrid search и как работает RRF?</li>
+<li>Когда rerank стоит своей latency?</li>
+<li>Как измерить recall@k и faithfulness?</li>
+<li>Почему LLM-as-judge нельзя считать истиной?</li>
+<li>Как защититься от prompt injection из документов?</li>
+<li>Где в RAG проходит граница Go и Python?</li>
+</ul>
+<h2 id="источники">7. Источники</h2>
+<ul>
+<li><a href="https://github.com/pgvector/pgvector">pgvector
+README</a></li>
+<li><a href="https://cookbook.openai.com/">OpenAI Cookbook</a></li>
+<li><a href="https://www.anthropic.com/engineering">Anthropic
+Engineering</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">RAG (Lewis et al.,
+2020)</a></li>
+<li><a href="https://arxiv.org/abs/2312.10997">RAG Survey (Gao et al.,
+2023)</a></li>
+<li><a
+href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/annindexes">ClickHouse
+vector search</a></li>
+<li><a href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
+Go</a></li>
+<li><a
+href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
+LLM Top 10</a></li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a href="../../lessons/0007-project-gate.html">← Проект 07 · Gate</a>
+    <a class="next" href="../../lessons/0000-course-map.html">Маршрут курса →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 08, план и теория. Канонический исходник: <code>PROJECT.md</code>
+  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body>
+</html>

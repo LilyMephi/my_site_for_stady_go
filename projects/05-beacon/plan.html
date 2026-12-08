@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon — план и теория проекта 05 | Middle Go</title>
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../reference/stack-map.html">Стек</a>
+      <a href="../../reference/glossary.html">Словарь</a>
+      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0005-project-beacon.html">Проект 05</a><span>/</span>План и теория</p>
+  <p class="kicker">Проект 05 · план и теория</p>
+  <h1>Beacon: план и теория</h1>
+  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
+  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
+  <a href="../../lessons/0005-project-beacon.html">урок 05</a>.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · pprof · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · performance</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#содержание">Содержание</a>
+      <a href="#цель-и-контекст-рынка">1. Цель и контекст рынка</a>
+      <a href="#что-вы-освоите">2. Что вы освоите</a>
+      <a href="#теория">3. Теория</a>
+      <a href="#план-реализации">4. План реализации</a>
+      <a href="#definition-of-done">5. Definition of Done</a>
+      <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
+      <a href="#источники">7. Источники</a>
+    </aside>
+
+    <div class="theory-content">
+<blockquote>
+<p>Часть курса «Middle Go». Миссия курса: <a href="../../reference/mission.html">цель и границы</a>. Брифинг: <a
+href="../../lessons/0005-project-beacon.html">урок 0005</a>.
+<strong>Уровень:</strong> middle+ · <strong>Время:</strong> 40–50 ч ·
+<strong>Предпосылки:</strong> проект 01 (работающий HTTP-сервис с
+БД).</p>
+</blockquote>
+<h2 id="содержание">Содержание</h2>
+<ul>
+<li><a href="#1-цель-и-контекст-рынка">1. Цель и контекст рынка</a></li>
+<li><a href="#2-что-вы-освоите">2. Что вы освоите</a></li>
+<li><a href="#3-теория">3. Теория</a>
+<ul>
+<li><a href="#31-бенчмарки-которым-можно-верить">3.1. Бенчмарки, которым
+можно верить</a></li>
+<li><a href="#32-pprof-где-на-самом-деле-болит">3.2. pprof: где на самом
+деле болит</a></li>
+<li><a href="#33-аллокации-и-escape-analysis">3.3. Аллокации и escape
+analysis</a></li>
+<li><a href="#34-структуры-данных-и-gc">3.4. Структуры данных и
+GC</a></li>
+<li><a href="#35-утечки-горутин">3.5. Утечки горутин</a></li>
+<li><a href="#36-нагрузочное-тестирование">3.6. Нагрузочное
+тестирование</a></li>
+<li><a href="#37-метрики-slo-и-алерты">3.7. Метрики, SLO и
+алерты</a></li>
+<li><a href="#38-трейсы-и-логи">3.8. Трейсы и логи</a></li>
+<li><a href="#39-метод-оптимизации">3.9. Метод оптимизации</a></li>
+<li><a href="#310-slo-и-метрики-точные-формулировки">3.10. SLO и
+метрики: точные формулировки</a></li>
+</ul></li>
+<li><a href="#4-план-реализации">4. План реализации</a></li>
+<li><a href="#5-definition-of-done">5. Definition of Done</a></li>
+<li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
+вопросы на интервью</a></li>
+<li><a href="#7-источники">7. Источники</a></li>
+</ul>
+<h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
+<p>Взять сервис из проекта 01 (или синтетический API) и превратить его в
+<strong>измеряемую систему</strong>: бенчмарки, pprof, метрики, трейсы,
+SLO, нагрузочные тесты и отчёт «до/после».</p>
+<p>Зачем это рынку: highload и профилирование — ядро российского рынка
+(Ozon, SearchInform, САЛАИР), а observability обязательна в
+<strong>58%</strong> зарубежных вакансий. Performance-роли в США платят
+$148–246k (Salesforce в выборке). Умение не «оптимизировать наугад», а
+находить bottleneck по профилю — ключевой дифференциатор.</p>
+<p><strong>Главный win:</strong> вы можете показать график p99 до/после
+и объяснить каждое изменение цифрами, а не ощущениями.</p>
+<h2 id="что-вы-освоите">2. Что вы освоите</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Бенчмарки</td>
+<td>§3.1</td>
+<td><code>testing.B</code>, <code>benchstat</code></td>
+<td><code>*_test.go</code></td>
+</tr>
+<tr class="even">
+<td>pprof</td>
+<td>§3.2</td>
+<td>CPU/heap/block/mutex</td>
+<td>профили</td>
+</tr>
+<tr class="odd">
+<td>Аллокации</td>
+<td>§3.3</td>
+<td>escape analysis, <code>sync.Pool</code></td>
+<td>отчёт</td>
+</tr>
+<tr class="even">
+<td>GC</td>
+<td>§3.4</td>
+<td><code>GOGC</code>, <code>GOMEMLIMIT</code></td>
+<td>графики</td>
+</tr>
+<tr class="odd">
+<td>Утечки</td>
+<td>§3.5</td>
+<td><code>goleak</code>, goroutine profile</td>
+<td>тест</td>
+</tr>
+<tr class="even">
+<td>Нагрузка</td>
+<td>§3.6</td>
+<td>k6, open model, percentiles</td>
+<td>отчёт</td>
+</tr>
+<tr class="odd">
+<td>SLO</td>
+<td>§3.7</td>
+<td>RED, histogram, error budget</td>
+<td>дашборд</td>
+</tr>
+<tr class="even">
+<td>Трейсы</td>
+<td>§3.8</td>
+<td>OTel, spans, exemplars</td>
+<td>Jaeger</td>
+</tr>
+</tbody>
+</table>
+<h2 id="теория">3. Теория</h2>
+<h3 id="бенчмарки-которым-можно-верить">3.1. Бенчмарки, которым можно
+верить</h3>
+<p><strong>Зачем это знать.</strong> «Стало быстрее» без цифр — не
+оптимизация. Бенчмарк нужен, чтобы отделить гипотезу от реальности и не
+оптимизировать то, что не болит.</p>
+<p><strong>Mental model.</strong> Бенчмарк — эксперимент с
+контролируемыми условиями. Микробенчмарк измеряет функцию, а не прод:
+кэш, сеть, БД и конкурентность меняют картину.</p>
+<pre class="go"><code class="language-go">func BenchmarkParseTask(b *testing.B) {
+    b.ReportAllocs()
+    input := []byte(`{&quot;title&quot;:&quot;write docs&quot;,&quot;status&quot;:&quot;todo&quot;}`)
+    b.ResetTimer()
+    for i := 0; i &lt; b.N; i++ {
+        var t Task
+        if err := json.Unmarshal(input, &amp;t); err != nil {
+            b.Fatal(err)
+        }
+    }
+}</code></pre>
+<ul>
+<li><code>b.ResetTimer()</code> — после подготовки данных.</li>
+<li><code>b.ReportAllocs()</code> — аллокации часто важнее
+наносекунд.</li>
+<li>Результат нельзя выбрасывать: сохраняйте в глобальный sink.
+<code>b.ReportMetric</code> не заменяет sink.</li>
+<li><code>-benchmem</code> — аллокации, <code>-count=10</code> —
+стабильность, <code>-cpu=1,2,4</code> — чувствительность к
+<code>GOMAXPROCS</code>.</li>
+<li>Сравнивайте через <code>benchstat old.txt new.txt</code>, а не «на
+глаз».</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Бенчмарк без sink — компилятор выбросил работу.</li>
+<li><code>b.ResetTimer</code> до подготовки — в результат попала
+подготовка.</li>
+<li>Один прогон — шум.</li>
+<li>Микробенчмарк выдают за прод.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем sink? Что делает
+<code>-count</code>? Почему <code>-cpu</code> — не стабильность? Когда
+нужен <code>benchstat</code>?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/testing#B">testing package</a>, <a
+href="https://pkg.go.dev/golang.org/x/perf/cmd/benchstat">benchstat</a>.</p>
+<h3 id="pprof-где-на-самом-деле-болит">3.2. pprof: где на самом деле
+болит</h3>
+<p><strong>Зачем это знать.</strong> Профиль показывает, где CPU/память,
+а не где «кажется». Без профиля оптимизация превращается в гадание.</p>
+<p><strong>Mental model.</strong> Профиль — это выборка.
+<code>profile</code> — CPU, <code>heap</code> — живые объекты,
+<code>allocs</code> — все аллокации, <code>goroutine</code> — стеки,
+<code>block</code>/<code>mutex</code> — ожидания.
+<code>block</code>/<code>mutex</code> по умолчанию выключены.</p>
+<pre class="go"><code class="language-go">import _ &quot;net/http/pprof&quot;
+
+go func() {
+    _ = http.ListenAndServe(&quot;localhost:6060&quot;, nil)
+}()</code></pre>
+<p>Этот вариант использует <code>http.DefaultServeMux</code>. Если
+основной сервер тоже на нём, pprof окажется на публичном порту. Для
+прода — отдельный mux или auth.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Профиль</th>
+<th>Что показывает</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>profile</code></td>
+<td>CPU</td>
+<td>высокая latency/CPU</td>
+</tr>
+<tr class="even">
+<td><code>heap</code></td>
+<td>живые объекты</td>
+<td>рост памяти</td>
+</tr>
+<tr class="odd">
+<td><code>allocs</code></td>
+<td>все аллокации</td>
+<td>GC pressure</td>
+</tr>
+<tr class="even">
+<td><code>goroutine</code></td>
+<td>стеки горутин</td>
+<td>утечки, блокировки</td>
+</tr>
+<tr class="odd">
+<td><code>block</code></td>
+<td>блокировки на каналах/мьютексах</td>
+<td>задержки</td>
+</tr>
+<tr class="even">
+<td><code>mutex</code></td>
+<td>contention</td>
+<td>драки за lock</td>
+</tr>
+</tbody>
+</table>
+<p><code>block</code> и <code>mutex</code> по умолчанию выключены:
+<code>runtime.SetBlockProfileRate(1)</code>,
+<code>runtime.SetMutexProfileFraction(1)</code>.
+<code>pprof.Do</code>/<code>pprof.Labels</code> добавляют метки
+запроса.</p>
+<pre class="bash"><code class="language-bash">go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
+go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
+go tool pprof -http=:8081 http://localhost:6060/debug/pprof/goroutine</code></pre>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>pprof на публичном порту — утечка внутренностей.</li>
+<li><code>block</code>/<code>mutex</code> не включены — пустой
+профиль.</li>
+<li>Смотрят top, а не flame graph — теряют путь.</li>
+<li>Профиль снят без нагрузки — нерелевантно.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем <code>heap</code> отличается от
+<code>allocs</code>? Зачем <code>SetBlockProfileRate</code>? Почему
+pprof нельзя на публичный порт? Что даёт flame graph?</p>
+<p><strong>Источники:</strong> <a
+href="https://go.dev/doc/diagnostics">Go Diagnostics</a>, <a
+href="https://pkg.go.dev/runtime/pprof">runtime/pprof</a>.</p>
+<h3 id="аллокации-и-escape-analysis">3.3. Аллокации и escape
+analysis</h3>
+<p><strong>Зачем это знать.</strong> Аллокации — это GC pressure и
+latency. Но оптимизировать их нужно после профиля, а не «на всякий
+случай».</p>
+<p><strong>Mental model.</strong> Значение живёт на стеке, если
+компилятор доказал, что оно не переживёт функцию. Иначе — escape to
+heap. Escape analysis — функция контекста, а не правило языка.</p>
+<pre class="bash"><code class="language-bash">go build -gcflags=&quot;-m -m&quot; ./... 2&gt;&amp;1 | grep -E &quot;escapes|moved to heap&quot;</code></pre>
+<p>Типичные причины escape:</p>
+<ul>
+<li>возврат <code>&amp;x</code> — объект должен жить после
+возврата;</li>
+<li>интерфейс, в который кладут значение;</li>
+<li>замыкание, захватывающее переменную;</li>
+<li>слишком большой объект для стека;</li>
+<li><code>[]byte</code> ↔︎ <code>string</code> конверсии.</li>
+</ul>
+<p>Практика: <code>make([]T, 0, n)</code>, <code>strings.Builder</code>,
+<code>sync.Pool</code> для буферов, reuse JSON decoder.
+<code>sync.Pool</code> не бесплатен — измеряйте.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Prealloc без измерения — лишняя память.</li>
+<li><code>sync.Pool</code> для редких объектов — overhead.</li>
+<li><code>[]byte(s)</code> в цикле — копии.</li>
+<li>Оптимизация без профиля — не туда.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Когда значение escape’ит? Почему
+<code>&amp;x</code> часто в куче? Зачем <code>strings.Builder</code>?
+Когда <code>sync.Pool</code> помогает?</p>
+<p><strong>Источники:</strong> <a href="https://go.dev/doc/gc-guide">GC
+Guide</a>, <a href="https://go.dev/blog/pprof">Go Blog:
+Profiling</a>.</p>
+<h3 id="структуры-данных-и-gc">3.4. Структуры данных и GC</h3>
+<p><strong>Зачем это знать.</strong> GC — это trade-off CPU ↔︎ память.
+<code>GOGC</code>/<code>GOMEMLIMIT</code> двигают точку, но не отменяют
+сборку.</p>
+<p><strong>Mental model.</strong> Slice растёт амортизированно; map —
+хеш-таблица; string неизменяем. GC конкурентный, non-moving, mark-sweep.
+<code>GOGC</code> задаёт целевой рост heap, <code>GOMEMLIMIT</code> —
+мягкий лимит.</p>
+<ul>
+<li>Slice: для небольших capacity ≈2×, для больших ≈1.25×
+(implementation detail).</li>
+<li>Map: итерация неупорядочена; конкурентная запись паникует;
+<code>sync.Map</code> — для особого профиля.</li>
+<li>String: <code>[]byte(s)</code> копирует; для парсинга —
+<code>[]byte</code>.</li>
+<li>GC: <code>GOGC</code> — target heap; <code>GOMEMLIMIT</code> — soft
+limit; <code>GODEBUG=gctrace=1</code> — трейс.</li>
+<li><code>runtime/metrics</code> — стабильные метрики;
+<code>debug.SetGCPercent</code>/<code>SetMemoryLimit</code> —
+управление.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>GOGC=off</code> без памяти — OOM.</li>
+<li><code>GOMEMLIMIT</code> ниже live heap — thrashing.</li>
+<li><code>sync.Map</code> вместо mutex — медленнее.</li>
+<li>Конкурентная запись в map — panic.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем <code>GOGC</code> отличается от
+<code>GOMEMLIMIT</code>? Почему <code>GOMEMLIMIT</code> soft? Когда
+<code>sync.Map</code>? Почему map нельзя писать конкурентно?</p>
+<p><strong>Источники:</strong> <a href="https://go.dev/doc/gc-guide">GC
+Guide</a>, <a
+href="https://pkg.go.dev/runtime/metrics">runtime/metrics</a>.</p>
+<h3 id="утечки-горутин">3.5. Утечки горутин</h3>
+<p><strong>Зачем это знать.</strong> Горутина, которая никогда не
+завершится, держит память и соединения. Профиль <code>goroutine</code> и
+<code>goleak</code> ловят это раньше, чем OOM.</p>
+<p><strong>Mental model.</strong> У каждой горутины должен быть владелец
+и путь завершения. Канал, ticker, HTTP body, context — типичные
+источники утечек.</p>
+<p>Причины:</p>
+<ul>
+<li>горутина пишет в канал, который никто не читает;</li>
+<li>читает из канала, который никто не пишет;</li>
+<li><code>time.Ticker</code> не остановлен;</li>
+<li>HTTP-клиент без <code>Timeout</code> и незакрытым
+<code>resp.Body</code>;</li>
+<li>забытый <code>cancel()</code> у context.</li>
+</ul>
+<p>Диагностика: профиль <code>goroutine</code> (<code>debug=2</code>),
+<code>goleak.VerifyTestMain</code>, метрика
+<code>go_goroutines</code>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li><code>defer resp.Body.Close()</code> забыт —
+соединение/горутина.</li>
+<li><code>Ticker.Stop()</code> не вызван — утечка.</li>
+<li><code>context.Background()</code> — отмена не доходит.</li>
+<li>Нет владельца — никто не завершает.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Почему горутина на канале может утечь?
+Зачем <code>goleak</code>? Что закрывает <code>resp.Body</code>? Как
+найти утечку?</p>
+<p><strong>Источники:</strong> <a
+href="https://github.com/uber-go/goleak">goleak</a>, <a
+href="https://pkg.go.dev/runtime/pprof">runtime/pprof</a>.</p>
+<h3 id="нагрузочное-тестирование">3.6. Нагрузочное тестирование</h3>
+<p><strong>Зачем это знать.</strong> p99 на проде важнее среднего.
+Closed model занижает хвост; open model держит arrival rate.</p>
+<p><strong>Mental model.</strong> Нагрузочный тест — это модель прода.
+Open model (постоянный RPS) лучше отражает реальность, чем closed (N
+пользователей в цикле). Coordinated omission занижает хвост.</p>
+<ul>
+<li>k6: сценарии на JS, метрики p95/p99, thresholds.</li>
+<li>Open model: <code>constant-arrival-rate</code>,
+<code>ramping-arrival-rate</code>.</li>
+<li>Closed model: <code>constant-vus</code> — при деградации нагрузка
+падает.</li>
+<li>Warmup: соединения, кэши, пулы, GC.</li>
+<li>Смотрите p50/p95/p99, а не среднее.</li>
+</ul>
+<pre class="js"><code class="language-js">import http from &quot;k6/http&quot;;
+import { check } from &quot;k6&quot;;
+
+export const options = {
+  scenarios: {
+    steady: {
+      executor: &quot;constant-arrival-rate&quot;,
+      rate: 1000,
+      timeUnit: &quot;1s&quot;,
+      duration: &quot;5m&quot;,
+      preAllocatedVUs: 100,
+      maxVUs: 500,
+    },
+  },
+  thresholds: {
+    http_req_duration: [&quot;p(99)&lt;200&quot;],
+    http_req_failed: [&quot;rate&lt;0.01&quot;],
+  },
+};
+
+export default function () {
+  const res = http.get(&quot;http://localhost:8080/api/v1/tasks?limit=20&quot;);
+  check(res, { &quot;status 200&quot;: (r) =&gt; r.status === 200 });
+}</code></pre>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Closed model — заниженный хвост.</li>
+<li>Нет <code>maxVUs</code> — тест не добивает нагрузку.</li>
+<li>Нет warmup — первые минуты искажают.</li>
+<li>Среднее вместо p99 — хвост скрыт.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем open model отличается от closed?
+Что такое coordinated omission? Зачем <code>maxVUs</code>? Почему p99
+важнее среднего?</p>
+<p><strong>Источники:</strong> <a
+href="https://k6.io/docs/using-k6/scenarios/executors/">k6
+Executors</a>, <a href="https://k6.io/docs/using-k6/thresholds/">k6
+Thresholds</a>.</p>
+<h3 id="метрики-slo-и-алерты">3.7. Метрики, SLO и алерты</h3>
+<p><strong>Зачем это знать.</strong> Алерт на каждый 5xx — шум. SLO и
+burn rate дают бюджет на риск и осмысленные страницы.</p>
+<p><strong>Mental model.</strong> SLI — измерение, SLO — цель, error
+budget — допустимая доля ошибок. Burn rate — скорость расходования
+бюджета.</p>
+<ul>
+<li><strong>RED</strong>: Rate, Errors, Duration.</li>
+<li><strong>USE</strong>: Utilization, Saturation, Errors.</li>
+<li><strong>Histogram</strong> для latency, не average; квантили —
+<code>histogram_quantile</code>.</li>
+<li><strong>SLI</strong> = good / valid; <strong>SLO</strong> = цель за
+окно; <strong>error budget</strong> = <code>1 - SLO</code>.</li>
+<li><strong>Burn rate</strong>: 14.4× за 1 час и 6× за 6 часов — page;
+1× за 3 дня — ticket.</li>
+<li>Не алертите на каждый 5xx.</li>
+</ul>
+<p>Пример SLO: 99.9% успешных <code>GET /tasks</code> за 30 дней, p99
+&lt; 300 мс.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Среднее latency — хвост скрыт.</li>
+<li><code>histogram_quantile</code> без bucket’ов вокруг SLO —
+врёт.</li>
+<li>Алерт на каждый 5xx — шум.</li>
+<li>SLO без error budget policy — бюджет есть, решения нет.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем SLI отличается от SLO? Как
+считается burn rate? Почему average недостаточно? Зачем bucket’ы?</p>
+<p><strong>Источники:</strong> <a
+href="https://sre.google/workbook/alerting-on-slos/">SRE Workbook</a>,
+<a href="https://prometheus.io/docs/practices/histograms/">Prometheus
+Histograms</a>.</p>
+<h3 id="трейсы-и-логи">3.8. Трейсы и логи</h3>
+<p><strong>Зачем это знать.</strong> Метрики говорят «сколько», трейсы —
+«где», логи — «что именно». Без корреляции по <code>trace_id</code>
+поиск причины медленный.</p>
+<p><strong>Mental model.</strong> Span — операция, trace — путь запроса,
+<code>traceparent</code> — связь. Логи должны содержать
+<code>trace_id</code>/<code>request_id</code>, но не PII.</p>
+<ul>
+<li>OTel span на handler, SQL, внешний вызов.</li>
+<li>Атрибуты: <code>http.request.method</code>, <code>http.route</code>,
+<code>db.system</code>, <code>messaging.system</code>.</li>
+<li>Sampling: head-based 1–10%, tail-based для ошибок.</li>
+<li>Exemplars связывают метрику с трейсом.</li>
+<li><code>slog</code> структурный, с <code>trace_id</code>,
+<code>request_id</code>, без паролей/токенов.</li>
+</ul>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Нет propagation — трейс обрывается.</li>
+<li>Логи без <code>trace_id</code> — нельзя связать.</li>
+<li>PII в логах — утечка.</li>
+<li>100% sampling — дорого.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем span отличается от trace? Зачем
+<code>traceparent</code>? Что такое exemplar? Какие поля обязательны в
+логе?</p>
+<p><strong>Источники:</strong> <a
+href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry Go</a>,
+<a
+href="https://opentelemetry.io/docs/concepts/semantic-conventions/">OTel
+Semantic Conventions</a>.</p>
+<h3 id="метод-оптимизации">3.9. Метод оптимизации</h3>
+<p><strong>Зачем это знать.</strong> Без метода оптимизация превращается
+в случайные изменения и регрессии.</p>
+<p><strong>Mental model.</strong> Baseline → гипотеза → профиль → одно
+изменение → измерение → запись. Без профиля это не оптимизация, а
+гадание.</p>
+<ol type="1">
+<li>Измерь baseline: latency, RPS, allocs, CPU, память.</li>
+<li>Сформулируй гипотезу: «60% времени — JSON».</li>
+<li>Подтверди профилем: top/flame graph.</li>
+<li>Измени одну вещь.</li>
+<li>Измерь снова тем же сценарием.</li>
+<li>Запиши результат; откати, если хуже.</li>
+</ol>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>Несколько изменений сразу — неясно, что помогло.</li>
+<li>Нет baseline — не с чем сравнить.</li>
+<li>Профиль без нагрузки — нерелевантно.</li>
+<li>Нет записи — результат забыт.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Зачем baseline? Почему одно изменение?
+Что делать, если стало хуже? Где хранить результат?</p>
+<p><strong>Источники:</strong> <a href="https://go.dev/blog/pprof">Go
+Blog: Profiling</a>.</p>
+<h3 id="slo-и-метрики-точные-формулировки">3.10. SLO и метрики: точные
+формулировки</h3>
+<p><strong>Mental model.</strong> SLO — ответ на «что для пользователя
+хорошо?». SLI — <code>good/valid</code>; SLO — цель; error budget —
+риск. Метрика — не истина: гистограммы и агрегация влияют на вывод.</p>
+<p><strong>SLI/SLO.</strong> Пример: доля <code>GET /tasks</code> с
+<code>2xx/3xx</code> и временем &lt; 300 мс среди валидных запросов; SLO
+99.9% за 30 дней; error budget = <code>1 - SLO</code>. Источник: <a
+href="https://sre.google/workbook/alerting-on-slos/">SRE
+Workbook</a>.</p>
+<p><strong>Burn rate.</strong> 14.4×/1ч и 6×/6ч — page; 1×/3д — ticket.
+Числа следуют из бюджета, а не магия.</p>
+<p><strong>Histogram.</strong> <code>histogram_quantile</code> зависит
+от bucket’ов; не усредняйте p95 по подам; bucket’ы вокруг SLO; native
+histograms уменьшают cardinality. Источник: <a
+href="https://prometheus.io/docs/practices/histograms/">Prometheus
+Histograms</a>.</p>
+<p><strong>OTel.</strong> Semantic conventions
+(<code>http.request.method</code>, <code>url.path</code>,
+<code>db.system</code>), head/tail sampling,
+<code>TracerProvider</code>/<code>BatchSpanProcessor</code>/<code>Resource</code>.
+Источники: <a
+href="https://opentelemetry.io/docs/concepts/semantic-conventions/">OTel
+Semantic Conventions</a>, <a
+href="https://opentelemetry.io/docs/concepts/sampling/">OTel
+Sampling</a>.</p>
+<p><strong>Go runtime.</strong> <code>runtime/metrics</code>,
+<code>debug.SetGCPercent</code>/<code>SetMemoryLimit</code>,
+<code>GODEBUG=gctrace=1</code>, <code>runtime/trace</code> +
+<code>go tool trace</code>, pprof labels. Источники: <a
+href="https://pkg.go.dev/runtime/metrics">runtime/metrics</a>, <a
+href="https://pkg.go.dev/runtime/trace">runtime/trace</a>.</p>
+<p><strong>k6.</strong> <code>constant-arrival-rate</code>,
+<code>ramping-arrival-rate</code>, <code>constant-vus</code>,
+<code>shared-iterations</code>; thresholds; <code>maxVUs</code>.
+Источник: <a href="https://k6.io/docs/using-k6/scenarios/executors/">k6
+Executors</a>.</p>
+<p><strong>Failure modes.</strong></p>
+<ul>
+<li>SLI без окна/доли — неизмерим.</li>
+<li>Усреднение p95 — неверный квантиль.</li>
+<li>Bucket’ы не покрывают SLO.</li>
+<li>Head sampling 1% — ошибки не видны.</li>
+</ul>
+<p><strong>Проверь себя.</strong> Чем SLI отличается от SLO? Как
+считается burn rate? Почему нельзя усреднять p95? Зачем bucket’ы вокруг
+SLO?</p>
+<p><strong>Источники:</strong> <a
+href="https://sre.google/workbook/alerting-on-slos/">SRE Workbook</a>,
+<a href="https://prometheus.io/docs/practices/histograms/">Prometheus
+Histograms</a>, <a
+href="https://opentelemetry.io/docs/concepts/semantic-conventions/">OTel
+Semantic Conventions</a>.</p>
+<h2 id="план-реализации">4. План реализации</h2>
+<h3 id="m0.-baseline-5-ч">M0. Baseline — 5 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Выбрать сервис (TaskFlow) и 3 endpoint’а: list, get, create.</li>
+<li><input type="checkbox" disabled="" />
+k6-сценарий, baseline p50/p95/p99, RPS, error rate.</li>
+<li><input type="checkbox" disabled="" />
+Prometheus + Grafana в compose.</li>
+<li><input type="checkbox" disabled="" />
+Зафиксировать цифры в <code>docs/baseline.md</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> есть воспроизводимый baseline и
+график.</p>
+<h3 id="m1.-метрики-и-slo-6-ч">M1. Метрики и SLO — 6 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+RED-метрики на handler’ы, histogram latency.</li>
+<li><input type="checkbox" disabled="" />
+Метрики БД: пул, время запросов.</li>
+<li><input type="checkbox" disabled="" />
+Дашборд Grafana: RPS, errors, p99, saturation.</li>
+<li><input type="checkbox" disabled="" />
+SLO 99.9% / p99 &lt; 300 мс, error budget.</li>
+<li><input type="checkbox" disabled="" />
+Recording rules + multiwindow burn-rate alert; проверка через
+<code>promtool test rules</code>.</li>
+</ul>
+<p><strong>Acceptance:</strong> дашборд показывает все три сигнала; SLO
+вычисляется recording rule’ом по каждому endpoint’у.</p>
+<h3 id="m2.-профилирование-8-ч">M2. Профилирование — 8 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+pprof-эндпоинт (localhost/auth).</li>
+<li><input type="checkbox" disabled="" />
+CPU-профиль под нагрузкой, heap, allocs, goroutine.</li>
+<li><input type="checkbox" disabled="" />
+Найти топ-3 hotspot’а, записать гипотезы.</li>
+<li><input type="checkbox" disabled="" />
+<code>go test -bench</code> для двух горячих функций.</li>
+</ul>
+<p><strong>Acceptance:</strong> есть профили и список гипотез с
+долями.</p>
+<h3 id="m3.-оптимизация-10-ч">M3. Оптимизация — 10 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Убрать лишние аллокации (prealloc, Builder, pool).</li>
+<li><input type="checkbox" disabled="" />
+Прогнать <code>go build -gcflags=-m</code>, убрать 1–2 escape.</li>
+<li><input type="checkbox" disabled="" />
+Оптимизировать JSON/DB-запрос (материал проекта 01).</li>
+<li><input type="checkbox" disabled="" />
+Добавить/поправить индекс по EXPLAIN (материал проекта 01).</li>
+<li><input type="checkbox" disabled="" />
+<code>benchstat</code> до/после для микробенчмарков.</li>
+<li><input type="checkbox" disabled="" />
+Повторить k6, записать p99.</li>
+</ul>
+<p><strong>Acceptance:</strong> p99 улучшен минимум на 20% или allocs/op
+снижены минимум на 30%, с доказательством.</p>
+<h3 id="m4.-трейсы-и-логи-7-ч">M4. Трейсы и логи — 7 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+OTel SDK, span на handler + SQL.</li>
+<li><input type="checkbox" disabled="" />
+Экспорт в Jaeger/Tempo.</li>
+<li><input type="checkbox" disabled="" />
+<code>slog</code> с <code>trace_id</code>, уровнями, без PII.</li>
+<li><input type="checkbox" disabled="" />
+Exemplars в histogram.</li>
+</ul>
+<p><strong>Acceptance:</strong> по трейсу видно, какой SQL дал
+задержку.</p>
+<h3 id="m5.-нагрузка-и-soak-8-ч">M5. Нагрузка и soak — 8 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+k6: 1k RPS 5 минут, затем soak 1 час.</li>
+<li><input type="checkbox" disabled="" />
+Мониторинг памяти, GC, goroutines.</li>
+<li><input type="checkbox" disabled="" />
+Сравнить p99 и память при <code>GOGC=100</code> и
+<code>GOMEMLIMIT=&lt;ваш лимит&gt;</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>goleak</code> в тестах.</li>
+<li><input type="checkbox" disabled="" />
+Тест на деградацию: БД медленная, сервис не падает.</li>
+</ul>
+<p><strong>Acceptance:</strong> нет утечек и роста памяти; latency
+стабилен на протяжении soak.</p>
+<h3 id="m6.-отчёт-и-защита-6-ч">M6. Отчёт и защита — 6 ч</h3>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+<code>docs/perf-report.md</code>: baseline → гипотеза → изменение →
+результат.</li>
+<li><input type="checkbox" disabled="" />
+Графики до/после.</li>
+<li><input type="checkbox" disabled="" />
+Runbook: как снять профиль в проде.</li>
+<li><input type="checkbox" disabled="" />
+Mock-интервью: pprof, GC, SLO, аллокации.</li>
+</ul>
+<p><strong>Acceptance:</strong> отчёт читается за 10 минут и содержит
+цифры, а не «стало быстрее».</p>
+<h2 id="definition-of-done">5. Definition of Done</h2>
+<ul>
+<li>Есть baseline и повторяемый k6-сценарий.</li>
+<li>pprof доступен безопасно; сняты CPU/heap/goroutine профили.</li>
+<li>Минимум одна оптимизация доказана <code>benchstat</code> и графиком
+p99.</li>
+<li>SLO и error budget посчитаны; есть алерт по burn rate.</li>
+<li>Трейс связывает HTTP-запрос и SQL.</li>
+<li>Soak-тест не показывает утечек памяти и горутин.</li>
+<li>Отчёт содержит «до/после» и объяснение trade-offs.</li>
+</ul>
+<h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
+интервью</h2>
+<ul>
+<li>Чем <code>heap</code> отличается от <code>allocs</code> в
+pprof?</li>
+<li>Как найти утечку горутин?</li>
+<li>Что такое escape analysis и как его читать?</li>
+<li>Как <code>GOGC</code> и <code>GOMEMLIMIT</code> влияют на
+latency?</li>
+<li>Почему среднее latency бесполезно?</li>
+<li>Что такое coordinated omission?</li>
+<li>Чем open model нагрузка отличается от closed?</li>
+<li>Как построить SLO и алерт по burn rate?</li>
+<li>Как связать метрику с трейсом?</li>
+<li>Когда <code>sync.Pool</code> вредит?</li>
+</ul>
+<h2 id="источники">7. Источники</h2>
+<ul>
+<li><a href="https://go.dev/blog/pprof">Go Blog: Profiling Go
+Programs</a></li>
+<li><a href="https://go.dev/doc/diagnostics">Go Diagnostics</a> · <a
+href="https://pkg.go.dev/runtime/pprof"><code>runtime/pprof</code></a></li>
+<li><a href="https://pkg.go.dev/runtime/trace">Package
+<code>runtime/trace</code></a></li>
+<li><a href="https://k6.io/docs/">k6 Docs</a> · <a
+href="https://prometheus.io/docs/">Prometheus Docs</a></li>
+<li><a href="https://sre.google/books/">Google SRE Book</a> — SLO, error
+budget, on-call.</li>
+<li><a href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
+Go</a></li>
+<li><a href="https://pkg.go.dev/log/slog"><code>log/slog</code></a> · <a
+href="https://github.com/uber-go/goleak">goleak</a></li>
+<li><a
+href="https://pkg.go.dev/golang.org/x/perf/cmd/benchstat">benchstat</a></li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a href="../../lessons/0004-project-ledger.html">← Проект 04 · Ledger</a>
+    <a class="next" href="../../lessons/0006-project-operator.html">Проект 06 · Operator →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 05, план и теория. Канонический исходник: <code>PROJECT.md</code>
+  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+</footer>
+<script src="../../assets/highlight.min.js"></script>
+<script src="../../assets/highlight-languages/yaml.min.js"></script>
+<script src="../../assets/highlight-languages/json.min.js"></script>
+<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
+<script src="../../assets/highlight-languages/protobuf.min.js"></script>
+<script src="../../assets/highlight-languages/ini.min.js"></script>
+<script src="../../assets/code.js"></script>
+<script src="../../assets/progress-data.js"></script>
+<script src="../../assets/progress.js"></script>
+</body>
+</html>

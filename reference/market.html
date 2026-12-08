@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анализ рынка Middle Go | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="stack-map.html">Стек</a>
+      <a href="glossary.html">Словарь</a>
+      <a href="go-cheatsheet.html">Шпаргалка</a>
+      <a href="site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Анализ рынка</p>
+  <p class="kicker">Reference · срез 04.12.2026</p>
+  <h1>Анализ рынка Middle Go</h1>
+  <p class="lede">Вакансии, вилки и требования РФ и зарубежного рынка. Это снимок на 04.12.2026:
+  цифры не обновляются автоматически, ограничения выборки описаны в начале документа.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание анализа">
+      <span class="toc-title">На этой странице</span>
+      <a href="#рынок-рф">1. Рынок РФ</a>
+      <a href="#зарубежный-рынок">2. Зарубежный рынок</a>
+      <a href="#общее-и-различия">3. Общее и различия</a>
+      <a href="#краткий-список-навыков-middle-go">4. Краткий список навыков Middle Go</a>
+      <a href="#куда-углубляться">5. Куда углубляться</a>
+      <a href="#источники">6. Источники</a>
+      <a href="#как-обновить-срез">7. Как обновить срез</a>
+    </aside>
+
+    <div class="theory-content">
+<blockquote>
+<p><strong>Срез:</strong> 04.12.2026. Это снимок, а не live-данные:
+вакансии живут 2–6 недель, вилки меняются. Перед использованием в резюме
+или выборе проекта проверьте дату и обновите по инструкции в конце.</p>
+</blockquote>
+<p><strong>Дата сбора:</strong> 4 декабря 2026. <strong>Метод:</strong>
+прямые запросы к страницам вакансий и к публичным JSON-эндпоинтам
+(hh.ru, Хабр Карьера, LinkedIn Jobs, golangprojects.com, HN Firebase
+API, Jobicy), плюс первичные опросы (Go Developer Survey 2025, Stack
+Overflow Survey 2025). Тексты вакансий читались целиком, теги и вилки
+считались скриптом по сохранённым страницам.</p>
+<p><strong>Ограничения (важно):</strong> - hh.ru отдаёт поиск через
+региональное зеркало (<code>odintsovo.hh.ru</code>), официальный API
+(<code>api.hh.ru</code>) — 403 без токена. - LinkedIn — только гостевой
+поиск/страницы вакансий; это <strong>смещённая выборка</strong> (поиск
+по слову «Golang», ЕС/США, топ-48 страниц). - Заблокированы/недоступны:
+Indeed (403), Wellfound (403), Djinni (0 байт), DOU.ua (TLS),
+getmatch.ru (Yandex Captcha), Telegram-каналы (timeout). - Вилки в
+вакансиях — то, что написал работодатель; часть сумм «gross», часть «на
+руки». Всё, что не является цитатой вакансии/отчёта, помечено как
+<strong>синтез</strong>. - Вакансии живут 2–6 недель: цифры — срез на 4
+декабря 2026.</p>
+<hr />
+<h2 id="рынок-рф">1. Рынок РФ</h2>
+<h3 id="объём-предложения-факт">1.1. Объём предложения (факт)</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Метрика</th>
+<th>Значение</th>
+<th>Источник</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>hh.ru, запрос <code>golang</code>, без фильтра региона (РФ +
+KZ/BY)</td>
+<td><strong>254</strong> вакансии</td>
+<td><a href="https://odintsovo.hh.ru/search/vacancy?text=golang">hh.ru
+поиск</a></td>
+</tr>
+<tr class="even">
+<td>hh.ru, запрос <code>go разработчик</code>, регион РФ</td>
+<td><strong>335</strong> вакансий</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=go+%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA&amp;area=113">hh.ru
+поиск</a></td>
+</tr>
+<tr class="odd">
+<td>hh.ru, из них с указанной зарплатой</td>
+<td><strong>52</strong> (~20%)</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru,
+only_with_salary</a></td>
+</tr>
+<tr class="even">
+<td>hh.ru, «Middle» (опыт 1–3 года) + зарплата</td>
+<td><strong>4</strong></td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;experience=between1And3&amp;only_with_salary=true">hh.ru,
+фильтр опыта</a></td>
+</tr>
+<tr class="odd">
+<td>Хабр Карьера, каталог «Go разработчик»</td>
+<td><strong>14</strong> вакансий</td>
+<td><a
+href="https://career.habr.com/vacancies/go_razrabotchik">career.habr.com/vacancies/go_razrabotchik</a></td>
+</tr>
+<tr class="even">
+<td>Хабр Карьера, всего вакансий на сайте / откликов на вакансию</td>
+<td>1 901 / в среднем 27</td>
+<td><a href="https://career.habr.com/vacancies/go_razrabotchik">там же,
+футер</a></td>
+</tr>
+</tbody>
+</table>
+<p>Вывод: на hh.ru «Middle» почти не маркируют — уровень определяется
+опытом «от 2–3 лет», а зарплату публикуют лишь в каждой пятой вакансии.
+Хабр Карьера, наоборот, размечает уровень (Junior/Middle/Senior/Lead) и
+даёт прогноз вилки даже там, где зарплата не указана.</p>
+<h3
+id="зарплаты-явно-указанные-в-вакансиях-факт-срез-27.1104.12.2026">1.2.
+Зарплаты: явно указанные в вакансиях (факт, срез 27.11–04.12.2026)</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Компания / вакансия</th>
+<th>Уровень</th>
+<th>Вилка</th>
+<th>Ссылка</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ozon Tech, Go-разработчик (Товародвижение)</td>
+<td>Middle</td>
+<td>от 365 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000167228">Habr</a></td>
+</tr>
+<tr class="even">
+<td>Вин Ин, Go-разработчик</td>
+<td>Middle/Middle+</td>
+<td>300 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="odd">
+<td>Нетопия, Golang-разработчик</td>
+<td>н/д (опыт 1–3)</td>
+<td>200 000–250 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="even">
+<td>evrone.ru, Middle/Middle+ Golang</td>
+<td>Middle+</td>
+<td>от 150 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="odd">
+<td>ТранснавиСофт, Backend (Go, PostgreSQL, ClickHouse)</td>
+<td>Senior</td>
+<td>220 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="even">
+<td>Live Typing, Senior Golang</td>
+<td>Senior</td>
+<td>220 000–280 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="odd">
+<td>Единый Агрегатор Торговли, Senior Golang</td>
+<td>Senior</td>
+<td>300 000–350 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="even">
+<td>SearchInform, Senior Golang (3 города)</td>
+<td>Senior</td>
+<td>350 000–450 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="odd">
+<td>САЛАИР, Senior Golang (Backend)</td>
+<td>Senior</td>
+<td>400 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="even">
+<td>Клируэй, Tech Lead Go (PKI, TLS/ГОСТ)</td>
+<td>Lead</td>
+<td>350 000–450 000 ₽</td>
+<td><a
+href="https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true">hh.ru</a></td>
+</tr>
+<tr class="odd">
+<td>ITK academy, Junior Go</td>
+<td>Junior</td>
+<td>75 000–125 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000168365">Habr</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Прогноз вилки от Хабр Карьеры</strong> (для вакансий без
+зарплаты; методика — «зарплатный калькулятор» сервиса):</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Вакансия</th>
+<th>Прогноз</th>
+<th>Ссылка</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cloud.ru, Middle/Senior Golang (CNAPP)</td>
+<td>234 000 – 380 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000167179">Habr</a></td>
+</tr>
+<tr class="even">
+<td>Яндекс, Go в LLM-проекты (Senior)</td>
+<td>348 000 – 461 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000161457">Habr</a></td>
+</tr>
+<tr class="odd">
+<td>RWB, Golang в Рекламную платформу (Senior)</td>
+<td>350 000 – 468 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000170103">Habr</a></td>
+</tr>
+<tr class="even">
+<td>Senior Go в антифрод</td>
+<td>379 000 – 562 000 ₽</td>
+<td><a href="https://career.habr.com/vacancies/1000169722">Habr</a></td>
+</tr>
+</tbody>
+</table>
+<p>Для контекста (факт, <a
+href="https://career.habr.com/salaries">калькулятор Хабр Карьеры</a>,
+срез 04.12.2026, все IT-специальности): медиана <strong>Middle — 166 666
+₽</strong> (n = 18 692 анкеты), <strong>Senior — 281 666 ₽</strong> (n =
+9 964), по всем IT — 180 833 ₽ (n = 42 689).</p>
+<p><strong>Синтез:</strong> по совокупности 11 явных вилок и 4
+прогнозов, ориентир для <strong>Middle Go в РФ — 200 000–350 000
+₽/мес</strong>, типичный центр 250–300 тыс. Гораздо выше платят
+продуктовые компании e-com/финтеха и «инфраструктурные» роли
+(Kubernetes, PKI, платформа), ниже — аутсорс/интеграторы и роли «Go +
+PHP/Laravel».</p>
+<h3 id="что-требуют-факт-14-вакансий-каталога-go-разработчик-теги">1.3.
+Что требуют (факт: 14 вакансий каталога «Go разработчик», теги)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Тег</th>
+<th>Доля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Golang</td>
+<td>14/14</td>
+</tr>
+<tr class="even">
+<td>PostgreSQL</td>
+<td>6/14 (43%)</td>
+</tr>
+<tr class="odd">
+<td>Apache Kafka</td>
+<td>6/14 (43%)</td>
+</tr>
+<tr class="even">
+<td>Docker</td>
+<td>4/14 (29%)</td>
+</tr>
+<tr class="odd">
+<td>gRPC</td>
+<td>4/14 (29%)</td>
+</tr>
+<tr class="even">
+<td>Kubernetes</td>
+<td>3/14 (21%)</td>
+</tr>
+<tr class="odd">
+<td>ClickHouse</td>
+<td>3/14 (21%)</td>
+</tr>
+<tr class="even">
+<td>Redis / Elasticsearch</td>
+<td>по 2/14 (14%)</td>
+</tr>
+<tr class="odd">
+<td>«Высоконагруженные системы»</td>
+<td>2/14 (14%)</td>
+</tr>
+<tr class="even">
+<td>Prometheus / Grafana</td>
+<td>по 1/14 (7%)</td>
+</tr>
+</tbody>
+</table>
+<p>Более широкая выборка (25 карточек по запросу «go», включая смежные
+роли) даёт ту же картину: PostgreSQL 36%, Kafka 32%, Kubernetes 28%,
+gRPC 24%, Docker 24%, CI/CD 16%.</p>
+<p>Типичные формулировки обязанностей (цитаты): - Ozon: «развивать
+существующие сервисы, повышать их <strong>отказоустойчивость и
+выдерживаемые нагрузки</strong>», стек — «Go, PostgreSQL, Elasticsearch,
+ClickHouse, Redis, Kafka, Prometheus, Grafana, Graylog, GitLab CI/CD,
+Docker, Kubernetes» (<a
+href="https://career.habr.com/vacancies/1000167228">вакансия</a>). -
+Cloud.ru (CNAPP): «опыт разработки на Golang продуктов… которые
+разворачиваются в <strong>Kubernetes</strong>», «практический опыт с
+<strong>gRPC</strong>», «понимание подходов к
+<strong>наблюдаемости</strong>: метрики, логи, трейсы», «уверенное
+владение Linux» (<a
+href="https://career.habr.com/vacancies/1000167179">вакансия</a>). -
+БЮРО 1440 (PaaS): «Go от 2 лет, опыт от 5 лет», «<strong>распределённые
+системы</strong> (микросервисы, service discovery)», «Postgres, Kafka,
+Docker, Kubernetes, gRPC + protobuf», «балансировщики и rate-limiter’ы»
+(<a href="https://career.habr.com/vacancies/1000166881">вакансия</a>). -
+Яндекс (LLM B2B): Go как основной язык + Python, RAG/векторный поиск,
+«знание реляционных БД» (<a
+href="https://career.habr.com/vacancies/1000161457">вакансия</a>).</p>
+<p>Отдельная ветка РФ-рынка — <strong>импортозамещение и
+инфраструктура</strong>: вакансии с «Astra Linux», «TLS/ГОСТ», PKI,
+«Гарда», НАМИ, Ред Софт, Базис. Там Go соседствует с C/C++ и системным
+Linux, а не с облаком.</p>
+<p>Английский язык в выборке указан <strong>1 раз из 25</strong> — для
+РФ он почти не является фильтром.</p>
+<hr />
+<h2 id="зарубежный-рынок">2. Зарубежный рынок</h2>
+<h3 id="объём-и-структура-факт">2.1. Объём и структура (факт)</h3>
+<ul>
+<li>LinkedIn, счётчик по слову «Golang» — <strong>9 000+
+вакансий</strong> глобально (<a
+href="https://www.linkedin.com/jobs/search?keywords=Golang">поиск</a>).</li>
+<li>В выборке 48 уникальных вакансий (ЕС + США, гостевые страницы
+LinkedIn): <strong>31 из 48 — Senior/Staff/Lead в заголовке, 0 —
+Middle/Junior</strong>. Синiority-перекос — главное отличие от РФ.</li>
+<li>golangprojects.com (нишевая Go-доска, живёт с 2014): 10–15 активных
+объявлений, у части — прямая вилка в USD (<a
+href="https://golangprojects.com/">все вакансии</a>).</li>
+</ul>
+<h3 id="зарплаты-факт-опубликованные-вилки">2.2. Зарплаты (факт,
+опубликованные вилки)</h3>
+<p><strong>США, годовой base (LinkedIn, ноябрь–декабрь
+2026):</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Компания / роль</th>
+<th>Вилка</th>
+<th>Ссылка</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tata Consultancy Services, Senior GoLang Programmer (Mason, OH)</td>
+<td>$95 000 – 145 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-golang-programmer-at-tata-consultancy-services-4453262246">LinkedIn</a></td>
+</tr>
+<tr class="even">
+<td>Shipt, Senior Engineer, Core Services (Minneapolis)</td>
+<td>$95 800 – 119 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-engineer-core-services-backend-at-shipt-4483315073">LinkedIn</a></td>
+</tr>
+<tr class="odd">
+<td>Mastercard, Senior SWE (O’Fallon, MO)</td>
+<td>$115 000 – 184 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-software-engineer-at-mastercard-4477006887">LinkedIn</a></td>
+</tr>
+<tr class="even">
+<td>NBCUniversal, Sr. SWE (NYC)</td>
+<td>$120 000 – 170 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/sr-software-engineer-at-nbcuniversal-4492708624">LinkedIn</a></td>
+</tr>
+<tr class="odd">
+<td>CrowdStrike, Backend Engineer III (NG-SIEM)</td>
+<td>$120 000 – 185 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/backend-engineer-iii-data-onboarding-ng-siem-hybrid-at-crowdstrike-4487181593">LinkedIn</a></td>
+</tr>
+<tr class="even">
+<td>Cloudera, Senior Backend (San Jose)</td>
+<td>$152 000 – 190 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-backend-engineer-anywhere-cloud-at-cloudera-4496943938">LinkedIn</a></td>
+</tr>
+<tr class="odd">
+<td>SailPoint, Senior SWE FedRAMP (US remote)</td>
+<td>$112 500 – 189 626</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-software-engineer-fedramp-at-sailpoint-4443383903">LinkedIn</a></td>
+</tr>
+<tr class="even">
+<td>Salesforce, Senior Performance Engineer (NY/Boston)</td>
+<td>$148 500 – 246 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/senior-performance-engineer-at-salesforce-4480303139">LinkedIn</a></td>
+</tr>
+<tr class="odd">
+<td>Compass, Sr SWE AI DevEx (Boca Raton)</td>
+<td>$176 000 – 196 100</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/sr-software-engineer-ai-devex-at-compass-4492203073">LinkedIn</a></td>
+</tr>
+<tr class="even">
+<td>AT&amp;T, Software Engineer II (Dallas/Denver) — нижняя граница
+рынка</td>
+<td>$70 000 – 116 000</td>
+<td><a
+href="https://www.linkedin.com/jobs/view/software-engineer-ii-location-is-hybrid-in-either-dallas-tx-or-denver-co-at-at-t-4482519936">LinkedIn</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>golangprojects.com (объявления сентябрь–октябрь
+2026):</strong> Prenosis, remote US — $120–150k; Brivo, Austin —
+$180–200k; Motive, SF — $164–236k; ngrok, SF — $165.5–247.5k; Notion,
+NYC (Go Lead) — $299–352k (<a
+href="https://golangprojects.com/">доска</a>).</p>
+<p><strong>ЕС:</strong> Cloudflare, Senior SWE (Go/Rust), удалённо/ЕС —
+<strong>€66 000 – 91 000</strong> (<a
+href="https://www.linkedin.com/jobs/view/senior-software-engineer-network-connectivity-go-rust-at-cloudflare-4477392613">LinkedIn</a>).
+Оговорка: та же вилка продублирована в US-постинге, похоже на глобальный
+шаблон — считать ориентиром, не фактом по рынку.</p>
+<p><strong>Синтез:</strong> в США «средний» Go-разработчик без
+senior-грейда получает ~$100–140k, senior — $150–200k, staff/lead в
+продуктовых компаниях — $200–350k. В ЕС ориентир для senior — €65–95k
+(сильно зависит от страны: Германия/Нидерланды выше,
+Испания/Португалия/Польша ниже). Прямых «middle»-вилок почти нет: за
+рубежом Go-роль по умолчанию senior.</p>
+<h3 id="что-требуют-факт-48-уникальных-вакансий-доля-упоминаний">2.3.
+Что требуют (факт: 48 уникальных вакансий, доля упоминаний)</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Требование</th>
+<th>Доля</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AWS</td>
+<td>58%</td>
+</tr>
+<tr class="even">
+<td>Observability (Prometheus/Grafana/OTel)</td>
+<td>58%</td>
+</tr>
+<tr class="odd">
+<td>Kubernetes</td>
+<td>56%</td>
+</tr>
+<tr class="even">
+<td>CI/CD (GitHub Actions, ArgoCD)</td>
+<td>48%</td>
+</tr>
+<tr class="odd">
+<td>PostgreSQL</td>
+<td>44%</td>
+</tr>
+<tr class="even">
+<td>GCP</td>
+<td>35%</td>
+</tr>
+<tr class="odd">
+<td>Микросервисы</td>
+<td>29%</td>
+</tr>
+<tr class="even">
+<td>Azure</td>
+<td>27%</td>
+</tr>
+<tr class="odd">
+<td>Docker</td>
+<td>25%</td>
+</tr>
+<tr class="even">
+<td>Event-driven / event streaming</td>
+<td>25%</td>
+</tr>
+<tr class="odd">
+<td>Kafka</td>
+<td>21%</td>
+</tr>
+<tr class="even">
+<td>Redis</td>
+<td>17%</td>
+</tr>
+<tr class="odd">
+<td>Terraform</td>
+<td>15%</td>
+</tr>
+<tr class="even">
+<td>ClickHouse</td>
+<td>12%</td>
+</tr>
+<tr class="odd">
+<td>gRPC</td>
+<td>6%</td>
+</tr>
+</tbody>
+</table>
+<p>Типичный текст (SumUp, Берлин, Senior Backend Go): «Our tech stack
+includes <strong>Go, AWS, Kafka, PostgreSQL, Kubernetes</strong>,
+supported by a strong <strong>observability</strong> toolchain with
+Prometheus, Grafana and Honeycomb»; требования — «distributed and
+event-driven systems», «Kafka», «AWS + Docker/Kubernetes», «SQL and
+NoSQL», «CI/CD like GitHub Actions or ArgoCD» (<a
+href="https://de.linkedin.com/jobs/view/senior-backend-engineer-golang-business-account-at-sumup-4495712036">вакансия</a>).</p>
+<p>Формат работы: в ЕС — гибрид/офис с релокацией (SumUp:
+«office-first», Берлин), в США — remote/hybrid с вилками по штату. В HN
+«Who is hiring» (декабрь 2026) Go чаще идёт как «one of», рядом с
+Python/Rust, и почти всегда с «REMOTE (US/Canada only)» или «ONSITE +
+visa» (<a
+href="https://news.ycombinator.com/item?id=50716606">тред</a>).</p>
+<hr />
+<h2 id="общее-и-различия">3. Общее и различия</h2>
+<p><strong>Общее (факт по обеим выборкам):</strong> - Ядро стека
+одинаковое: <strong>Go + PostgreSQL + Kafka + Docker + Kubernetes +
+CI/CD + Linux</strong>. - Везде просят «распределённые системы», тесты,
+читаемый код, опыт 2–3+ лет именно на Go. - Везде Go — язык
+«инфраструктуры и бэкенда», а не продукта с UI.</p>
+<p><strong>Различия:</strong></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Аспект</th>
+<th>РФ</th>
+<th>Зарубеж</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Акцент</td>
+<td>highload, отказоустойчивость, «выдерживаемые нагрузки»,
+ClickHouse</td>
+<td>cloud-native: AWS, Kubernetes, Terraform, observability</td>
+</tr>
+<tr class="even">
+<td>Облако</td>
+<td>своё/on-prem, Yandex Cloud, VK Cloud, Astra Linux</td>
+<td>AWS (58%), GCP (35%), Azure (27%)</td>
+</tr>
+<tr class="odd">
+<td>Наблюдаемость</td>
+<td>Prometheus/Grafana как тег у части вакансий</td>
+<td>обязательный пункт (58%), OTel, Honeycomb, on-call</td>
+</tr>
+<tr class="even">
+<td>gRPC/protobuf</td>
+<td>24–29% вакансий, часто явно</td>
+<td>6% в выборке (чаще «REST + protobuf» внутри платформ)</td>
+</tr>
+<tr class="odd">
+<td>Уровни</td>
+<td>явно есть Middle, Middle+</td>
+<td>почти только Senior/Staff; middle — редкость</td>
+</tr>
+<tr class="even">
+<td>Английский</td>
+<td>1 из 25 вакансий</td>
+<td>де-факто обязателен (интервью, команда, документация)</td>
+</tr>
+<tr class="odd">
+<td>Формат</td>
+<td>удалёнка/гибрид по РФ, офисы в Москве/СПб</td>
+<td>релокация + виза либо «remote в своём регионе»</td>
+</tr>
+<tr class="even">
+<td>Оплата</td>
+<td>«на руки», фиксированная вилка в ₽</td>
+<td>base + equity/bonus, вилка зависит от штата/страны</td>
+</tr>
+<tr class="odd">
+<td>Импортозамещение</td>
+<td>отдельный крупный сегмент (ГОСТ, PKI, отечественные ОС)</td>
+<td>отсутствует</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="краткий-список-навыков-middle-go">4. Краткий список навыков
+Middle Go</h2>
+<h3 id="must-have">Must-have</h3>
+<ul>
+<li><strong>Go:</strong> горутины и каналы, <code>context</code>,
+<code>sync</code>/<code>atomic</code>, обработка ошибок и
+<code>errors.Is/As</code>, интерфейсы и композиция,
+<code>net/http</code>, структура проекта, <code>go mod</code>,
+<code>go test</code> (table-driven, <code>httptest</code>, моки),
+бенчмарки.</li>
+<li><strong>SQL/PostgreSQL:</strong> схема, индексы, EXPLAIN, транзакции
+и уровни изоляции, N+1, миграции.</li>
+<li><strong>HTTP/REST API:</strong> идемпотентность, коды ответов,
+валидация, версионирование, таймауты и retry.</li>
+<li><strong>Docker + базовый Kubernetes:</strong> Dockerfile, образы,
+pod/deployment/service, configmaps/secrets, ресурсы и probes.</li>
+<li><strong>Linux и эксплуатация:</strong> логи, <code>systemctl</code>,
+сеть (<code>ss</code>, <code>curl</code>, <code>tcpdump</code>),
+понимание, что происходит в проде.</li>
+<li><strong>Git, code review, CI</strong> (GitHub Actions/GitLab CI):
+сборка, тесты, линтеры (<code>golangci-lint</code>).</li>
+<li><strong>Тестирование:</strong> юнит-тесты как норма, понимание, где
+нужны интеграционные.</li>
+</ul>
+<h3 id="strong-plus">Strong plus</h3>
+<ul>
+<li><strong>Kafka</strong> (или NATS/RabbitMQ): гарантии доставки,
+партиции, consumer groups, идемпотентный consumer.</li>
+<li><strong>gRPC + protobuf</strong>, генерация кода, совместимость
+контрактов.</li>
+<li><strong>Observability:</strong> Prometheus-метрики, структурные логи
+(<code>slog</code>), трейсы (OpenTelemetry), дашборды Grafana.</li>
+<li><strong>Redis</strong>: кэш, TTL, distributed lock, rate
+limiting.</li>
+<li><strong>Профилирование и оптимизация:</strong> <code>pprof</code>
+(CPU/heap/block/mutex), escape analysis, аллокации,
+<code>GOMEMLIMIT</code>.</li>
+<li><strong>Внутренности Go:</strong> планировщик GMP, работа GC,
+устройство map/slice, <code>sync.Pool</code>, утечки горутин.</li>
+<li><strong>ClickHouse / Elasticsearch</strong> — типично для
+РФ-продуктов с аналитикой.</li>
+<li><strong>Английский B2+</strong> — обязателен для зарубежного
+рынка.</li>
+</ul>
+<h3 id="niche-высокая-цена-узкий-спрос">Niche (высокая цена, узкий
+спрос)</h3>
+<ul>
+<li><strong>Платформенная разработка:</strong> операторы/CRD,
+controller-runtime, service mesh, написание собственных
+контроллеров.</li>
+<li><strong>Сетевой/системный Go:</strong> eBPF, netlink, TLS/PKI,
+ГОСТ-криптография (РФ), высоконагруженные прокси.</li>
+<li><strong>IaC:</strong> Terraform-провайдеры, Ansible.</li>
+<li><strong>Финансовый домен:</strong> биллинг, антифрод, платёжные
+шлюзы, идемпотентность денежных операций.</li>
+<li><strong>AI/LLM-интеграции:</strong> RAG, векторные БД
+(YDB/ClickHouse), пайплайны инференса — растущий сегмент и в РФ, и за
+рубежом.</li>
+</ul>
+<hr />
+<h2 id="куда-углубляться">5. Куда углубляться</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Направление</th>
+<th>Что конкретно</th>
+<th>Кому платит</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Concurrency internals</strong></td>
+<td>GMP-планировщик, <code>context</code>-деревья,
+<code>errgroup</code>, паттерны worker pool/fan-in-fan-out, поиск
+утечек</td>
+<td>везде; на собеседованиях в РФ спрашивают почти всегда</td>
+</tr>
+<tr class="even">
+<td><strong>Профилирование</strong></td>
+<td><code>pprof</code>, benchstat, аллокации, latency-бюджеты</td>
+<td>РФ (highload) + зарубеж (performance-роли: Salesforce
+$148–246k)</td>
+</tr>
+<tr class="odd">
+<td><strong>Kubernetes глубже</strong></td>
+<td>операторы, Helm, probes, HPA, отладка OOM/ CrashLoop</td>
+<td>зарубеж (56% вакансий) и РФ-платформы (Cloud.ru, Базис, Ozon)</td>
+</tr>
+<tr class="even">
+<td><strong>Observability</strong></td>
+<td>OTel SDK, трейсинг, SLO/error budget, алерты</td>
+<td>зарубеж — почти обязательный пункт (58%); в РФ — плюс</td>
+</tr>
+<tr class="odd">
+<td><strong>Kafka/event-driven</strong></td>
+<td>exactly-once, outbox, schema registry, ребалансы</td>
+<td>и РФ (43% вакансий), и зарубеж (21%)</td>
+</tr>
+<tr class="even">
+<td><strong>PostgreSQL</strong></td>
+<td>планы запросов, блокировки, репликация, партиционирование</td>
+<td>универсально: 43% РФ / 44% зарубеж</td>
+</tr>
+<tr class="odd">
+<td><strong>gRPC/protobuf</strong></td>
+<td>стриминг, интерсепторы, backward-compat контрактов</td>
+<td>РФ (29%), платформы/инфра</td>
+</tr>
+<tr class="even">
+<td><strong>Английский + distributed systems</strong></td>
+<td>интервью на английском, CAP/консистентность, идемпотентность</td>
+<td>только зарубеж; без этого рынок закрыт</td>
+</tr>
+<tr class="odd">
+<td><strong>Cloud (AWS)</strong></td>
+<td>IAM, EKS, S3, очереди, cost-awareness</td>
+<td>зарубеж (58%); в РФ полезно для релокации</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Синтез по приоритетам:</strong> 1. Если цель —
+<strong>РФ</strong>: concurrency + PostgreSQL + Kafka +
+highload-профилирование + ClickHouse. Этого достаточно для 250–350 тыс.
+₽; дальше — платформа/Kubernetes или финтех-домен. 2. Если цель —
+<strong>зарубеж</strong>: Kubernetes + AWS + observability + Terraform +
+английский B2. Go-знание — входной билет, дифференциатор — cloud-native
+инфраструктура и умение владеть сервисом в проде (on-call, SLO). 3.
+<strong>Универсальное ядро</strong>, которое окупается на обоих рынках:
+горутины/context, PostgreSQL, Kafka, Docker/K8s, тесты, чтение чужого
+кода. Это 80% требований в обеих выборках.</p>
+<hr />
+<h2 id="источники">6. Источники</h2>
+<p><strong>РФ</strong> - Хабр Карьера, поиск и каталог:
+https://career.habr.com/vacancies?q=golang&amp;type=all ·
+https://career.habr.com/vacancies/go_razrabotchik - Хабр Карьера,
+калькулятор зарплат: https://career.habr.com/salaries (срез 04.12.2026)
+- Вакансии: <a
+href="https://career.habr.com/vacancies/1000167228">Ozon</a> · <a
+href="https://career.habr.com/vacancies/1000167179">Cloud.ru CNAPP</a> ·
+<a href="https://career.habr.com/vacancies/1000166881">БЮРО 1440</a> ·
+<a href="https://career.habr.com/vacancies/1000161457">Яндекс LLM</a> ·
+<a href="https://career.habr.com/vacancies/1000170103">RWB</a> - hh.ru
+(зеркало): https://odintsovo.hh.ru/search/vacancy?text=golang ·
+https://odintsovo.hh.ru/search/vacancy?text=golang&amp;only_with_salary=true
+- Трудвсем (госпортал, доп. проверка):
+https://opendata.trudvsem.ru/api/v1/vacancies?text=golang — 10
+вакансий</p>
+<p><strong>Зарубеж</strong> - LinkedIn Jobs:
+https://www.linkedin.com/jobs/search?keywords=Golang (9 000+ вакансий,
+срез 04.12.2026) - Примеры: <a
+href="https://de.linkedin.com/jobs/view/senior-backend-engineer-golang-business-account-at-sumup-4495712036">SumUp
+Berlin</a> · <a
+href="https://www.linkedin.com/jobs/view/senior-software-engineer-network-connectivity-go-rust-at-cloudflare-4477392613">Cloudflare
+Go/Rust</a> · <a
+href="https://www.linkedin.com/jobs/view/senior-software-engineer-at-mastercard-4477006887">Mastercard</a>
+· <a
+href="https://www.linkedin.com/jobs/view/senior-performance-engineer-at-salesforce-4480303139">Salesforce</a>
+- golangprojects.com: https://golangprojects.com/ - HN «Who is hiring?»
+(декабрь 2026): https://news.ycombinator.com/item?id=50716606 - Jobicy
+(remote, тег golang):
+https://jobicy.com/api/v2/remote-jobs?tag=golang</p>
+<p><strong>Опросы</strong> - Go Developer Survey 2025 (опубликован
+21.01.2026): https://go.dev/blog/survey2025 — 91% удовлетворены Go;
+топ-кейсы: CLI и API-сервисы; деплой: Linux/контейнеры 96%, AWS 46%, GCP
+26%. - Stack Overflow Developer Survey 2025:
+https://survey.stackoverflow.co/2025/technology — Go: 16.4% используют,
+19.4% хотят, 56.5% «admired».</p>
+<p><strong>Недоступно (зафиксировано как ограничение):</strong> Indeed,
+Wellfound, Djinni, DOU.ua, getmatch.ru, Telegram-каналы, api.hh.ru.</p>
+<hr />
+<h2 id="как-обновить-срез">7. Как обновить срез</h2>
+<ol type="1">
+<li>Зафиксируйте дату и метод в начале файла; не смешивайте старые и
+новые данные.</li>
+<li>Повторите запросы: hh.ru (регион РФ), Хабр Карьера, LinkedIn
+(гостевой поиск), golangprojects.com, HN «Who is hiring?».</li>
+<li>Считайте теги по сохранённым страницам, а не «на глаз»; храните
+выборку.</li>
+<li>Отделяйте факт (цитата вакансии) от синтеза; помечайте
+«синтез».</li>
+<li>Обновите <code>reference/market.html</code> командой
+<code>python3 scripts/build_theory.py</code> и проверьте ссылки.</li>
+<li>Если выборка маленькая (n &lt; 20), не делайте сильных выводов о
+рынке.</li>
+</ol>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · анализ рынка. Канонический исходник: <code>go_middle_market.md</code> в репозитории.
+  Срез 04.12.2026.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/code.js"></script>
+</body>
+</html>

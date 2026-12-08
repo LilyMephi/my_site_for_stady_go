@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -40,7 +40,7 @@
   <p>Kubernetes требуется в 21% вакансий РФ и <strong>56%</strong> зарубежных, Terraform — в 15%, CI/CD — в 48%.
   Платформенная разработка (Cloud.ru, Базис, Ozon) — отдельный высокооплачиваемый сегмент. Оператор — лучший
   способ понять K8s изнутри, а не только <code>kubectl apply</code>.</p>
-  <p class="small">Источник: <a href="../go_middle_market.md">go_middle_market.md</a>, §2.3, §4, §5.</p>
+  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §2.3, §4, §5.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -53,7 +53,7 @@
   </ul>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a href="../projects/06-operator/theory.html">веб-версии PROJECT.md §3</a>. Пять идей:</p>
+  <p>Полная теория — в <a href="../projects/06-operator/theory.html">theory.html</a>. Пять идей:</p>
 
   <h3>1. Reconcile — это сверка, а не обработка события</h3>
   <p>Контроллер смотрит на текущее состояние кластера и делает шаг к желаемому. Повторный вызов при том же
@@ -91,7 +91,7 @@
     <div class="step"><strong>M5 · GitOps (8 ч)</strong> — Argo CD, CI, sync waves, drift.</div>
     <div class="step"><strong>M6 · Тесты (7 ч)</strong> — envtest, e2e, runbook, mock.</div>
   </div>
-  <p>Детали — в <a href="../projects/06-operator/PROJECT.md#4-план-реализации">PROJECT.md §4</a>.</p>
+  <p>Детали — в <a href="../projects/06-operator/plan.html#план-реализации">план M0–M6</a>.</p>
 
   <h2 id="quiz">Проверьте себя</h2>
 
@@ -142,16 +142,17 @@
     разберём reconcile по шагам.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="0005-project-beacon.html">← Проект 05 · Beacon</a>
     <a class="next" href="0007-project-gate.html">Проект 07 · Gate →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 06. Полная теория и план: <a href="../projects/06-operator/PROJECT.md">PROJECT.md</a>.</p>
+  <p>Middle Go · проект 06. Полная теория и план: <a href="../projects/06-operator/plan.html">план и теория</a>.</p>
 </footer>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/progress-data.js"></script>
 <script src="../assets/progress.js"></script>
 </body>
 </html>

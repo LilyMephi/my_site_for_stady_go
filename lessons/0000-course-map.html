@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -26,8 +26,8 @@
   <p class="kicker">Курс · 8 проектов · 6–9 месяцев</p>
   <h1>Middle Go: маршрут, который заканчивается оффером</h1>
   <p class="lede">Переход C++ → Go для удалённой работы за рубежом. Восемь крупных проектов, собранных из требований
-  рынка в <a href="../go_middle_market.md">go_middle_market.md</a>. В каждом — файл <code>PROJECT.md</code>
-  с теорией, архитектурой и планом реализации по milestone'ам.</p>
+  рынка в <a href="../reference/market.html">анализ рынка</a>. В каждом — файл <code>PROJECT.md</code>
+  с теорией и планом, а также HTML-версии <code>theory.html</code> и <code>plan.html</code>.</p>
 
   <div class="meta-grid">
     <div class="meta"><span class="label">Проектов</span><span class="value">8, включая capstone</span></div>
@@ -127,8 +127,8 @@
   <h2 id="how">Как устроен каждый проект</h2>
   <div class="timeline">
     <div class="step"><strong>1. Брифинг (15–20 мин)</strong> — урок с теорией за 10 минут и quiz. Вы получаете карту проекта и проверяете базу.</div>
-    <div class="step"><strong>2. Теория (1–2 ч)</strong> — <code>PROJECT.md §3</code>: концепции, код, trade-offs, частые ошибки. Не конспектируйте, читайте с проектом в руках.</div>
-    <div class="step"><strong>3. Milestones (30–50 ч)</strong> — <code>PROJECT.md §4</code>: M0–M6, у каждого задачи и acceptance-критерии. Один milestone = один рабочий сервис.</div>
+    <div class="step"><strong>2. Теория (1–2 ч)</strong> — <code>theory.html</code> (или <code>PROJECT.md §3</code>): концепции, код, trade-offs, частые ошибки. Не конспектируйте, читайте с проектом в руках.</div>
+    <div class="step"><strong>3. Milestones (30–50 ч)</strong> — <code>plan.html §4</code>: M0–M6, у каждого задачи и acceptance-критерии. Один milestone = один рабочий сервис.</div>
     <div class="step"><strong>4. Проверка (1–2 ч)</strong> — Definition of Done, self-review, code review с учителем, mock-интервью.</div>
     <div class="step"><strong>5. Артефакт</strong> — README, CI, тесты, схема, runbook. Это то, что вы показываете на собеседовании.</div>
   </div>
@@ -223,7 +223,7 @@
   <ul>
     <li><strong>Вопросы по теории</strong> — вернитесь в чат и спросите: «объясни write skew на моём ledger».</li>
     <li><strong>Code review</strong> — принесите diff или ссылку на репозиторий; разберём архитектуру, ошибки, тесты.</li>
-    <li><strong>Mock-интервью</strong> — 45 минут по вопросам из <code>PROJECT.md §6</code>, с обратной связью.</li>
+    <li><strong>Mock-интервью</strong> — 45 минут по вопросам из <code>plan.html §6</code>, с обратной связью.</li>
     <li><strong>English mock</strong> — с проекта 03 часть интервью на английском: technical + behavioral,
       чтобы к офферу не было языкового барьера.</li>
     <li><strong>Разбор инцидента</strong> — логи, метрики, профиль; вместе найдём причину.</li>
@@ -233,7 +233,7 @@
 
   <h2 id="start">Первый шаг</h2>
   <p>Откройте <a href="0001-project-taskflow.html">брифинг проекта 01</a>, затем
-  <a href="../projects/01-taskflow/PROJECT.md">PROJECT.md</a> и начните с M0. Если хотите сначала увидеть всю
+  <a href="../projects/01-taskflow/plan.html">план и теория</a> и начните с M0. Если хотите сначала увидеть всю
   карту требований — откройте <a href="../reference/stack-map.html">карту стека</a>.</p>
 
   <div class="source-card">
@@ -250,17 +250,19 @@
     <code>MISSION.md</code>.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../reference/stack-map.html">Карта стека →</a>
     <a class="next" href="0001-project-taskflow.html">Проект 01 · TaskFlow →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · практический курс. 8 проектов, 8 <code>PROJECT.md</code> с теорией и планом. Источник рынка:
-  <code>go_middle_market.md</code>, срез 04.12.2026.</p>
+  <p>Middle Go · практический курс. 8 проектов, 8 <code>PROJECT.md</code>, HTML-теории <code>theory.html</code>
+  и планы <code>plan.html</code>. Источник рынка: <a href="../reference/market.html">анализ рынка</a>,
+  срез 04.12.2026.</p>
 </footer>
 <script src="../assets/quiz.js"></script>
+<script src="../assets/progress-data.js"></script>
 <script src="../assets/progress.js"></script>
 </body>
 </html>

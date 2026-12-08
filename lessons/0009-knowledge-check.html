@@ -10,7 +10,7 @@
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav>
+    <nav aria-label="Основная навигация">
       <a href="0000-course-map.html">Маршрут</a>
       <a href="0009-knowledge-check.html">Тесты</a>
       <a href="0010-qa.html">Q&amp;A</a>
@@ -61,7 +61,7 @@
   <div data-test>
     <section class="test-section" id="p01">
       <h2>01 · TaskFlow</h2>
-      <p class="small">Теория: <a href="../projects/01-taskflow/theory.html">TaskFlow</a> · план: <a href="../projects/01-taskflow/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/01-taskflow/theory.html">TaskFlow</a> · план: <a href="../projects/01-taskflow/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Интерфейс объявляет потребитель: service определяет, что ему нужно от repo. Пакет-реализация не должен диктовать форму зависимости.">
         <p class="quiz-q"><span class="test-num">01</span> Где объявлять интерфейс, который использует service?</p>
@@ -99,7 +99,7 @@
 
     <section class="test-section" id="p02">
       <h2>02 · Pulse</h2>
-      <p class="small">Теория: <a href="../projects/02-pulse/theory.html">Pulse</a> · план: <a href="../projects/02-pulse/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/02-pulse/theory.html">Pulse</a> · план: <a href="../projects/02-pulse/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Kafka гарантирует порядок только внутри партиции. Ключ сообщения определяет партицию.">
         <p class="quiz-q"><span class="test-num">04</span> Где Kafka гарантирует порядок?</p>
@@ -137,7 +137,7 @@
 
     <section class="test-section" id="p03">
       <h2>03 · Mesh</h2>
-      <p class="small">Теория: <a href="../projects/03-mesh/theory.html">Mesh</a> · план: <a href="../projects/03-mesh/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/03-mesh/theory.html">Mesh</a> · план: <a href="../projects/03-mesh/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Номер поля — ключ в wire-формате. Если переиспользовать его для нового поля, старый клиент прочитает чужие данные.">
         <p class="quiz-q"><span class="test-num">07</span> Что критично для совместимости proto?</p>
@@ -175,7 +175,7 @@
 
     <section class="test-section" id="p04">
       <h2>04 · Ledger</h2>
-      <p class="small">Теория: <a href="../projects/04-ledger/theory.html">Ledger</a> · план: <a href="../projects/04-ledger/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/04-ledger/theory.html">Ledger</a> · план: <a href="../projects/04-ledger/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Минимальные единицы валюты в int64: копейки, центы, тиыны. Float теряет точность и ломает аудит.">
         <p class="quiz-q"><span class="test-num">10</span> Как хранить деньги в базе?</p>
@@ -213,7 +213,7 @@
 
     <section class="test-section" id="p05">
       <h2>05 · Beacon</h2>
-      <p class="small">Теория: <a href="../projects/05-beacon/theory.html">Beacon</a> · план: <a href="../projects/05-beacon/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/05-beacon/theory.html">Beacon</a> · план: <a href="../projects/05-beacon/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="heap показывает живые объекты на момент снятия профиля. CPU показывает profile, аллокации — allocs.">
         <p class="quiz-q"><span class="test-num">13</span> Что показывает профиль <code>heap</code>?</p>
@@ -251,7 +251,7 @@
 
     <section class="test-section" id="p06">
       <h2>06 · Operator</h2>
-      <p class="small">Теория: <a href="../projects/06-operator/theory.html">Operator</a> · план: <a href="../projects/06-operator/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/06-operator/theory.html">Operator</a> · план: <a href="../projects/06-operator/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Reconcile вызывается многократно и после рестартов. Он должен принимать решение по текущему состоянию, а не по факту события.">
         <p class="quiz-q"><span class="test-num">16</span> Каким обязан быть reconcile?</p>
@@ -289,7 +289,7 @@
 
     <section class="test-section" id="p07">
       <h2>07 · Gate</h2>
-      <p class="small">Теория: <a href="../projects/07-gate/theory.html">Gate</a> · план: <a href="../projects/07-gate/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/07-gate/theory.html">Gate</a> · план: <a href="../projects/07-gate/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="SNI передаёт имя домена в ClientHello, и сервер выбирает сертификат. Так один IP обслуживает много доменов.">
         <p class="quiz-q"><span class="test-num">19</span> Что делает SNI?</p>
@@ -327,7 +327,7 @@
 
     <section class="test-section" id="p08">
       <h2>08 · Sage</h2>
-      <p class="small">Теория: <a href="../projects/08-sage/theory.html">Sage</a> · план: <a href="../projects/08-sage/PROJECT.md#4-план-реализации">M0–M6</a></p>
+      <p class="small">Теория: <a href="../projects/08-sage/theory.html">Sage</a> · план: <a href="../projects/08-sage/plan.html#план-реализации">M0–M6</a></p>
 
       <div class="quiz test-question" data-test-question data-explanation="Если релевантный фрагмент не попал в контекст, генерация не может дать правильный ответ. Поэтому retrieval — главный рычаг качества.">
         <p class="quiz-q"><span class="test-num">22</span> Что сильнее влияет на качество RAG?</p>
@@ -369,11 +369,11 @@
   <div class="callout">
     <span class="callout-title">Что дальше</span>
     <p>После теста откройте <a href="0010-qa.html">Q&amp;A</a> и разберите вопросы, где были ошибки. Затем
-    вернитесь к <a href="../projects/01-taskflow/PROJECT.md#6-self-review-и-вопросы-на-интервью">вопросам
+    вернитесь к <a href="../projects/01-taskflow/plan.html#self-review-и-вопросы-на-интервью">вопросам
     на интервью</a> в плане проекта.</p>
   </div>
 
-  <nav class="lesson-nav">
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="0000-course-map.html">← Маршрут курса</a>
     <a class="next" href="0010-qa.html">Q&amp;A →</a>
   </nav>
