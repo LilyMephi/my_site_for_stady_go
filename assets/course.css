@@ -2,19 +2,19 @@
    Tufte-ish: paper, ink, one accent, generous margins, print-friendly. */
 
 :root {
-  --paper: #fcfbf8;
-  --ink: #1c1b19;
-  --muted: #6f6a61;
+  --paper: #f6eedb;
+  --ink: #12100b;
+  --muted: #5c5549;
   --accent: #9a3412;
-  --accent-soft: #f6ece4;
+  --accent-soft: #f2e0c2;
   --accent-2: #1d4ed8;
-  --line: #e5dfd4;
-  --card: #ffffff;
-  --code-bg: #f2efe8;
+  --line: #dfd1b8;
+  --card: #fff9ec;
+  --code-bg: #efe3cc;
   --ok: #166534;
-  --ok-soft: #e8f3ec;
+  --ok-soft: #e6f0df;
   --bad: #b91c1c;
-  --bad-soft: #fbeaea;
+  --bad-soft: #f7e2dc;
   --shadow: 0 1px 2px rgba(28, 27, 25, 0.04), 0 8px 24px rgba(28, 27, 25, 0.05);
   --serif: "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --sans: "Inter", "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -67,7 +67,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(252, 251, 248, 0.92);
+  background: rgba(246, 238, 219, 0.92);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
 }
@@ -295,8 +295,8 @@ pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: #4b463d;
-  background: #f4f0e8;
+  color: var(--ink);
+  background: var(--code-bg);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.16rem 0.55rem;
@@ -436,14 +436,14 @@ tr:last-child td { border-bottom: none; }
   font-size: 0.96rem;
   line-height: 1.4;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 0.64rem 0.8rem;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease;
 }
-.quiz-options button:hover:not(:disabled) { border-color: var(--accent); background: #fdfaf6; }
+.quiz-options button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
 .quiz-options button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .quiz-options button:disabled { cursor: default; opacity: 1; }
 .quiz-options button.is-correct { border-color: var(--ok); background: var(--ok-soft); }
@@ -602,7 +602,7 @@ footer.site-footer {
   padding: 0.18rem 0.5rem;
   white-space: nowrap;
 }
-.progress-state.todo { background: #f1ede5; color: var(--muted); }
+.progress-state.todo { background: var(--code-bg); color: var(--muted); }
 .progress-state.active { background: var(--accent-soft); color: var(--accent); }
 .progress-state.done { background: var(--ok-soft); color: var(--ok); }
 .progress-next { margin: 0.75rem 0 0; font-size: 0.92rem; }
@@ -625,7 +625,7 @@ footer.site-footer {
 }
 .milestone input { flex: none; margin-top: 0.2rem; accent-color: var(--accent); }
 .milestone.is-done span { color: var(--muted); text-decoration: line-through; }
-.milestone.is-next { background: #fdf6ee; }
+.milestone.is-next { background: var(--accent-soft); }
 .progress-note-label {
   display: block;
   margin-top: 0.9rem;
@@ -648,7 +648,7 @@ footer.site-footer {
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
 }
 .progress-note:focus { outline: 2px solid var(--accent-2); outline-offset: 1px; }
 .progress-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
@@ -713,7 +713,7 @@ footer.site-footer {
   z-index: 15;
   margin: 1.2rem 0 1.4rem;
   padding: 0.85rem 1rem;
-  background: rgba(252, 251, 248, 0.96);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 9px;
   box-shadow: var(--shadow);
@@ -770,7 +770,7 @@ footer.site-footer {
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
-  background: #fff;
+  background: var(--card);
 }
 .jump-nav a:hover { border-color: var(--accent); color: var(--accent); }
 .test-result {
@@ -799,7 +799,7 @@ footer.site-footer {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--serif);
   font-size: 0.95rem;
