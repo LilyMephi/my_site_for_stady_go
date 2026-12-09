@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практика: сквозной мини-ledger | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Практика</p>
+  <p class="kicker">PostgreSQL · Практика</p>
+  <h1>Практика: сквозной мини-ledger</h1>
+  <p class="lede">Задание считается сделанным, только если вы получили результат, объяснили его и записали вывод (1–3 строки) в свой учебный журнал. Готовые ответы намеренно не приводятся.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Тип</span><span class="value">Практика</span></div>
+    <div class="meta"><span class="label">Блоков</span><span class="value">6</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <section class="progress-panel pg-task-panel" data-pg-task-progress>
+    <div class="progress-panel-head">
+      <div><span class="kicker">Трекер практики</span><h2 data-pg-task-title>0 из 0 заданий</h2></div>
+      <span class="progress-percent" data-pg-task-percent>0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" data-pg-task-fill></div></div>
+    <p class="progress-hint">Отмечайте задания после того, как получили результат и объяснили его. Прогресс хранится в этом браузере.</p>
+    <div class="progress-actions"><button class="button ghost" type="button" data-pg-task-reset>Сбросить практику</button></div>
+  </section>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#подготовка">0. Подготовка</a>
+        <a href="#блок-1.-sql-неделя-1">Блок 1. SQL (неделя 1)</a>
+        <a href="#блок-2.-схема-и-миграции-неделя-2">Блок 2. Схема и миграции (неделя 2)</a>
+        <a href="#блок-4.-идемпотентность-и-outbox-неделя-4">Блок 4. Идемпотентность и outbox (неделя 4)</a>
+        <a href="#блок-5.-производительность-неделя-5">Блок 5. Производительность (неделя 5)</a>
+        <a href="#блок-6.-go-сервис-неделя-6">Блок 6. Go-сервис (неделя 6)</a>
+        <a href="#приёмка-capstone">Приёмка capstone</a>
+        <a href="#рубрика-самопроверки">Рубрика самопроверки</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="подготовка" class="level2">
+<h2>0. Подготовка</h2>
+<pre class="bash"><code class="language-bash">cd reference/research/postgresql
+docker compose up -d
+docker compose exec db psql -U course -d course</code></pre>
+<p>Проверка:</p>
+<pre class="sql"><code class="language-sql">SELECT version();
+SELECT count(*) FROM users;          -- 3
+SELECT count(*) FROM transfers;      -- 2</code></pre>
+<p>Сброс перед экспериментом, который меняет данные:</p>
+<pre class="bash"><code class="language-bash">docker compose down -v &amp;&amp; docker compose up -d</code></pre>
+<p>Два параллельных сеанса:</p>
+<pre class="bash"><code class="language-bash">docker compose exec db psql -U course -d course   # сеанс A
+docker compose exec db psql -U course -d course   # сеанс B</code></pre>
+<hr />
+</section>
+<section id="блок-1.-sql-неделя-1" class="level2">
+<h2>Блок 1. SQL (неделя 1)</h2>
+<section id="crud-и-фильтрация" class="level3">
+<h3>1.1. CRUD и фильтрация</h3>
+<p>Выведите 20 завершённых переводов суммой больше 50 EUR, новые сверху.
+В выводе: <code>id</code>, <code>amount</code>, <code>created_at</code>,
+email отправителя. Используйте JOIN, <code>WHERE</code>,
+<code>ORDER BY</code>, <code>LIMIT</code>.</p>
+</section>
+<section id="keyset-пагинация" class="level3">
+<h3>1.2. Keyset-пагинация</h3>
+<p>Соберите первую страницу из 5 переводов (сортировка
+<code>created_at DESC, id DESC</code>). Возьмите
+<code>(created_at, id)</code> последней строки и получите вторую
+страницу одним запросом с условием
+<code>(created_at, id) &lt; ($1, $2)</code>. Убедитесь, что страницы не
+пересекаются.</p>
+</section>
+<section id="стабильность-пагинации" class="level3">
+<h3>1.3. Стабильность пагинации</h3>
+<p>Пока вы листаете, другой сеанс вставляет новый перевод с
+<code>created_at = now()</code>. Сравните: что произойдёт с
+<code>OFFSET 5</code> и с keyset-курсором? Запишите разницу.</p>
+</section>
+<section id="returning-и-data-modifying-cte" class="level3">
+<h3>1.4. <code>RETURNING</code> и data-modifying CTE</h3>
+<p>Одним запросом вставьте перевод и две записи в
+<code>ledger_entries</code> (списание и зачисление), вернув все
+созданные строки. Используйте <code>WITH ... INSERT ... RETURNING</code>
+и <code>UNION ALL</code>. Проверьте, что сумма проводок по переводу
+равна нулю.</p>
+</section>
+<section id="join-против-подзапроса" class="level3">
+<h3>1.5. JOIN против подзапроса</h3>
+<p>Найдите пользователей без счетов тремя способами:
+<code>LEFT JOIN ... IS NULL</code>, <code>NOT EXISTS</code>,
+<code>NOT IN</code>. Объясните, какой вариант безопасен при
+<code>NULL</code> в подзапросе.</p>
+</section>
+<section id="оконные-функции-running-balance" class="level3">
+<h3>1.6. Оконные функции: running balance</h3>
+<p>Для счёта 1 выведите проводки и накопительный баланс:
+<code>SUM(amount) OVER (PARTITION BY account_id ORDER BY created_at, id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)</code>.
+Сверьте последнюю строку с <code>accounts.balance</code> с учётом
+начального остатка:
+<code>opening_balance = balance - SUM(amount)</code>. Объясните, почему
+в реальном ledger нужна отдельная проводка открытия счёта, а не
+«магическое» начальное значение.</p>
+</section>
+<section id="дедупликация-через-row_number" class="level3">
+<h3>1.7. Дедупликация через <code>ROW_NUMBER</code></h3>
+<p>Выведите последний перевод по каждому счёту-отправителю. Сначала
+через
+<code>ROW_NUMBER() OVER (PARTITION BY from_account_id ORDER BY created_at DESC, id DESC)</code>,
+затем через <code>DISTINCT ON</code>. Сравните читаемость и план.</p>
+</section>
+<section id="laglead" class="level3">
+<h3>1.8. <code>LAG</code>/<code>LEAD</code></h3>
+<p>Для каждого счёта выведите интервал между соседними переводами
+(<code>created_at - LAG(created_at) ...</code>). Найдите счёт с самым
+коротким интервалом.</p>
+</section>
+<section id="агрегация-и-having" class="level3">
+<h3>1.9. Агрегация и <code>HAVING</code></h3>
+<p>По месяцам посчитайте количество и сумму завершённых переводов.
+Оставьте только месяцы, где сумма больше 1 000 EUR. Добавьте долю
+каждого месяца в общем объёме через оконную функцию.</p>
+</section>
+<section id="ловушка-not-in-с-null" class="level3">
+<h3>1.10. Ловушка <code>NOT IN</code> с <code>NULL</code></h3>
+<p><code>transfers.idempotency_key</code> допускает <code>NULL</code>.
+Постройте запрос, который из-за <code>NULL</code> в подзапросе
+возвращает пустой результат, затем перепишите его через
+<code>NOT EXISTS</code> с <code>IS NOT DISTINCT FROM</code>. Объясните,
+почему исходный вариант «ломается».</p>
+<p><strong>Критерий блока:</strong> все 10 запросов выполняются, для 1.2
+и 1.3 есть замеры/объяснение.</p>
+<hr />
+</section>
+</section>
+<section id="блок-2.-схема-и-миграции-неделя-2" class="level2">
+<h2>Блок 2. Схема и миграции (неделя 2)</h2>
+<section id="эволюция-таблицы" class="level3">
+<h3>2.1. Эволюция таблицы</h3>
+<p>Добавьте в <code>accounts</code> колонку
+<code>closed_at timestamptz</code> и ограничение: закрытый счёт не может
+иметь положительный баланс. Сформулируйте <code>CHECK</code> так, чтобы
+он допускал <code>NULL</code> в <code>closed_at</code>.</p>
+</section>
+<section id="аудит-с-jsonb" class="level3">
+<h3>2.2. Аудит с JSONB</h3>
+<p>Создайте таблицу <code>audit_log</code>:
+<code>id bigint identity</code>, <code>user_id uuid</code> (FK),
+<code>action text</code>, <code>payload jsonb</code>,
+<code>created_at timestamptz</code>. Добавьте GIN-индекс по
+<code>payload</code> и проверьте, что <code>EXPLAIN</code> использует
+его для <code>payload @&gt; ...</code>.</p>
+</section>
+<section id="ограничения-как-контракт" class="level3">
+<h3>2.3. Ограничения как контракт</h3>
+<p>Добавьте <code>CHECK (amount &lt;= 1000000)</code> на
+<code>transfers.amount</code>. Попробуйте вставить 1 000 001 и
+зафиксируйте SQLSTATE. Повторите для отрицательного <code>amount</code>
+и для <code>balance &lt; 0</code>.</p>
+</section>
+<section id="поведение-fk" class="level3">
+<h3>2.4. Поведение FK</h3>
+<p>Сравните <code>ON DELETE RESTRICT</code> и
+<code>ON DELETE CASCADE</code> на примере удаления пользователя со
+счетами. Сначала попробуйте удалить Alice (ожидается
+<code>23503</code>), затем создайте тестового пользователя без счетов и
+удалите его. Объясните, почему для финансового домена выбирают
+<code>RESTRICT</code>.</p>
+</section>
+<section id="миграция-через-goose" class="level3">
+<h3>2.5. Миграция через goose</h3>
+<p>Установите goose и оформите изменение из 2.1 как миграцию:</p>
+<pre class="bash"><code class="language-bash">go install github.com/pressly/goose/v3/cmd/goose@latest
+mkdir -p migrations
+goose -dir ./migrations postgres &quot;postgres://course:course@localhost:5432/course?sslmode=disable&quot; create add_account_closed_at sql</code></pre>
+<p>Заполните <code>-- +goose Up</code> и <code>-- +goose Down</code>,
+выполните <code>goose up</code>, проверьте <code>\d accounts</code>,
+затем <code>goose down</code> и убедитесь, что схема откатилась. Для
+<code>CREATE INDEX CONCURRENTLY</code> добавьте
+<code>-- +goose NO TRANSACTION</code>.</p>
+</section>
+<section id="expandcontract-бонус" class="level3">
+<h3>2.6. Expand/contract (бонус)</h3>
+<p>Переименуйте <code>users.display_name</code> в
+<code>users.name</code> без простоя: добавьте новую колонку, дублируйте
+запись, переключите чтение, удалите старую. Распишите шаги и проверьте,
+что каждый шаг совместим со старой версией приложения.</p>
+<p><strong>Критерий блока:</strong> миграции применяются и откатываются;
+ограничения реально срабатывают.</p>
+<hr />
+</section>
+</section>
+<section id="блок-3.-транзакции-и-конкурентность-неделя-3"
+class="level2">
+<h2>Блок 3. Транзакции и конкурентность (неделя 3)</h2>
+<section id="for-update-на-практике" class="level3">
+<h3>3.1. <code>FOR UPDATE</code> на практике</h3>
+<p>Сеанс A:</p>
+<pre class="sql"><code class="language-sql">BEGIN;
+SELECT id, balance FROM accounts WHERE id = 1 FOR UPDATE;</code></pre>
+<p>Сеанс B:</p>
+<pre class="sql"><code class="language-sql">UPDATE accounts SET balance = balance + 10 WHERE id = 1;  -- повиснет</code></pre>
+<p>В третьем сеансе посмотрите <code>pg_stat_activity</code> и
+<code>pg_blocking_pids</code>. Завершите A через <code>COMMIT</code> и
+объясните, что увидел B.</p>
+</section>
+<section id="lost-update" class="level3">
+<h3>3.2. Lost update</h3>
+<p>Повторите сценарий: A и B читают баланс 1000, оба вычитают по 100
+через
+<code>UPDATE accounts SET balance = &lt;прочитанное&gt; - 100</code>.
+Получите 800 вместо 700. Исправьте двумя способами:
+<code>balance = balance - 100</code> и оптимистичная блокировка по
+<code>version</code>. Сравните.</p>
+</section>
+<section id="deadlock" class="level3">
+<h3>3.3. Deadlock</h3>
+<p>A: <code>UPDATE accounts ... WHERE id = 1;</code> затем
+<code>... WHERE id = 2;</code>. B: <code>UPDATE ... WHERE id = 2;</code>
+затем <code>... WHERE id = 1;</code>. Дождитесь <code>40P01</code>,
+найдите запись в логе. Исправьте: блокируйте счета в одном порядке
+(<code>SELECT ... WHERE id = ANY($1) ORDER BY id FOR UPDATE</code>).
+Повторите 20 раз.</p>
+</section>
+<section id="очередь-на-skip-locked" class="level3">
+<h3>3.4. Очередь на <code>SKIP LOCKED</code></h3>
+<p>Вставьте 10 задач в <code>jobs</code>. Запустите два воркера (два
+<code>psql</code> или две горутины), каждый в цикле захватывает задачу
+запросом из шпаргалки, «работает» 1 секунду (<code>pg_sleep</code>) и
+ставит <code>done</code>. Докажите, что ни одна задача не выполнена
+дважды. Затем уберите <code>SKIP LOCKED</code> и покажите, что воркеры
+встают в очередь друг за другом.</p>
+</section>
+<section id="изоляция-rc-против-rr" class="level3">
+<h3>3.5. Изоляция: RC против RR</h3>
+<p>A:
+<code>BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM transfers;</code>
+B: вставьте перевод и <code>COMMIT</code>. A: повторите
+<code>SELECT count(*)</code> — число не изменилось. Повторите с
+<code>READ COMMITTED</code> — изменилось. Запишите, какой снимок видит
+каждая транзакция.</p>
+</section>
+<section id="serializable-и-retry" class="level3">
+<h3>3.6. Serializable и retry</h3>
+<p>Две транзакции <code>SERIALIZABLE</code> одновременно проверяют
+инвариант (например, сумма списаний счёта не превышает лимит) и
+вставляют проводку. Добейтесь <code>40001</code> хотя бы на одной.
+Напишите цикл retry с экспоненциальной задержкой и объясните, почему
+повторять нужно всю транзакцию, а не один запрос.</p>
+<p><strong>Критерий блока:</strong> есть воспроизведение lost update,
+deadlock и <code>40001</code>; исправления работают.</p>
+<hr />
+</section>
+</section>
+<section id="блок-4.-идемпотентность-и-outbox-неделя-4" class="level2">
+<h2>Блок 4. Идемпотентность и outbox (неделя 4)</h2>
+<section id="спроектируйте-таблицу-ключей" class="level3">
+<h3>4.1. Спроектируйте таблицу ключей</h3>
+<p>Объясните каждую колонку <code>idempotency_keys</code> в <a
+href="init/01-schema.sql"><code>init/01-schema.sql</code></a>: почему
+<code>key</code> — PK, зачем <code>request_hash</code>,
+<code>status</code>, <code>response_body</code>,
+<code>expires_at</code>. Какие поля нужны для replay, а какие — для
+захвата «зависшего» ключа?</p>
+</section>
+<section id="атомарный-захват" class="level3">
+<h3>4.2. Атомарный захват</h3>
+<p>Вставьте ключ через
+<code>ON CONFLICT (key) DO NOTHING RETURNING key</code>. Запустите 10
+параллельных клиентов с одним ключом. Убедитесь, что
+<code>RETURNING</code> вернул строку ровно один раз. Объясните, почему
+<code>SELECT</code> + <code>INSERT</code> без <code>ON CONFLICT</code>
+даёт гонку.</p>
+</section>
+<section id="replay-и-конфликт-payload" class="level3">
+<h3>4.3. Replay и конфликт payload</h3>
+<p>Для завершённого ключа верните сохранённые <code>response_code</code>
+и <code>response_body</code>. Для того же ключа с другим
+<code>request_hash</code> верните 409. Для <code>in_progress</code> —
+409/<code>Retry-After</code>. Опишите три ветки одним псевдокодом.</p>
+</section>
+<section id="контракт-post-transfers" class="level3">
+<h3>4.4. Контракт <code>POST /transfers</code></h3>
+<p>Спроектируйте handler: - заголовок <code>Idempotency-Key</code>
+обязателен; - ключ привязан к <code>user_id</code>; - бизнес-запись и
+ключ коммитятся в <strong>одной</strong> транзакции; - ответ сохраняется
+до <code>COMMIT</code>; - падение после <code>COMMIT</code>, но до
+ответа клиенту не создаёт второй перевод.</p>
+<p>Нарисуйте последовательность из 6–8 шагов и отметьте точки
+отказа.</p>
+</section>
+<section id="outbox-релей" class="level3">
+<h3>4.5. Outbox-релей</h3>
+<p>В одной транзакции с переводом вставьте событие в
+<code>outbox</code>. Напишите воркер:
+<code>SELECT ... FOR UPDATE SKIP LOCKED LIMIT 10</code> → отправка в
+«брокер» (заглушка/лог) → отметка <code>published_at</code>. Убейте
+воркер между отправкой и отметкой. Докажите, что событие будет
+отправлено повторно, и добавьте дедупликацию на стороне потребителя.</p>
+<p>Проблема: текущая схема не различает «взял в работу» и «отправил».
+Добавьте миграцией <code>locked_at</code>, <code>locked_by</code>,
+<code>last_error</code> и реализуйте возврат зависших событий в
+работу.</p>
+</section>
+<section id="очистка" class="level3">
+<h3>4.6. Очистка</h3>
+<p>Удалите истёкшие ключи батчами по 1 000, не блокируя таблицу надолго.
+Замерьте <code>n_dead_tup</code> до и после. Сравните с
+<code>DELETE</code> всех строк одним запросом. Опишите, когда лучше
+партиционирование <code>outbox</code>/<code>idempotency_keys</code> по
+месяцу.</p>
+<p><strong>Критерий блока:</strong> 10 параллельных запросов с одним
+ключом создают один перевод; outbox переживает падение воркера.</p>
+<hr />
+</section>
+</section>
+<section id="блок-5.-производительность-неделя-5" class="level2">
+<h2>Блок 5. Производительность (неделя 5)</h2>
+<section id="данные" class="level3">
+<h3>5.0. Данные</h3>
+<p>Загрузите 100 000 пользователей, 100 000 счетов и 1 000 000
+переводов:</p>
+<pre class="sql"><code class="language-sql">INSERT INTO users (email, display_name)
+SELECT &#39;user&#39; || g || &#39;@example.com&#39;, &#39;User &#39; || g
+FROM generate_series(1, 100000) AS g;
+
+INSERT INTO accounts (user_id, currency, balance)
+SELECT id, &#39;EUR&#39;, 1000.00
+FROM users
+WHERE email LIKE &#39;user%@example.com&#39;;
+
+INSERT INTO transfers (from_account_id, to_account_id, amount, status, created_at)
+SELECT 1 + (g % c),
+       1 + ((g + 1) % c),
+       round((random() * 100)::numeric, 2) + 0.01,
+       &#39;completed&#39;,
+       now() - (random() * interval &#39;365 days&#39;)
+FROM (SELECT count(*)::int AS c FROM accounts) n,
+     generate_series(1, 1000000) AS g;
+
+ANALYZE;</code></pre>
+</section>
+<section id="offset-против-keyset" class="level3">
+<h3>5.1. OFFSET против keyset</h3>
+<p>Включите <code>\timing</code>. Сначала создайте индекс, повторяющий
+глобальный порядок:</p>
+<pre class="sql"><code class="language-sql">CREATE INDEX CONCURRENTLY transfers_created_idx
+    ON transfers (created_at DESC, id DESC);</code></pre>
+<p>Сравните:
+<code>SELECT ... ORDER BY created_at DESC, id DESC LIMIT 50 OFFSET 500000</code>
+и keyset-запрос с курсором на этой позиции. Снимите
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> для обоих. Объясните разницу в
+<code>Buffers</code>.</p>
+</section>
+<section id="порядок-колонок-в-составном-индексе" class="level3">
+<h3>5.2. Порядок колонок в составном индексе</h3>
+<p>Для запроса
+<code>WHERE from_account_id = $1 ORDER BY created_at DESC, id DESC LIMIT 50</code>
+сравните индексы
+<code>(from_account_id, created_at DESC, id DESC)</code> и
+<code>(created_at DESC, id DESC, from_account_id)</code>. Удалите второй
+после эксперимента. Какой план у каждого?</p>
+</section>
+<section id="частичный-индекс" class="level3">
+<h3>5.3. Частичный индекс</h3>
+<p>Создайте
+<code>CREATE INDEX CONCURRENTLY ... ON transfers (created_at) WHERE status = 'pending'</code>.
+Сравните размер с полным индексом по <code>created_at</code>. Проверьте,
+что план использует частичный индекс только при наличии условия
+<code>status = 'pending'</code>.</p>
+</section>
+<section id="gin-по-jsonb" class="level3">
+<h3>5.4. GIN по JSONB</h3>
+<p>Создайте GIN-индекс
+<code>ON outbox USING gin (payload jsonb_path_ops)</code>. Сравните
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> для
+<code>payload @&gt; '{"currency":"EUR"}'</code> с индексом и без
+(<code>DROP INDEX</code> / <code>SET enable_seqscan = off</code>). Когда
+GIN проигрывает seq scan?</p>
+</section>
+<section id="bloat-и-vacuum" class="level3">
+<h3>5.5. Bloat и VACUUM</h3>
+<p>Откройте транзакцию и обновите 100 000 строк, не коммитьте. В другом
+сеансе смотрите <code>n_dead_tup</code> и размер таблицы. Сделайте
+<code>VACUUM</code>, сравните размер файла. Затем
+<code>VACUUM FULL</code> (возьмите
+<code>ACCESS EXCLUSIVE</code>-блокировку) и объясните, почему в
+продакшене его избегают.</p>
+</section>
+<section id="pg_stat_statements" class="level3">
+<h3>5.6. <code>pg_stat_statements</code></h3>
+<p>Сбросьте статистику, выполните 10 разных запросов по нескольку раз,
+найдите топ по <code>total_exec_time</code>. Сравните с топом по
+<code>mean_exec_time</code>. Почему это разные списки?</p>
+</section>
+<section id="размер-пула" class="level3">
+<h3>5.7. Размер пула</h3>
+<p>Приложение в 4 pod’ах, <code>MaxConns = 25</code>,
+<code>max_connections = 100</code>. Что произойдёт при деплое?
+Предложите конфигурацию с PgBouncer и запасом на миграции/админов.
+Посчитайте server-соединения.</p>
+<p><strong>Критерий блока:</strong> есть замеры до/после, планы с
+<code>Buffers</code>, объяснение выбора индексов.</p>
+<hr />
+</section>
+</section>
+<section id="блок-6.-go-сервис-неделя-6" class="level2">
+<h2>Блок 6. Go-сервис (неделя 6)</h2>
+<section id="пул" class="level3">
+<h3>6.1. Пул</h3>
+<p>Создайте <code>internal/db/pool.go</code> с
+<code>pgxpool.ParseConfig</code>, лимитами, <code>Ping</code> на старте
+и <code>Close</code> в <code>main</code>. Настройте
+<code>MaxConnLifetime</code>, <code>MaxConnIdleTime</code>,
+<code>HealthCheckPeriod</code>.</p>
+</section>
+<section id="репозиторий" class="level3">
+<h3>6.2. Репозиторий</h3>
+<p>Реализуйте: - <code>GetAccount(ctx, id) (Account, error)</code>; -
+<code>ListTransfers(ctx, accountID, cursor, limit) ([]Transfer, error)</code>
+— keyset; -
+<code>CreateTransfer(ctx, input) (Transfer, error)</code>.</p>
+<p>Требования: <code>context</code> везде,
+<code>pgx.CollectRows</code>/<code>RowToStructByName</code>, проверка
+<code>rows.Err()</code>, никакой конкатенации SQL.</p>
+</section>
+<section id="транзакция-и-ошибки" class="level3">
+<h3>6.3. Транзакция и ошибки</h3>
+<p>Перевод: заблокировать два счёта в порядке <code>id</code>, проверить
+баланс, обновить, вставить перевод, две проводки и outbox — в одной
+транзакции. Обработайте <code>23505</code>, <code>23514</code>,
+<code>40001</code>, <code>40P01</code> через
+<code>errors.As(*pgconn.PgError)</code>. Для
+<code>40001</code>/<code>40P01</code> сделайте retry всей транзакции (3
+попытки, jitter).</p>
+</section>
+<section id="sqlc" class="level3">
+<h3>6.4. sqlc</h3>
+<p>Опишите 3 запроса в <code>queries/*.sql</code> (<code>:one</code>,
+<code>:many</code>, <code>:execrows</code>) и сгенерируйте код. Сравните
+с ручным pgx: что стало безопаснее, что потеряли (динамические
+фильтры?).</p>
+</section>
+<section id="миграции" class="level3">
+<h3>6.5. Миграции</h3>
+<p>Подключите goose (или golang-migrate) к сервису:
+<code>embed.FS</code>, запуск при старте в dev и отдельной командой в
+CI. Проверьте, что сервис не стартует на «полусхеме».</p>
+</section>
+<section id="интеграционный-тест" class="level3">
+<h3>6.6. Интеграционный тест</h3>
+<p>Поднимите PostgreSQL через
+<code>testcontainers-go/modules/postgres</code>, примените миграции,
+выполните сценарий перевода. Тест должен: - отправлять два одинаковых
+запроса с одним <code>Idempotency-Key</code> параллельно; - проверять,
+что создан ровно один перевод; - проверять балансы after; - проверять,
+что outbox содержит одно событие.</p>
+</section>
+<section id="таймауты-и-отмена" class="level3">
+<h3>6.7. Таймауты и отмена</h3>
+<p>Оберните handler в <code>context.WithTimeout(2*time.Second)</code>.
+Выполните <code>pg_sleep(5)</code> через API и убедитесь, что запрос
+отменяется, соединение возвращается в пул, а клиент получает 504/499.
+Сравните <code>57014</code> и <code>08006</code> в логах.</p>
+</section>
+<section id="нагрузка-бонус" class="level3">
+<h3>6.8. Нагрузка (бонус)</h3>
+<p><code>k6</code> или <code>hey</code>: 50 RPS на
+<code>GET /transfers</code>, 10 RPS на <code>POST /transfers</code> с
+разными ключами. Снимите p95/p99, <code>pg_stat_statements</code>,
+<code>pg_stat_activity</code>. Найдите первое узкое место.</p>
+<p><strong>Критерий блока:</strong> <code>go test ./...</code> зелёный,
+тест идемпотентности воспроизводим, retry работает.</p>
+<hr />
+</section>
+</section>
+<section id="приёмка-capstone" class="level2">
+<h2>Приёмка capstone</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+<code>docker compose down -v &amp;&amp; docker compose up -d</code>
+поднимает схему без ручных шагов.</li>
+<li><input type="checkbox" disabled="" />
+Миграции применяются с нуля и откатываются; в CI есть проверка.</li>
+<li><input type="checkbox" disabled="" />
+<code>POST /transfers</code> идемпотентен: 10 параллельных повторов —
+один перевод.</li>
+<li><input type="checkbox" disabled="" />
+Повтор с другим payload и тем же ключом — 409.</li>
+<li><input type="checkbox" disabled="" />
+Outbox: событие не теряется при падении воркера; потребитель
+дедуплицирует.</li>
+<li><input type="checkbox" disabled="" />
+Keyset-пагинация на 1M строк не деградирует; <code>EXPLAIN</code>
+показывает Index Scan.</li>
+<li><input type="checkbox" disabled="" />
+Нет <code>Seq Scan</code> на большой таблице в горячем запросе без
+причины.</li>
+<li><input type="checkbox" disabled="" />
+<code>pg_stat_statements</code> не показывает запросов с необъяснимо
+высоким <code>total_exec_time</code>.</li>
+<li><input type="checkbox" disabled="" />
+Все запросы принимают <code>context</code>; таймаут клиента отменяет
+запрос.</li>
+<li><input type="checkbox" disabled="" />
+Пул настроен; число соединений посчитано и записано в README.</li>
+<li><input type="checkbox" disabled="" />
+<code>go vet ./...</code>, <code>go test ./...</code>,
+<code>sqlc vet</code> проходят.</li>
+</ul>
+</section>
+<section id="рубрика-самопроверки" class="level2">
+<h2>Рубрика самопроверки</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Критерий</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SQL</td>
+<td>запросы не выполняются</td>
+<td>выполняются, но без объяснения плана</td>
+<td>корректно, с индексами и планом</td>
+</tr>
+<tr class="even">
+<td>Схема</td>
+<td>нет ограничений</td>
+<td>ограничения есть, но не проверены</td>
+<td>ограничения и миграции проверены откатом</td>
+</tr>
+<tr class="odd">
+<td>Транзакции</td>
+<td>lost update воспроизводится в коде</td>
+<td>исправлено, но без retry</td>
+<td>порядок блокировок, retry, тесты</td>
+</tr>
+<tr class="even">
+<td>Идемпотентность</td>
+<td>ключ бесполезен</td>
+<td>ключ есть, но гонка остаётся</td>
+<td>атомарный захват, replay, 409</td>
+</tr>
+<tr class="odd">
+<td>Производительность</td>
+<td>нет замеров</td>
+<td>замеры есть, выводы поверхностны</td>
+<td>до/после, <code>Buffers</code>, выбор обоснован</td>
+</tr>
+<tr class="even">
+<td>Go</td>
+<td>код компилируется</td>
+<td>тесты есть, но без БД</td>
+<td>testcontainers, контекст, ошибки, пул</td>
+</tr>
+</tbody>
+</table>
+<p><strong>16–18</strong> — можно идти на mock-интервью по PostgreSQL.
+<strong>10–15</strong> — повторите слабые блоки. <strong>Меньше
+10</strong> — вернитесь к теории и повторите практику через день.</p>
+</section>
+
+
+      <nav class="lesson-nav" aria-label="Навигация по разделу">
+        <a href="index.html">← Раздел PostgreSQL</a>
+        <a class="next" href="test.html">Тест · 18 вопросов →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · Практика. Канонический исходник: <code>reference/research/postgresql/PRACTICE.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

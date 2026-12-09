@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,7 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
     </aside>
 
     <div class="theory-content">
@@ -263,15 +265,40 @@ ALPN, revocation.</p>
 сертификат по SNI; <code>GetConfigForClient</code> — конфиг по SNI;
 <code>VerifyConnection</code> — дополнительная проверка после
 стандартной.</p>
-<pre class="go"><code class="language-go">cfg := &amp;tls.Config{
-    MinVersion: tls.VersionTLS12, // TLS 1.3 предпочтительнее
-    GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
-        return certStore.Get(hello.ServerName)
-    },
-    ClientAuth: tls.RequireAndVerifyClientCert,
-    ClientCAs:  clientCAPool,
-    NextProtos: []string{&quot;h2&quot;, &quot;http/1.1&quot;},
-}</code></pre>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;crypto/tls&quot;
+    &quot;crypto/x509&quot;
+    &quot;fmt&quot;
+)
+
+type certStore struct {
+    byName map[string]*tls.Certificate
+}
+
+func (s certStore) Get(serverName string) (*tls.Certificate, error) {
+    cert, ok := s.byName[serverName]
+    if !ok {
+        return nil, fmt.Errorf(&quot;no certificate for %q&quot;, serverName)
+    }
+    return cert, nil
+}
+
+func serverTLSConfig(store certStore, clientCAs *x509.CertPool) *tls.Config {
+    return &amp;tls.Config{
+        MinVersion: tls.VersionTLS12, // TLS 1.3 is preferred automatically
+        GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+            return store.Get(hello.ServerName)
+        },
+        ClientAuth: tls.RequireAndVerifyClientCert, // per listener, not per route
+        ClientCAs:  clientCAs,
+        NextProtos: []string{&quot;h2&quot;, &quot;http/1.1&quot;},
+    }
+}
+
+func main() {}</code></pre>
 <ul>
 <li><code>GetCertificate</code> может вызываться на каждый handshake —
 держите сертификаты в памяти, обновляйте атомарно.</li>

@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,13 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        <a href="../../postgresql/05-performance-mvcc.html">GIN, JSONB и планы</a>
+        <a href="../../postgresql/06-go-ecosystem.html">pgx и тесты</a>
+        <a href="../../postgresql/practice.html">Практика</a>
+      </div>
     </aside>
 
     <div class="theory-content">
@@ -255,6 +263,33 @@ href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
 <p>Метаданные чанка: <code>document_id</code>, <code>chunk_index</code>,
 <code>section</code>, <code>token_count</code>, <code>tenant_id</code>,
 <code>source</code>.</p>
+<p><strong>Worked example.</strong> Chunking по рунам, а не по байтам:
+иначе UTF-8-символ разрежется посередине. Overlap сохраняет мысль на
+границе; размер в рунах — приближение, токены считает токенизатор
+модели. Пример собирается <code>go build</code>.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+func chunkRunes(text string, size, overlap int) []string {
+    if size &lt;= 0 || overlap &lt; 0 || overlap &gt;= size {
+        return nil
+    }
+    r := []rune(text)
+    var chunks []string
+    for start := 0; start &lt; len(r); start += size - overlap {
+        end := start + size
+        if end &gt; len(r) {
+            end = len(r)
+        }
+        chunks = append(chunks, string(r[start:end]))
+        if end == len(r) {
+            break
+        }
+    }
+    return chunks
+}
+
+func main() {}</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>Fixed-size без overlap — рвёт мысль.</li>
@@ -386,6 +421,42 @@ PostgreSQL — не BM25, а cover density.</p>
 </ul>
 <p>Rerank улучшает точность, но добавляет latency/стоимость. В M3
 опционален; в M5 — замер с/без.</p>
+<p><strong>Worked example.</strong> RRF по рангам, а не по score: списки
+можно складывать, даже если их оценки несравнимы. Tie-break по
+<code>id</code> делает результат детерминированным. Пример собирается
+<code>go build</code>.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import &quot;sort&quot;
+
+type scored struct {
+    ID    string
+    Score float64
+}
+
+func fuseRRF(lists [][]string, k float64) []scored {
+    scores := make(map[string]float64)
+    for _, list := range lists {
+        for rank, id := range list {
+            scores[id] += 1 / (k + float64(rank+1))
+        }
+    }
+
+    out := make([]scored, 0, len(scores))
+    for id, score := range scores {
+        out = append(out, scored{ID: id, Score: score})
+    }
+    sort.Slice(out, func(i, j int) bool {
+        if out[i].Score == out[j].Score {
+            return out[i].ID &lt; out[j].ID
+        }
+        return out[i].Score &gt; out[j].Score
+    })
+    return out
+}
+
+func main() {}</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li><code>ts_rank_cd</code> называют BM25.</li>

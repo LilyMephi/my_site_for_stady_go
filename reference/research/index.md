@@ -25,6 +25,16 @@
 | `09-rag-llm.md` | RAG, pgvector, hybrid search, eval | 08 | applied to 08 |
 | `10-learning-career.md` | Retrieval practice, CEFR, интервью | все | applied to lessons/plan |
 
+## Учебные материалы
+
+- [`postgresql/`](postgresql/README.md) — отдельный конспект-курс по PostgreSQL для Go-бэкенда:
+  шесть блоков (SQL, DDL, транзакции, идемпотентность/outbox, производительность/MVCC, Go-стек),
+  практика на учебной схеме, шпаргалка и проверенные первоисточники. Не заменяет research-заметку
+  `03-postgresql.md`, а разворачивает её в упражнения.
+- [HTML-раздел PostgreSQL](../../postgresql/index.html) — та же программа на сайте: навигация по
+  блокам, трекер практики, поиск по шпаргалке и тест из 18 вопросов. Собирается
+  `python3 scripts/build_postgresql.py`.
+
 ## Как обновлять
 
 1. Найти первоисточник (спецификация, docs, source, RFC).

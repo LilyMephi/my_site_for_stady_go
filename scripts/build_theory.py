@@ -234,6 +234,52 @@ PROJECTS = {
 }
 
 
+PG_LINKS = {
+    "01-taskflow": [
+        ("01-sql-basics.html", "SQL и keyset-пагинация"),
+        ("02-schema-design.html", "Схема и миграции"),
+        ("05-performance-mvcc.html", "Индексы и EXPLAIN"),
+        ("06-go-ecosystem.html", "pgx и sqlc"),
+        ("practice.html", "Практика"),
+    ],
+    "02-pulse": [
+        ("04-idempotency-outbox.html", "Outbox и ключи идемпотентности"),
+        ("03-transactions-concurrency.html", "Транзакции и блокировки"),
+        ("practice.html", "Практика"),
+    ],
+    "04-ledger": [
+        ("03-transactions-concurrency.html", "Изоляция и блокировки"),
+        ("04-idempotency-outbox.html", "Идемпотентность и outbox"),
+        ("02-schema-design.html", "Деньги и схема"),
+        ("practice.html", "Практика"),
+    ],
+    "05-beacon": [
+        ("05-performance-mvcc.html", "Планы, индексы и MVCC"),
+        ("06-go-ecosystem.html", "pgxpool и наблюдаемость"),
+        ("practice.html", "Практика"),
+    ],
+    "08-sage": [
+        ("05-performance-mvcc.html", "GIN, JSONB и планы"),
+        ("06-go-ecosystem.html", "pgx и тесты"),
+        ("practice.html", "Практика"),
+    ],
+}
+
+
+def pg_related(project_dir: str) -> str:
+    links = PG_LINKS.get(project_dir)
+    if not links:
+        return ""
+    items = "\n        ".join(
+        f'<a href="../../postgresql/{slug}">{label}</a>' for slug, label in links
+    )
+    return f"""
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        {items}
+      </div>"""
+
+
 def extract_theory(md_path: Path) -> str:
     text = md_path.read_text(encoding="utf-8")
     match = re.search(r"^## 3\. Теория\s*$(.*?)^## 4\.", text, re.S | re.M)
@@ -361,6 +407,7 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -388,6 +435,7 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <aside class="theory-toc" aria-label="Содержание плана">
       <span class="toc-title">На этой странице</span>
       {toc}
+{pg_related(project_dir)}
     </aside>
 
     <div class="theory-content">
@@ -454,6 +502,7 @@ def build_market_page(check: bool = False) -> bool:
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -529,6 +578,7 @@ def build_mission_page(check: bool = False) -> bool:
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -613,6 +663,7 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -632,6 +683,7 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <aside class="theory-toc" aria-label="Содержание теории">
       <span class="toc-title">На этой странице</span>
       {toc}
+{pg_related(project_dir)}
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>

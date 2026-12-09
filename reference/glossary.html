@@ -14,6 +14,7 @@
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -109,17 +110,20 @@
     <article class="term">
       <h3>N+1 запрос</h3>
       <p>Антипаттерн, при котором один запрос порождает N дополнительных запросов в цикле.</p>
+      <p class="avoid"><a href="../postgresql/01-sql-basics.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с N+1 в Kafka — там это про партиции и консьюмеров.</p>
     </article>
     <article class="term">
       <h3>Уровень изоляции <span class="en">isolation level</span></h3>
       <p>Компромисс между конкурентностью и строгостью видимости транзакций: Read Committed, Repeatable Read, Serializable.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с уровнем блокировок — изоляция описывает наблюдаемые аномалии, а не конкретные lock'и.</p>
     </article>
     <article class="term">
       <h3>MVCC <span class="en">multiversion concurrency control</span></h3>
       <p>Механизм, при котором читатели видят снимок данных и не блокируют писателей; старые версии строк
 убирает <code>VACUUM</code>.</p>
+      <p class="avoid"><a href="../postgresql/05-performance-mvcc.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с блокировками — MVCC снижает конкуренцию, но не отменяет конфликты записи.</p>
     </article>
     <article class="term">
@@ -132,16 +136,19 @@
       <h3>SSI <span class="en">serializable snapshot isolation</span></h3>
       <p>Алгоритм, которым PostgreSQL реализует <code>SERIALIZABLE</code>: отслеживает опасные структуры чтения/записи
 и прерывает транзакцию с <code>40001</code>.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с блокировкой всех строк — SSI работает оптимистично.</p>
     </article>
     <article class="term">
       <h3>Write skew</h3>
       <p>Аномалия, при которой две транзакции читают пересекающиеся данные, пишут в разные строки и вместе нарушают инвариант.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с lost update — там две транзакции пишут в одну и ту же строку.</p>
     </article>
     <article class="term">
       <h3>Идемпотентность <span class="en">idempotency</span></h3>
       <p>Свойство операции давать один и тот же результат при повторном выполнении с тем же ключом.</p>
+      <p class="avoid"><a href="../postgresql/04-idempotency-outbox.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с retry — retry без идемпотентности создаёт дубликаты.</p>
     </article>
     <article class="term">
@@ -152,6 +159,7 @@
     <article class="term">
       <h3>Outbox</h3>
       <p>Паттерн записи события в ту же БД-транзакцию, что и бизнес-изменение, с последующей публикацией relay-процессом.</p>
+      <p class="avoid"><a href="../postgresql/04-idempotency-outbox.html">Раздел PostgreSQL →</a></p>
       <p class="avoid">Не путать: с dual write — там БД и брокер обновляются раздельно и могут разойтись.</p>
     </article>
     <article class="term">

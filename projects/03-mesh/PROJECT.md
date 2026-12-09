@@ -236,6 +236,57 @@ conn, err := grpc.NewClient(
 - **Load shedding** — быстро отклонять часть запросов (429/ResourceExhausted).
 - **Hedged requests** — дублировать запрос при высокой latency; только идемпотентные.
 
+**Worked example.** Retry с бюджетом: попытка не начинается, если до дедлайна меньше 50 ms, а
+`DeadlineExceeded` не повторяется. Функция вызывается только для идемпотентного метода; пример
+собирается `go build` без внешних зависимостей.
+
+```go
+// verified: go build
+package main
+
+import (
+    "context"
+    "errors"
+    "fmt"
+    "time"
+)
+
+// retryIdempotent assumes call is idempotent and returns only retryable errors.
+func retryIdempotent(ctx context.Context, attempts int, call func(context.Context) error) error {
+    if attempts < 1 {
+        return errors.New("no attempts")
+    }
+
+    var last error
+    for i := 0; i < attempts; i++ {
+        if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) < 50*time.Millisecond {
+            break
+        }
+
+        err := call(ctx)
+        if err == nil {
+            return nil
+        }
+        if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+            return err // the budget is spent; another attempt only amplifies the outage
+        }
+        last = err
+
+        select {
+        case <-ctx.Done():
+            return ctx.Err()
+        case <-time.After(time.Duration(i+1) * 100 * time.Millisecond):
+        }
+    }
+    if last == nil {
+        return errors.New("deadline is too close for another attempt")
+    }
+    return fmt.Errorf("after %d attempts: %w", attempts, last)
+}
+
+func main() {}
+```
+
 **Failure modes.**
 
 - Retry `DeadlineExceeded` без бюджета — каскадное усиление.

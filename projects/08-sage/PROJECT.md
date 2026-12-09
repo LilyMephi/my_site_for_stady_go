@@ -133,6 +133,36 @@ query → embed → retrieve → rerank → build prompt → generate → cite
 
 Метаданные чанка: `document_id`, `chunk_index`, `section`, `token_count`, `tenant_id`, `source`.
 
+**Worked example.** Chunking по рунам, а не по байтам: иначе UTF-8-символ разрежется посередине.
+Overlap сохраняет мысль на границе; размер в рунах — приближение, токены считает токенизатор
+модели. Пример собирается `go build`.
+
+```go
+// verified: go build
+package main
+
+func chunkRunes(text string, size, overlap int) []string {
+    if size <= 0 || overlap < 0 || overlap >= size {
+        return nil
+    }
+    r := []rune(text)
+    var chunks []string
+    for start := 0; start < len(r); start += size - overlap {
+        end := start + size
+        if end > len(r) {
+            end = len(r)
+        }
+        chunks = append(chunks, string(r[start:end]))
+        if end == len(r) {
+            break
+        }
+    }
+    return chunks
+}
+
+func main() {}
+```
+
 **Failure modes.**
 
 - Fixed-size без overlap — рвёт мысль.
@@ -258,6 +288,44 @@ limit 20;
 - **Rerank** cross-encoder'ом (BGE/Cohere) топ-20 → топ-5.
 
 Rerank улучшает точность, но добавляет latency/стоимость. В M3 опционален; в M5 — замер с/без.
+
+**Worked example.** RRF по рангам, а не по score: списки можно складывать, даже если их оценки
+несравнимы. Tie-break по `id` делает результат детерминированным. Пример собирается `go build`.
+
+```go
+// verified: go build
+package main
+
+import "sort"
+
+type scored struct {
+    ID    string
+    Score float64
+}
+
+func fuseRRF(lists [][]string, k float64) []scored {
+    scores := make(map[string]float64)
+    for _, list := range lists {
+        for rank, id := range list {
+            scores[id] += 1 / (k + float64(rank+1))
+        }
+    }
+
+    out := make([]scored, 0, len(scores))
+    for id, score := range scores {
+        out = append(out, scored{ID: id, Score: score})
+    }
+    sort.Slice(out, func(i, j int) bool {
+        if out[i].Score == out[j].Score {
+            return out[i].ID < out[j].ID
+        }
+        return out[i].Score > out[j].Score
+    })
+    return out
+}
+
+func main() {}
+```
 
 **Failure modes.**
 

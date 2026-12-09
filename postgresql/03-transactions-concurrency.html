@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Транзакции: блок 03 | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 03</p>
+  <p class="kicker">PostgreSQL · блок 03 · Транзакции</p>
+  <h1>Транзакции и конкурентность в PostgreSQL</h1>
+  <p class="lede">Научиться писать транзакции, корректные при параллельных запросах и сбоях: уровни изоляции, пессимистичные и оптимистичные блокировки, обработка <code>40001</code>/<code>40P01</code>, аккуратная работа с транзакцией в Go через pgx/v5.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Блок</span><span class="value">03 · Транзакции</span></div>
+    <div class="meta"><span class="label">Проекты</span><span class="value">01 TaskFlow, 02 Pulse, 04 Ledger</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-chapter-banner">
+    <div>
+      <span class="label">Ключевые идеи блока</span>
+      <ul class="summary-list">
+        <li>Read Committed по умолчанию; Serializable требует retry.</li><li>FOR UPDATE защищает строку, SKIP LOCKED — очередь.</li><li>Дедлок лечится порядком блокировок.</li><li>Долгая транзакция мешает VACUUM.</li>
+      </ul>
+    </div>
+    <label class="pg-complete">
+      <input type="checkbox" data-pg-block="03">
+      <span>Блок пройден</span>
+    </label>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#что-нужно-освоить-карта-темы">Что нужно освоить (карта темы)</a>
+        <a href="#теория">Теория</a>
+        <a href="#acid-в-postgresql-где-живёт-каждая-буква" class="is-sub">1. ACID в PostgreSQL: где живёт каждая буква</a>
+        <a href="#управление-транзакцией" class="is-sub">2. Управление транзакцией</a>
+        <a href="#уровни-изоляции" class="is-sub">3. Уровни изоляции</a>
+        <a href="#пессимистичные-блокировки" class="is-sub">4. Пессимистичные блокировки</a>
+        <a href="#оптимистичные-блокировки" class="is-sub">5. Оптимистичные блокировки</a>
+        <a href="#дедлоки" class="is-sub">6. Дедлоки</a>
+        <a href="#advisory-locks" class="is-sub">7. Advisory locks</a>
+        <a href="#долгие-транзакции" class="is-sub">8. Долгие транзакции</a>
+        <a href="#примеры-sql">Примеры SQL</a>
+        <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
+        <a href="#базовый-паттерн-defer-errtxclosed" class="is-sub">9.1. Базовый паттерн: defer + ErrTxClosed</a>
+        <a href="#serializable-перевод-с-ретраем" class="is-sub">9.2. Serializable-перевод с ретраем</a>
+        <a href="#воркер-с-skip-locked" class="is-sub">9.3. Воркер с SKIP LOCKED</a>
+        <a href="#pgxpool-и-конкурентность" class="is-sub">9.4. pgxpool и конкурентность</a>
+        <a href="#подводные-камни">Подводные камни</a>
+        <a href="#практика-46-заданий">Практика (4–6 заданий)</a>
+        <a href="#чек-лист-самопроверки">Чек-лист самопроверки</a>
+        <a href="#источники">Источники</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html" class="is-active">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="что-нужно-освоить-карта-темы" class="level2">
+<h2>Что нужно освоить (карта темы)</h2>
+<ul>
+<li><strong>ACID и транзакция</strong> — WAL/MVCC,
+<code>BEGIN</code>/<code>COMMIT</code>/<code>ROLLBACK</code>,
+savepoints, <code>25P02</code> (§1–2).</li>
+<li><strong>Изоляция</strong> — RC по умолчанию, RR, Serializable,
+таблица аномалий (§3).</li>
+<li><strong>Блокировки</strong> — 4 режима <code>FOR ...</code>,
+<code>NOWAIT</code>, <code>SKIP LOCKED</code>,
+<code>version</code>-колонка, retry (§4–5).</li>
+<li><strong>Дедлоки, advisory locks, долгие транзакции</strong> —
+<code>40P01</code>, порядок захвата, bloat, таймауты (§6–8).</li>
+<li><strong>Go + pgx</strong> — <code>pgx.Tx</code>,
+<code>defer Rollback</code>, retry helper, <code>pgxpool</code>
+(§9).</li>
+</ul>
+</section>
+<section id="теория" class="level2">
+<h2>Теория</h2>
+<section id="acid-в-postgresql-где-живёт-каждая-буква" class="level3">
+<h3>1. ACID в PostgreSQL: где живёт каждая буква</h3>
+<p>ACID — четыре разных механизма, а не один.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Свойство</th>
+<th>Механизм</th>
+<th>Что ломает</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Atomicity</td>
+<td>WAL + MVCC: незавершённые версии строк невидимы, при сбое всё вне
+WAL отбрасывается</td>
+<td><code>COMMIT</code> не дошёл до WAL</td>
+</tr>
+<tr class="even">
+<td>Consistency</td>
+<td>Ограничения (<code>CHECK</code>, <code>UNIQUE</code>,
+<code>FK</code>), триггеры, типы</td>
+<td>Логика приложения вне БД</td>
+</tr>
+<tr class="odd">
+<td>Isolation</td>
+<td>MVCC: у транзакции свой снимок</td>
+<td>Выбранный уровень изоляции</td>
+</tr>
+<tr class="even">
+<td>Durability</td>
+<td>WAL сбрасывается до ответа клиенту
+(<code>synchronous_commit = on</code>)</td>
+<td><code>synchronous_commit = off</code> [9]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Atomicity + Durability — это WAL.</strong> Страницы данных
+пишутся на диск только после того, как в журнал попали записи об
+изменениях; при сбое СУБД «докручивает» (redo) WAL и отбрасывает всё,
+чего в нём нет [8]. Значит, <code>COMMIT</code> — не «записать таблицу»,
+а «сбросить WAL-запись и получить подтверждение»: поэтому он дешёвый, и
+один <code>fsync</code> закрывает много мелких транзакций [8].</p>
+<p><strong>Isolation — это MVCC, а не блокировки чтения.</strong>
+Читатель видит снимок и не блокирует писателя; старые версии строк
+живут, пока их может увидеть хоть одна транзакция, поэтому долгая
+транзакция мешает <code>VACUUM</code> (§8).</p>
+<p><strong>Durability имеет переключатель.</strong> При
+<code>synchronous_commit = off</code> сервер не ждёт <code>fsync</code>
+WAL: подтверждение быстрее, но последние транзакции могут потеряться при
+падении сервера (не клиента) [9]; для метрик допустимо, для денег —
+нет.</p>
+<p><strong>Запомнить:</strong> последовательности (<code>serial</code>,
+<code>nextval</code>) не транзакционны — значение видно другим сессиям
+сразу и не откатывается при <code>ROLLBACK</code> [2]. Дыры в
+<code>id</code> — норма.</p>
+</section>
+<section id="управление-транзакцией" class="level3">
+<h3>2. Управление транзакцией</h3>
+<section id="autocommit-и-неявные-транзакции" class="level4">
+<h4>2.1. Autocommit и неявные транзакции</h4>
+<p>Вне блока <code>BEGIN</code> PostgreSQL работает в autocommit:
+<strong>каждый оператор — отдельная транзакция</strong>, commit
+выполняется неявно в конце успешного оператора, rollback — при ошибке
+[4]. Поэтому <code>INSERT</code>, за которым идёт <code>UPDATE</code>
+без <code>BEGIN</code>, — две независимые транзакции, и падение между
+ними оставит данные наполовину изменёнными.</p>
+<p>В Go autocommit — тоже поведение по умолчанию: <code>pool.Exec</code>
+без <code>Begin</code> выполняет оператор в собственной транзакции.</p>
+</section>
+<section id="commit-rollback-и-aborted-state" class="level4">
+<h4>2.2. <code>COMMIT</code>, <code>ROLLBACK</code> и aborted state</h4>
+<pre class="sql"><code class="language-sql">BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;</code></pre>
+<p>Если второй <code>UPDATE</code> упадёт (например,
+<code>CHECK (balance &gt;= 0)</code>), транзакция переходит в
+<strong>aborted state</strong>: все команды, кроме <code>COMMIT</code> и
+<code>ROLLBACK</code>, отклоняются, причём <code>COMMIT</code> ведёт
+себя как <code>ROLLBACK</code> [7]. Клиент получает <code>25P02</code>
+(<code>in_failed_sql_transaction</code>) [10]. Вывод: после ошибки нужен
+<code>ROLLBACK</code>, а не «попробую ещё один запрос».</p>
+</section>
+<section id="savepoints" class="level4">
+<h4>2.3. Savepoints</h4>
+<p>Вложенных транзакций нет, но есть savepoints — точка внутри
+транзакции, к которой можно откатиться, не теряя всю транзакцию [5].</p>
+<pre class="sql"><code class="language-sql">BEGIN;
+INSERT INTO transfers (from_account_id, to_account_id, amount) VALUES (1, 2, 100);
+
+SAVEPOINT sp_bonus;
+UPDATE accounts SET balance = balance + 10 WHERE id = 2;  -- необязательная часть
+ROLLBACK TO SAVEPOINT sp_bonus;                            -- откатили только её
+
+COMMIT;  -- применилось всё, кроме бонуса</code></pre>
+<ul>
+<li><code>ROLLBACK TO SAVEPOINT</code> <strong>не закрывает</strong>
+транзакцию — это единственный способ выйти из aborted state, не
+откатывая всё [7].</li>
+<li><code>RELEASE SAVEPOINT</code> уничтожает точку, сохраняя эффект
+команд после неё; одноимённый старый savepoint снова станет доступен
+[5].</li>
+<li>Блокировки, взятые после savepoint, освобождаются при откате к нему
+[3].</li>
+</ul>
+</section>
+<section id="статус-read-only-deferrable" class="level4">
+<h4>2.4. Статус, <code>READ ONLY</code>, <code>DEFERRABLE</code></h4>
+<p>Соединение имеет статус <code>I</code> (вне транзакции),
+<code>T</code> (в транзакции) или <code>E</code> (failed/aborted); в pgx
+— <code>conn.PgConn().TxStatus()</code> [18]. В состоянии <code>E</code>
+бессмысленно слать SQL.</p>
+<p><code>SET TRANSACTION READ ONLY</code> запрещает
+<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>/<code>MERGE</code>,
+DDL и <code>COPY FROM</code> в нетемпорарные таблицы, но это
+«высокоуровневое» понятие: оно не запрещает все записи на диск [6].
+<code>DEFERRABLE</code> работает только с
+<code>SERIALIZABLE READ ONLY</code> — транзакция ждёт на старте
+безопасный снимок и дальше не рискует получить <code>40001</code>
+[6].</p>
+</section>
+</section>
+<section id="уровни-изоляции" class="level3">
+<h3>3. Уровни изоляции</h3>
+<p>PostgreSQL реализует три уровня: <code>READ UNCOMMITTED</code>
+работает как <code>READ COMMITTED</code> [2]. Уровень задаётся в
+<code>BEGIN</code>/<code>SET TRANSACTION</code> и <strong>не меняется
+после первого запроса</strong> транзакции [6].</p>
+<section id="таблица-аномалий-table-13.1" class="level4">
+<h4>3.1. Таблица аномалий (Table 13.1)</h4>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Уровень</th>
+<th>Dirty read</th>
+<th>Nonrepeatable read</th>
+<th>Phantom read</th>
+<th>Serialization anomaly</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Read uncommitted</td>
+<td>допускается (в PG — нет)</td>
+<td>возможен</td>
+<td>возможен</td>
+<td>возможен</td>
+</tr>
+<tr class="even">
+<td>Read committed (default)</td>
+<td>нет</td>
+<td><strong>возможен</strong></td>
+<td><strong>возможен</strong></td>
+<td><strong>возможен</strong></td>
+</tr>
+<tr class="odd">
+<td>Repeatable read</td>
+<td>нет</td>
+<td>нет</td>
+<td>допускается (в PG — нет)</td>
+<td><strong>возможен</strong></td>
+</tr>
+<tr class="even">
+<td>Serializable</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+<p>Источник: Table 13.1 [2]. RR в PostgreSQL не допускает phantom read —
+это сильнее стандарта, и стандарт это разрешает [2]. Что реально болит в
+коде:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Аномалия</th>
+<th>Суть</th>
+<th>RC</th>
+<th>RR</th>
+<th>Serializable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lost update</td>
+<td>два read-modify-write перезаписали друг друга</td>
+<td>да</td>
+<td>нет (ценой <code>40001</code>)</td>
+<td>нет</td>
+</tr>
+<tr class="even">
+<td>Write skew</td>
+<td>обе транзакции прочитали инвариант и обе его нарушили</td>
+<td>да</td>
+<td><strong>да</strong></td>
+<td>нет</td>
+</tr>
+<tr class="odd">
+<td>Phantom</td>
+<td>повторный запрос вернул другой набор строк</td>
+<td>да</td>
+<td>нет</td>
+<td>нет</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="read-committed-снимок-на-каждый-оператор" class="level4">
+<h4>3.2. Read Committed: снимок на каждый оператор</h4>
+<p>Каждый <code>SELECT</code> видит данные, закоммиченные <strong>до
+начала этого запроса</strong>; два соседних <code>SELECT</code> в одной
+транзакции могут увидеть разное [2].</p>
+<p><code>UPDATE</code>/<code>DELETE</code> ищут строки по снимку на
+начало команды, но если строка уже обновлена конкурентом — ждут
+завершения его транзакции, а после коммита <strong>перечитывают новую
+версию и заново проверяют <code>WHERE</code></strong> [2]. Поэтому
+<code>UPDATE accounts SET balance = balance + 100</code> не теряет
+обновление, а read-modify-write в приложении — теряет.</p>
+</section>
+<section id="repeatable-read-снимок-на-транзакцию" class="level4">
+<h4>3.3. Repeatable Read: снимок на транзакцию</h4>
+<p>Снимок берётся на первом нетранзакционном операторе и держится до
+конца транзакции [2]. Если транзакция пытается изменить строку, которую
+конкурент изменил после начала снимка, сервер прерывает её:</p>
+<pre class="text"><code class="language-text">ERROR:  could not serialize access due to concurrent update</code></pre>
+<p>Это <code>40001</code> (<code>serialization_failure</code>) [10].
+Документация предписывает прервать транзакцию и <strong>повторить
+целиком</strong>: при повторном запуске снимок уже включает чужое
+изменение [2]. Read-only транзакции на RR таких ошибок не получают
+[2].</p>
+<p>Про write skew документация говорит аккуратно: снимок RR «не
+обязательно согласован с каким-либо последовательным выполнением»,
+поэтому бизнес-правила «скорее всего не будут работать корректно без
+явных блокировок» [2]. Каждая транзакция по отдельности права, вместе —
+инвариант нарушен.</p>
+</section>
+<section id="serializable-ssi" class="level4">
+<h4>3.4. Serializable: SSI</h4>
+<p>Serializable = Repeatable Read + отслеживание read/write-зависимостей
+(Serializable Snapshot Isolation) [2]. Дополнительных блокировок нет,
+есть overhead на мониторинг, а при потенциальной аномалии одна
+транзакция прерывается:</p>
+<pre class="text"><code class="language-text">ERROR:  could not serialize access due to read/write dependencies among transactions</code></pre>
+<p>Тоже <code>40001</code> [2][10]. Механика — predicate locks
+(<code>SIReadLock</code> в <code>pg_locks</code>), которые <strong>не
+блокируют</strong> и потому не могут вызвать дедлок [2]. Следствие:
+данные, прочитанные в Serializable-транзакции, валидны только после
+успешного коммита [2]. Цена: последовательный скан берёт predicate lock
+на всю таблицу и повышает частоту <code>40001</code> [2].</p>
+<p><strong>Запомнить:</strong> <code>40001</code> — штатный сигнал
+«повтори». Ретраится <strong>вся транзакция с новым снимком</strong>, а
+не отдельный оператор: частичный ретрай уже видит противоречивое
+состояние.</p>
+</section>
+</section>
+<section id="пессимистичные-блокировки" class="level3">
+<h3>4. Пессимистичные блокировки</h3>
+<section id="четыре-режима" class="level4">
+<h4>4.1. Четыре режима</h4>
+<p><code>SELECT ... FOR &lt;mode&gt;</code> блокирует найденные строки
+до конца транзакции [3][11].</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Режим</th>
+<th>Блокирует</th>
+<th>Не блокирует</th>
+<th>Кто берёт неявно</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FOR UPDATE</code></td>
+<td><code>UPDATE</code>, <code>DELETE</code>, все
+<code>FOR ...</code></td>
+<td>обычный <code>SELECT</code></td>
+<td><code>DELETE</code>; <code>UPDATE</code> ключевых колонок</td>
+</tr>
+<tr class="even">
+<td><code>FOR NO KEY UPDATE</code></td>
+<td><code>UPDATE</code>,
+<code>FOR UPDATE/SHARE/NO KEY UPDATE</code></td>
+<td><code>FOR KEY SHARE</code></td>
+<td>обычный <code>UPDATE</code></td>
+</tr>
+<tr class="odd">
+<td><code>FOR SHARE</code></td>
+<td><code>UPDATE</code>, <code>DELETE</code>,
+<code>FOR UPDATE/NO KEY UPDATE</code></td>
+<td><code>FOR SHARE</code>, <code>FOR KEY SHARE</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>FOR KEY SHARE</code></td>
+<td><code>DELETE</code>, <code>UPDATE</code> ключа</td>
+<td>остальные <code>UPDATE</code></td>
+<td>проверки FK</td>
+</tr>
+</tbody>
+</table>
+<p>Источник: Table 13.3 [3]. Блокировки строк <strong>не влияют на
+чтение</strong> — обычный <code>SELECT</code> их игнорирует; держатся до
+конца транзакции или до отката к savepoint; число строк не ограничено,
+но <code>FOR UPDATE</code> может писать на диск, помечая строки [3]. В
+RR/Serializable попытка заблокировать изменённую строку даёт
+<code>40001</code>, а не ожидание [3].</p>
+</section>
+<section id="nowait-и-skip-locked" class="level4">
+<h4>4.2. <code>NOWAIT</code> и <code>SKIP LOCKED</code></h4>
+<pre class="sql"><code class="language-sql">SELECT * FROM jobs WHERE id = $1 FOR UPDATE NOWAIT;   -- 55P03 вместо ожидания
+SELECT * FROM jobs WHERE status = &#39;queued&#39;
+ORDER BY run_at, id
+FOR UPDATE SKIP LOCKED LIMIT 10;                       -- «кто успел, тот взял»</code></pre>
+<p><code>NOWAIT</code> возвращает ошибку, если строку нельзя
+заблокировать сразу (<code>55P03 lock_not_available</code>) [11][10];
+<code>SKIP LOCKED</code> такие строки пропускает. Документация про
+<code>SKIP LOCKED</code> говорит прямо: пропуск заблокированных строк
+<strong>даёт несогласованный взгляд на данные</strong>, поэтому это не
+для общей работы, а для снятия конкуренции при нескольких потребителях
+queue-like таблицы [11].</p>
+</section>
+<section id="очередь-на-skip-locked" class="level4">
+<h4>4.3. Очередь на <code>SKIP LOCKED</code></h4>
+<pre class="sql"><code class="language-sql">BEGIN;
+
+WITH claimed AS (
+    SELECT id FROM jobs
+    WHERE status = &#39;queued&#39; AND run_at &lt;= now()
+    ORDER BY run_at, id
+    FOR UPDATE SKIP LOCKED
+    LIMIT $1
+)
+UPDATE jobs j
+SET status = &#39;running&#39;, locked_at = now(), attempts = j.attempts + 1
+FROM claimed c
+WHERE j.id = c.id
+RETURNING j.id, j.kind, j.payload;
+
+COMMIT;</code></pre>
+<p><code>FOR UPDATE</code> в CTE захватывает строки,
+<code>SKIP LOCKED</code> исключает уже взятые другим воркером,
+<code>UPDATE</code> фиксирует «взятие» в той же транзакции — два воркера
+не получат одну строку.</p>
+<p><strong>Почему не для денежных переводов:</strong>
+<code>SKIP LOCKED</code> нарушает порядок (строки пропускаются) и даёт
+несогласованное чтение [11], а для денег нужен строгий порядок и
+проверка инварианта. Переводы делают через <code>FOR UPDATE</code> без
+<code>SKIP LOCKED</code> и с сортировкой по <code>id</code> (§6).</p>
+</section>
+</section>
+<section id="оптимистичные-блокировки" class="level3">
+<h3>5. Оптимистичные блокировки</h3>
+<p>Идея: не блокировать строку, пока «клиент думает», а проверить в
+момент записи, что её никто не менял. В схеме курса у
+<code>accounts</code> есть <code>version bigint</code>.</p>
+<pre class="sql"><code class="language-sql">UPDATE accounts
+SET balance = $2, version = version + 1
+WHERE id = $1 AND version = $3
+RETURNING version;</code></pre>
+<p>Вернулась строка — обновление применено; строк 0 — кто-то успел
+раньше: перечитать, пересчитать, повторить (retry loop) или вернуть
+<code>409</code>.</p>
+<pre class="go"><code class="language-go">tag, err := tx.Exec(ctx, `UPDATE accounts SET balance = $2, version = version + 1
+    WHERE id = $1 AND version = $3`, id, newBalance, seenVersion)
+if err != nil {
+    return err
+}
+if tag.RowsAffected() == 0 {
+    return ErrConflict // конкурентное изменение: retry или 409
+}</code></pre>
+<p>Пессимистичный вариант лучше на коротких транзакциях и горячих
+строках, но создаёт очередь и риск дедлока; оптимистичный — там, где
+между чтением и записью проходит время, но при высокой конкуренции даёт
+шторм ретраев.</p>
+</section>
+<section id="дедлоки" class="level3">
+<h3>6. Дедлоки</h3>
+<p>Дедлок — два (или более) процесса держат блокировки, которые нужны
+друг другу [3].</p>
+<pre class="sql"><code class="language-sql">-- сессия 1                                  -- сессия 2
+BEGIN;                                       BEGIN;
+UPDATE accounts SET balance = balance + 100 WHERE id = 1;
+                                             UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+UPDATE accounts SET balance = balance - 100 WHERE id = 2;  -- ждёт сессию 2
+                                             UPDATE accounts SET balance = balance - 100 WHERE id = 1;  -- ждёт сессию 1</code></pre>
+<ul>
+<li>Проверка на дедлок запускается не сразу, а через
+<code>deadlock_timeout</code> (по умолчанию <code>1s</code>), потому что
+она дорогая [12].</li>
+<li>Обнаружив цикл, сервер аварийно завершает <strong>одну</strong>
+транзакцию; какую именно — предсказать нельзя [3].</li>
+<li>Клиент получает <code>40P01 deadlock_detected</code> [10], в логе
+сервера — <code>deadlock detected</code> с «кто кого ждёт».</li>
+</ul>
+<p>Профилактика: <strong>единый порядок захвата</strong> («если бы обе
+транзакции обновляли строки в одном порядке, дедлока не было бы» [3], на
+практике — <code>ORDER BY id</code>); сначала самый строгий режим [3];
+короткие транзакции, потому что ожидание блокировки в норме бесконечно
+[3]; ретрай <code>40P01</code>, если порядок гарантировать нельзя
+[3].</p>
+<pre class="sql"><code class="language-sql">-- Правильно: счета блокируются в порядке возрастания id
+SELECT id, balance FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE;</code></pre>
+</section>
+<section id="advisory-locks" class="level3">
+<h3>7. Advisory locks</h3>
+<p>Advisory lock — блокировка с прикладным смыслом: сервер не проверяет,
+что вы защищаете, он лишь выдаёт лок по числовому ключу [3].</p>
+<pre class="sql"><code class="language-sql">SELECT pg_advisory_lock(42);        -- session-level, ждёт
+SELECT pg_try_advisory_lock(42);    -- session-level, сразу true/false
+SELECT pg_advisory_xact_lock(42);   -- transaction-level, до COMMIT/ROLLBACK
+SELECT pg_advisory_xact_lock(hashtextextended(&#39;outbox-relay&#39;, 0));</code></pre>
+<p>Session-level держится до явного unlock или конца сессии, <strong>не
+освобождается при <code>ROLLBACK</code></strong>, а повторный захват
+складывается — нужно столько же unlock [3][14]. Transaction-level
+освобождается автоматически в конце транзакции, ручного unlock нет
+[3][14]; сигнатуры — Table 9.110 [14].</p>
+<p>Когда использовать: миграции, «ровно один лидер» фонового воркера,
+защита внешнего ресурса, которого нет строкой в таблице. По документации
+это быстрее флага в таблице, не создаёт bloat и автоматически чистится
+сервером [3]. В запросах с <code>LIMIT</code> порядок вычисления не
+гарантирован: лишние локи провисят до конца сессии [3].</p>
+</section>
+<section id="долгие-транзакции" class="level3">
+<h3>8. Долгие транзакции</h3>
+<ol type="1">
+<li><strong>Snapshot bloat.</strong> Открытая транзакция удерживает
+горизонт видимости: <code>VACUUM</code> не может убрать версии, которые
+ей ещё видны, и таблица с индексами растёт [15].</li>
+<li><strong><code>idle in transaction</code>.</strong> Сессия ничего не
+делает, но держит снимок и, возможно, блокировки; даже без блокировок
+это мешает vacuum [13].</li>
+<li><strong>Очередь на блокировке.</strong> Пока транзакция держит
+<code>ACCESS EXCLUSIVE</code>, остальные стоят в очереди, включая
+<code>SELECT</code> [3].</li>
+</ol>
+<p>Виновников ищут в <code>pg_stat_activity</code> по
+<code>now() - xact_start</code> [16].</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Параметр</th>
+<th>Что ограничивает</th>
+<th>Типичное значение</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>statement_timeout</code></td>
+<td>один оператор</td>
+<td>5–30 s</td>
+</tr>
+<tr class="even">
+<td><code>lock_timeout</code></td>
+<td>ожидание одной блокировки</td>
+<td>1–3 s</td>
+</tr>
+<tr class="odd">
+<td><code>idle_in_transaction_session_timeout</code></td>
+<td>простой внутри транзакции</td>
+<td>10–60 s</td>
+</tr>
+<tr class="even">
+<td><code>transaction_timeout</code> (17+)</td>
+<td>всю транзакцию</td>
+<td>30–120 s</td>
+</tr>
+</tbody>
+</table>
+<p><code>SET LOCAL statement_timeout = '5s'</code> и
+<code>SET LOCAL lock_timeout = '2s'</code> действуют до конца транзакции
+— удобно для request-scoped лимитов. <code>lock_timeout</code> больше
+<code>statement_timeout</code> ставить бессмысленно: сработает первый
+[13].</p>
+</section>
+</section>
+<section id="примеры-sql" class="level2">
+<h2>Примеры SQL</h2>
+<p><strong>Воспроизведение <code>40001</code> на Repeatable
+Read.</strong> Сессия 1 фиксирует снимок:</p>
+<pre class="sql"><code class="language-sql">BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT balance FROM accounts WHERE id = 1;   -- 1000.00</code></pre>
+<p>Сессия 2 меняет строку и коммитит:</p>
+<pre class="sql"><code class="language-sql">UPDATE accounts SET balance = balance + 1 WHERE id = 1;
+COMMIT;</code></pre>
+<p>Сессия 1 пытается изменить ту же строку:</p>
+<pre class="sql"><code class="language-sql">UPDATE accounts SET balance = balance + 1 WHERE id = 1;</code></pre>
+<pre class="text"><code class="language-text">ERROR:  could not serialize access due to concurrent update</code></pre>
+<p>Транзакция в состоянии <code>E</code>: остаётся <code>ROLLBACK</code>
+и повтор с новым снимком [2][7].</p>
+<p><strong>Дедлок.</strong> Сессии блокируют строки в противоположном
+порядке (<code>1→2</code> и <code>2→1</code>); через
+~<code>deadlock_timeout</code> одна получит:</p>
+<pre class="text"><code class="language-text">ERROR:  deadlock detected
+DETAIL:  Process 4242 waits for ShareLock on transaction 4243; blocked by process 4243.
+        Process 4243 waits for ShareLock on transaction 4242; blocked by process 4242.
+HINT:  See server log for query details.</code></pre>
+<p><strong>Диагностика блокировок</strong> во время инцидента:</p>
+<pre class="sql"><code class="language-sql">SELECT pid, locktype, mode, granted, relation::regclass
+FROM pg_locks WHERE NOT granted;</code></pre>
+<p><strong>«Единственный лидер»:</strong>
+<code>SELECT pg_try_advisory_lock(hashtextextended('outbox-relay', 0));</code>
+вернёт <code>true</code> первому экземпляру и <code>false</code>
+второму. Лок session-level — не забыть <code>pg_advisory_unlock</code>
+при штатном завершении [14].</p>
+</section>
+<section id="пример-на-go-pgxv5" class="level2">
+<h2>Пример на Go (pgx/v5)</h2>
+<section id="базовый-паттерн-defer-errtxclosed" class="level3">
+<h3>9.1. Базовый паттерн: <code>defer</code> +
+<code>ErrTxClosed</code></h3>
+<pre class="go"><code class="language-go">func debit(ctx context.Context, pool *pgxpool.Pool, accountID, amount int64) error {
+    tx, err := pool.Begin(ctx)
+    if err != nil {
+        return err
+    }
+    // После успешного Commit вернётся pgx.ErrTxClosed — это ожидаемо.
+    defer func() { _ = tx.Rollback(ctx) }()
+
+    if _, err := tx.Exec(ctx,
+        `UPDATE accounts SET balance = balance - $2 WHERE id = $1`, accountID, amount); err != nil {
+        return err
+    }
+    return tx.Commit(ctx)
+}</code></pre>
+<ul>
+<li><code>Rollback</code> возвращает ошибку, для которой
+<code>errors.Is(err, pgx.ErrTxClosed)</code> истинно, если транзакция
+уже закрыта, «но в остальном безопасно вызывать многократно» — поэтому
+<code>defer tx.Rollback</code> безопасен после <code>Commit</code>
+[18][17]. Игнорировать все ошибки нельзя: остальные означают проблему с
+соединением, а <code>pgx.ErrTxCommitRollback</code> от
+<code>Commit</code> — признак проглоченной ранее ошибки [18].</li>
+</ul>
+<p>Вместо ручного <code>defer</code> есть
+<code>pgx.BeginFunc</code>/<code>pgx.BeginTxFunc</code>: открывают
+транзакцию, вызывают функцию, коммитят при <code>nil</code> и откатывают
+при ошибке, игнорируя <code>ErrTxClosed</code> [18][17]; контекст там
+используется только для
+<code>BEGIN</code>/<code>COMMIT</code>/<code>ROLLBACK</code> и «не
+влияет на выполнение <code>fn</code>» [18].</p>
+</section>
+<section id="serializable-перевод-с-ретраем" class="level3">
+<h3>9.2. Serializable-перевод с ретраем</h3>
+<pre class="go"><code class="language-go">func isRetryable(err error) bool {
+    var pgErr *pgconn.PgError
+    if !errors.As(err, &amp;pgErr) {
+        return false
+    }
+    return pgErr.Code == &quot;40001&quot; || pgErr.Code == &quot;40P01&quot;
+}
+
+func transfer(ctx context.Context, pool *pgxpool.Pool, from, to, amount int64) error {
+    const attempts = 5
+    var lastErr error
+
+    for i := 0; i &lt; attempts; i++ {
+        err := pgx.BeginTxFunc(ctx, pool,
+            pgx.TxOptions{IsoLevel: pgx.Serializable},
+            func(tx pgx.Tx) error {
+                // Один порядок захвата для всех переводов — профилактика 40P01.
+                for _, id := range []int64{min(from, to), max(from, to)} {
+                    var lockedID int64
+                    if err := tx.QueryRow(ctx,
+                        `SELECT id FROM accounts WHERE id = $1 FOR UPDATE`,
+                        id).Scan(&amp;lockedID); err != nil {
+                        return err
+                    }
+                }
+                if _, err := tx.Exec(ctx,
+                    `UPDATE accounts SET balance = balance - $1 WHERE id = $2`, amount, from); err != nil {
+                    return err
+                }
+                if _, err := tx.Exec(ctx,
+                    `UPDATE accounts SET balance = balance + $1 WHERE id = $2`, amount, to); err != nil {
+                    return err
+                }
+                // Дальше в этой же транзакции — transfers и ledger_entries.
+                return nil
+            })
+        if err == nil {
+            return nil
+        }
+        if !isRetryable(err) {
+            return err
+        }
+        lastErr = err
+
+        select {
+        case &lt;-ctx.Done():
+            return ctx.Err()
+        case &lt;-time.After(time.Duration(1&lt;&lt;i) * 50 * time.Millisecond):
+        }
+    }
+    return fmt.Errorf(&quot;transfer: %d attempts exhausted: %w&quot;, attempts, lastErr)
+}</code></pre>
+<p>Правила, без которых код бесполезен:</p>
+<ol type="1">
+<li>Ретраится <strong>вся</strong> функция <code>fn</code>, а не
+отдельный <code>UPDATE</code>: нужен новый снимок [2].</li>
+<li>Внутри <code>fn</code> не должно быть внешних side effect (HTTP,
+письмо): повтор выполнит их дважды.</li>
+<li><code>errors.As</code> нужен, потому что pgx оборачивает ошибки;
+текст сообщений локализуется, коды стабильны [20].</li>
+</ol>
+</section>
+<section id="воркер-с-skip-locked" class="level3">
+<h3>9.3. Воркер с <code>SKIP LOCKED</code></h3>
+<pre class="go"><code class="language-go">func claimBatch(ctx context.Context, pool *pgxpool.Pool, n int) ([]Job, error) {
+    var jobs []Job
+
+    err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+        rows, err := tx.Query(ctx, `
+            WITH claimed AS (
+                SELECT id FROM jobs
+                WHERE status = &#39;queued&#39; AND run_at &lt;= now()
+                ORDER BY run_at, id
+                FOR UPDATE SKIP LOCKED
+                LIMIT $1
+            )
+            UPDATE jobs j
+            SET status = &#39;running&#39;, locked_at = now(), attempts = j.attempts + 1
+            FROM claimed c
+            WHERE j.id = c.id
+            RETURNING j.id, j.kind, j.payload`, n)
+        if err != nil {
+            return err
+        }
+        defer rows.Close()
+
+        for rows.Next() {
+            var j Job
+            if err := rows.Scan(&amp;j.ID, &amp;j.Kind, &amp;j.Payload); err != nil {
+                return err
+            }
+            jobs = append(jobs, j)
+        }
+        return rows.Err()
+    })
+    return jobs, err
+}</code></pre>
+<p>Транзакция закрывается сразу после «взятия»: работа идёт вне
+транзакции, иначе получится долгая транзакция (§8) и
+<code>idle in transaction</code>, пока воркер ходит в сеть.</p>
+</section>
+<section id="pgxpool-и-конкурентность" class="level3">
+<h3>9.4. <code>pgxpool</code> и конкурентность</h3>
+<p><code>*pgx.Conn</code> <strong>не</strong> потокобезопасен — нужен
+<code>pgxpool</code> [17]; <code>pgxpool.Pool</code> имеет
+<code>Begin</code>/<code>BeginTx</code> и подходит для
+<code>pgx.BeginFunc</code>/<code>BeginTxFunc</code> [19][18].
+<code>pgx.Tx</code> привязан к одному соединению: в горутины его
+передавать нельзя. Контекст в pgx <strong>не</strong> откатывает
+транзакцию при отмене: «в отличие от <code>database/sql</code>, контекст
+влияет только на команду begin; автоматического rollback при отмене
+контекста нет» [18]. Отменённый контекст оставит транзакцию открытой,
+пока вы не вызовете <code>Rollback</code> (или пока не сработает
+<code>idle_in_transaction_session_timeout</code>).</p>
+</section>
+</section>
+<section id="подводные-камни" class="level2">
+<h2>Подводные камни</h2>
+<ol type="1">
+<li><strong>Ретрай только части транзакции.</strong> После
+<code>40001</code> нужен новый снимок и повтор всей операции, иначе
+решение принимается на противоречивых данных [2].</li>
+<li><strong>Транзакция во время HTTP-вызова.</strong> Пока идёт внешний
+запрос, держатся блокировки и снимок; при таймауте сервиса транзакция
+висит минуты. Собираем данные → закрываем → вызываем → открываем
+новую.</li>
+<li><strong>Горутина на транзакцию.</strong> <code>pgx.Tx</code> — одно
+соединение; параллельные <code>Exec</code> дадут гонку на
+протоколе.</li>
+<li><strong>Забыть <code>RowsAffected()</code>.</strong>
+<code>UPDATE ... WHERE version = $1</code> без проверки числа строк
+превращает конфликт в «тихий успех».</li>
+<li><strong>Разный порядок блокировок.</strong> Самая частая причина
+<code>40P01</code>; лечится <code>ORDER BY id</code> [3].</li>
+<li><strong><code>SKIP LOCKED</code> вместо FIFO.</strong> Порядок не
+гарантирован, чтение несогласованное [11]; для строгой
+последовательности нужен один потребитель или явная нумерация.</li>
+<li><strong><code>FOR UPDATE</code> без индекса.</strong> Блокируются
+все просмотренные строки, а не только подходящие: тысячи блокировок и
+дедлоки.</li>
+<li><strong><code>SET TRANSACTION</code> после запроса.</strong> Уровень
+изоляции уже не изменить — будет предупреждение и прежний уровень
+[6].</li>
+<li><strong><code>COMMIT</code> в aborted state.</strong> Он не спасает
+транзакцию, а откатывает её [7]; приложение должно это распознать.</li>
+<li><strong><code>synchronous_commit = off</code> «для
+скорости».</strong> Это отказ от durability последних транзакций [9];
+для платежей недопустимо.</li>
+</ol>
+</section>
+<section id="практика-46-заданий" class="level2">
+<h2>Практика (4–6 заданий)</h2>
+<ol type="1">
+<li><strong>Savepoint-сценарий.</strong> Проведите перевод, затем
+попробуйте начислить бонус, нарушающий
+<code>CHECK (balance &gt;= 0)</code>. Откатитесь к savepoint и завершите
+транзакцию успешно. <em>Проверка:</em> в <code>ledger_entries</code> две
+строки перевода, бонусной строки нет.</li>
+<li><strong>Воспроизведите <code>40001</code>.</strong> Двумя сессиями
+на <code>REPEATABLE READ</code> обновите одну строку, зафиксируйте текст
+ошибки и SQLSTATE; повторите на <code>READ COMMITTED</code> и объясните
+разницу. <em>Проверка:</em> два разных исхода и объяснение через «снимок
+на транзакцию» vs «снимок на оператор».</li>
+<li><strong>Очередь на <code>SKIP LOCKED</code>.</strong> Запустите двух
+воркеров на <code>jobs</code>; убедитесь, что ни одно задание не выдано
+дважды и второй воркер не ждёт первого. <em>Проверка:</em> нет двух
+<code>running</code> на одном <code>id</code>, <code>attempts</code>
+соответствует числу выдач.</li>
+<li><strong>Оптимистичная блокировка.</strong> Реализуйте
+<code>UPDATE ... WHERE version = $2 RETURNING version</code> с
+обработкой <code>0 rows</code> и сымитируйте двух конкурентных клиентов.
+<em>Проверка:</em> ровно один конфликт в логе, баланс изменился один
+раз.</li>
+<li><strong>Дедлок по требованию.</strong> Соберите две транзакции с
+противоположным порядком блокировки, получите <code>40P01</code>, затем
+перепишите с <code>ORDER BY id</code> и прогоните 10 раз.
+<em>Проверка:</em> до правки — ошибка в течение
+<code>deadlock_timeout</code>; после — 10/10 успешных прогонов.</li>
+<li><strong>Таймауты.</strong> С <code>lock_timeout = '1s'</code>
+заблокируйте строку в одной сессии и обновите её в другой; объясните,
+почему <code>statement_timeout</code> тут не сработал бы.
+<em>Проверка:</em> ошибка <code>55P03</code>, ожидание ≈ 1 s.</li>
+</ol>
+</section>
+<section id="чек-лист-самопроверки" class="level2">
+<h2>Чек-лист самопроверки</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Объясняю, почему <code>COMMIT</code> дешёвый и что именно сбрасывается
+на диск [8].</li>
+<li><input type="checkbox" disabled="" />
+Называю уровень по умолчанию и то, что он даёт снимок на оператор
+[2].</li>
+<li><input type="checkbox" disabled="" />
+Знаю SQLSTATE для <code>40001</code>, <code>40P01</code>,
+<code>25P02</code>, <code>55P03</code> [10].</li>
+<li><input type="checkbox" disabled="" />
+Называю четыре режима строчных блокировок и кто их берёт неявно
+[3].</li>
+<li><input type="checkbox" disabled="" />
+Объясняю, почему <code>SKIP LOCKED</code> не подходит для денег
+[11].</li>
+<li><input type="checkbox" disabled="" />
+Объясняю, почему дедлок разрешает сервер и как его предотвратить
+[3].</li>
+<li><input type="checkbox" disabled="" />
+Помню, что <code>pg_advisory_lock</code> не освобождается при
+<code>ROLLBACK</code> [3].</li>
+<li><input type="checkbox" disabled="" />
+Пишу <code>defer tx.Rollback(ctx)</code> и объясняю роль
+<code>pgx.ErrTxClosed</code> [18].</li>
+<li><input type="checkbox" disabled="" />
+Ретраю <code>40001</code>/<code>40P01</code> целиком, с новым снимком и
+backoff.</li>
+</ul>
+</section>
+<section id="источники" class="level2">
+<h2>Источники</h2>
+<ol type="1">
+<li>PostgreSQL 19, Chapter 13 «Concurrency Control» —
+https://www.postgresql.org/docs/current/mvcc.html — место MVCC и
+блокировок в архитектуре.</li>
+<li>PostgreSQL 19, §13.2 «Transaction Isolation» (Table 13.1,
+§13.2.1–13.2.3) —
+https://www.postgresql.org/docs/current/transaction-iso.html — уровни,
+аномалии, SSI, <code>40001</code>, нетранзакционность sequence.</li>
+<li>PostgreSQL 19, §13.3 «Explicit Locking» —
+https://www.postgresql.org/docs/current/explicit-locking.html — режимы
+блокировок, дедлоки, advisory locks, освобождение при откате к
+savepoint.</li>
+<li>PostgreSQL 19, <code>BEGIN</code> —
+https://www.postgresql.org/docs/current/sql-begin.html — autocommit и
+неявная транзакция на оператор.</li>
+<li>PostgreSQL 19, <code>SAVEPOINT</code>, <code>ROLLBACK TO</code>,
+<code>RELEASE</code> —
+https://www.postgresql.org/docs/current/sql-savepoint.html ,
+https://www.postgresql.org/docs/current/sql-rollback-to.html ,
+https://www.postgresql.org/docs/current/sql-release-savepoint.html —
+вложенность и одноимённые savepoints.</li>
+<li>PostgreSQL 19, <code>SET TRANSACTION</code> —
+https://www.postgresql.org/docs/current/sql-set-transaction.html —
+<code>READ ONLY</code>, <code>DEFERRABLE</code>, запрет смены уровня
+после первого запроса.</li>
+<li>PostgreSQL 19, Tutorial §3.4 «Transactions» —
+https://www.postgresql.org/docs/current/tutorial-transactions.html —
+aborted state и <code>ROLLBACK TO</code> как выход из него.</li>
+<li>PostgreSQL 19, §28.3 «Write-Ahead Logging» —
+https://www.postgresql.org/docs/current/wal-intro.html — WAL, redo,
+стоимость коммита.</li>
+<li>PostgreSQL 19, §28.4 «Asynchronous Commit» —
+https://www.postgresql.org/docs/current/wal-async-commit.html —
+<code>synchronous_commit</code> и потеря последних транзакций.</li>
+<li>PostgreSQL 19, Appendix A «Error Codes» —
+https://www.postgresql.org/docs/current/errcodes-appendix.html —
+<code>40001</code>, <code>40P01</code>, <code>25P02</code>,
+<code>55P03</code>.</li>
+<li>PostgreSQL 19, <code>SELECT</code>, «The Locking Clause» —
+https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE
+— <code>NOWAIT</code>, <code>SKIP LOCKED</code>, предупреждение о
+несогласованном чтении.</li>
+<li>PostgreSQL 19, §19.12 «Lock Management» —
+https://www.postgresql.org/docs/current/runtime-config-locks.html —
+<code>deadlock_timeout</code>, <code>log_lock_waits</code>.</li>
+<li>PostgreSQL 19, §19.11.1 «Statement Behavior» —
+https://www.postgresql.org/docs/current/runtime-config-client.html —
+<code>statement_timeout</code>, <code>transaction_timeout</code>,
+<code>lock_timeout</code>,
+<code>idle_in_transaction_session_timeout</code>.</li>
+<li>PostgreSQL 19, §9.29.10 «Advisory Lock Functions» (Table 9.110) —
+https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS
+— сигнатуры <code>pg_advisory_lock*</code>.</li>
+<li>PostgreSQL 19, §24.1 «Routine Vacuuming» —
+https://www.postgresql.org/docs/current/routine-vacuuming.html — почему
+открытая транзакция мешает vacuum.</li>
+<li>PostgreSQL 19, <code>pg_stat_activity</code> —
+https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW
+— диагностика <code>idle in transaction</code> и долгих транзакций.</li>
+<li>pgx v5.13.0, package docs —
+https://pkg.go.dev/github.com/jackc/pgx/v5 —
+<code>Begin</code>/<code>BeginTx</code>,
+<code>BeginFunc</code>/<code>BeginTxFunc</code>, <code>Tx</code>,
+savepoint-вложенность, потокобезопасность <code>pgxpool</code>.</li>
+<li>pgx v5.13.0, <code>tx.go</code> —
+https://github.com/jackc/pgx/blob/v5.13.0/tx.go —
+<code>ErrTxClosed</code>, <code>ErrTxCommitRollback</code>, семантика
+<code>Commit</code>/<code>Rollback</code>, «context only affects the
+begin command».</li>
+<li>pgx v5.13.0, <code>pgxpool</code> —
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool —
+<code>Pool.Begin</code>, <code>Pool.BeginTx</code>.</li>
+<li>pgx v5.13.0, <code>pgconn.PgError</code> —
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn#PgError — поле
+<code>Code</code> (SQLSTATE); Go stdlib <code>errors.As</code> —
+https://pkg.go.dev/errors#As — извлечение <code>*pgconn.PgError</code>
+из обёрнутой ошибки.</li>
+</ol>
+</section>
+
+
+      <section id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <div class="pg-quiz">
+      <div class="quiz" data-quiz data-explanation="PostgreSQL принимает Read Uncommitted в синтаксисе, но ведёт себя как Read Committed.">
+        <p class="quiz-q"><span class="test-num">01</span> Какой уровень изоляции в PostgreSQL по умолчанию?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Repeatable Read</button>
+          <button type="button" data-correct="false">Serializable</button>
+          <button type="button" data-correct="false">Read Uncommitted</button>
+          <button type="button" data-correct="true">Read Committed</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Serialization failure означает, что транзакция не применена. Повторять нужно целиком, а не отдельный запрос.">
+        <p class="quiz-q"><span class="test-num">02</span> Что делать при SQLSTATE <code>40001</code> в Serializable?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Игнорировать ошибку</button>
+          <button type="button" data-correct="false">Навсегда понизить изоляцию до RC</button>
+          <button type="button" data-correct="true">Повторить всю транзакцию с нового снимка и backoff</button>
+          <button type="button" data-correct="false">Продолжить с savepoint</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="SKIP LOCKED создан для очередей. Для денег нужна согласованная блокировка всех участвующих строк.">
+        <p class="quiz-q"><span class="test-num">03</span> Почему <code>SKIP LOCKED</code> не подходит для денежных переводов?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Он требует Serializable</button>
+          <button type="button" data-correct="true">Он может пропустить строку, которую уже обрабатывает другой воркер</button>
+          <button type="button" data-correct="false">Он блокирует всю таблицу</button>
+          <button type="button" data-correct="false">Он не работает в транзакции</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
+        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <div class="project-grid">
+          <a class="project-card" href="practice.html">
+            <span class="num">Практика</span>
+            <h3>Задания блока</h3>
+            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+          </a>
+          <a class="project-card" href="test.html">
+            <span class="num">Тест</span>
+            <h3>18 вопросов</h3>
+            <p>Все шесть блоков, объяснения и общий результат.</p>
+          </a>
+        </div>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Навигация по блокам">
+        <a href="02-schema-design.html">← Блок 02 · Схема</a>
+        <a class="next" href="04-idempotency-outbox.html">Блок 04 · Идемпотентность →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · блок 03. Канонический исходник: <code>reference/research/postgresql/03-transactions-concurrency.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

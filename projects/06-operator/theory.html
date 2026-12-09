@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,7 @@
       <a href="#gitops-и-cicd">3.8. GitOps и CI/CD</a>
       <a href="#архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs, ошибки</a>
       <a href="#controller-runtime-и-gitops-эксплуатационные-детали">3.10. controller-runtime и GitOps: эксплуатационные детали</a>
+
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>
@@ -83,6 +85,40 @@ rate-limited requeue.</li>
 сравнивает <code>spec.replicas</code>, обновляет только управляемые
 поля, пишет status <code>Ready=True</code>. Повторный запуск при том же
 состоянии не делает ничего.</p>
+<p>Тот же инвариант в коде: status обновляется только когда
+<code>observedGeneration</code> отстаёт от <code>generation</code>,
+поэтому повторный reconcile при том же spec ничего не пишет. Пример
+собирается <code>go build</code>; интерфейс <code>Client</code>
+повторяет форму controller-runtime <code>client.Client</code>.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import &quot;context&quot;
+
+type Object struct {
+    Generation         int64
+    ObservedGeneration int64
+}
+
+type Client interface {
+    Get(ctx context.Context, key string) (*Object, error)
+    UpdateStatus(ctx context.Context, obj *Object) error
+}
+
+func Reconcile(ctx context.Context, c Client, key string) error {
+    obj, err := c.Get(ctx, key)
+    if err != nil {
+        return err
+    }
+    if obj.Generation == obj.ObservedGeneration {
+        return nil // spec and status agree: nothing to do
+    }
+
+    obj.ObservedGeneration = obj.Generation
+    return c.UpdateStatus(ctx, obj)
+}
+
+func main() {}</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>Контроллер хранит состояние в памяти — расходится с кластером.</li>

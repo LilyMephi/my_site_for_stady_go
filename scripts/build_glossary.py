@@ -29,6 +29,17 @@ GROUP_IDS = {
     "AI / RAG": "ai",
 }
 
+PG_TERMS = {
+    "N+1 запрос": "01-sql-basics.html",
+    "Уровень изоляции (isolation level)": "03-transactions-concurrency.html",
+    "MVCC (multiversion concurrency control)": "05-performance-mvcc.html",
+    "SSI (serializable snapshot isolation)": "03-transactions-concurrency.html",
+    "Write skew": "03-transactions-concurrency.html",
+    "Идемпотентность (idempotency)": "04-idempotency-outbox.html",
+    "Outbox": "04-idempotency-outbox.html",
+    "EXPLAIN": "05-performance-mvcc.html",
+}
+
 PAGE = """<!doctype html>
 <html lang="ru">
 <head>
@@ -45,6 +56,7 @@ PAGE = """<!doctype html>
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -158,6 +170,11 @@ def render() -> str:
                 f"      <h3>{heading}</h3>",
                 f"      <p>{inline(definition)}</p>",
             ]
+            slug = PG_TERMS.get(name)
+            if slug:
+                card.append(
+                    f'      <p class="avoid"><a href="../postgresql/{slug}">Раздел PostgreSQL →</a></p>'
+                )
             if avoid:
                 card.append(f'      <p class="avoid">Не путать: {inline(avoid)}</p>')
             card.append("    </article>")

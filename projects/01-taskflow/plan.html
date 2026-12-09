@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,15 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        <a href="../../postgresql/01-sql-basics.html">SQL и keyset-пагинация</a>
+        <a href="../../postgresql/02-schema-design.html">Схема и миграции</a>
+        <a href="../../postgresql/05-performance-mvcc.html">Индексы и EXPLAIN</a>
+        <a href="../../postgresql/06-go-ecosystem.html">pgx и sqlc</a>
+        <a href="../../postgresql/practice.html">Практика</a>
+      </div>
     </aside>
 
     <div class="theory-content">
@@ -416,6 +426,64 @@ middleware-стек; берите, если стандартного мало, �
 <code>*http.MaxBytesError</code>; маппьте её в <code>413</code>.
 Источник: <a href="https://pkg.go.dev/net/http#MaxBytesReader">net/http
 MaxBytesReader</a>.</p>
+<p><strong>Worked example.</strong> Минимальный разбор тела запроса:
+проверка <code>Content-Type</code>, лимит байтов, запрет неизвестных
+полей и защита от второго JSON-значения в том же теле. Пример собирается
+командой <code>go build</code> в
+<code>scripts/check_go_examples.py</code>; <code>413</code> и
+<code>400</code> маппятся на границе handler.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;encoding/json&quot;
+    &quot;errors&quot;
+    &quot;io&quot;
+    &quot;mime&quot;
+    &quot;net/http&quot;
+)
+
+type createTask struct {
+    Title    string `json:&quot;title&quot;`
+    Assignee string `json:&quot;assignee&quot;`
+}
+
+func decodeCreate(w http.ResponseWriter, r *http.Request) (createTask, error) {
+    mediaType, _, err := mime.ParseMediaType(r.Header.Get(&quot;Content-Type&quot;))
+    if err != nil || mediaType != &quot;application/json&quot; {
+        return createTask{}, errors.New(&quot;unsupported media type&quot;)
+    }
+    r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MiB
+    dec := json.NewDecoder(r.Body)
+    dec.DisallowUnknownFields()
+
+    var cmd createTask
+    if err := dec.Decode(&amp;cmd); err != nil {
+        var tooLarge *http.MaxBytesError
+        if errors.As(err, &amp;tooLarge) {
+            return createTask{}, tooLarge // caller maps to 413
+        }
+        return createTask{}, err // caller maps to 400
+    }
+    if err := dec.Decode(&amp;struct{}{}); err != io.EOF {
+        return createTask{}, errors.New(&quot;body must contain a single JSON object&quot;)
+    }
+    if cmd.Title == &quot;&quot; {
+        return createTask{}, errors.New(&quot;title is required&quot;)
+    }
+    return cmd, nil
+}
+
+func main() {}</code></pre>
+<p><code>errors.As</code> обязателен: <code>MaxBytesReader</code>
+возвращает <code>*http.MaxBytesError</code>, а не sentinel.
+<code>Content-Type</code> сравнивайте через
+<code>mime.ParseMediaType</code>: клиент вправе прислать
+<code>application/json; charset=utf-8</code> (<a
+href="https://www.rfc-editor.org/rfc/rfc9110.html#name-content-type">RFC
+9110 §8.3</a>). Второй <code>Decode</code> ловит
+<code>{"title":"a"}{"title":"b"}</code> — иначе лишние данные молча
+игнорируются.</p>
 <p><strong>Context.</strong> В handler создавайте дочерний context с
 таймаутом от <code>r.Context()</code>. Не используйте
 <code>context.Background()</code> внутри запроса: вы разрываете отмену.

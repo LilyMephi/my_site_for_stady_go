@@ -34,6 +34,9 @@
 | [Карта стека](../reference/stack-map.html) | Требование рынка → проект → артефакт |
 | [Словарь](../reference/glossary.html) | 60 терминов с «не путать» |
 | [Go-шпаргалка](../reference/go-cheatsheet.html) | Синтаксис и команды на каждый день |
+| [PostgreSQL](../postgresql/index.html) | 6 блоков: SQL, схема, транзакции, outbox, EXPLAIN, pgx |
+| [Практика PostgreSQL](../postgresql/practice.html) | Сквозной мини-ledger, 44 задания |
+| [Шпаргалка PostgreSQL](../postgresql/cheatsheet.html) | psql, индексы, планы, SQLSTATE, pgx |
 | [Анализ рынка](../reference/market.html) | Вакансии, вилки, требования (срез 04.12.2026) |
 | [Миссия](../reference/mission.html) | Зачем курс и что вне scope |
 
@@ -42,6 +45,7 @@
 | Документ | Зачем |
 |---|---|
 | [Тест](../lessons/0009-knowledge-check.html) | 24 вопроса с объяснениями |
+| [Тест по PostgreSQL](../postgresql/test.html) | 18 вопросов по шести блокам |
 | [Q&A](../lessons/0010-qa.html) | 34 коротких ответа с поиском |
 
 ## 5. Research notes
@@ -52,6 +56,7 @@
 - [Go/runtime](../reference/research/01-go-runtime.md)
 - [HTTP/API](../reference/research/02-http-api.md)
 - [PostgreSQL](../reference/research/03-postgresql.md)
+- [PostgreSQL: учебный курс](../reference/research/postgresql/README.md) — 6 блоков, практика, шпаргалка
 - [Kafka](../reference/research/04-kafka-events.md)
 - [gRPC/K8s](../reference/research/05-grpc-k8s.md)
 - [Финтех](../reference/research/06-fintech-ledger.md)
@@ -67,6 +72,7 @@
 | [DOC-AUDIT](DOC-AUDIT.md) | Аудит теории: метрики, пробелы, бэклог |
 | [CONCEPT-MAP](CONCEPT-MAP.md) | Темы → понятия → глубина → пробелы → предпосылки |
 | [STYLE-GUIDE](STYLE-GUIDE.md) | Как писать теорию: язык, структура, claim-evidence |
+| [AI-WORKFLOW](AI-WORKFLOW.md) | Скиллы, готовый промпт и контракт проверяемых примеров |
 | [READING-TIME](READING-TIME.md) | Время чтения по единой формуле |
 | [CONTENT-AUDIT](../CONTENT-AUDIT.md) | История фактических исправлений |
 | [DEPLOY](../DEPLOY.md) | GitHub Pages, Actions, проверка после деплоя |
@@ -80,6 +86,8 @@
 ```bash
 python3 scripts/build_theory.py          # теории, plan.html, market.html, mission.html
 python3 scripts/build_theory.py --check   # проверка без записи
+python3 scripts/build_postgresql.py       # HTML-раздел PostgreSQL
+python3 scripts/build_postgresql.py --check
 python3 scripts/build_glossary.py         # reference/glossary.html
 python3 scripts/build_glossary.py --check
 python3 scripts/build_progress.py         # assets/progress-data.js
@@ -88,6 +96,7 @@ python3 scripts/build_reading_time.py     # docs/READING-TIME.md
 python3 scripts/build_reading_time.py --check
 python3 scripts/check_links.py            # локальные ссылки и якоря
 python3 scripts/check_lessons.py          # структура уроков, теста, Q&A
+python3 scripts/check_go_examples.py      # компиляция и vet проверяемых go-примеров
 node --check assets/*.js
 ```
 

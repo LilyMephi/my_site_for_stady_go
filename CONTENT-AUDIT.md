@@ -175,3 +175,32 @@ node --check assets/*.js
   словарь, рынок, миссия) — все `200`.
 - Итоговая теория: **17 563 слова**.
 - Изменения в рабочем дереве; коммит не делался.
+
+---
+
+## Phase 8: проверяемые примеры кода (09.12.2026)
+
+- Добавлено **10 проверяемых примеров** в `projects/*/PROJECT.md` §3 — по одному-два на проект:
+  HTTP body limits (01), outbox relay (02), retry budget (03), money overflow и double-entry (04),
+  benchmark с sink и pprof на отдельном mux (05), `observedGeneration` (06), TLS/mTLS (07),
+  chunking по рунам и RRF (08).
+- Контракт: полный `package main`, только stdlib, маркер `// verified: go build|go test` первой
+  строкой; фрагменты с `pgx`/`kgo`/`grpc`/`controller-runtime` остаются без маркера.
+- Добавлен `scripts/check_go_examples.py`: извлекает маркированные блоки, собирает каждый в
+  изолированном модуле с `GOPROXY=off`, запускает `go build` + `go vet` или `go test -bench`.
+- Docs-CI устанавливает Go 1.27 и запускает проверку; в `docs/INDEX.md` добавлена команда.
+- Создан `docs/AI-WORKFLOW.md`: инвентаризация скиллов, матрица «задача → скиллы», готовый промпт,
+  контракт примеров и Definition of Done.
+
+**Проверено:**
+
+```bash
+python3 scripts/check_go_examples.py     # 10/10 ok
+python3 scripts/build_theory.py --check
+python3 scripts/build_glossary.py --check
+python3 scripts/build_progress.py --check
+python3 scripts/build_reading_time.py --check
+python3 scripts/check_links.py
+python3 scripts/check_lessons.py
+node --check assets/*.js
+```

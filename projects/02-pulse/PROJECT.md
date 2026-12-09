@@ -193,6 +193,78 @@ for update skip locked;
 Публикация и обновление `published_at` не атомарны между БД и Kafka: при падении после публикации
 событие уйдёт повторно — поэтому консьюмер всё равно должен быть идемпотентным.
 
+**Worked example.** Relay на `database/sql`: пачка строк блокируется одной транзакцией, каждая
+публикация идемпотентна по `id`. Пример собирается `go build` (только stdlib); в проекте тот же
+цикл пишется на `pgx`, но порядок операций не меняется.
+
+```go
+// verified: go build
+package main
+
+import (
+    "context"
+    "database/sql"
+    "fmt"
+)
+
+type outboxRow struct {
+    ID      int64
+    Topic   string
+    Payload []byte
+}
+
+// publish must be idempotent: a crash between Publish and the UPDATE repeats the event.
+func relay(ctx context.Context, db *sql.DB, publish func(context.Context, string, []byte) error) error {
+    tx, err := db.BeginTx(ctx, nil)
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback() // no-op after Commit
+
+    rows, err := tx.QueryContext(ctx, `
+        SELECT id, topic, payload
+        FROM outbox
+        WHERE published_at IS NULL
+        ORDER BY id
+        LIMIT 100
+        FOR UPDATE SKIP LOCKED`)
+    if err != nil {
+        return err
+    }
+
+    var batch []outboxRow
+    for rows.Next() {
+        var r outboxRow
+        if err := rows.Scan(&r.ID, &r.Topic, &r.Payload); err != nil {
+            rows.Close()
+            return err
+        }
+        batch = append(batch, r)
+    }
+    if err := rows.Err(); err != nil {
+        rows.Close()
+        return err
+    }
+    rows.Close()
+
+    for _, r := range batch {
+        if err := publish(ctx, r.Topic, r.Payload); err != nil {
+            return fmt.Errorf("publish %d: %w", r.ID, err)
+        }
+        if _, err := tx.ExecContext(ctx,
+            `UPDATE outbox SET published_at = now() WHERE id = $1`, r.ID); err != nil {
+            return fmt.Errorf("mark %d: %w", r.ID, err)
+        }
+    }
+    return tx.Commit()
+}
+
+func main() {}
+```
+
+Транзакция держит блокировку, пока идёт публикация. Для высокой нагрузки строки сначала
+«забирают» отдельным `UPDATE ... RETURNING`, публикуют вне транзакции и помечают повторно.
+
 **Trade-off.** Polling проще и нагляднее; CDC (Debezium) по WAL даёт near-real-time, но добавляет
 инфраструктуру и схему. Outbox-таблицу нужно чистить/партиционировать, иначе она растёт быстрее
 событий. Порядок публикации — по `id`, но при нескольких relay порядок между ними не гарантирован;

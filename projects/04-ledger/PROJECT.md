@@ -64,7 +64,25 @@
 (копейки/центы), валюта — ISO 4217, точность — exponent. Не все валюты имеют 2 знака: у JPY 0,
 у KWD/BHD/TND 3. Источник: [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html).
 
+**Worked example.** Полный минимальный тип с проверкой overflow и инвариантом double-entry.
+Пример собирается `go build`; `main` пустой, потому что это библиотечный контракт, а не CLI.
+
 ```go
+// verified: go build
+package main
+
+import (
+    "errors"
+    "fmt"
+    "math"
+)
+
+var (
+    ErrCurrencyMismatch = errors.New("currency mismatch")
+    ErrOverflow         = errors.New("amount overflow")
+    ErrUnbalanced       = errors.New("entries do not sum to zero")
+)
+
 type Money struct {
     AmountMinor int64
     Currency    string // ISO 4217: "RUB", "USD"
@@ -81,6 +99,46 @@ func (m Money) Add(other Money) (Money, error) {
     }
     return Money{AmountMinor: sum, Currency: m.Currency, Exponent: m.Exponent}, nil
 }
+
+func addInt64(a, b int64) (int64, bool) {
+    switch {
+    case b > 0 && a > math.MaxInt64-b:
+        return 0, false
+    case b < 0 && a < math.MinInt64-b:
+        return 0, false
+    default:
+        return a + b, true
+    }
+}
+
+type Entry struct {
+    AccountID int64
+    Amount    Money
+}
+
+func ValidateEntries(entries []Entry) error {
+    if len(entries) < 2 {
+        return fmt.Errorf("%w: need at least two entries", ErrUnbalanced)
+    }
+    currency, exponent := entries[0].Amount.Currency, entries[0].Amount.Exponent
+
+    var sum int64
+    for _, entry := range entries {
+        if entry.Amount.Currency != currency || entry.Amount.Exponent != exponent {
+            return ErrCurrencyMismatch
+        }
+        var ok bool
+        if sum, ok = addInt64(sum, entry.Amount.AmountMinor); !ok {
+            return ErrOverflow
+        }
+    }
+    if sum != 0 {
+        return fmt.Errorf("%w: sum=%d", ErrUnbalanced, sum)
+    }
+    return nil
+}
+
+func main() {}
 ```
 
 **Правила.**

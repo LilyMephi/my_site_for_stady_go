@@ -61,16 +61,35 @@ observability обязательна в **58%** зарубежных вакан�
 **Mental model.** Бенчмарк — эксперимент с контролируемыми условиями. Микробенчмарк измеряет функцию,
 а не прод: кэш, сеть, БД и конкурентность меняют картину.
 
+**Worked example.** Бенчмарк с `sink`, чтобы компилятор не выбросил результат. Пример проверяется
+командой `go test -run . -bench . -benchtime=1x` в `scripts/check_go_examples.py`.
+
 ```go
+// verified: go test
+package main
+
+import (
+    "encoding/json"
+    "testing"
+)
+
+type Task struct {
+    Title  string `json:"title"`
+    Status string `json:"status"`
+}
+
+var sink Task
+
 func BenchmarkParseTask(b *testing.B) {
-    b.ReportAllocs()
     input := []byte(`{"title":"write docs","status":"todo"}`)
+    b.ReportAllocs()
     b.ResetTimer()
     for i := 0; i < b.N; i++ {
         var t Task
         if err := json.Unmarshal(input, &t); err != nil {
             b.Fatal(err)
         }
+        sink = t
     }
 }
 ```
@@ -103,15 +122,32 @@ func BenchmarkParseTask(b *testing.B) {
 аллокации, `goroutine` — стеки, `block`/`mutex` — ожидания. `block`/`mutex` по умолчанию выключены.
 
 ```go
-import _ "net/http/pprof"
+// verified: go build
+package main
 
-go func() {
-    _ = http.ListenAndServe("localhost:6060", nil)
-}()
+import (
+    "net/http"
+    "net/http/pprof"
+)
+
+func startPprof(addr string) *http.Server {
+    mux := http.NewServeMux() // separate from the public server
+    mux.HandleFunc("/debug/pprof/", pprof.Index)
+    mux.HandleFunc("/debug/pprof/cmdline", pprof.Cmdline)
+    mux.HandleFunc("/debug/pprof/profile", pprof.Profile)
+    mux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
+    mux.HandleFunc("/debug/pprof/trace", pprof.Trace)
+
+    srv := &http.Server{Addr: addr, Handler: mux}
+    go func() { _ = srv.ListenAndServe() }()
+    return srv
+}
+
+func main() {}
 ```
 
-Этот вариант использует `http.DefaultServeMux`. Если основной сервер тоже на нём, pprof окажется
-на публичном порту. Для прода — отдельный mux или auth.
+Отдельный mux не пересекается с публичным сервером; в продакшене добавьте аутентификацию или
+bind на loopback. Импорт `_ "net/http/pprof"` нужен только для регистрации на `DefaultServeMux`.
 
 | Профиль | Что показывает | Когда |
 |---|---|---|

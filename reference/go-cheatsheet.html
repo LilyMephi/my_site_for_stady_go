@@ -14,6 +14,7 @@
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -201,6 +202,9 @@ handler.ServeHTTP(rec, req)
 if rec.Code != http.StatusOK { /* ... */ }</code></pre>
 
   <h2 id="sql">PostgreSQL: pgx и транзакция</h2>
+  <p class="small">Больше SQL, схемы, изоляции и pgx — в <a href="../postgresql/index.html">разделе PostgreSQL</a>:
+  <a href="../postgresql/03-transactions-concurrency.html">транзакции</a> ·
+  <a href="../postgresql/06-go-ecosystem.html">Go-экосистема</a>.</p>
 <pre><code>pool, err := pgxpool.New(ctx, dsn)
 if err != nil { return err }
 defer pool.Close()

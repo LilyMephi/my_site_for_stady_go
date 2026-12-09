@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL: блок 01 | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 01</p>
+  <p class="kicker">PostgreSQL · блок 01 · SQL</p>
+  <h1>SQL: CRUD, выборки, пагинация, JOIN, CTE, оконные функции</h1>
+  <p class="lede">Научиться писать предсказуемые запросы, которые не ломаются на NULL, не деградируют на больших таблицах и возвращают изменённые данные одним round-trip. После блока вы должны уметь обосновать выбор между <code>OFFSET</code> и keyset-пагинацией, объяснить, зачем нужен <code>RETURNING</code>, и читать план запроса с точки зрения индексов.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Блок</span><span class="value">01 · SQL</span></div>
+    <div class="meta"><span class="label">Проекты</span><span class="value">01 TaskFlow (CRUD и пагинация), 04 Ledger (списки записей)</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-chapter-banner">
+    <div>
+      <span class="label">Ключевые идеи блока</span>
+      <ul class="summary-list">
+        <li>NULL — это «неизвестно»: сравнение с ним даёт NULL.</li><li>Keyset-пагинация дешевле OFFSET на глубине.</li><li>RETURNING убирает гонку и второй round-trip.</li><li>Окна не схлопывают строки, GROUP BY — схлопывает.</li>
+      </ul>
+    </div>
+    <label class="pg-complete">
+      <input type="checkbox" data-pg-block="01">
+      <span>Блок пройден</span>
+    </label>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#что-нужно-освоить-карта-темы">Что нужно освоить (карта темы)</a>
+        <a href="#теория">Теория</a>
+        <a href="#логический-порядок-обработки-запроса" class="is-sub">1. Логический порядок обработки запроса</a>
+        <a href="#null-третий-вариант-истины" class="is-sub">2. NULL: третий вариант истины</a>
+        <a href="#пагинация-limitoffset-против-keyset" class="is-sub">3. Пагинация: LIMIT/OFFSET против keyset</a>
+        <a href="#returning-один-round-trip-вместо-двух" class="is-sub">4. RETURNING: один round-trip вместо двух</a>
+        <a href="#join" class="is-sub">5. JOIN</a>
+        <a href="#подзапросы" class="is-sub">6. Подзапросы</a>
+        <a href="#cte-with" class="is-sub">7. CTE (WITH)</a>
+        <a href="#агрегация" class="is-sub">8. Агрегация</a>
+        <a href="#оконные-функции" class="is-sub">9. Оконные функции</a>
+        <a href="#примеры-sql">Примеры SQL</a>
+        <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
+        <a href="#подводные-камни">Подводные камни</a>
+        <a href="#практика-46-заданий">Практика (4–6 заданий)</a>
+        <a href="#чек-лист-самопроверки">Чек-лист самопроверки</a>
+        <a href="#источники">Источники</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html" class="is-active">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="что-нужно-освоить-карта-темы" class="level2">
+<h2>Что нужно освоить (карта темы)</h2>
+<ul>
+<li><strong>CRUD и семантика NULL</strong>:
+<code>SELECT/INSERT/UPDATE/DELETE</code>, операторы <code>WHERE</code>,
+<code>ORDER BY</code>, трёхзначная логика,
+<code>COALESCE</code>/<code>NULLIF</code>.</li>
+<li><strong>Пагинация</strong>: <code>LIMIT/OFFSET</code> и его
+стоимость; keyset-пагинация по курсору <code>(created_at, id)</code>;
+требование к индексу.</li>
+<li><strong><code>RETURNING</code></strong>: для
+<code>INSERT/UPDATE/DELETE</code>, вместе с <code>ON CONFLICT</code> и
+<code>UPDATE ... FROM</code>; почему это не «оптимизация», а способ
+убрать гонку.</li>
+<li><strong>JOIN</strong>: <code>INNER/LEFT/RIGHT/FULL/CROSS</code>,
+self join, <code>LATERAL</code>, порядок соединения, JOIN vs
+подзапрос.</li>
+<li><strong>Подзапросы</strong>: scalar,
+<code>IN</code>/<code>EXISTS</code>, коррелированные, derived
+tables.</li>
+<li><strong>CTE</strong>: <code>WITH</code>, несколько CTE,
+data-modifying CTE, правила материализации.</li>
+<li><strong>Агрегация</strong>: <code>GROUP BY</code>,
+<code>HAVING</code>, <code>FILTER</code>,
+<code>GROUPING SETS/ROLLUP/CUBE</code>, <code>DISTINCT</code> внутри
+агрегата.</li>
+<li><strong>Оконные функции</strong>: <code>OVER</code>,
+<code>PARTITION BY</code>, frame,
+<code>ROW_NUMBER/RANK/DENSE_RANK</code>, <code>LAG/LEAD</code>, running
+totals, дедупликация.</li>
+<li><strong>Go-слой</strong>: pgx/v5, <code>QueryRow/Scan</code>,
+<code>CollectRows</code>, корректные Go-типы.</li>
+</ul>
+</section>
+<section id="теория" class="level2">
+<h2>Теория</h2>
+<section id="логический-порядок-обработки-запроса" class="level3">
+<h3>1. Логический порядок обработки запроса</h3>
+<p>Правило: читайте запрос в порядке выполнения, а не в порядке
+написания. PostgreSQL обрабатывает <code>FROM</code> →
+<code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> →
+оконные функции → список <code>SELECT</code> → <code>DISTINCT</code> →
+<code>ORDER BY</code> → <code>LIMIT/OFFSET</code> [2][3][4].</p>
+<p>Почему это важно на практике:</p>
+<ul>
+<li>алиасы из <code>SELECT</code> нельзя использовать в
+<code>WHERE</code> (он выполняется раньше);</li>
+<li>оконные функции нельзя писать в
+<code>WHERE</code>/<code>HAVING</code>/<code>GROUP BY</code> — они
+вычисляются после группировки [2];</li>
+<li><code>ORDER BY</code> может ссылаться на алиас или номер выходной
+колонки, потому что сортировка идёт после формирования выходной таблицы
+[3].</li>
+</ul>
+</section>
+<section id="null-третий-вариант-истины" class="level3">
+<h3>2. NULL: третий вариант истины</h3>
+<p>Правило: <code>NULL</code> — это «неизвестно», а не «пусто». Любое
+сравнение с <code>NULL</code> даёт <code>NULL</code>, а
+<code>WHERE</code> пропускает только строки, где условие истинно
+(<code>true</code>); <code>false</code> и <code>NULL</code>
+отбрасываются [2].</p>
+<p>Следствия:</p>
+<ul>
+<li><code>NULL = NULL</code> → <code>NULL</code>, поэтому проверка
+только через <code>IS NULL</code> / <code>IS NOT NULL</code>;</li>
+<li><code>CHECK</code>-ограничение считается выполненным, если выражение
+дало <code>true</code> <strong>или</strong> <code>NULL</code> — то есть
+<code>CHECK (price &gt; 0)</code> не запрещает <code>NULL</code>
+[19];</li>
+<li><code>NOT IN (подзапрос)</code> ломается, если в подзапросе есть
+<code>NULL</code>: результат становится <code>NULL</code>, и строки не
+возвращаются. Документация прямо предупреждает, что с
+<code>NOT IN</code> новички попадают в ловушку чаще, и советует
+формулировать условие позитивно [7].</li>
+</ul>
+<p>Инструменты:</p>
+<ul>
+<li><code>COALESCE(a, b, c)</code> — первый не-NULL аргумент; вычисляет
+только нужные аргументы [5];</li>
+<li><code>NULLIF(a, b)</code> — <code>NULL</code>, если
+<code>a = b</code>; удобно для защиты от деления на ноль:
+<code>total / NULLIF(cnt, 0)</code> [5];</li>
+<li><code>IS DISTINCT FROM</code> — сравнение «как
+<code>&lt;&gt;</code>, но NULL-безопасное» [7].</li>
+</ul>
+</section>
+<section id="пагинация-limitoffset-против-keyset" class="level3">
+<h3>3. Пагинация: <code>LIMIT/OFFSET</code> против keyset</h3>
+<p><strong><code>LIMIT/OFFSET</code>.</strong> Документация фиксирует
+два факта: (а) без <code>ORDER BY</code> порядок не определён, и
+оптимизатор учитывает <code>LIMIT</code>, поэтому разные значения
+<code>LIMIT/OFFSET</code> могут давать разные планы и разные
+подмножества строк; (б) строки, пропущенные <code>OFFSET</code>, всё
+равно вычисляются на сервере, поэтому большой <code>OFFSET</code>
+неэффективен [4].</p>
+<p>Правило: <code>OFFSET</code> — это стоимость <code>O(offset)</code>
+по прочитанным и отброшенным строкам. Для админки на 20 страниц это
+нормально; для ленты «глубже 1000 элементов» — нет.</p>
+<p><strong>Keyset (cursor) пагинация.</strong> Вместо номера страницы
+клиент присылает позицию последней увиденной строки. Требуется
+<strong>детерминированный полный порядок</strong>, поэтому к
+<code>created_at</code> добавляется tiebreaker <code>id</code>: без него
+строки с одинаковым <code>created_at</code> могут дублироваться и
+теряться между страницами.</p>
+<p>Точный запрос (следующая страница «вниз» по убыванию):</p>
+<pre class="sql"><code class="language-sql">SELECT id, title, created_at
+FROM posts
+WHERE (created_at, id) &lt; ($1, $2)      -- row comparison
+ORDER BY created_at DESC, id DESC
+LIMIT $3;</code></pre>
+<p>Почему это работает и что нужно для скорости:</p>
+<ul>
+<li><code>(a, b) &lt; (x, y)</code> — сравнение row constructor:
+элементы сравниваются слева направо, сравнение прекращается на первом
+неравном элементе [7];</li>
+<li>row comparison возможен только для операторов, входящих в B-tree
+operator class, то есть для
+<code>=, &lt;&gt;, &lt;, &lt;=, &gt;, &gt;=</code> [7] — поэтому нужен
+именно B-tree индекс;</li>
+<li>индекс должен повторять порядок сортировки:
+<code>CREATE INDEX posts_keyset_idx ON posts (created_at DESC, id DESC);</code>.
+B-tree умеет отдавать данные в порядке индекса и сканироваться в
+обратную сторону, поэтому индекс <code>(created_at, id)</code> тоже
+подходит для <code>ORDER BY created_at DESC, id DESC</code> [15]; для
+композитного индекса важны левые колонки — <code>(created_at, id)</code>
+эффективен для условия по <code>created_at</code>, а не наоборот
+[16];</li>
+<li>выигрыш тот же, что описан в документации для
+<code>ORDER BY ... LIMIT n</code>: при наличии индекса первые
+<code>n</code> строк читаются напрямую, без сортировки всего набора
+[15].</li>
+</ul>
+<p>Композитный курсор в приложении кодируется в одну непрозрачную строку
+(например base64 от <code>created_at|id</code>), чтобы клиент не мог
+«подкрутить» порядок и чтобы формат курсора можно было менять.</p>
+</section>
+<section id="returning-один-round-trip-вместо-двух" class="level3">
+<h3>4. <code>RETURNING</code>: один round-trip вместо двух</h3>
+<p>Правило: если после записи нужны сгенерированные значения
+(<code>id</code>, <code>created_at</code>, значения по умолчанию),
+просите их через <code>RETURNING</code>, а не делайте второй
+<code>SELECT</code>.</p>
+<ul>
+<li><code>INSERT ... RETURNING</code> «primarily useful for obtaining
+values that were supplied by defaults» — это буквально рекомендация из
+документации [8];</li>
+<li>возвращаются только реально затронутые строки: «Only rows that were
+successfully inserted, updated, or selected will be returned» [8];</li>
+<li><code>UPDATE ... RETURNING</code> может использовать колонки таблиц
+из <code>FROM</code> [9];</li>
+<li><code>DELETE ... RETURNING</code> возвращает удалённые строки
+[10];</li>
+<li><code>ON CONFLICT DO UPDATE</code> гарантирует атомарный исход
+«вставка или обновление» даже при высокой конкуренции [8] — поэтому
+<code>INSERT ... ON CONFLICT ... RETURNING</code> не имеет окна гонки, в
+отличие от пары «<code>SELECT</code>, потом <code>INSERT</code>».</li>
+</ul>
+<p>Почему это не просто оптимизация: второй <code>SELECT</code>
+выполняется в другом snapshot и/или после того, как конкурент изменил
+строку. <code>RETURNING</code> возвращает то, что реально записала
+<strong>эта</strong> команда, — это свойство атомарности, а не
+производительности [8][9].</p>
+<p>В PostgreSQL 19 появился <code>ON CONFLICT DO SELECT</code> —
+«идемпотентная вставка / get-or-create» с обязательным
+<code>RETURNING</code> [8]. Полезно, но учитывайте, что это новая
+возможность: в курсовых проектах на 17/18 её нет.</p>
+</section>
+<section id="join" class="level3">
+<h3>5. JOIN</h3>
+<p>Правило: тип соединения определяется вопросом «что делать со строками
+без пары», а не привычкой.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тип</th>
+<th>Что попадает в результат</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INNER JOIN</code></td>
+<td>только пары, удовлетворяющие условию</td>
+</tr>
+<tr class="even">
+<td><code>LEFT JOIN</code></td>
+<td>все строки левой таблицы + <code>NULL</code> справа, если пары
+нет</td>
+</tr>
+<tr class="odd">
+<td><code>RIGHT JOIN</code></td>
+<td>зеркально <code>LEFT</code></td>
+</tr>
+<tr class="even">
+<td><code>FULL JOIN</code></td>
+<td>все строки обеих сторон, недостающее — <code>NULL</code></td>
+</tr>
+<tr class="odd">
+<td><code>CROSS JOIN</code></td>
+<td>декартово произведение <code>N*M</code></td>
+</tr>
+</tbody>
+</table>
+<p>Формально: <code>CROSS JOIN</code> эквивалентен
+<code>INNER JOIN ... ON TRUE</code> и эквивалентен перечислению таблиц
+через запятую, но не при трёх и более таблицах, потому что
+<code>JOIN</code> связывает плотнее запятой [2].</p>
+<p>Ключевая ловушка: условие в <code>ON</code> применяется
+<strong>до</strong> соединения, условие в <code>WHERE</code> —
+<strong>после</strong>. Для <code>LEFT JOIN</code> это даёт разные
+результаты: <code>ON t1.num = t2.num AND t2.value = 'xxx'</code>
+сохранит строки левой таблицы, а <code>WHERE t2.value = 'xxx'</code> их
+выбросит [2].</p>
+<p>Self join — единственный способ соединить таблицу с собой; требуется
+алиас, иначе имя таблицы «затеняется» [2]:</p>
+<pre class="sql"><code class="language-sql">SELECT e.id, e.name, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.id = e.manager_id;</code></pre>
+<p><code>JOIN</code> против подзапроса: соединение почти всегда даёт
+планировщику больше свободы (можно переставить порядок, использовать
+hash/merge join). Подзапрос в <code>FROM</code> — это «чёрный ящик» с
+собственной границей оптимизации, если он не свернулся. Правило: сначала
+пишите соединение, подзапрос — когда нужна агрегация до соединения.</p>
+<p><code>LATERAL</code> — когда правая часть <code>FROM</code> должна
+видеть колонки левой. Без <code>LATERAL</code> подзапрос в
+<code>FROM</code> вычисляется независимо и не может ссылаться на другие
+элементы <code>FROM</code> [2]. Типовой кейс — «последние N событий на
+пользователя»:</p>
+<pre class="sql"><code class="language-sql">SELECT u.id, last_event.id, last_event.created_at
+FROM users u
+LEFT JOIN LATERAL (
+    SELECT e.id, e.created_at
+    FROM events e
+    WHERE e.user_id = u.id
+    ORDER BY e.created_at DESC, e.id DESC
+    LIMIT 3
+) AS last_event ON true;</code></pre>
+<p><code>LEFT JOIN LATERAL ... ON true</code> сохраняет пользователей
+без событий [2].</p>
+</section>
+<section id="подзапросы" class="level3">
+<h3>6. Подзапросы</h3>
+<ul>
+<li><strong>Scalar subquery</strong> — ровно одна строка и одна колонка;
+если строк нет, результат <code>NULL</code>; больше одной строки —
+ошибка [12].</li>
+<li><strong><code>IN (subquery)</code></strong> — «равен любому»; при
+<code>NULL</code> слева или <code>NULL</code> в результате —
+<code>NULL</code>, не <code>false</code> [6].</li>
+<li><strong><code>EXISTS (subquery)</code></strong> — проверка факта
+наличия строк; подзапрос обычно выполняется не до конца, а выходной
+список не важен (можно писать <code>SELECT 1</code>) [6].</li>
+<li><strong>Коррелированный подзапрос</strong> — ссылается на внешние
+колонки; они действуют как константы на время одного вычисления
+[6].</li>
+<li><strong>Derived table</strong> — подзапрос в <code>FROM</code>; по
+стандарту алиас обязателен, PostgreSQL разрешает опускать, но писать его
+— хорошая практика [2].</li>
+</ul>
+<p>Правило выбора: <code>EXISTS</code> — когда нужен факт;
+<code>IN</code> — когда нужен список значений (и вы уверены в отсутствии
+<code>NULL</code>); <code>JOIN</code> — когда нужны колонки обеих
+таблиц.</p>
+</section>
+<section id="cte-with" class="level3">
+<h3>7. CTE (<code>WITH</code>)</h3>
+<p>Правило: CTE — это именованный промежуточный результат для
+читаемости, а не «временная таблица» и не бесплатная абстракция.</p>
+<p><strong>Материализация.</strong> Нерекурсивный CTE без side-effect’ов
+по умолчанию сворачивается в родительский запрос, если ссылка на него
+одна; при двух и более ссылках — материализуется. Поведение можно
+переопределить: <code>MATERIALIZED</code> (посчитать отдельно) и
+<code>NOT MATERIALIZED</code> (вмерджить, риск двойного вычисления)
+[11].</p>
+<p>Отсюда правило про «optimization fence»: multiply-referenced CTE
+<strong>не даёт</strong> протолкнуть ограничения родителя внутрь —
+PostgreSQL посчитает его «как написано», без отбрасывания строк, которые
+родитель потом всё равно отбросит [11]. Если CTE мешает плану — добавьте
+<code>NOT MATERIALIZED</code> (но проверьте, что функция внутри не
+станет вычисляться дважды) [11].</p>
+<p><strong>Data-modifying CTE.</strong> Внутри <code>WITH</code>
+разрешены <code>INSERT/UPDATE/DELETE/MERGE</code>, но только в
+<code>WITH</code>, прикреплённом к верхнеуровневому оператору. Такой CTE
+обязан иметь <code>RETURNING</code>, иначе он не образует таблицу и на
+него нельзя ссылаться [11]:</p>
+<pre class="sql"><code class="language-sql">WITH moved AS (
+    DELETE FROM posts
+    WHERE author_id = $1
+    RETURNING id
+)
+INSERT INTO audit_log (entity, entity_id, action)
+SELECT &#39;post&#39;, id, &#39;delete&#39; FROM moved
+RETURNING entity_id;</code></pre>
+<p>Два важных свойства: data-modifying CTE выполняется <strong>ровно
+один раз и до конца</strong>, независимо от того, читает ли его основная
+часть; все подоператоры работают с одним snapshot и не видят изменений
+друг друга — единственный канал передачи данных — <code>RETURNING</code>
+[11]. Поэтому не пытайтесь обновить одну строку дважды в одном
+операторе: «only one of the modifications takes place», и какая именно —
+непредсказуемо [11].</p>
+</section>
+<section id="агрегация" class="level3">
+<h3>8. Агрегация</h3>
+<p>Правило: <code>WHERE</code> фильтрует строки <strong>до</strong>
+группировки, <code>HAVING</code> — группы <strong>после</strong>
+[2].</p>
+<pre class="sql"><code class="language-sql">SELECT author_id,
+       count(*)                                  AS total,
+       count(*) FILTER (WHERE views &gt; 100)       AS popular,
+       count(DISTINCT date_trunc(&#39;day&#39;, created_at)) AS active_days
+FROM posts
+WHERE created_at &gt;= now() - interval &#39;30 days&#39;
+GROUP BY author_id
+HAVING count(*) &gt;= 5;</code></pre>
+<ul>
+<li><code>count(*)</code> считает строки, <code>count(col)</code> —
+строки, где <code>col IS NOT NULL</code>; большинство агрегатов
+игнорируют <code>NULL</code> [12];</li>
+<li><code>DISTINCT</code> внутри агрегата считает уникальные значения
+[12];</li>
+<li><code>FILTER (WHERE ...)</code> подаёт в агрегат только подходящие
+строки — один проход вместо нескольких подзапросов [12];</li>
+<li><code>GROUPING SETS/ROLLUP/CUBE</code> считают несколько уровней
+агрегации за один запрос; в строках, где колонка не участвует в grouping
+set, она заменяется на <code>NULL</code> [2] — различайте такие
+<code>NULL</code> через <code>GROUPING()</code> [2].</li>
+</ul>
+</section>
+<section id="оконные-функции" class="level3">
+<h3>9. Оконные функции</h3>
+<p>Правило: окно не схлопывает строки (в отличие от
+<code>GROUP BY</code>), а добавляет вычисленное значение к каждой строке
+[13].</p>
+<pre class="sql"><code class="language-sql">SELECT id, author_id, views,
+       row_number() OVER (PARTITION BY author_id ORDER BY views DESC, id) AS rn,
+       rank()       OVER (PARTITION BY author_id ORDER BY views DESC)      AS rnk,
+       dense_rank() OVER (PARTITION BY author_id ORDER BY views DESC)      AS drnk,
+       lag(views)   OVER (PARTITION BY author_id ORDER BY created_at, id)  AS prev_views,
+       sum(views)   OVER (PARTITION BY author_id ORDER BY created_at, id
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total
+FROM posts;</code></pre>
+<ul>
+<li><code>row_number()</code> — 1..N внутри партиции без повторов;
+<code>rank()</code> — с пропусками после «равных» строк;
+<code>dense_rank()</code> — без пропусков [14];</li>
+<li>«равные» строки (peer group) определяются только по
+<code>ORDER BY</code> окна, и все ранжирующие функции дают одинаковый
+ответ для peer group [14];</li>
+<li>frame по умолчанию — <code>RANGE UNBOUNDED PRECEDING</code> (от
+начала партиции до последнего peer’а текущей строки); без
+<code>ORDER BY</code> frame = вся партиция [12];</li>
+<li>running total получается либо из дефолтного frame с
+<code>ORDER BY</code>, либо явно через <code>ROWS BETWEEN ...</code>
+[14];</li>
+<li>фильтровать результат окна в <code>WHERE</code> нельзя — нужен
+подзапрос/CTE [13].</li>
+</ul>
+<p>Дедупликация — самый частый практический кейс:</p>
+<pre class="sql"><code class="language-sql">WITH ranked AS (
+    SELECT id,
+           row_number() OVER (PARTITION BY lower(email) ORDER BY created_at, id) AS rn
+    FROM users
+)
+DELETE FROM users u
+USING ranked r
+WHERE u.id = r.id AND r.rn &gt; 1;</code></pre>
+</section>
+</section>
+<section id="примеры-sql" class="level2">
+<h2>Примеры SQL</h2>
+<p>Схема для всех примеров (runnable в <code>psql</code>):</p>
+<pre class="sql"><code class="language-sql">CREATE TABLE users (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email      text        NOT NULL UNIQUE,
+    name       text        NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE posts (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    author_id  bigint      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    title      text        NOT NULL,
+    body       text        NOT NULL DEFAULT &#39;&#39;,
+    views      integer     NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX posts_keyset_idx ON posts (created_at DESC, id DESC);
+CREATE INDEX posts_author_idx ON posts (author_id, created_at DESC, id DESC);</code></pre>
+<p><strong>CRUD.</strong></p>
+<pre class="sql"><code class="language-sql">INSERT INTO users (email, name) VALUES (&#39;a@example.com&#39;, &#39;Alice&#39;);
+
+UPDATE users SET name = &#39;Alice A.&#39; WHERE id = 1;
+
+DELETE FROM users WHERE email = &#39;a@example.com&#39;;
+
+SELECT id, email FROM users
+WHERE created_at &gt;= now() - interval &#39;7 days&#39;
+  AND name ILIKE &#39;a%&#39;
+ORDER BY created_at DESC, id DESC;</code></pre>
+<p><strong>NULL-семантика.</strong></p>
+<pre class="sql"><code class="language-sql">SELECT count(*) FILTER (WHERE name IS NULL)     AS null_names,
+       count(*) FILTER (WHERE name IS NOT NULL) AS named
+FROM users;
+
+SELECT coalesce(nullif(trim(name), &#39;&#39;), &#39;(без имени)&#39;) FROM users;</code></pre>
+<p><strong><code>RETURNING</code>.</strong></p>
+<pre class="sql"><code class="language-sql">INSERT INTO posts (author_id, title, body)
+VALUES (1, &#39;Первый пост&#39;, &#39;текст&#39;)
+RETURNING id, created_at;
+
+UPDATE posts
+SET views = views + 1
+WHERE id = 1
+RETURNING id, views;</code></pre>
+<p><strong>UPSERT с <code>RETURNING</code>.</strong></p>
+<pre class="sql"><code class="language-sql">INSERT INTO users (email, name)
+VALUES (&#39;a@example.com&#39;, &#39;Alice&#39;)
+ON CONFLICT (email) DO UPDATE
+    SET name = EXCLUDED.name
+RETURNING id, created_at;</code></pre>
+<p><strong><code>UPDATE ... FROM ... RETURNING</code>.</strong></p>
+<pre class="sql"><code class="language-sql">UPDATE posts p
+SET views = p.views + s.delta
+FROM post_stats s
+WHERE s.post_id = p.id
+  AND s.day = CURRENT_DATE
+RETURNING p.id, p.views;</code></pre>
+<p>Правило безопасности: <code>FROM</code> должен давать не более одной
+строки на обновляемую строку, иначе какая из них применится — не
+определено [9].</p>
+<p><strong>JOIN: агрегат по левой таблице.</strong></p>
+<pre class="sql"><code class="language-sql">SELECT u.id, u.email, count(p.id) AS posts_count
+FROM users u
+LEFT JOIN posts p ON p.author_id = u.id
+GROUP BY u.id, u.email
+ORDER BY posts_count DESC, u.id;</code></pre>
+<p><code>count(p.id)</code>, а не <code>count(*)</code>, иначе
+пользователи без постов получат <code>1</code> (строка
+<code>LEFT JOIN</code> с <code>NULL</code>).</p>
+<p><strong>Подзапросы.</strong></p>
+<pre class="sql"><code class="language-sql">-- EXISTS: авторы, у которых есть пост с &gt;1000 просмотров
+SELECT u.id, u.email
+FROM users u
+WHERE EXISTS (
+    SELECT 1 FROM posts p WHERE p.author_id = u.id AND p.views &gt; 1000
+);
+
+-- Безопасная замена NOT IN
+SELECT u.id FROM users u
+WHERE NOT EXISTS (SELECT 1 FROM posts p WHERE p.author_id = u.id);</code></pre>
+<p><strong>CTE + окно + keyset (типовая выдача ленты).</strong></p>
+<pre class="sql"><code class="language-sql">WITH page AS (
+    SELECT p.id, p.title, p.created_at, p.author_id,
+           row_number() OVER (ORDER BY p.created_at DESC, p.id DESC) AS rn
+    FROM posts p
+    WHERE (p.created_at, p.id) &lt; ($1, $2)
+    ORDER BY p.created_at DESC, p.id DESC
+    LIMIT $3
+)
+SELECT page.*, u.name AS author_name
+FROM page
+JOIN users u ON u.id = page.author_id
+ORDER BY page.created_at DESC, page.id DESC;</code></pre>
+<p><strong>Агрегация с <code>GROUPING SETS</code>.</strong></p>
+<pre class="sql"><code class="language-sql">SELECT author_id,
+       date_trunc(&#39;day&#39;, created_at) AS day,
+       count(*) AS posts,
+       grouping(author_id, date_trunc(&#39;day&#39;, created_at)) AS g
+FROM posts
+GROUP BY GROUPING SETS ((author_id), (date_trunc(&#39;day&#39;, created_at)), ())
+ORDER BY g, author_id NULLS LAST;</code></pre>
+</section>
+<section id="пример-на-go-pgxv5" class="level2">
+<h2>Пример на Go (pgx/v5)</h2>
+<p>Проверено по документации pgx v5.13.0 (ноябрь 2026) [17] и пакета
+<code>pgtype</code> [18]. <code>QueryRow(...).Scan(...)</code> — базовый
+способ получить одну строку [17]; ошибку «нет строк» проверяйте через
+<code>errors.Is(err, pgx.ErrNoRows)</code> [17].</p>
+<pre class="go"><code class="language-go">package repo
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;fmt&quot;
+    &quot;time&quot;
+
+    &quot;github.com/jackc/pgx/v5&quot;
+)
+
+type Post struct {
+    ID        int64     `db:&quot;id&quot;`
+    AuthorID  int64     `db:&quot;author_id&quot;`
+    Title     string    `db:&quot;title&quot;`
+    CreatedAt time.Time `db:&quot;created_at&quot;`
+}
+
+// Cursor — позиция последней отданной строки. Клиенту отдаём её в base64.
+type Cursor struct {
+    CreatedAt time.Time
+    ID        int64
+}
+
+// CreatePost использует RETURNING: id и created_at приходят из той же команды,
+// второго SELECT и окна гонки нет.
+func CreatePost(ctx context.Context, conn *pgx.Conn, authorID int64, title, body string) (Post, error) {
+    var p Post
+    err := conn.QueryRow(ctx, `
+        INSERT INTO posts (author_id, title, body)
+        VALUES ($1, $2, $3)
+        RETURNING id, author_id, title, created_at`,
+        authorID, title, body,
+    ).Scan(&amp;p.ID, &amp;p.AuthorID, &amp;p.Title, &amp;p.CreatedAt)
+    if err != nil {
+        return Post{}, fmt.Errorf(&quot;insert post: %w&quot;, err)
+    }
+    return p, nil
+}
+
+// ListPosts — keyset-пагинация. cur == nil означает первую страницу.
+func ListPosts(ctx context.Context, conn *pgx.Conn, cur *Cursor, limit int) ([]Post, *Cursor, error) {
+    const firstPage = `
+        SELECT id, author_id, title, created_at
+        FROM posts
+        ORDER BY created_at DESC, id DESC
+        LIMIT $1`
+    const nextPage = `
+        SELECT id, author_id, title, created_at
+        FROM posts
+        WHERE (created_at, id) &lt; ($1, $2)
+        ORDER BY created_at DESC, id DESC
+        LIMIT $3`
+
+    var (
+        rows pgx.Rows
+        err  error
+    )
+    if cur == nil {
+        rows, err = conn.Query(ctx, firstPage, limit)
+    } else {
+        rows, err = conn.Query(ctx, nextPage, cur.CreatedAt, cur.ID, limit)
+    }
+    if err != nil {
+        return nil, nil, fmt.Errorf(&quot;query posts: %w&quot;, err)
+    }
+    defer rows.Close()
+
+    posts, err := pgx.CollectRows(rows, pgx.RowToStructByName[Post])
+    if err != nil {
+        return nil, nil, fmt.Errorf(&quot;collect posts: %w&quot;, err)
+    }
+
+    var next *Cursor
+    if len(posts) == limit {
+        last := posts[len(posts)-1]
+        next = &amp;Cursor{CreatedAt: last.CreatedAt, ID: last.ID}
+    }
+    return posts, next, nil
+}
+
+// UpsertUser — атомарный upsert; RETURNING отдаёт итоговое состояние строки.
+func UpsertUser(ctx context.Context, conn *pgx.Conn, email, name string) (int64, time.Time, error) {
+    var (
+        id        int64
+        createdAt time.Time
+    )
+    err := conn.QueryRow(ctx, `
+        INSERT INTO users (email, name)
+        VALUES ($1, $2)
+        ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
+        RETURNING id, created_at`,
+        email, name,
+    ).Scan(&amp;id, &amp;createdAt)
+    if err != nil {
+        if errors.Is(err, pgx.ErrNoRows) {
+            return 0, time.Time{}, fmt.Errorf(&quot;upsert returned no row&quot;)
+        }
+        return 0, time.Time{}, fmt.Errorf(&quot;upsert user: %w&quot;, err)
+    }
+    return id, createdAt, nil
+}</code></pre>
+<p>Замечания по типам:</p>
+<ul>
+<li><code>timestamptz</code> ↔︎ <code>time.Time</code> — штатное
+соответствие в <code>pgtype</code> (наряду с <code>date</code> и
+<code>timestamp</code>) [18];</li>
+<li>для nullable-колонок берите <code>pgtype.*</code>
+(<code>pgtype.Timestamptz</code>, <code>pgtype.Text</code>,
+<code>pgtype.Int8</code>): у них есть поле <code>Valid</code> [18];</li>
+<li><code>pgx.CollectRows</code> + <code>pgx.RowToStructByName</code>
+собирают строки в структуру по <code>db</code>-тегам [17];</li>
+<li>в реальном приложении вместо <code>*pgx.Conn</code> используется
+пул: <code>pgxpool.New</code> принимает те же connection string
+[17].</li>
+</ul>
+</section>
+<section id="подводные-камни" class="level2">
+<h2>Подводные камни</h2>
+<ol type="1">
+<li><strong><code>NOT IN</code> + <code>NULL</code>.</strong> Если
+подзапрос вернул хотя бы один <code>NULL</code>, <code>NOT IN</code>
+вернёт <code>NULL</code> (не <code>true</code>), и вы получите пустой
+результат [7]. Лечение: <code>NOT EXISTS</code> или
+<code>NOT IN (...) WHERE col IS NOT NULL</code>.</li>
+<li><strong><code>ORDER BY</code> без tiebreaker.</strong> Одинаковые
+<code>created_at</code> дают неопределённый порядок → строки
+дублируются/теряются на границе страниц. Документация: порядок
+гарантирован только при явном <code>ORDER BY</code> [3], а
+<code>LIMIT/OFFSET</code> без него даёт «unpredictable subset» [4].
+Всегда <code>ORDER BY created_at DESC, id DESC</code>.</li>
+<li><strong><code>OFFSET</code> на глубине.</strong> Пропущенные строки
+всё равно вычисляются [4]. Проверка:
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> покажет большие
+<code>rows removed by filter</code>/чтение.</li>
+<li><strong><code>count(*)</code> vs <code>count(col)</code>.</strong>
+<code>count(*)</code> считает строки, <code>count(col)</code> игнорирует
+<code>NULL</code> [12]. Классическая ошибка в <code>LEFT JOIN</code>:
+нужен <code>count(p.id)</code>.</li>
+<li><strong>Неявные приведения типов.</strong> Автоматическое приведение
+выполняется только для кастов, помеченных как допустимые неявно;
+остальные требуют явного <code>::type</code> [12]. Практика: параметры
+передавайте тем же типом, что и колонка; <code>WHERE id = $1</code> с
+<code>$1</code> типа <code>text</code> — источник ошибок и
+«неиспользуемых» индексов.</li>
+<li><strong>Условие в <code>WHERE</code> вместо <code>ON</code> для
+<code>LEFT JOIN</code>.</strong> Превращает внешнее соединение во
+внутреннее [2].</li>
+<li><strong>CTE как «оптимизационный забор».</strong>
+Multiply-referenced CTE материализуется и не получает ограничений
+родителя [11]; при этом <code>NOT MATERIALIZED</code> может удвоить
+вычисление дорогой функции [11].</li>
+<li><strong>Два изменения одной строки в одном операторе.</strong> В
+data-modifying CTE результат непредсказуем [11].</li>
+<li><strong>Окно в <code>WHERE</code>.</strong> Нельзя — нужно обернуть
+в подзапрос/CTE [13].</li>
+<li><strong>N+1.</strong> Это архитектурная ошибка, а не свойство
+PostgreSQL: 1 запрос за списком + N запросов за связанными сущностями.
+Лечение — <code>JOIN</code>, <code>LATERAL</code>, либо один запрос с
+<code>= ANY($1)</code> для набора id (<code>IN ($1)</code> сравнивает с
+массивом целиком, а не с элементами) [17].</li>
+<li><strong><code>OFFSET</code> как «номер страницы» в API.</strong> При
+вставках между запросами страницы «съезжают»: пользователь видит дубли.
+Keyset-курсор эту проблему устраняет по построению.</li>
+</ol>
+</section>
+<section id="практика-46-заданий" class="level2">
+<h2>Практика (4–6 заданий)</h2>
+<ol type="1">
+<li><strong>NULL-аудит.</strong> В таблице <code>users</code> есть
+<code>name text</code> и <code>email text</code>. Напишите один запрос,
+который вернёт: всего пользователей, пользователей с <code>NULL</code>
+именем, пользователей с пустым (<code>''</code> после <code>trim</code>)
+именем, и число уникальных доменов email. Используйте
+<code>FILTER</code> и <code>count(DISTINCT ...)</code>, без
+подзапросов.</li>
+<li><strong>Keyset-пагинация.</strong> Для <code>posts</code> постройте
+индекс и напишите три запроса: первая страница, следующая по курсору,
+предыдущая (в обратном направлении). Обоснуйте, почему индекс
+<code>(created_at DESC, id DESC)</code> подходит для всех трёх, и
+проверьте <code>EXPLAIN</code> — должен быть <code>Index Scan</code> без
+<code>Sort</code>.</li>
+<li><strong><code>RETURNING</code> вместо второго
+<code>SELECT</code>.</strong> Реализуйте операцию «создать пост и
+вернуть его с <code>id</code>, <code>created_at</code>,
+<code>author_id</code>» одним SQL-оператором. Затем реализуйте «лайк
+поста» так, чтобы вернулся новый счётчик и не было потерянных
+обновлений:
+<code>UPDATE posts SET views = views + 1 WHERE id = $1 RETURNING views</code>.</li>
+<li><strong>Отчёт по авторам.</strong> Один запрос: для каждого автора —
+число постов за 30 дней, число «популярных» (просмотров &gt; 100), самый
+ранний и самый поздний пост. Ограничьте вывод авторами, у которых ≥ 3
+поста (<code>HAVING</code>), отсортируйте по числу постов.</li>
+<li><strong>Дедупликация.</strong> В <code>users</code> появились
+дубликаты по <code>lower(email)</code>. Напишите data-modifying CTE,
+который удаляет все дубликаты, оставляя самую старую строку (по
+<code>created_at</code>, затем <code>id</code>), и возвращает список
+удалённых <code>id</code>.</li>
+<li><strong>Оконная аналитика.</strong> Для каждого поста выведите его
+позицию в ленте автора (<code>row_number</code>), разницу просмотров с
+предыдущим постом автора (<code>lag</code>) и накопленную сумму
+просмотров по автору в хронологическом порядке. Ограничьте окно явным
+frame.</li>
+</ol>
+</section>
+<section id="чек-лист-самопроверки" class="level2">
+<h2>Чек-лист самопроверки</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Я могу объяснить, почему <code>WHERE</code> не видит алиасы из
+<code>SELECT</code>, и где вычисляются оконные функции.</li>
+<li><input type="checkbox" disabled="" />
+Я знаю, что <code>NULL = NULL</code> не истинно, и проверяю NULL только
+через
+<code>IS NULL</code>/<code>COALESCE</code>/<code>IS DISTINCT FROM</code>.</li>
+<li><input type="checkbox" disabled="" />
+Я понимаю, почему <code>NOT IN</code> с подзапросом опасен, и умею
+переписать его в <code>NOT EXISTS</code>.</li>
+<li><input type="checkbox" disabled="" />
+Я могу назвать два факта из документации про <code>OFFSET</code>:
+порядок не гарантирован без <code>ORDER BY</code>, пропущенные строки
+всё равно вычисляются.</li>
+<li><input type="checkbox" disabled="" />
+Я пишу keyset-запрос через row comparison и знаю, что для него нужен
+B-tree-индекс, повторяющий <code>ORDER BY</code>.</li>
+<li><input type="checkbox" disabled="" />
+Я добавляю <code>id</code> как tiebreaker в каждую сортировку, которая
+участвует в пагинации.</li>
+<li><input type="checkbox" disabled="" />
+Я использую <code>RETURNING</code> для <code>INSERT/UPDATE/DELETE</code>
+и могу объяснить, почему это устраняет гонку, а не только
+round-trip.</li>
+<li><input type="checkbox" disabled="" />
+Я знаю, что <code>ON CONFLICT DO UPDATE</code> атомарен даже под
+конкуренцией.</li>
+<li><input type="checkbox" disabled="" />
+Я различаю поведение условия в <code>ON</code> и в <code>WHERE</code>
+для <code>LEFT JOIN</code>.</li>
+<li><input type="checkbox" disabled="" />
+Я умею писать <code>LEFT JOIN LATERAL ... ON true</code> для «top-N на
+группу».</li>
+<li><input type="checkbox" disabled="" />
+Я знаю правила материализации CTE и когда <code>NOT MATERIALIZED</code>
+помогает, а когда вредит.</li>
+<li><input type="checkbox" disabled="" />
+Я понимаю разницу <code>count(*)</code> / <code>count(col)</code> /
+<code>count(DISTINCT col)</code>.</li>
+<li><input type="checkbox" disabled="" />
+Я умею дедуплицировать строки через <code>row_number()</code> в CTE и
+удалять лишние.</li>
+<li><input type="checkbox" disabled="" />
+Я умею собрать строки в Go-структуру через <code>pgx.CollectRows</code>
++ <code>RowToStructByName</code> и обработать
+<code>pgx.ErrNoRows</code>.</li>
+</ul>
+</section>
+<section id="источники" class="level2">
+<h2>Источники</h2>
+<ol type="1">
+<li>PostgreSQL 19.0 Documentation (титульная страница, версия и дата
+релиза) — https://www.postgresql.org/docs/current/</li>
+<li>PostgreSQL 19. 7.2. Table Expressions (FROM, JOIN, WHERE, GROUP
+BY/HAVING, GROUPING SETS, порядок оконных функций) —
+https://www.postgresql.org/docs/current/queries-table-expressions.html</li>
+<li>PostgreSQL 19. 7.5. Sorting Rows (ORDER BY) —
+https://www.postgresql.org/docs/current/queries-order.html</li>
+<li>PostgreSQL 19. 7.6. LIMIT and OFFSET —
+https://www.postgresql.org/docs/current/queries-limit.html</li>
+<li>PostgreSQL 19. 9.19. Conditional Expressions (CASE, COALESCE,
+NULLIF) —
+https://www.postgresql.org/docs/current/functions-conditional.html</li>
+<li>PostgreSQL 19. 9.25. Subquery Expressions (EXISTS, IN, NOT IN, ANY,
+ALL) —
+https://www.postgresql.org/docs/current/functions-subquery.html</li>
+<li>PostgreSQL 19. 9.26. Row and Array Comparisons (IN/NOT IN с NULL,
+row constructor comparison) —
+https://www.postgresql.org/docs/current/functions-comparisons.html</li>
+<li>PostgreSQL 19. INSERT (RETURNING, ON CONFLICT, DO SELECT,
+атомарность upsert) —
+https://www.postgresql.org/docs/current/sql-insert.html</li>
+<li>PostgreSQL 19. UPDATE (FROM, RETURNING, неопределённость при
+нескольких совпадениях) —
+https://www.postgresql.org/docs/current/sql-update.html</li>
+<li>PostgreSQL 19. DELETE (USING, RETURNING) —
+https://www.postgresql.org/docs/current/sql-delete.html</li>
+<li>PostgreSQL 19. 7.8. WITH Queries (CTE, материализация,
+data-modifying CTE) —
+https://www.postgresql.org/docs/current/queries-with.html</li>
+<li>PostgreSQL 19. 4.2. Value Expressions (агрегаты, FILTER, DISTINCT,
+окна, скалярные подзапросы, касты) —
+https://www.postgresql.org/docs/current/sql-expressions.html</li>
+<li>PostgreSQL 19. 3.5. Window Functions (введение, frame, фильтрация
+через подзапрос) —
+https://www.postgresql.org/docs/current/tutorial-window.html</li>
+<li>PostgreSQL 19. 9.23. Window Functions (row_number, rank, dense_rank,
+lag/lead, peers) —
+https://www.postgresql.org/docs/current/functions-window.html</li>
+<li>PostgreSQL 19. 11.4. Indexes and ORDER BY (B-tree, обратное
+сканирование, ORDER BY + LIMIT) —
+https://www.postgresql.org/docs/current/indexes-ordering.html</li>
+<li>PostgreSQL 19. 11.3. Multicolumn Indexes (левые колонки, композитные
+индексы) —
+https://www.postgresql.org/docs/current/indexes-multicolumn.html</li>
+<li>pgx v5.13.0. Package documentation (QueryRow/Scan, CollectRows,
+RowToStructByName, ErrNoRows, <code>= ANY($1)</code>, pgxpool.New) —
+https://pkg.go.dev/github.com/jackc/pgx/v5</li>
+<li>pgtype v5.13.0. Package documentation (mapping time.Time ↔︎
+date/timestamp/timestamptz, Timestamptz, Valid) —
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgtype</li>
+<li>PostgreSQL 19. 5.5. Constraints (CHECK выполнен при true или NULL) —
+https://www.postgresql.org/docs/current/ddl-constraints.html</li>
+</ol>
+</section>
+
+
+      <section id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <div class="pg-quiz">
+      <div class="quiz" data-quiz data-explanation="Сравнение с NULL даёт NULL, а WHERE пропускает только true. Используйте NOT EXISTS или позитивное условие.">
+        <p class="quiz-q"><span class="test-num">01</span> Что вернёт <code>NOT IN (SELECT ...)</code>, если подзапрос содержит <code>NULL</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Все строки</button>
+          <button type="button" data-correct="false">Ошибку синтаксиса</button>
+          <button type="button" data-correct="false">Только NULL-строки</button>
+          <button type="button" data-correct="true">Ни одной строки: условие становится NULL</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Row comparison использует операторы B-tree, а индекс должен повторять порядок сортировки и tiebreaker по id.">
+        <p class="quiz-q"><span class="test-num">02</span> Какой индекс нужен для keyset-пагинации <code>WHERE (created_at, id) &lt; ($1, $2) ORDER BY created_at DESC, id DESC</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">BRIN по id</button>
+          <button type="button" data-correct="false">Hash по created_at</button>
+          <button type="button" data-correct="true">Составной B-tree <code>(created_at, id)</code></button>
+          <button type="button" data-correct="false">GIN по created_at</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="RETURNING — свойство атомарности: второй SELECT мог бы увидеть уже изменённую конкурентом строку.">
+        <p class="quiz-q"><span class="test-num">03</span> Почему <code>INSERT ... RETURNING</code> лучше пары <code>INSERT</code> + <code>SELECT</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Не требует транзакции</button>
+          <button type="button" data-correct="true">Возвращает строки этой команды в одном snapshot и без гонки</button>
+          <button type="button" data-correct="false">Сжимает WAL</button>
+          <button type="button" data-correct="false">Отключает триггеры</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
+        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <div class="project-grid">
+          <a class="project-card" href="practice.html">
+            <span class="num">Практика</span>
+            <h3>Задания блока</h3>
+            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+          </a>
+          <a class="project-card" href="test.html">
+            <span class="num">Тест</span>
+            <h3>18 вопросов</h3>
+            <p>Все шесть блоков, объяснения и общий результат.</p>
+          </a>
+        </div>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Навигация по блокам">
+        <a href="index.html">← Раздел PostgreSQL</a>
+        <a class="next" href="02-schema-design.html">Блок 02 · Схема →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · блок 01. Канонический исходник: <code>reference/research/postgresql/01-sql-basics.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

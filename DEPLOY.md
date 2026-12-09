@@ -181,10 +181,11 @@ www.example.com  →  <username>.github.io
 - `projects/*/theory.html` — §3 теория;
 - `projects/*/plan.html` — весь `PROJECT.md`;
 - `reference/market.html` — анализ рынка;
-- `reference/mission.html` — миссия.
+- `reference/mission.html` — миссия;
+- `postgresql/*.html` — отдельный раздел PostgreSQL.
 
 Markdown остаётся каноническим источником в репозитории; HTML пересобирается командой
-`python3 scripts/build_theory.py`.
+`python3 scripts/build_theory.py`, раздел PostgreSQL — `python3 scripts/build_postgresql.py`.
 
 ## Чек-лист перед публикацией
 
@@ -194,7 +195,8 @@ Markdown остаётся каноническим источником в ре�
 - [ ] `.nojekyll` лежит в корне.
 - [ ] Теории 01–08 и планы `plan.html` открываются, подсветка и кнопка «Копировать» работают.
 - [ ] `reference/market.html` и `reference/mission.html` открываются.
-- [ ] Навигация содержит «Тесты», «Q&A», «Гид» на всех страницах.
+- [ ] `postgresql/index.html` открывается, блоки и тест работают, прогресс сохраняется.
+- [ ] Навигация содержит «Тесты», «Q&A», «PostgreSQL», «Гид» на всех страницах.
 - [ ] Тест `lessons/0009-knowledge-check.html` отвечает, считает результат и сбрасывается.
 - [ ] Q&A `lessons/0010-qa.html` фильтруется поиском и раскрывает ответы.
 - [ ] Гид `reference/site-guide.html` открывается с любой страницы.
@@ -211,6 +213,8 @@ curl -I https://lilymephi.github.io/my_site_for_stady_go/lessons/0010-qa.html
 curl -I https://lilymephi.github.io/my_site_for_stady_go/reference/site-guide.html
 curl -I https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/plan.html
 curl -I https://lilymephi.github.io/my_site_for_stady_go/reference/market.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.html
+curl -I https://lilymephi.github.io/my_site_for_stady_go/postgresql/test.html
 ```
 
 Все запросы должны вернуть `200`. Затем откройте сайт в браузере и пройдите тест на телефоне или

@@ -77,6 +77,42 @@ requeue и большинство ошибок.
 сравнивает `spec.replicas`, обновляет только управляемые поля, пишет status `Ready=True`. Повторный
 запуск при том же состоянии не делает ничего.
 
+Тот же инвариант в коде: status обновляется только когда `observedGeneration` отстаёт от
+`generation`, поэтому повторный reconcile при том же spec ничего не пишет. Пример собирается
+`go build`; интерфейс `Client` повторяет форму controller-runtime `client.Client`.
+
+```go
+// verified: go build
+package main
+
+import "context"
+
+type Object struct {
+    Generation         int64
+    ObservedGeneration int64
+}
+
+type Client interface {
+    Get(ctx context.Context, key string) (*Object, error)
+    UpdateStatus(ctx context.Context, obj *Object) error
+}
+
+func Reconcile(ctx context.Context, c Client, key string) error {
+    obj, err := c.Get(ctx, key)
+    if err != nil {
+        return err
+    }
+    if obj.Generation == obj.ObservedGeneration {
+        return nil // spec and status agree: nothing to do
+    }
+
+    obj.ObservedGeneration = obj.Generation
+    return c.UpdateStatus(ctx, obj)
+}
+
+func main() {}
+```
+
 **Failure modes.**
 
 - Контроллер хранит состояние в памяти — расходится с кластером.

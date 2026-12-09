@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,7 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
     </aside>
 
     <div class="theory-content">
@@ -361,6 +363,55 @@ Resolution</a>.</p>
 <li><strong>Hedged requests</strong> — дублировать запрос при высокой
 latency; только идемпотентные.</li>
 </ul>
+<p><strong>Worked example.</strong> Retry с бюджетом: попытка не
+начинается, если до дедлайна меньше 50 ms, а
+<code>DeadlineExceeded</code> не повторяется. Функция вызывается только
+для идемпотентного метода; пример собирается <code>go build</code> без
+внешних зависимостей.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;fmt&quot;
+    &quot;time&quot;
+)
+
+// retryIdempotent assumes call is idempotent and returns only retryable errors.
+func retryIdempotent(ctx context.Context, attempts int, call func(context.Context) error) error {
+    if attempts &lt; 1 {
+        return errors.New(&quot;no attempts&quot;)
+    }
+
+    var last error
+    for i := 0; i &lt; attempts; i++ {
+        if deadline, ok := ctx.Deadline(); ok &amp;&amp; time.Until(deadline) &lt; 50*time.Millisecond {
+            break
+        }
+
+        err := call(ctx)
+        if err == nil {
+            return nil
+        }
+        if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+            return err // the budget is spent; another attempt only amplifies the outage
+        }
+        last = err
+
+        select {
+        case &lt;-ctx.Done():
+            return ctx.Err()
+        case &lt;-time.After(time.Duration(i+1) * 100 * time.Millisecond):
+        }
+    }
+    if last == nil {
+        return errors.New(&quot;deadline is too close for another attempt&quot;)
+    }
+    return fmt.Errorf(&quot;after %d attempts: %w&quot;, attempts, last)
+}
+
+func main() {}</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>Retry <code>DeadlineExceeded</code> без бюджета — каскадное

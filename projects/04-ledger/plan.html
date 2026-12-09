@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,14 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        <a href="../../postgresql/03-transactions-concurrency.html">Изоляция и блокировки</a>
+        <a href="../../postgresql/04-idempotency-outbox.html">Идемпотентность и outbox</a>
+        <a href="../../postgresql/02-schema-design.html">Деньги и схема</a>
+        <a href="../../postgresql/practice.html">Практика</a>
+      </div>
     </aside>
 
     <div class="theory-content">
@@ -177,7 +186,26 @@ CRUD».</p>
 KWD/BHD/TND 3. Источник: <a
 href="https://www.iso.org/iso-4217-currency-codes.html">ISO
 4217</a>.</p>
-<pre class="go"><code class="language-go">type Money struct {
+<p><strong>Worked example.</strong> Полный минимальный тип с проверкой
+overflow и инвариантом double-entry. Пример собирается
+<code>go build</code>; <code>main</code> пустой, потому что это
+библиотечный контракт, а не CLI.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;errors&quot;
+    &quot;fmt&quot;
+    &quot;math&quot;
+)
+
+var (
+    ErrCurrencyMismatch = errors.New(&quot;currency mismatch&quot;)
+    ErrOverflow         = errors.New(&quot;amount overflow&quot;)
+    ErrUnbalanced       = errors.New(&quot;entries do not sum to zero&quot;)
+)
+
+type Money struct {
     AmountMinor int64
     Currency    string // ISO 4217: &quot;RUB&quot;, &quot;USD&quot;
     Exponent    int8   // 2 для RUB/USD, 0 для JPY, 3 для KWD
@@ -192,7 +220,47 @@ func (m Money) Add(other Money) (Money, error) {
         return Money{}, ErrOverflow
     }
     return Money{AmountMinor: sum, Currency: m.Currency, Exponent: m.Exponent}, nil
-}</code></pre>
+}
+
+func addInt64(a, b int64) (int64, bool) {
+    switch {
+    case b &gt; 0 &amp;&amp; a &gt; math.MaxInt64-b:
+        return 0, false
+    case b &lt; 0 &amp;&amp; a &lt; math.MinInt64-b:
+        return 0, false
+    default:
+        return a + b, true
+    }
+}
+
+type Entry struct {
+    AccountID int64
+    Amount    Money
+}
+
+func ValidateEntries(entries []Entry) error {
+    if len(entries) &lt; 2 {
+        return fmt.Errorf(&quot;%w: need at least two entries&quot;, ErrUnbalanced)
+    }
+    currency, exponent := entries[0].Amount.Currency, entries[0].Amount.Exponent
+
+    var sum int64
+    for _, entry := range entries {
+        if entry.Amount.Currency != currency || entry.Amount.Exponent != exponent {
+            return ErrCurrencyMismatch
+        }
+        var ok bool
+        if sum, ok = addInt64(sum, entry.Amount.AmountMinor); !ok {
+            return ErrOverflow
+        }
+    }
+    if sum != 0 {
+        return fmt.Errorf(&quot;%w: sum=%d&quot;, ErrUnbalanced, sum)
+    }
+    return nil
+}
+
+func main() {}</code></pre>
 <p><strong>Правила.</strong></p>
 <ul>
 <li>Не смешивайте валюты без явного FX-курса и фиксации курса в

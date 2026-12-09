@@ -996,3 +996,126 @@ h2[id], h3[id], section[id] { scroll-margin-top: 5.2rem; }
   h1, h2, h3 { break-after: avoid; }
   pre { background: #f4f4f4; color: #000; border: 1px solid #ccc; box-shadow: none; }
 }
+
+/* PostgreSQL section */
+.pg-chapter-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin: 1.2rem 0 1.8rem;
+  padding: 1rem 1.15rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.pg-chapter-banner .label {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+.pg-chapter-banner .summary-list { margin: 0; padding-left: 1.1rem; }
+.pg-chapter-banner .summary-list li { font-size: 0.9rem; line-height: 1.45; }
+.pg-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.pg-complete input { accent-color: var(--accent); }
+.pg-related {
+  margin-top: 1.35rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.pg-related .toc-title { margin-top: 0.6rem; }
+.pg-related a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.22rem 0 0.22rem 0.8rem;
+  margin-left: -1rem;
+  border-left: 2px solid transparent;
+}
+.pg-related a:hover,
+.pg-related a.is-active { color: var(--accent); border-left-color: var(--accent); }
+.pg-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.1rem 0 1.3rem;
+}
+.pg-search-label { flex: 1 1 260px; min-width: 0; }
+.pg-search-label .qa-search { width: 100%; }
+.pg-filter { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.pg-filter button {
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.28rem 0.6rem;
+  cursor: pointer;
+}
+.pg-filter button:hover { border-color: var(--accent); color: var(--accent); }
+.pg-filter button.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.pg-card[hidden] { display: none; }
+.pg-card.is-done { border-color: var(--ok); }
+.pg-card.is-next { box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+.pg-quiz { margin-top: 0.4rem; }
+.pg-quiz .quiz { box-shadow: none; }
+.pg-task-panel { margin-bottom: 1.6rem; }
+.pg-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+.pg-task input {
+  flex: none;
+  margin-top: 0.3rem;
+  accent-color: var(--accent);
+}
+.pg-task input:checked + span { color: var(--muted); text-decoration: line-through; }
+.pg-chapter-grid .project-card { min-height: 230px; }
+.pg-empty { display: none; }
+.pg-empty.is-visible { display: block; }
+.pg-source-note { font-size: 0.86rem; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .pg-chapter-banner { flex-direction: column; }
+  .pg-complete { align-self: flex-start; }
+}
+
+.theory-content > section[hidden],
+.theory-content section[hidden] { display: none; }
+
+.theory-toc a.is-sub {
+  padding-left: 1.5rem;
+  font-size: 0.75rem;
+  opacity: 0.88;
+}
+@media (max-width: 900px) {
+  .theory-toc a.is-sub { padding-left: 0; opacity: 0.75; }
+}

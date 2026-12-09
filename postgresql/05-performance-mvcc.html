@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Производительность: блок 05 | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 05</p>
+  <p class="kicker">PostgreSQL · блок 05 · Производительность</p>
+  <h1>Производительность PostgreSQL: индексы, EXPLAIN, MVCC, VACUUM и пулинг</h1>
+  <p class="lede">Научиться осознанно проектировать индексы и читать план запроса, понимать, во что обходится каждая строка <code>CREATE INDEX</code> на записи, и объяснять, почему в PostgreSQL «читатели не блокируют писателей», а таблицы всё равно пухнут. Отдельная цель — перестать лечить производительность увеличением пула соединений.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Блок</span><span class="value">05 · Производительность</span></div>
+    <div class="meta"><span class="label">Проекты</span><span class="value">01, 04, 05</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-chapter-banner">
+    <div>
+      <span class="label">Ключевые идеи блока</span>
+      <ul class="summary-list">
+        <li>Индекс строится под запрос, а не «на всякий случай».</li><li>EXPLAIN ANALYZE показывает факт, а не оценку.</li><li>MVCC даёт читателям снимок, но плодит dead tuples.</li><li>Пул: MaxConns × инстансы &lt; max_connections.</li>
+      </ul>
+    </div>
+    <label class="pg-complete">
+      <input type="checkbox" data-pg-block="05">
+      <span>Блок пройден</span>
+    </label>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#что-нужно-освоить-карта-темы">Что нужно освоить (карта темы)</a>
+        <a href="#теория">Теория</a>
+        <a href="#b-tree-из-чего-состоит-индекс" class="is-sub">1. B-tree: из чего состоит индекс</a>
+        <a href="#составной-индекс-порядок-колонок-решает" class="is-sub">2. Составной индекс: порядок колонок решает</a>
+        <a href="#equality-range-и-сортировка" class="is-sub">3. Equality, range и сортировка</a>
+        <a href="#селективность" class="is-sub">4. Селективность</a>
+        <a href="#covering-index-include-и-index-only-scan" class="is-sub">5. Covering index, INCLUDE и index-only scan</a>
+        <a href="#partial-и-expression-индексы" class="is-sub">6. Partial и expression индексы</a>
+        <a href="#unique-индексы" class="is-sub">7. Unique-индексы</a>
+        <a href="#gin-jsonb-массивы-full-text" class="is-sub">8. GIN: JSONB, массивы, full-text</a>
+        <a href="#gist-brin-hash-когда-что" class="is-sub">9. GiST, BRIN, hash — когда что</a>
+        <a href="#цена-индексов" class="is-sub">10. Цена индексов</a>
+        <a href="#explain-как-читать-план" class="is-sub">11. EXPLAIN: как читать план</a>
+        <a href="#оценки-статистика-и-analyze" class="is-sub">12. Оценки, статистика и ANALYZE</a>
+        <a href="#seq-scan-на-большой-таблице" class="is-sub">13. Seq Scan на большой таблице</a>
+        <a href="#как-находить-медленные-запросы" class="is-sub">14. Как находить медленные запросы</a>
+        <a href="#vacuum-зачем-когда-и-почему-не-успевает" class="is-sub">16. VACUUM: зачем, когда и почему не успевает</a>
+        <a href="#bloat-reindex-concurrently-pg_repack" class="is-sub">17. Bloat, REINDEX CONCURRENTLY, pg_repack</a>
+        <a href="#соединения-и-пулинг" class="is-sub">18. Соединения и пулинг</a>
+        <a href="#pgxpool-параметры-и-арифметика" class="is-sub">19. pgxpool: параметры и арифметика</a>
+        <a href="#примеры-sql">Примеры SQL</a>
+        <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
+        <a href="#подводные-камни">Подводные камни</a>
+        <a href="#практика-46-заданий">Практика (4–6 заданий)</a>
+        <a href="#чек-лист-самопроверки">Чек-лист самопроверки</a>
+        <a href="#источники">Источники</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html" class="is-active">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="что-нужно-освоить-карта-темы" class="level2">
+<h2>Что нужно освоить (карта темы)</h2>
+<ul>
+<li><strong>Индексы:</strong> устройство B-tree (страницы,
+leaf/internal, порядок), составные индексы и leftmost prefix,
+equality/range/sort, селективность, <code>INCLUDE</code> и index-only
+scan, partial и expression индексы, unique, GIN для JSONB/массивов/FTS,
+GiST/BRIN/hash — когда что.</li>
+<li><strong>Цена индексов:</strong> write amplification, bloat,
+неиспользуемые и дублирующие индексы, индекс на FK-колонке.</li>
+<li><strong>EXPLAIN:</strong> <code>EXPLAIN</code> vs
+<code>EXPLAIN ANALYZE</code>, <code>BUFFERS</code>,
+<code>FORMAT JSON</code>, чтение снизу вверх, типы узлов,
+<code>rows</code>/<code>width</code>/<code>cost</code>,
+<code>actual time/rows/loops</code>,
+<code>Rows Removed by Filter</code>, misestimation.</li>
+<li><strong>Статистика:</strong> <code>ANALYZE</code>,
+<code>pg_class.reltuples/relpages</code>,
+<code>default_statistics_target</code>, extended statistics.</li>
+<li><strong>Seq Scan:</strong> когда законен, когда нет, диагностика
+через <code>enable_seqscan</code>.</li>
+<li><strong>Поиск медленных запросов:</strong>
+<code>pg_stat_statements</code>, <code>auto_explain</code>,
+<code>log_min_duration_statement</code>.</li>
+<li><strong>MVCC:</strong>
+<code>xmin</code>/<code>xmax</code>/<code>ctid</code>, snapshots, dead
+tuples, HOT, visibility map.</li>
+<li><strong>VACUUM:</strong> plain vs <code>VACUUM FULL</code>,
+autovacuum-пороги, причины bloat, wraparound,
+<code>age(datfrozenxid)</code>.</li>
+<li><strong>Обслуживание:</strong> fillfactor,
+<code>REINDEX CONCURRENTLY</code>, pg_repack.</li>
+<li><strong>Соединения:</strong> process-per-connection, стоимость
+соединения, режимы PgBouncer, размер пула, <code>pgxpool</code>.</li>
+</ul>
+</section>
+<section id="теория" class="level2">
+<h2>Теория</h2>
+<section id="b-tree-из-чего-состоит-индекс" class="level3">
+<h3>1. B-tree: из чего состоит индекс</h3>
+<p>B-tree в PostgreSQL — многоуровневое дерево, где <strong>каждый
+уровень является двусвязным списком страниц</strong>. В начале первого
+сегментного файла лежит одна метастраница; все остальные страницы — либо
+leaf, либо internal. Leaf-страницы содержат указатели на строки таблицы,
+internal — указатели на следующий уровень. Типично <strong>более 99%
+страниц — leaf</strong> [2].</p>
+<p>Индексы ускоряют чтение, но добавляют overhead системе в целом,
+поэтому применять их нужно осмысленно [1].</p>
+<p>Страница — 8 КБ, внутри неё item pointers и сами кортежи [21]. Запись
+индекса — это ключ + <code>ctid</code> (физический адрес версии строки в
+heap) [2][22]. Отсюда два неизбежных вывода:</p>
+<ul>
+<li>Индексный поиск — это спуск по дереву, а затем чтение heap-страницы
+(если только не index-only scan).</li>
+<li>Один логический <code>UPDATE</code> порождает новую версию строки и,
+значит, новую запись в каждом индексе таблицы [2].</li>
+</ul>
+<p>Когда leaf-страница переполняется, происходит split, и он «каскадно
+поднимается» вверх; если корню некуда вставить downlink — создаётся
+новый корень [2]. Именно split’ы — источник фрагментации и часть
+причины, по которой индексы «разбухают».</p>
+</section>
+<section id="составной-индекс-порядок-колонок-решает" class="level3">
+<h3>2. Составной индекс: порядок колонок решает</h3>
+<p>Правило документировано буквально: multicolumn B-tree можно
+использовать с условиями по любому подмножеству колонок, но
+<strong>наиболее эффективен он при ограничениях на ведущие (левые)
+колонки</strong>. Точная формулировка: равенства по ведущим колонкам
+плюс любое неравенство по первой колонке, у которой нет равенства,
+всегда используются для сужения сканируемого участка индекса. Условия по
+колонкам правее этого места проверяются в индексе (то есть экономят
+обращения к таблице), но <strong>не обязаны уменьшать объём сканируемого
+индекса</strong> [3].</p>
+<p>Практические следствия:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Индекс</th>
+<th><code>WHERE a=$1</code></th>
+<th><code>WHERE a=$1 AND b=$2</code></th>
+<th><code>WHERE b=$2</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>(a, b)</code></td>
+<td>используется</td>
+<td>используется максимально</td>
+<td>не используется (кроме skip scan)</td>
+</tr>
+<tr class="even">
+<td><code>(b, a)</code></td>
+<td>не используется</td>
+<td>используется максимально</td>
+<td>используется</td>
+</tr>
+</tbody>
+</table>
+<p>В PostgreSQL 18+ появился <strong>skip scan</strong>: планировщик
+может применить ограничение по правой колонке, генерируя внутреннее
+равенство по левой и пропуская «пустые» участки индекса; это работает,
+только когда различных значений в левой колонке мало и планировщик
+ожидает, что пропуск окупится [3]. Полагаться на это как на замену
+правильному порядку колонок нельзя.</p>
+<p>Лимит: до <strong>32 колонок, включая <code>INCLUDE</code></strong>
+[3].</p>
+<p>Правило проектирования: первой ставьте колонку, по которой всегда
+есть равенство; последней — ту, по которой диапазон или сортировка.</p>
+</section>
+<section id="equality-range-и-сортировка" class="level3">
+<h3>3. Equality, range и сортировка</h3>
+<p>B-tree-опкласс обязан предоставлять <code>&lt;</code>,
+<code>&lt;=</code>, <code>=</code>, <code>&gt;=</code>,
+<code>&gt;</code> [2]. Поэтому B-tree — единственный тип индекса,
+который умеет отдавать строки <strong>в отсортированном
+порядке</strong>: остальные типы возвращают строки в неопределённом
+порядке [37]. Планировщик выбирает между «просканировать индекс в нужном
+порядке» и «просканировать таблицу и отсортировать»; для запроса,
+читающего большую долю таблицы, явная сортировка часто быстрее, потому
+что чтение последовательное. Индексы полезнее, когда нужно достать
+<strong>мало строк</strong>; особый случай —
+<code>ORDER BY ... LIMIT n</code>, где индекс позволяет не обрабатывать
+все данные [37].</p>
+<p>Отсюда типичная ошибка: индекс <code>(created_at)</code> при
+<code>WHERE tenant_id=$1 ORDER BY created_at DESC LIMIT 20</code> не
+спасает — нужен <code>(tenant_id, created_at DESC)</code>, иначе
+планировщик отсортирует весь тенант.</p>
+</section>
+<section id="селективность" class="level3">
+<h3>4. Селективность</h3>
+<p>Если значение встречается в «более чем нескольких процентах» строк,
+индекс для поиска по нему, как правило, не используется — поэтому такие
+значения обычно не имеет смысла индексировать [5]. Планировщик
+минимизирует <strong>стоимость</strong>, а не «использует индекс»
+[13].</p>
+<p>Практические ориентиры (эмпирика, не цитата): до ~1–5% строк — индекс
+почти всегда; 10–20% — зависит от корреляции и <code>correlation</code>
+в статистике; больше — Seq Scan дешевле.</p>
+</section>
+<section id="covering-index-include-и-index-only-scan" class="level3">
+<h3>5. Covering index, INCLUDE и index-only scan</h3>
+<p><code>CREATE INDEX ... INCLUDE (col)</code> добавляет колонки,
+которые хранятся только в leaf-страницах и не участвуют в поиске и
+сортировке [12]. Это позволяет покрыть запрос, не трогая heap.</p>
+<p>Index-only scan работает так: найдя кандидата в индексе, executor
+проверяет бит visibility map для соответствующей heap-страницы; если бит
+выставлен, строка считается видимой и heap не читается; если нет —
+heap-страница всё равно посещается, и выигрыша нет [6].</p>
+<p>Visibility map хранит <strong>два бита на heap-страницу</strong>:
+«all-visible» (страница не содержит кортежей, требующих vacuum;
+используется index-only scan) и «all-frozen» [24]. Бит выставляется
+vacuum’ом, а не <code>INSERT</code>. Отсюда правило: <strong>после
+массовой загрузки index-only scan не заработает, пока не пройдёт
+VACUUM</strong> [6][24]. Проверять:
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> и строка
+<code>Heap Fetches:</code> у <code>Index Only Scan</code> — если она
+сравнима с числом строк, VM не в порядке.</p>
+</section>
+<section id="partial-и-expression-индексы" class="level3">
+<h3>6. Partial и expression индексы</h3>
+<p>Partial index содержит записи только для строк, удовлетворяющих
+предикату [5]. Основной мотив, названный в документации, — не
+индексировать частые значения: индекс становится меньше, поиск по нему
+быстрее, а UPDATE’ы дешевле, потому что индекс обновляется не всегда
+[5].</p>
+<pre class="sql"><code class="language-sql">CREATE INDEX orders_active_created_idx
+    ON orders (tenant_id, created_at DESC)
+    WHERE deleted_at IS NULL;</code></pre>
+<p>Важно: планировщик применит такой индекс, только если предикат
+запроса <strong>логически влечёт</strong> предикат индекса. Запрос без
+<code>WHERE deleted_at IS NULL</code> его не увидит.</p>
+<p>Expression index индексирует результат выражения; классический пример
+— регистронезависимый поиск через <code>lower(col1)</code>, и запрос
+сможет использовать индекс, только если выражение в запросе совпадает с
+выражением в индексе [4]. Цена: выражения пересчитываются на каждой
+вставке и на каждом non-HOT обновлении; на поиске они не
+пересчитываются, потому что уже лежат в индексе [4]. <code>UNIQUE</code>
+на выражении позволяет навязать ограничение, которое не выражается
+обычным unique constraint (например, уникальность без учёта регистра)
+[4].</p>
+</section>
+<section id="unique-индексы" class="level3">
+<h3>7. Unique-индексы</h3>
+<p>Unique constraint реализуется уникальным B-tree индексом, который
+создаётся автоматически [38]. По умолчанию <code>NULL</code>-ы считаются
+различными; <code>NULLS NOT DISTINCT</code> меняет это поведение [12].
+Уникальный индекс — это не «оптимизация», а гарантия целостности; он же
+даёт быстрый точечный поиск.</p>
+</section>
+<section id="gin-jsonb-массивы-full-text" class="level3">
+<h3>8. GIN: JSONB, массивы, full-text</h3>
+<p>GIN хранит пары <code>(key, posting list)</code>, где posting list —
+набор row ID, в которых встречается ключ; каждый ключ хранится один раз,
+поэтому для часто повторяющихся ключей индекс компактен [7].</p>
+<p>Встроенные опклассы [7]:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Опкласс</th>
+<th>Индексируемые операторы</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>array_ops</code></td>
+<td><code>&amp;&amp;</code>, <code>@&gt;</code>, <code>&lt;@</code>,
+<code>=</code></td>
+</tr>
+<tr class="even">
+<td><code>jsonb_ops</code> (по умолчанию для <code>jsonb</code>)</td>
+<td><code>@&gt;</code>, <code>@?</code>, <code>@@</code>,
+<code>?</code>, <code>?\|</code>, <code>?&amp;</code></td>
+</tr>
+<tr class="odd">
+<td><code>jsonb_path_ops</code></td>
+<td><code>@&gt;</code>, <code>@?</code>, <code>@@</code> — меньше
+операторов, но быстрее [7]</td>
+</tr>
+<tr class="even">
+<td><code>tsvector_ops</code></td>
+<td><code>@@</code></td>
+</tr>
+</tbody>
+</table>
+<p>Семантика <code>@&gt;</code> — containment: один
+<code>jsonb</code>-документ содержится в другом; порядок элементов
+массива не важен, дубликаты не важны [8]. Поэтому «поиск по полю»
+пишется как <code>doc @&gt; '{"status":"paid"}'</code>, а не через
+<code>-&gt;&gt;</code>.</p>
+<pre class="sql"><code class="language-sql">CREATE INDEX events_payload_gin ON events USING gin (payload jsonb_path_ops);
+SELECT id FROM events WHERE payload @&gt; &#39;{&quot;type&quot;:&quot;order.created&quot;}&#39;;</code></pre>
+<p>Ограничение <code>jsonb_path_ops</code> — он не поддерживает
+<code>?</code>/<code>?|</code>/<code>?&amp;</code> (проверку
+существования ключа) [7]; если нужны эти операторы, берите
+<code>jsonb_ops</code>.</p>
+<p>GIN дороже на запись, чем B-tree: обновление posting list — это
+работа по нескольким ключам, а не одна запись. Документация отдельно
+предупреждает про механизм pending list: он ускоряет обновления, но при
+слишком большом списке происходит немедленная очистка, и такая запись
+становится кратно медленнее; поведение регулируется параметром
+<code>fastupdate</code> [7].</p>
+</section>
+<section id="gist-brin-hash-когда-что" class="level3">
+<h3>9. GiST, BRIN, hash — когда что</h3>
+<ul>
+<li><strong>GiST</strong> — «шаблон» сбалансированного дерева для
+произвольных схем индексирования (R-tree и др.); применяется к
+геометрии, диапазонам, триграммам [9]. Берите, когда нужен поиск по
+«пересечению/близости», а не по равенству.</li>
+<li><strong>BRIN</strong> — для очень больших таблиц, где колонка
+<strong>коррелирует с физическим расположением</strong> (например, время
+поступления заказов, ZIP-коды). Хранит summary по блокам страниц; сканы
+«lossy»: executor перепроверяет кортежи. Индекс крошечный, но помогает
+только при корреляции и при диапазонных запросах; размер диапазона
+задаётся <code>pages_per_range</code> [10].</li>
+<li><strong>hash</strong> — хранит только 4-байтовый хеш, а не значение;
+сканы lossy, поддерживается только равенство; может быть заметно меньше
+B-tree на длинных значениях (UUID, URL) и быстрее на очень больших
+таблицах за счёт прямого доступа к bucket-страницам [11]. Для диапазонов
+и сортировки бесполезен.</li>
+</ul>
+</section>
+<section id="цена-индексов" class="level3">
+<h3>10. Цена индексов</h3>
+<p>Индекс — это не бесплатная оптимизация чтения, а <strong>налог на
+запись</strong>:</p>
+<ul>
+<li>Любой <code>INSERT</code> добавляет запись в каждый индекс.</li>
+<li><code>UPDATE</code>, меняющий индексируемую колонку,
+<strong>исключает HOT-оптимизацию</strong> и требует новой записи в
+каждом индексе таблицы — включая те, которые «логически не менялись»
+[2][23].</li>
+<li>Много индексов → больше страниц → хуже кеш → больше I/O.</li>
+</ul>
+<p>Проверка неиспользуемых индексов:</p>
+<pre class="sql"><code class="language-sql">SELECT relname AS table, indexrelname AS index, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) AS size
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+ORDER BY pg_relation_size(indexrelid) DESC;</code></pre>
+<p><code>idx_scan</code> — число инициированных индексных сканов [28].
+Осторожно: счётчики накопительные, поэтому «ноль» может означать и
+«индекс не нужен», и «нагрузки ещё не было»; кроме того, «ноль сканов» у
+индекса, поддерживающего <code>UNIQUE</code>-ограничение, не означает,
+что его можно удалить.</p>
+<p><strong>Дублирующие индексы.</strong> <code>(a)</code> и
+<code>(a, b)</code> — второй покрывает запросы первого (leftmost prefix)
+[3], поэтому <code>(a)</code> обычно лишний. <code>UNIQUE (email)</code>
+и <code>INDEX (email)</code> — тоже дубль.</p>
+<p><strong>Индекс на FK-колонке.</strong> В PostgreSQL внешний ключ не
+создаёт индекс на ссылающейся стороне автоматически (индекс создаётся
+только для <code>UNIQUE</code>/<code>PRIMARY KEY</code> [38]). При
+<code>DELETE</code>/<code>UPDATE</code> родительской строки проверка FK
+ищет дочерние строки — без индекса это Seq Scan дочерней таблицы. Это
+правило проектирования с очевидным обоснованием, а не цитата из
+документации.</p>
+</section>
+<section id="explain-как-читать-план" class="level3">
+<h3>11. EXPLAIN: как читать план</h3>
+<p>План — дерево узлов; нижний уровень — scan-узлы, выше —
+join/sort/aggregate [13]. Читать надо <strong>снизу вверх</strong>:
+сначала то, что реально читает данные, потом то, что с ними делает.</p>
+<p>Формат строки: <code>(cost=startup..total rows=N width=W)</code> —
+оценка стоимости до выдачи первой строки, оценка полной стоимости,
+оценка числа строк и средней ширины строки в байтах [13]. Планировщик
+минимизирует именно <code>total cost</code> верхнего узла [13].</p>
+<p><code>EXPLAIN</code> <strong>не выполняет</strong> запрос;
+<code>EXPLAIN ANALYZE</code> выполняет и добавляет
+<code>actual time</code>, <code>actual rows</code>, <code>loops</code>
+[13]. <code>loops</code> — сколько раз узел исполнялся;
+<code>actual rows</code> и <code>actual time</code> — <strong>средние на
+один цикл</strong>, поэтому при <code>loops &gt; 1</code> их нужно
+умножать, чтобы получить суммарный объём работы.</p>
+<p><code>BUFFERS</code> показывает, сколько блоков узел (и все его
+потомки) взял из кеша (<code>hit</code>), прочитал с диска
+(<code>read</code>), испачкал (<code>dirtied</code>) и записал
+(<code>written</code>); <code>ANALYZE</code> включает
+<code>BUFFERS</code> неявно, отключается через <code>BUFFERS OFF</code>
+[13]. Это главный инструмент, чтобы отличить «долго считает» от «долго
+читает».</p>
+<p><code>FORMAT JSON</code> (а также XML/YAML) — машинно-читаемый вывод
+для инструментов [13].</p>
+<p>Типы узлов, которые нужно узнавать без подсказки:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Узел</th>
+<th>Что значит</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Seq Scan</code></td>
+<td>последовательное чтение всей таблицы</td>
+</tr>
+<tr class="even">
+<td><code>Index Scan</code></td>
+<td>спуск по индексу + чтение heap по <code>ctid</code></td>
+</tr>
+<tr class="odd">
+<td><code>Index Only Scan</code></td>
+<td>всё нужное в индексе; heap читается только если VM-бит не выставлен
+[6]</td>
+</tr>
+<tr class="even">
+<td><code>Bitmap Index Scan</code> + <code>Bitmap Heap Scan</code></td>
+<td>сначала собрать bitmap из индекса, потом читать heap в физическом
+порядке</td>
+</tr>
+<tr class="odd">
+<td><code>Nested Loop</code></td>
+<td>для каждой строки внешней стороны искать во внутренней</td>
+</tr>
+<tr class="even">
+<td><code>Hash Join</code></td>
+<td>hash-таблица по одной стороне, зонд по другой</td>
+</tr>
+<tr class="odd">
+<td><code>Merge Join</code></td>
+<td>обе стороны отсортированы, слияние</td>
+</tr>
+<tr class="even">
+<td><code>Sort</code></td>
+<td>сортировка (в тексте плана есть <code>Sort Method</code> и
+память)</td>
+</tr>
+<tr class="odd">
+<td><code>Aggregate</code> / <code>GroupAggregate</code></td>
+<td>агрегация</td>
+</tr>
+<tr class="even">
+<td><code>Gather</code></td>
+<td>сбор результатов параллельных воркеров [39]</td>
+</tr>
+</tbody>
+</table>
+<p><code>Rows Removed by Filter: N</code> — сколько строк узел прочитал
+и отбросил после проверки условия. Это индикатор двух проблем: либо
+индекс не покрывает условие, либо оценка количества строк сильно
+занижена [13].</p>
+</section>
+<section id="оценки-статистика-и-analyze" class="level3">
+<h3>12. Оценки, статистика и ANALYZE</h3>
+<p><code>reltuples</code> и <code>relpages</code> в
+<code>pg_class</code> намеренно не обновляются «на лету» и обычно
+приблизительны; их обновляют <code>VACUUM</code>, <code>ANALYZE</code> и
+часть DDL вроде <code>CREATE INDEX</code> [15]. Планировщик масштабирует
+эти значения под текущий размер файла [15].</p>
+<p><code>ANALYZE</code> собирает гистограммы и списки частых значений по
+выборке; размер выборки регулируется
+<code>default_statistics_target</code> (по умолчанию 100 записей) [15].
+Чем больше цель, тем точнее оценки и тем дороже <code>ANALYZE</code>
+[15]. Запускать его нужно после массовой загрузки или большой миграции
+данных, иначе планировщик будет работать по устаревшим
+<code>reltuples</code>/<code>relpages</code> [16].</p>
+<p>Главная причина «странных» планов — <strong>корреляция
+колонок</strong>. Планировщик по умолчанию считает условия независимыми;
+обычная статистика не видит связь между колонками. Для этого есть
+extended statistics: <code>CREATE STATISTICS</code> создаёт объект, а
+данные собирает <code>ANALYZE</code> [15]:</p>
+<pre class="sql"><code class="language-sql">CREATE STATISTICS orders_tenant_status (dependencies, ndistinct)
+    ON tenant_id, status FROM orders;
+ANALYZE orders;</code></pre>
+<p>Признак misestimation: <code>rows=1</code> в оценке и
+<code>actual rows=250000</code> в ANALYZE, либо
+<code>Rows Removed by Filter</code> в сотнях тысяч.</p>
+</section>
+<section id="seq-scan-на-большой-таблице" class="level3">
+<h3>13. Seq Scan на большой таблице</h3>
+<p>Законные случаи:</p>
+<ul>
+<li>Нет <code>WHERE</code> — читать всё дешевле, чем индекс + heap
+[13].</li>
+<li>Нужна большая доля строк; индексы полезны, когда строк мало
+[37].</li>
+<li>Индекс не подходит по типу/выражению (например,
+<code>LIKE '%x%'</code> или функция над колонкой без expression
+index).</li>
+<li>Таблица маленькая: несколько страниц читаются за один I/O, индекс
+только добавит работы.</li>
+</ul>
+<p>Незаконный случай: точечный/диапазонный запрос по селективной
+колонке, для которого индекс есть, но не используется — обычно это
+misestimate, несовпадение типов или опкласса (например,
+<code>citext</code>-колонка сравнивается как <code>text</code>), функция
+над колонкой или устаревшая статистика.</p>
+<p>Диагностика (только в сессии, только для проверки гипотезы):</p>
+<pre class="sql"><code class="language-sql">BEGIN;
+SET LOCAL enable_seqscan = off;
+EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
+ROLLBACK;</code></pre>
+<p><code>enable_seqscan = off</code> <strong>не запрещает</strong> Seq
+Scan полностью — документация прямо говорит, что подавить их невозможно,
+можно лишь «отвратить» планировщик при наличии альтернативы [14]. Плюс
+стоимость плана искажается, поэтому решение принимайте по
+<code>actual time</code> и <code>BUFFERS</code>, а не по факту «индекс
+появился».</p>
+</section>
+<section id="как-находить-медленные-запросы" class="level3">
+<h3>14. Как находить медленные запросы</h3>
+<p><strong><code>pg_stat_statements</code></strong> — модуль, который
+надо добавить в <code>shared_preload_libraries</code> (нужен рестарт) и
+включить через <code>CREATE EXTENSION</code> в каждой базе; он
+агрегирует статистику по нормализованным запросам [17].</p>
+<pre class="sql"><code class="language-sql">SELECT queryid, calls,
+       round(total_exec_time::numeric, 1) AS total_ms,
+       round(mean_exec_time::numeric, 2)  AS mean_ms,
+       rows,
+       shared_blks_hit, shared_blks_read
+FROM pg_stat_statements
+ORDER BY total_exec_time DESC
+LIMIT 20;</code></pre>
+<p><code>calls</code> — число выполнений,
+<code>total_exec_time</code>/<code>mean_exec_time</code> —
+суммарное/среднее время выполнения в миллисекундах, <code>rows</code> —
+суммарно затронуто/прочитано строк,
+<code>shared_blks_hit</code>/<code>shared_blks_read</code> — попадания и
+чтения из буферного кеша [17].</p>
+<p><strong><code>auto_explain</code></strong> — логирует планы медленных
+операторов; загружается через <code>LOAD 'auto_explain'</code> (под
+суперюзером) либо через
+<code>session_preload_libraries</code>/<code>shared_preload_libraries</code>.
+Порог задаёт <code>auto_explain.log_min_duration</code> (по умолчанию
+<code>-1</code> — выключено), <code>log_analyze</code> включает
+полноценный <code>EXPLAIN ANALYZE</code> [18]. Важное предупреждение из
+документации: при <code>log_analyze</code> per-node тайминг снимается
+для <strong>всех</strong> запросов, а не только для медленных, что может
+крайне негативно сказаться на производительности; частично лечится
+выключением <code>log_timing</code> [18].</p>
+<p><strong><code>log_min_duration_statement</code></strong> — серверный
+порог логирования длительности завершённых операторов (<code>-1</code>
+по умолчанию = выключено; <code>0</code> = логировать все) [19].
+Дешевле, чем <code>auto_explain</code>, но без плана.</p>
+<p>Рабочий порядок: <code>pg_stat_statements</code> → выбрать top по
+<code>total_exec_time</code> → снять
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> на репрезентативных параметрах →
+при необходимости включить <code>auto_explain</code> на короткое
+время.</p>
+</section>
+<section id="mvcc-почему-читатели-не-блокируют-писателей"
+class="level3">
+<h3>15. MVCC: почему читатели не блокируют писателей</h3>
+<p>Модель MVCC в PostgreSQL даёт главную гарантию: блокировки, взятые
+для чтения, не конфликтуют с блокировками для записи, поэтому
+<strong>чтение никогда не блокирует запись, а запись — чтение</strong>,
+и это сохраняется даже на уровне Serializable Snapshot Isolation
+[20].</p>
+<p>Механика — в заголовке кортежа: <code>t_xmin</code> (XID вставившей
+транзакции), <code>t_xmax</code> (XID удалившей), <code>t_ctid</code>
+(текущий TID этой или более новой версии) [21]. Пользователю они видны
+как системные колонки <code>xmin</code>, <code>xmax</code>,
+<code>ctid</code>; <code>ctid</code> — физическое расположение версии
+строки в таблице [22].</p>
+<p>Следствия, которые надо помнить в коде:</p>
+<ul>
+<li><code>UPDATE</code> не меняет строку на месте: он пишет новую
+версию, старую помечает удалённой. Поэтому <code>UPDATE</code> — это
+фактически <code>INSERT</code>+<code>DELETE</code> с точки зрения
+объёма.</li>
+<li>Старые версии становятся «dead tuples» и занимают место, пока их не
+уберёт vacuum.</li>
+<li><code>ctid</code> <strong>нестабилен</strong>: после
+<code>UPDATE</code> он меняется. Использовать его как идентификатор
+нельзя.</li>
+</ul>
+<p><strong>HOT-обновления</strong> — оптимизация, которая включается при
+двух условиях: обновление не меняет колонки, на которые есть индексы
+(BRIN-индексы — исключение), и на странице есть свободное место для
+новой версии. Тогда новые индексные записи не создаются, а старые версии
+могут удаляться при обычных <code>SELECT</code>, не дожидаясь vacuum
+[23].</p>
+<p>Чтобы HOT срабатывал чаще, на таблицу ставят
+<code>fillfactor &lt; 100</code>: <code>INSERT</code> пакует страницы
+только до указанного процента, остальное резервируется под обновления на
+той же странице; для таблиц, которые никогда не обновляются, лучше
+полная упаковка [30].</p>
+</section>
+<section id="vacuum-зачем-когда-и-почему-не-успевает" class="level3">
+<h3>16. VACUUM: зачем, когда и почему не успевает</h3>
+<p>VACUUM нужен по четырём причинам: вернуть/переиспользовать место от
+обновлённых и удалённых строк, обновить visibility map (ускоряет
+index-only scan), защитить от wraparound и — в форме
+<code>VACUUM ANALYZE</code> или через autovacuum analyze — обновить
+статистику планировщика [25].</p>
+<p>Две формы [25][26]:</p>
+<ul>
+<li><strong><code>VACUUM</code></strong> (обычный) — работает
+параллельно с продакшеном;
+<code>SELECT</code>/<code>INSERT</code>/<code>UPDATE</code>/<code>DELETE</code>
+продолжают работать, нельзя только менять определение таблицы.</li>
+<li><strong><code>VACUUM FULL</code></strong> — переписывает таблицу,
+требует <strong><code>ACCESS EXCLUSIVE</code></strong> lock, то есть
+полностью блокирует таблицу; применяется как исключение, а не как
+регулярная процедура.</li>
+</ul>
+<p>Autovacuum запускает vacuum, когда число обновлённых/удалённых
+кортежей превышает порог:</p>
+<pre><code class="language-plaintext">vacuum threshold = autovacuum_vacuum_threshold + autovacuum_vacuum_scale_factor * reltuples</code></pre>
+<p>По умолчанию <code>autovacuum_vacuum_threshold = 50</code>,
+<code>autovacuum_vacuum_scale_factor = 0.2</code> (20% таблицы)
+[27][25]. Для таблицы на 100 млн строк это 20 млн мёртвых строк до
+запуска — часто неприемлемо, поэтому для больших таблиц
+<code>scale_factor</code> понижают на уровне таблицы:</p>
+<pre class="sql"><code class="language-sql">ALTER TABLE events SET (autovacuum_vacuum_scale_factor = 0.02,
+                        autovacuum_vacuum_threshold = 5000);</code></pre>
+<p><strong>Почему vacuum не может убрать мёртвые строки.</strong> Он не
+имеет права удалить версию, которую ещё может увидеть хоть один старый
+снапшот. Документация при разборе wraparound прямо перечисляет, что
+искать: старые prepared transactions в <code>pg_prepared_xacts</code>
+(<code>age(transactionid)</code>), долгие открытые транзакции в
+<code>pg_stat_activity</code>
+(<code>age(backend_xid)</code>/<code>age(backend_xmin)</code>) и старые
+replication slots в <code>pg_replication_slots</code>
+(<code>age(xmin)</code>/<code>age(catalog_xmin)</code>) [25]. Все три
+нужно ликвидировать — commit/rollback, terminate backend, drop slot
+[25].</p>
+<p>В терминах приложения это означает: <code>idle in transaction</code>
+— не «почти ничего», а блокировка очистки. Состояние
+<code>idle in transaction</code> определено как «бэкенд находится в
+транзакции, но не выполняет запрос» [28]. Причина появления —
+<code>BEGIN</code> без <code>COMMIT</code>/<code>ROLLBACK</code>,
+<code>database/sql</code>-транзакция, забытая в ветке с ошибкой, или
+приложение, которое «подержало транзакцию, пока ходило в HTTP».</p>
+<p><strong>Wraparound.</strong> XID — 32-битный счётчик; чтобы старые
+данные не «потерялись» при переполнении, нужно замораживать (freeze)
+старые версии. Возраст отслеживается через <code>relfrozenxid</code>
+таблиц и <code>datfrozenxid</code> базы [25]:</p>
+<pre class="sql"><code class="language-sql">SELECT datname, age(datfrozenxid) AS xid_age
+FROM pg_database
+ORDER BY xid_age DESC;</code></pre>
+<p><code>age</code> — число транзакций от cutoff XID до текущего [25].
+При приближении к пределу сервер перестаёт выдавать новые XID: «database
+is not accepting commands that assign new transaction IDs to avoid
+wraparound data loss» — при этом уже начатые транзакции могут
+продолжаться, но новые только read-only [25]. Это не гипотетический
+сценарий: именно поэтому мониторинг <code>age(datfrozenxid)</code>
+обязателен.</p>
+</section>
+<section id="bloat-reindex-concurrently-pg_repack" class="level3">
+<h3>17. Bloat, REINDEX CONCURRENTLY, pg_repack</h3>
+<p>Причины раздувания таблиц: массовые
+<code>UPDATE</code>/<code>DELETE</code>, autovacuum с слишком высоким
+<code>scale_factor</code>, долгие транзакции и слоты (см. выше),
+<code>idle in transaction</code>.</p>
+<p>Раздувание индексов лечится <code>REINDEX</code>;
+<code>REINDEX CONCURRENTLY</code> перестраивает индекс, не блокируя
+запись [29]. Он создаёт временную копию индекса (<code>_ccnew</code>),
+поэтому требует дополнительного места и I/O, а для партиционированных
+таблиц и индексов его нельзя выполнять внутри транзакционного блока
+[29].</p>
+<p><code>pg_repack</code> — внешний инструмент, который переписывает
+таблицу с минимальными блокировками [36]; это не часть core, и его надо
+ставить отдельно.</p>
+</section>
+<section id="соединения-и-пулинг" class="level3">
+<h3>18. Соединения и пулинг</h3>
+<p>PostgreSQL <strong>запускает отдельный процесс на каждое
+соединение</strong>: сервер <code>postgres</code> форкает новый процесс,
+и дальше клиент общается именно с ним [35]. <code>max_connections</code>
+ограничивает число одновременных соединений, и от него напрямую зависят
+выделяемые ресурсы, включая shared memory; значение задаётся только при
+старте сервера [33].</p>
+<p>Отсюда: соединение — дорогой объект (процесс, память,
+backend-структуры), и «пусть будет 500 соединений» — не стратегия.</p>
+<p><strong>PgBouncer</strong> держит клиентские соединения и
+переиспользует серверные. Режимы [31][32]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Режим</th>
+<th>Когда серверное соединение возвращается в пул</th>
+<th>Что ломается</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session</code> (по умолчанию)</td>
+<td>после отключения клиента</td>
+<td>ничего, поддерживаются все возможности PostgreSQL [32]</td>
+</tr>
+<tr class="even">
+<td><code>transaction</code></td>
+<td>после завершения транзакции</td>
+<td><code>SET</code>/<code>RESET</code>, <code>LISTEN</code>, сессионные
+advisory locks, <code>WITH HOLD</code> курсоры,
+<code>PREPARE</code>/<code>DEALLOCATE</code>, <code>PRESERVE ROWS</code>
+temp tables — «Never» [32]</td>
+</tr>
+<tr class="odd">
+<td><code>statement</code></td>
+<td>после запроса</td>
+<td>плюс запрещены мультистейтментные транзакции [31]</td>
+</tr>
+</tbody>
+</table>
+<p>Дефолты: <code>pool_mode = session</code>,
+<code>default_pool_size = 20</code> (серверных соединений на пару
+user/database), <code>max_client_conn = 100</code> [31].</p>
+<p>Важный нюанс 2026 года: <code>max_prepared_statements</code> (по
+умолчанию <strong>200</strong>) позволяет PgBouncer отслеживать
+протокольные prepared statements в transaction/statement режимах; при
+<code>0</code> поддержка отключается [31]. В таблице совместимости
+«Protocol-level prepared plans» для transaction pooling помечено «Yes»
+со сноской: нужно выставить <code>max_prepared_statements</code> в
+ненулевое значение [32]. SQL-уровневые
+<code>PREPARE</code>/<code>DEALLOCATE</code> при этом всё равно не
+поддерживаются [31][32].</p>
+<p><strong>Почему пул должен быть маленьким.</strong> Каждое серверное
+соединение — процесс и память [35][33]; при большом пуле растёт
+конкуренция за CPU и буферный кеш, а время ожидания в очереди всё равно
+остаётся. Практическое правило «пул = число ядер × 2–4» — эмпирика,
+<strong>не проверено</strong> по первоисточникам; безопасная часть
+утверждения — что суммарное число соединений должно быть меньше
+<code>max_connections</code> с запасом.</p>
+</section>
+<section id="pgxpool-параметры-и-арифметика" class="level3">
+<h3>19. pgxpool: параметры и арифметика</h3>
+<p><code>pgxpool.Config</code> (создаётся через
+<code>ParseConfig</code>, менять поля напрямую) [34]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Поле</th>
+<th>Смысл</th>
+<th>Дефолт</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MaxConns</code></td>
+<td>максимальный размер пула</td>
+<td>max(4, <code>runtime.NumCPU()</code>)</td>
+</tr>
+<tr class="even">
+<td><code>MinConns</code></td>
+<td>минимальный размер</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>MaxConnLifetime</code></td>
+<td>время жизни соединения с момента создания</td>
+<td>1 час</td>
+</tr>
+<tr class="even">
+<td><code>MaxConnLifetimeJitter</code></td>
+<td>случайный разброс к <code>MaxConnLifetime</code>, чтобы соединения
+не пересоздавались одновременно</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>MaxConnIdleTime</code></td>
+<td>через сколько простоя health check закроет соединение</td>
+<td>30 минут</td>
+</tr>
+<tr class="even">
+<td><code>HealthCheckPeriod</code></td>
+<td>период проверки здоровья idle-соединений</td>
+<td>1 минута</td>
+</tr>
+</tbody>
+</table>
+<p><code>MinConns</code> не гарантирует, что пул никогда не просядет
+ниже: после закрытия соединения пул может оказаться ниже минимума, пока
+health check не создаст новые [34].</p>
+<p>Арифметика, которую нужно уметь считать на собеседовании:</p>
+<pre><code class="language-plaintext">server_connections ≈ instances × MaxConns + migrations + admin/monitoring
+server_connections &lt; max_connections - superuser_reserved_connections</code></pre>
+<p>Если 8 подов приложения с <code>MaxConns=25</code> идут напрямую в
+Postgres — это 200 соединений, что уже сравнимо с дефолтным
+<code>max_connections=100</code> [33]. С PgBouncer в transaction-режиме
+<code>MaxConns</code> у приложения может быть маленьким (5–10), а
+серверных соединений будет <code>default_pool_size × число пар</code>
+[31]. Независимо от пула, серверный <code>statement_timeout</code>
+остаётся последней страховкой от запросов без дедлайна [40].</p>
+</section>
+</section>
+<section id="примеры-sql" class="level2">
+<h2>Примеры SQL</h2>
+<pre class="sql"><code class="language-sql">-- 1. Индекс под конкретный запрос: равенство → диапазон → сортировка.
+CREATE INDEX CONCURRENTLY orders_tenant_created_idx
+    ON orders (tenant_id, created_at DESC)
+    INCLUDE (total)
+    WHERE deleted_at IS NULL;
+
+-- 2. Expression + partial: регистронезависимый поиск только по живым пользователям.
+CREATE UNIQUE INDEX users_email_lower_uniq
+    ON users (lower(email))
+    WHERE deleted_at IS NULL;
+
+-- 3. GIN для JSONB.
+CREATE INDEX events_payload_gin ON events USING gin (payload jsonb_path_ops);
+
+-- 4. GIN для массива тегов.
+CREATE INDEX posts_tags_gin ON posts USING gin (tags);
+
+-- 5. BRIN для время-коррелированной колонки в огромной таблице.
+CREATE INDEX metrics_ts_brin ON metrics USING brin (ts) WITH (pages_per_range = 64);</code></pre>
+<pre class="sql"><code class="language-sql">-- 6. Обслуживание: обычный VACUUM с обновлением статистики.
+VACUUM (ANALYZE, VERBOSE) orders;
+
+-- Порог autovacuum для большой таблицы и перестройка индекса без блокировки записи.
+ALTER TABLE events SET (autovacuum_vacuum_scale_factor = 0.02);
+REINDEX INDEX CONCURRENTLY events_payload_gin;</code></pre>
+<pre class="sql"><code class="language-sql">-- План: читаем снизу вверх, смотрим actual rows vs rows и Buffers.
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total, created_at
+FROM orders
+WHERE tenant_id = 42 AND deleted_at IS NULL
+ORDER BY created_at DESC
+LIMIT 20;</code></pre>
+<p>Типичный «плохой» вывод (числа иллюстративные) — здесь индекс
+построен на <code>(tenant_id, created_at)</code> <strong>без</strong>
+предиката <code>deleted_at IS NULL</code>:</p>
+<pre><code class="language-plaintext">Limit  (cost=0.43..812.10 rows=20 width=32) (actual time=0.050..95.221 rows=20 loops=1)
+  -&gt;  Index Scan using orders_tenant_idx on orders
+        (cost=0.43..40521.00 rows=1000 width=32) (actual time=0.047..95.210 rows=20 loops=1)
+        Filter: (deleted_at IS NULL)
+        Rows Removed by Filter: 48000
+        Buffers: shared hit=120 read=3980</code></pre>
+<p>Что видно: <code>Rows Removed by Filter: 48000</code> при итоговых
+<code>rows=20</code> означает, что предикат отсекает почти всё —
+большинство строк мягко удалено, но индекс всё равно тащит их из heap.
+Оценка <code>rows=1000</code> против фактических 20 говорит, что
+планировщик плохо представляет селективность
+<code>deleted_at IS NULL</code>. Лечение — partial index
+<code>WHERE deleted_at IS NULL</code> (см. §6) и/или
+<code>ANALYZE</code>. <code>Buffers: read=3980</code> — чтение с диска,
+а не из кеша.</p>
+<pre class="sql"><code class="language-sql">-- Кто держит старый снапшот и мешает vacuum.
+SELECT pid, state, xact_start, now() - xact_start AS tx_age, left(query, 60)
+FROM pg_stat_activity
+WHERE state &lt;&gt; &#39;idle&#39;
+ORDER BY xact_start
+LIMIT 10;
+
+-- Возраст заморозки.
+SELECT datname, age(datfrozenxid) FROM pg_database ORDER BY 2 DESC;
+
+-- Размеры таблиц и индексов.
+SELECT relname,
+       pg_size_pretty(pg_total_relation_size(oid)) AS total,
+       pg_size_pretty(pg_indexes_size(oid))        AS indexes
+FROM pg_class WHERE relkind = &#39;r&#39;
+ORDER BY pg_total_relation_size(oid) DESC LIMIT 10;</code></pre>
+</section>
+<section id="пример-на-go-pgxv5" class="level2">
+<h2>Пример на Go (pgx/v5)</h2>
+<pre class="go"><code class="language-go">package postgres
+
+import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;time&quot;
+
+    &quot;github.com/jackc/pgx/v5&quot;
+    &quot;github.com/jackc/pgx/v5/pgxpool&quot;
+)
+
+type Config struct {
+    DSN             string
+    MaxConns        int32
+    MinConns        int32
+    MaxConnLifetime time.Duration
+    MaxConnIdleTime time.Duration
+}
+
+// NewPool собирает пул и проверяет, что база действительно отвечает.
+func NewPool(ctx context.Context, cfg Config, appInstances int32) (*pgxpool.Pool, error) {
+    pc, err := pgxpool.ParseConfig(cfg.DSN)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;parse dsn: %w&quot;, err)
+    }
+
+    pc.MaxConns = cfg.MaxConns
+    pc.MinConns = cfg.MinConns
+    pc.MaxConnLifetime = cfg.MaxConnLifetime
+    // Разброс, чтобы все соединения не пересоздавались в одну секунду.
+    pc.MaxConnLifetimeJitter = cfg.MaxConnLifetime / 10
+    pc.MaxConnIdleTime = cfg.MaxConnIdleTime
+    pc.HealthCheckPeriod = time.Minute
+
+    // Арифметика: instances * MaxConns должно быть заведомо меньше max_connections.
+    if total := appInstances * pc.MaxConns; total &gt; 80 {
+        return nil, fmt.Errorf(&quot;pool budget too high: %d connections&quot;, total)
+    }
+
+    pool, err := pgxpool.NewWithConfig(ctx, pc)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;create pool: %w&quot;, err)
+    }
+
+    // Без Ping приложение узнает о недоступной базе только на первом запросе.
+    pingCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+    defer cancel()
+    if err := pool.Ping(pingCtx); err != nil {
+        pool.Close()
+        return nil, fmt.Errorf(&quot;ping: %w&quot;, err)
+    }
+    return pool, nil
+}
+
+// ListOrders — обратите внимание: контекст приходит снаружи и оборачивается дедлайном.
+func ListOrders(ctx context.Context, pool *pgxpool.Pool, tenantID int64, limit int32) ([]Order, error) {
+    ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+    defer cancel()
+
+    const q = `
+        SELECT id, total, created_at
+        FROM orders
+        WHERE tenant_id = $1 AND deleted_at IS NULL
+        ORDER BY created_at DESC
+        LIMIT $2`
+
+    rows, err := pool.Query(ctx, q, tenantID, limit)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;query orders: %w&quot;, err)
+    }
+    defer rows.Close()
+
+    orders, err := pgx.CollectRows(rows, pgx.RowToStructByPos[Order])
+    if err != nil {
+        return nil, fmt.Errorf(&quot;collect orders: %w&quot;, err)
+    }
+    if err := rows.Err(); err != nil {
+        return nil, fmt.Errorf(&quot;rows: %w&quot;, err)
+    }
+    return orders, nil
+}
+
+type Order struct {
+    ID        int64
+    Total     int64
+    CreatedAt time.Time
+}
+
+// PoolStats стоит отдавать в метрики: ожидание в Acquire — ранний признак деградации.
+func PoolStats(pool *pgxpool.Pool) (acquired, idle, max int32) {
+    s := pool.Stat()
+    return s.AcquiredConns(), s.IdleConns(), s.MaxConns()
+}
+
+var ErrNoRows = pgx.ErrNoRows</code></pre>
+<p><code>AcquiredConns()</code>, <code>IdleConns()</code>,
+<code>MaxConns()</code>, <code>AcquireCount()</code>,
+<code>EmptyAcquireCount()</code> — методы снимка статистики пула [34].
+<code>EmptyAcquireWaitTime()</code> появился в v5.7.3 и показывает
+суммарное время ожидания из-за пустого пула [34].</p>
+</section>
+<section id="подводные-камни" class="level2">
+<h2>Подводные камни</h2>
+<ol type="1">
+<li><strong>OFFSET-пагинация.</strong>
+<code>OFFSET 100000 LIMIT 20</code> заставляет сервер прочитать и
+выбросить 100000 строк. Ключевая (keyset) пагинация по
+<code>(created_at, id)</code> использует индекс и стоит одинаково на
+любой странице.</li>
+<li><strong>Нет индекса на FK-колонке.</strong> <code>DELETE</code>
+родителя превращается в Seq Scan дочерней таблицы; в проде это выглядит
+как «удаление одной записи заняло 4 секунды».</li>
+<li><strong>Функция над индексируемой колонкой.</strong>
+<code>WHERE lower(email) = $1</code> не использует индекс на
+<code>email</code>; нужен expression index ровно с тем же выражением
+[4].</li>
+<li><strong><code>LIKE '%x%'</code></strong> не может использовать
+обычный B-tree: нужен trigram-индекс GIN или GiST из расширения
+<code>pg_trgm</code> [42].</li>
+<li><strong><code>SELECT *</code></strong> ломает index-only scan и
+тянет TOAST-колонки; кроме того, при <code>ALTER TABLE</code> меняется
+число колонок, что ломает кешированные планы [41].</li>
+<li><strong>Over-indexing.</strong> Каждый лишний индекс замедляет
+запись и увеличивает bloat; <code>UPDATE</code>, затронувший
+индексируемую колонку, теряет HOT [23].</li>
+<li><strong>Долгие транзакции из Go.</strong> Транзакция, открытая на
+время HTTP-вызова, держит снапшот и блокирует vacuum [25]; плюс она
+держит соединение из пула.</li>
+<li><strong>Утечка соединений.</strong> <code>pool.Acquire</code> без
+<code>Release</code>, <code>rows</code> без <code>Close</code>,
+<code>tx</code> без <code>Rollback</code> — пул исчерпывается, и
+приложение виснет на <code>Acquire</code> без ошибки.</li>
+<li><strong><code>VACUUM FULL</code> «для порядка».</strong> Блокирует
+таблицу <code>ACCESS EXCLUSIVE</code> [25]; в проде это
+недоступность.</li>
+<li><strong>Вера в <code>enable_seqscan=off</code>.</strong> Он не
+запрещает Seq Scan, а искажает стоимость [14]; решение по нему принимать
+нельзя.</li>
+</ol>
+</section>
+<section id="практика-46-заданий" class="level2">
+<h2>Практика (4–6 заданий)</h2>
+<ol type="1">
+<li><strong>Разобрать план.</strong> Возьмите таблицу на 1–5 млн строк
+(сгенерируйте <code>generate_series</code>). Постройте запрос с
+<code>WHERE a=$1 AND b BETWEEN ... ORDER BY c LIMIT 20</code>. Снимите
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> до индекса, после
+<code>(a)</code>, после <code>(a,b)</code>, после <code>(a,b,c)</code>.
+Объясните разницу в <code>Buffers</code> и
+<code>actual rows</code>.</li>
+<li><strong>Index-only scan.</strong> Создайте
+<code>(tenant_id) INCLUDE (total)</code>, выполните запрос, посмотрите
+<code>Heap Fetches</code>. Затем сделайте <code>VACUUM</code> таблицы и
+сравните. Объясните роль visibility map [6][24].</li>
+<li><strong>Partial index.</strong> Для таблицы с
+<code>deleted_at</code> сравните размер и план полного индекса и partial
+<code>WHERE deleted_at IS NULL</code>. Проверьте, что запрос без
+предиката partial-индекс не использует.</li>
+<li><strong>Найти misestimation.</strong> Создайте две коррелированные
+колонки (<code>city</code>, <code>region</code>), соберите статистику,
+найдите запрос с оценкой, отличающейся от факта в 100 раз. Добавьте
+<code>CREATE STATISTICS ... (dependencies)</code> и повторите
+<code>ANALYZE</code> [15].</li>
+<li><strong>Bloat и vacuum.</strong> В цикле сделайте 100k
+<code>UPDATE</code> одной и той же строки в открытой транзакции,
+параллельно проверьте <code>pg_stat_activity</code> и рост размера
+таблицы. Закройте транзакцию, дождитесь autovacuum, проверьте
+<code>pg_stat_user_tables.n_dead_tup</code>.</li>
+<li><strong>Пул.</strong> Настройте <code>pgxpool</code> с
+<code>MaxConns=5</code> и запустите 200 параллельных запросов по 200 мс.
+Снимите <code>pool.Stat()</code> и объясните, почему throughput не
+растёт от увеличения <code>MaxConns</code> до 200.</li>
+</ol>
+</section>
+<section id="чек-лист-самопроверки" class="level2">
+<h2>Чек-лист самопроверки</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Могу нарисовать B-tree-страницу и объяснить, что такое <code>ctid</code>
+и почему index-only scan зависит от visibility map.</li>
+<li><input type="checkbox" disabled="" />
+Объясняю leftmost prefix и могу перечислить, какие запросы обслужит
+<code>(a,b,c)</code>, а какие нет.</li>
+<li><input type="checkbox" disabled="" />
+Знаю, когда <code>INCLUDE</code> помогает, а когда это просто «индекс
+потолстел».</li>
+<li><input type="checkbox" disabled="" />
+Отличаю partial index от expression index и знаю условие применимости
+каждого.</li>
+<li><input type="checkbox" disabled="" />
+Могу выбрать между B-tree, GIN, GiST, BRIN и hash без подсказок.</li>
+<li><input type="checkbox" disabled="" />
+Читаю <code>EXPLAIN (ANALYZE, BUFFERS)</code> снизу вверх и нахожу
+misestimation по <code>actual rows</code> vs <code>rows</code>.</li>
+<li><input type="checkbox" disabled="" />
+Объясняю, почему <code>rows</code> в оценке при
+<code>loops &gt; 1</code> нельзя сравнивать с <code>actual rows</code>
+напрямую.</li>
+<li><input type="checkbox" disabled="" />
+Знаю, зачем <code>ANALYZE</code> после массовой загрузки и когда нужны
+extended statistics.</li>
+<li><input type="checkbox" disabled="" />
+Объясняю MVCC через
+<code>xmin</code>/<code>xmax</code>/<code>ctid</code> и почему читатели
+не блокируют писателей.</li>
+<li><input type="checkbox" disabled="" />
+Могу назвать три причины, по которым vacuum не удаляет мёртвые строки, и
+где их искать.</li>
+<li><input type="checkbox" disabled="" />
+Знаю формулу autovacuum-порога и почему 20% на большой таблице —
+плохо.</li>
+<li><input type="checkbox" disabled="" />
+Понимаю, что такое <code>age(datfrozenxid)</code> и чем опасен
+wraparound.</li>
+<li><input type="checkbox" disabled="" />
+Отличаю <code>VACUUM</code> от <code>VACUUM FULL</code> по
+блокировкам.</li>
+<li><input type="checkbox" disabled="" />
+Объясняю, почему process-per-connection делает большие пулы
+вредными.</li>
+<li><input type="checkbox" disabled="" />
+Знаю ограничения transaction-режима PgBouncer и роль
+<code>max_prepared_statements</code>.</li>
+<li><input type="checkbox" disabled="" />
+Считаю бюджет соединений: instances × MaxConns + служебные &lt;
+<code>max_connections</code>.</li>
+</ul>
+</section>
+<section id="источники" class="level2">
+<h2>Источники</h2>
+<ol type="1">
+<li>PostgreSQL 19 Documentation — Indexes: Introduction.
+https://www.postgresql.org/docs/current/indexes-intro.html</li>
+<li>PostgreSQL 19 Documentation — B-Tree Indexes (Implementation,
+structure). https://www.postgresql.org/docs/current/btree.html</li>
+<li>PostgreSQL 19 Documentation — Multicolumn Indexes.
+https://www.postgresql.org/docs/current/indexes-multicolumn.html</li>
+<li>PostgreSQL 19 Documentation — Indexes on Expressions.
+https://www.postgresql.org/docs/current/indexes-expressional.html</li>
+<li>PostgreSQL 19 Documentation — Partial Indexes.
+https://www.postgresql.org/docs/current/indexes-partial.html</li>
+<li>PostgreSQL 19 Documentation — Index-Only Scans and Covering Indexes.
+https://www.postgresql.org/docs/current/indexes-index-only-scans.html</li>
+<li>PostgreSQL 19 Documentation — GIN Indexes.
+https://www.postgresql.org/docs/current/gin.html</li>
+<li>PostgreSQL 19 Documentation — JSON Types (containment).
+https://www.postgresql.org/docs/current/datatype-json.html</li>
+<li>PostgreSQL 19 Documentation — GiST Indexes.
+https://www.postgresql.org/docs/current/gist.html</li>
+<li>PostgreSQL 19 Documentation — BRIN Indexes.
+https://www.postgresql.org/docs/current/brin.html</li>
+<li>PostgreSQL 19 Documentation — Hash Indexes.
+https://www.postgresql.org/docs/current/hash-index.html</li>
+<li>PostgreSQL 19 Documentation — CREATE INDEX.
+https://www.postgresql.org/docs/current/sql-createindex.html</li>
+<li>PostgreSQL 19 Documentation — Using EXPLAIN.
+https://www.postgresql.org/docs/current/using-explain.html</li>
+<li>PostgreSQL 19 Documentation — Query Planning (enable_seqscan).
+https://www.postgresql.org/docs/current/runtime-config-query.html</li>
+<li>PostgreSQL 19 Documentation — Statistics Used by the Planner.
+https://www.postgresql.org/docs/current/planner-stats.html</li>
+<li>PostgreSQL 19 Documentation — ANALYZE.
+https://www.postgresql.org/docs/current/sql-analyze.html</li>
+<li>PostgreSQL 19 Documentation — pg_stat_statements.
+https://www.postgresql.org/docs/current/pgstatstatements.html</li>
+<li>PostgreSQL 19 Documentation — auto_explain.
+https://www.postgresql.org/docs/current/auto-explain.html</li>
+<li>PostgreSQL 19 Documentation — Error Reporting and Logging
+(log_min_duration_statement).
+https://www.postgresql.org/docs/current/runtime-config-logging.html</li>
+<li>PostgreSQL 19 Documentation — Concurrency Control: Introduction
+(MVCC). https://www.postgresql.org/docs/current/mvcc-intro.html</li>
+<li>PostgreSQL 19 Documentation — Database Page Layout (tuple header).
+https://www.postgresql.org/docs/current/storage-page-layout.html</li>
+<li>PostgreSQL 19 Documentation — System Columns.
+https://www.postgresql.org/docs/current/ddl-system-columns.html</li>
+<li>PostgreSQL 19 Documentation — Heap-Only Tuples (HOT).
+https://www.postgresql.org/docs/current/storage-hot.html</li>
+<li>PostgreSQL 19 Documentation — Visibility Map.
+https://www.postgresql.org/docs/current/storage-vm.html</li>
+<li>PostgreSQL 19 Documentation — Routine Vacuuming.
+https://www.postgresql.org/docs/current/routine-vacuuming.html</li>
+<li>PostgreSQL 19 Documentation — VACUUM.
+https://www.postgresql.org/docs/current/sql-vacuum.html</li>
+<li>PostgreSQL 19 Documentation — Autovacuum Parameters.
+https://www.postgresql.org/docs/current/runtime-config-autovacuum.html</li>
+<li>PostgreSQL 19 Documentation — Monitoring Stats (pg_stat_activity,
+pg_stat_user_indexes).
+https://www.postgresql.org/docs/current/monitoring-stats.html</li>
+<li>PostgreSQL 19 Documentation — REINDEX.
+https://www.postgresql.org/docs/current/sql-reindex.html</li>
+<li>PostgreSQL 19 Documentation — CREATE TABLE (fillfactor).
+https://www.postgresql.org/docs/current/sql-createtable.html</li>
+<li>PgBouncer Documentation — Configuration.
+https://www.pgbouncer.org/config.html</li>
+<li>PgBouncer Documentation — Features (SQL feature map for pooling
+modes). https://www.pgbouncer.org/features.html</li>
+<li>PostgreSQL 19 Documentation — Connections and Authentication
+(max_connections).
+https://www.postgresql.org/docs/current/runtime-config-connection.html</li>
+<li>pgx v5 — pgxpool package documentation.
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool</li>
+<li>PostgreSQL 19 Documentation — Architectural Fundamentals (process
+per connection).
+https://www.postgresql.org/docs/current/tutorial-arch.html</li>
+<li>pg_repack. https://reorg.github.io/pg_repack/</li>
+<li>PostgreSQL 19 Documentation — Indexes and ORDER BY.
+https://www.postgresql.org/docs/current/indexes-ordering.html</li>
+<li>PostgreSQL 19 Documentation — Constraints (unique index creation).
+https://www.postgresql.org/docs/current/ddl-constraints.html</li>
+<li>PostgreSQL 19 Documentation — Parallel Plans.
+https://www.postgresql.org/docs/current/parallel-plans.html</li>
+<li>PostgreSQL 19 Documentation — Client Connection Defaults
+(statement_timeout).
+https://www.postgresql.org/docs/current/runtime-config-client.html</li>
+<li>pgx v5 — package documentation (QueryExecMode и кеширование планов).
+https://pkg.go.dev/github.com/jackc/pgx/v5</li>
+<li>PostgreSQL 19 Documentation — pg_trgm (trigram GIN/GiST).
+https://www.postgresql.org/docs/current/pgtrgm.html</li>
+</ol>
+</section>
+
+
+      <section id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <div class="pg-quiz">
+      <div class="quiz" data-quiz data-explanation="Сначала план и статистика. Отключение seqscan — только диагностический приём, а не настройка продакшена.">
+        <p class="quiz-q"><span class="test-num">01</span> <code>Seq Scan</code> на большой таблице с сильным фильтром — что проверить первым?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Увеличить пул соединений</button>
+          <button type="button" data-correct="false">Отключить autovacuum</button>
+          <button type="button" data-correct="false">Навсегда включить <code>enable_seqscan=off</code></button>
+          <button type="button" data-correct="true">Селективность и наличие подходящего индекса</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="hit — страница была в кеше, read — пришлось читать с диска. Это ключевой сигнал по I/O.">
+        <p class="quiz-q"><span class="test-num">02</span> Что означает <code>Buffers: shared read</code> в EXPLAIN?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Индекс не использован</button>
+          <button type="button" data-correct="false">Сортировка ушла на диск</button>
+          <button type="button" data-correct="true">Страницы читались с диска, а не из shared buffers</button>
+          <button type="button" data-correct="false">Данные уже в кеше</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Без свежей статистики оценки rows расходятся с actual rows, и план выбирается неверно.">
+        <p class="quiz-q"><span class="test-num">03</span> Зачем <code>ANALYZE</code> после массовой загрузки?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Удалить dead tuples</button>
+          <button type="button" data-correct="true">Обновить статистику, чтобы планировщик точнее оценивал строки</button>
+          <button type="button" data-correct="false">Освободить место на диске</button>
+          <button type="button" data-correct="false">Перестроить все индексы</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
+        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <div class="project-grid">
+          <a class="project-card" href="practice.html">
+            <span class="num">Практика</span>
+            <h3>Задания блока</h3>
+            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+          </a>
+          <a class="project-card" href="test.html">
+            <span class="num">Тест</span>
+            <h3>18 вопросов</h3>
+            <p>Все шесть блоков, объяснения и общий результат.</p>
+          </a>
+        </div>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Навигация по блокам">
+        <a href="04-idempotency-outbox.html">← Блок 04 · Идемпотентность</a>
+        <a class="next" href="06-go-ecosystem.html">Блок 06 · Go →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · блок 05. Канонический исходник: <code>reference/research/postgresql/05-performance-mvcc.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

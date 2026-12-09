@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: pg-course
+    environment:
+      POSTGRES_USER: course
+      POSTGRES_PASSWORD: course
+      POSTGRES_DB: course
+      # Стабильный порядок сортировки и предсказуемые планы в упражнениях.
+      LANG: C.UTF-8
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - track_io_timing=on
+      - -c
+      - log_min_duration_statement=200ms
+      - -c
+      - idle_in_transaction_session_timeout=30s
+      - -c
+      - lock_timeout=5s
+    volumes:
+      # PostgreSQL 18+ хранит данные в /var/lib/postgresql/<major>/,
+      # поэтому монтируется родительский каталог, а не .../data.
+      - pgdata:/var/lib/postgresql
+      - ./init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course -d course"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pgdata:

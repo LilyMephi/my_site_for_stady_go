@@ -1,7 +1,7 @@
 /* Scored knowledge-check page.
  *
  * Markup:
- * <div data-test>
+ * <div data-test data-test-key="optional-storage-key">
  *   <section data-test-section>
  *     <div class="quiz" data-test-question data-explanation="...">
  *       <p class="quiz-q">...</p>
@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  var BEST_KEY = "middle-go-test-best-v1";
+  var DEFAULT_BEST_KEY = "middle-go-test-best-v1";
 
   function ready(fn) {
     if (document.readyState === "loading") {
@@ -26,9 +26,9 @@
     }
   }
 
-  function loadBest() {
+  function loadBest(key) {
     try {
-      var raw = window.localStorage.getItem(BEST_KEY);
+      var raw = window.localStorage.getItem(key);
       var value = raw ? parseInt(raw, 10) : 0;
       return Number.isFinite(value) ? value : 0;
     } catch (err) {
@@ -36,9 +36,9 @@
     }
   }
 
-  function saveBest(value) {
+  function saveBest(key, value) {
     try {
-      window.localStorage.setItem(BEST_KEY, String(value));
+      window.localStorage.setItem(key, String(value));
     } catch (err) {
       /* localStorage may be blocked on file:// */
     }
@@ -48,11 +48,12 @@
     var root = document.querySelector("[data-test]");
     if (!root) return;
 
+    var bestKey = root.getAttribute("data-test-key") || DEFAULT_BEST_KEY;
     var questions = Array.prototype.slice.call(root.querySelectorAll("[data-test-question]"));
     if (!questions.length) return;
 
     var total = questions.length;
-    var best = loadBest();
+    var best = loadBest(bestKey);
     var answeredEl = document.querySelector("[data-test-answered]");
     var correctEl = document.querySelector("[data-test-correct]");
     var percentEl = document.querySelector("[data-test-percent]");
@@ -104,7 +105,7 @@
 
         if (correct > best) {
           best = correct;
-          saveBest(best);
+          saveBest(bestKey, best);
           renderBest();
         }
       } else if (resultEl) {

@@ -57,11 +57,27 @@ def main() -> int:
     else:
         issues.append("0010-qa.html: missing")
 
+    pg_test = ROOT / "postgresql" / "test.html"
+    if pg_test.exists():
+        n = count(pg_test.read_text(encoding="utf-8"), r"data-test-question")
+        if n != 18:
+            issues.append(f"{pg_test.name}: expected 18 questions, got {n}")
+    else:
+        issues.append("postgresql/test.html: missing")
+
+    pg_hub = ROOT / "postgresql" / "index.html"
+    if pg_hub.exists():
+        n = count(pg_hub.read_text(encoding="utf-8"), r'class="project-card pg-card"')
+        if n != 6:
+            issues.append(f"{pg_hub.name}: expected 6 block cards, got {n}")
+    else:
+        issues.append("postgresql/index.html: missing")
+
     if issues:
         for issue in issues:
             print(issue, file=sys.stderr)
         return 1
-    print("OK: 8 briefings, 24 test questions, 34 Q&A items")
+    print("OK: 8 briefings, 24 test questions, 34 Q&A items, 18 PostgreSQL questions")
     return 0
 
 

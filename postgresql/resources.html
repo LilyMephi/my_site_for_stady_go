@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ресурсы для изучения PostgreSQL | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Ресурсы</p>
+  <p class="kicker">PostgreSQL · Ресурсы</p>
+  <h1>Ресурсы для изучения PostgreSQL</h1>
+  <p class="lede">Сначала первоисточник (документация, исходник, спецификация), потом книга или статья. Ссылки проверены HTTP-запросом; отдельные площадки (Stack Overflow, некоторые блоги) могут блокировать автоматические запросы — открывайте их в браузере.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Тип</span><span class="value">Ресурсы</span></div>
+    <div class="meta"><span class="label">Блоков</span><span class="value">6</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-toolbar">
+    <label class="pg-search-label">
+      <span class="sr-only">Поиск по разделу</span>
+      <input class="qa-search" type="search" placeholder="Найти команду, тип или источник…" data-pg-filter-page>
+    </label>
+    <span class="qa-count" data-pg-filter-count></span>
+  </div>
+  <p class="qa-empty" data-pg-empty>Ничего не найдено. Попробуйте другой запрос.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#официальная-документация-карта">1. Официальная документация: карта</a>
+        <a href="#практика-sql">2. Практика SQL</a>
+        <a href="#книги">3. Книги</a>
+        <a href="#курсы-и-видео">4. Курсы и видео</a>
+        <a href="#статьи-и-блоги">5. Статьи и блоги</a>
+        <a href="#go-экосистема">6. Go-экосистема</a>
+        <a href="#инструменты">7. Инструменты</a>
+        <a href="#сообщества">8. Сообщества</a>
+        <a href="#что-читать-под-каждый-блок">9. Что читать под каждый блок</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="официальная-документация-карта" class="level2">
+<h2>1. Официальная документация: карта</h2>
+<p>Начинать любой вопрос нужно здесь. Документация PostgreSQL — не
+справочник «по диагонали», а учебник с примерами. Версия в ссылках —
+<code>current</code> (сейчас 19.0).</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Документ</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Основы SQL</td>
+<td><a
+href="https://www.postgresql.org/docs/current/tutorial-sql.html">The SQL
+Language</a></td>
+<td>SELECT, JOIN, агрегаты на учебной схеме</td>
+</tr>
+<tr class="even">
+<td>Запросы</td>
+<td><a
+href="https://www.postgresql.org/docs/current/queries.html">Queries</a></td>
+<td>JOIN, подзапросы, <code>WITH</code>, окна — канонические
+примеры</td>
+</tr>
+<tr class="odd">
+<td>CTE</td>
+<td><a
+href="https://www.postgresql.org/docs/current/queries-with.html">WITH
+Queries</a></td>
+<td><code>MATERIALIZED</code>, data-modifying CTE</td>
+</tr>
+<tr class="even">
+<td>Окна</td>
+<td><a
+href="https://www.postgresql.org/docs/current/functions-window.html">Window
+Functions</a></td>
+<td><code>ROW_NUMBER</code>, <code>LAG/LEAD</code>, рамки</td>
+</tr>
+<tr class="odd">
+<td>INSERT</td>
+<td><a
+href="https://www.postgresql.org/docs/current/sql-insert.html">INSERT</a></td>
+<td><code>RETURNING</code>, <code>ON CONFLICT</code></td>
+</tr>
+<tr class="even">
+<td>SELECT</td>
+<td><a
+href="https://www.postgresql.org/docs/current/sql-select.html">SELECT</a></td>
+<td><code>LIMIT/OFFSET</code>, <code>FOR UPDATE</code>,
+<code>SKIP LOCKED</code></td>
+</tr>
+<tr class="odd">
+<td>Типы</td>
+<td><a href="https://www.postgresql.org/docs/current/datatype.html">Data
+Types</a></td>
+<td>UUID, <code>TIMESTAMPTZ</code>, <code>NUMERIC</code>, JSONB,
+массивы</td>
+</tr>
+<tr class="even">
+<td>Ограничения</td>
+<td><a
+href="https://www.postgresql.org/docs/current/ddl-constraints.html">Constraints</a></td>
+<td>PK, FK, <code>CHECK</code>, <code>UNIQUE</code>,
+<code>EXCLUDE</code></td>
+</tr>
+<tr class="odd">
+<td>Identity</td>
+<td><a
+href="https://www.postgresql.org/docs/current/ddl-identity-columns.html">Identity
+Columns</a></td>
+<td><code>GENERATED ... AS IDENTITY</code> вместо
+<code>serial</code></td>
+</tr>
+<tr class="even">
+<td>Индексы</td>
+<td><a
+href="https://www.postgresql.org/docs/current/indexes.html">Indexes</a></td>
+<td>B-tree, составные, частичные, expression</td>
+</tr>
+<tr class="odd">
+<td>Типы индексов</td>
+<td><a
+href="https://www.postgresql.org/docs/current/indexes-types.html">Index
+Types</a></td>
+<td>GIN, GiST, BRIN, hash</td>
+</tr>
+<tr class="even">
+<td>GIN</td>
+<td><a href="https://www.postgresql.org/docs/current/gin.html">GIN
+Indexes</a></td>
+<td>JSONB, массивы, полнотекстовый поиск</td>
+</tr>
+<tr class="odd">
+<td>Транзакции</td>
+<td><a
+href="https://www.postgresql.org/docs/current/tutorial-transactions.html">Transactions</a></td>
+<td><code>BEGIN/COMMIT/ROLLBACK/SAVEPOINT</code></td>
+</tr>
+<tr class="even">
+<td>Изоляция</td>
+<td><a
+href="https://www.postgresql.org/docs/current/transaction-iso.html">Transaction
+Isolation</a></td>
+<td>RC/RR/Serializable, таблица аномалий</td>
+</tr>
+<tr class="odd">
+<td>Блокировки</td>
+<td><a
+href="https://www.postgresql.org/docs/current/explicit-locking.html">Explicit
+Locking</a></td>
+<td>режимы, <code>FOR UPDATE</code>, deadlocks, advisory</td>
+</tr>
+<tr class="even">
+<td>MVCC</td>
+<td><a
+href="https://www.postgresql.org/docs/current/mvcc.html">Concurrency
+Control</a></td>
+<td>версии строк, снимки</td>
+</tr>
+<tr class="odd">
+<td>VACUUM</td>
+<td><a
+href="https://www.postgresql.org/docs/current/routine-vacuuming.html">Routine
+Vacuuming</a></td>
+<td>bloat, autovacuum, wraparound</td>
+</tr>
+<tr class="even">
+<td>EXPLAIN</td>
+<td><a
+href="https://www.postgresql.org/docs/current/using-explain.html">Using
+EXPLAIN</a></td>
+<td>планы, <code>ANALYZE</code>, <code>BUFFERS</code></td>
+</tr>
+<tr class="odd">
+<td>Настройка</td>
+<td><a
+href="https://www.postgresql.org/docs/current/performance-tips.html">Performance
+Tips</a></td>
+<td>что tuning реально меняет</td>
+</tr>
+<tr class="even">
+<td><code>pg_stat_statements</code></td>
+<td><a
+href="https://www.postgresql.org/docs/current/pgstatstatements.html">pg_stat_statements</a></td>
+<td>поиск тяжёлых запросов</td>
+</tr>
+<tr class="odd">
+<td><code>auto_explain</code></td>
+<td><a
+href="https://www.postgresql.org/docs/current/auto-explain.html">auto_explain</a></td>
+<td>планы медленных запросов в логе</td>
+</tr>
+<tr class="even">
+<td>Ошибки</td>
+<td><a
+href="https://www.postgresql.org/docs/current/errcodes-appendix.html">Error
+Codes</a></td>
+<td><code>23505</code>, <code>40001</code>, <code>40P01</code>,
+<code>57014</code></td>
+</tr>
+<tr class="odd">
+<td><code>psql</code></td>
+<td><a
+href="https://www.postgresql.org/docs/current/app-psql.html">psql</a></td>
+<td>meta-команды, <code>\copy</code>, <code>\watch</code></td>
+</tr>
+<tr class="even">
+<td>Партиционирование</td>
+<td><a
+href="https://www.postgresql.org/docs/current/ddl-partitioning.html">Table
+Partitioning</a></td>
+<td>очистка старых ключей/событий</td>
+</tr>
+<tr class="odd">
+<td>Мониторинг</td>
+<td><a
+href="https://www.postgresql.org/docs/current/monitoring.html">Monitoring</a></td>
+<td><code>pg_stat_*</code>, активность, блокировки</td>
+</tr>
+<tr class="even">
+<td>Версии и EOL</td>
+<td><a href="https://www.postgresql.org/support/versioning/">Versioning
+Policy</a></td>
+<td>сколько живёт ваша версия</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="практика-sql" class="level2">
+<h2>2. Практика SQL</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ресурс</th>
+<th>Уровень</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://pgexercises.com/">PGExercises</a></td>
+<td>начальный → продвинутый</td>
+<td>80+ задач на одной схеме: JOIN, агрегаты, окна, рекурсия. Лучший
+бесплатный тренажёр именно под PostgreSQL</td>
+</tr>
+<tr class="even">
+<td><a href="https://sqlbolt.com/">SQLBolt</a></td>
+<td>начальный</td>
+<td>интерактивные основы SELECT/JOIN за один вечер</td>
+</tr>
+<tr class="odd">
+<td><a href="https://mode.com/sql-tutorial/">Mode SQL Tutorial</a></td>
+<td>начальный → средний</td>
+<td>аналитические запросы, окна, <code>CASE</code></td>
+</tr>
+<tr class="even">
+<td><a href="https://use-the-index-luke.com/">Use The Index,
+Luke</a></td>
+<td>средний</td>
+<td>индексы и планы без привязки к СУБД; читать перед блоком 5</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.postgresqltutorial.com/">PostgreSQL
+Tutorial</a></td>
+<td>начальный</td>
+<td>быстрые рецепты; вторичный источник, сверяйте с официальной
+документацией</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="книги" class="level2">
+<h2>3. Книги</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Книга</th>
+<th>Автор, год</th>
+<th>Цена</th>
+<th>Кому и зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://postgrespro.com/community/books/internals">PostgreSQL 14
+Internals</a></td>
+<td>Egor Rogov, Postgres Pro</td>
+<td>бесплатно (PDF)</td>
+<td>Лучшее объяснение MVCC, блокировок, индексов, буферного кеша и
+планировщика. Версия 14, но концепции применимы к 15–19. Читать после
+блока 3</td>
+</tr>
+<tr class="even">
+<td><a href="https://theartofpostgresql.com/">The Art of
+PostgreSQL</a></td>
+<td>Dimitri Fontaine, 2-е изд., 2026</td>
+<td>платно (~$89)</td>
+<td>SQL для разработчиков приложений: оконные функции, CTE, типы,
+моделирование. Покрывает PostgreSQL 10–18</td>
+</tr>
+<tr class="odd">
+<td><a href="https://use-the-index-luke.com/">SQL Performance
+Explained</a></td>
+<td>Markus Winand</td>
+<td>сайт бесплатно, книга платно</td>
+<td>Индексы и производительность на уровне «почему именно этот индекс».
+Достаточно сайта</td>
+</tr>
+<tr class="even">
+<td><a href="https://dataintensive.net/">Designing Data-Intensive
+Applications</a></td>
+<td>Martin Kleppmann, 2017</td>
+<td>платно</td>
+<td>Главы 3 и 7 — хранилища и транзакции. Не про PostgreSQL, а про то,
+как думать о данных</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.databass.dev/">Database Internals</a></td>
+<td>Alex Petrov, 2019</td>
+<td>платно</td>
+<td>Опционально: B-tree, WAL, MVCC на уровне учебника</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Книги про конкретную старую версию PostgreSQL (например, «Up and
+Running», 3-е изд. 2017) не берите как основной источник: синтаксис
+миграций и identity-колонок изменился.</p>
+</blockquote>
+</section>
+<section id="курсы-и-видео" class="level2">
+<h2>4. Курсы и видео</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ресурс</th>
+<th>Формат</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://15445.courses.cs.cmu.edu/">CMU 15-445/645: Database
+Systems</a></td>
+<td>лекции + задания, бесплатно</td>
+<td>Как устроена СУБД: страницы, буферный пул, индексы, выполнение
+запросов, конкурентность. Не PostgreSQL-специфично, но закрывает
+«почему»</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pgcasts.com/">PG Casts</a></td>
+<td>короткие скринкасты</td>
+<td>Отдельные приёмы PostgreSQL; часть материалов бесплатна</td>
+</tr>
+<tr class="odd">
+<td><a href="https://postgres.fm/">Postgres.fm</a></td>
+<td>подкаст</td>
+<td>Новости и практика от практиков PostgreSQL; тренирует английский на
+слух</td>
+</tr>
+<tr class="even">
+<td><a href="https://postgresweekly.com/">Postgres Weekly</a></td>
+<td>рассылка</td>
+<td>Раз в неделю: статьи, релизы, доклады. Не учебник, но держит в
+курсе</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="статьи-и-блоги" class="level2">
+<h2>5. Статьи и блоги</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ресурс</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://brandur.org/idempotency-keys">Brandur: Implementing
+Stripe-like Idempotency Keys in Postgres</a></td>
+<td>Эталонная статья по идемпотентным ключам: схема, атомарные фазы,
+state machine. Читать вместе с блоком 4</td>
+</tr>
+<tr class="even">
+<td><a href="https://brandur.org/job-drain">Brandur: Transactionally
+Staged Job Drains in Postgres</a></td>
+<td>Очередь задач в Postgres, <code>SKIP LOCKED</code>, связь с
+outbox</td>
+</tr>
+<tr class="odd">
+<td><a href="https://brandur.org/acid">Brandur: ACID</a></td>
+<td>Короткое и точное объяснение ACID на практике</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://microservices.io/patterns/data/transactional-outbox.html">microservices.io:
+Transactional Outbox</a></td>
+<td>Каноническое описание паттерна и его вариантов</td>
+</tr>
+<tr class="odd">
+<td><a href="https://stripe.com/docs/api/idempotent_requests">Stripe
+API: Idempotent requests</a></td>
+<td>Как выглядит контракт <code>Idempotency-Key</code> у реального
+API</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS
+Builders’ Library: Timeouts, retries, and backoff with jitter</a></td>
+<td>Почему ретраи неизбежны и как они связаны с идемпотентностью</td>
+</tr>
+<tr class="odd">
+<td><a href="https://pganalyze.com/blog">pganalyze Blog</a></td>
+<td>Планы, индексы, autovacuum, эксплуатация</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.crunchydata.com/blog">Crunchy Data
+Blog</a></td>
+<td>Практические статьи по PostgreSQL и Kubernetes</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.enterprisedb.com/blog">EDB Blog</a></td>
+<td>Материалы вендора; полезны разборы планировщика и миграций</td>
+</tr>
+<tr class="even">
+<td><a href="https://tapoueh.org/">tapoueh.org</a></td>
+<td>Блог Dimitri Fontaine: SQL, расширения, pgloader</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="go-экосистема" class="level2">
+<h2>6. Go-экосистема</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ресурс</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://github.com/jackc/pgx">jackc/pgx</a></td>
+<td>Основной драйвер: README, примеры, changelog</td>
+</tr>
+<tr class="even">
+<td><a href="https://pkg.go.dev/github.com/jackc/pgx/v5">pgx/v5
+API</a></td>
+<td><code>Conn</code>, <code>Tx</code>, <code>Rows</code>,
+<code>Batch</code>, <code>CopyFrom</code></td>
+</tr>
+<tr class="odd">
+<td><a href="https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool">pgxpool
+API</a></td>
+<td><code>Config</code>, <code>Pool</code>, <code>Stat</code></td>
+</tr>
+<tr class="even">
+<td><a href="https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn">pgconn
+API</a></td>
+<td><code>PgError</code>, коды SQLSTATE</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/jackc/pgx/wiki">pgx Wiki</a></td>
+<td>Рецепты: типы, <code>NULL</code>, batch, COPY</td>
+</tr>
+<tr class="even">
+<td><a href="https://docs.sqlc.dev/">sqlc</a></td>
+<td>Генерация типобезопасного Go из SQL</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/pressly/goose">goose</a></td>
+<td>Миграции; простой CLI и Go-API</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/golang-migrate/migrate">golang-migrate</a></td>
+<td>Миграции; популярен в Kubernetes/CI</td>
+</tr>
+<tr class="odd">
+<td><a href="https://atlasgo.io/docs">Atlas</a></td>
+<td>Декларативные и версионные миграции, линтер схемы</td>
+</tr>
+<tr class="even">
+<td><a href="https://github.com/Masterminds/squirrel">squirrel</a></td>
+<td>Построитель запросов с плейсхолдерами <code>$1</code></td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/stephenafamo/bob">bob</a></td>
+<td>Типобезопасный построитель запросов</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/testcontainers/testcontainers-go">testcontainers-go</a></td>
+<td>Реальный PostgreSQL в тестах</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.pgbouncer.org/config.html">PgBouncer:
+Configuration</a></td>
+<td><code>pool_mode</code>, <code>default_pool_size</code>,
+<code>max_prepared_statements</code></td>
+</tr>
+<tr class="even">
+<td><a href="https://www.pgbouncer.org/features.html">PgBouncer:
+Features</a></td>
+<td>Ограничения transaction pooling</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="инструменты" class="level2">
+<h2>7. Инструменты</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Инструмент</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.pgadmin.org/">pgAdmin</a></td>
+<td>GUI для схемы, планов и мониторинга</td>
+</tr>
+<tr class="even">
+<td><a href="https://dbeaver.io/">DBeaver</a></td>
+<td>Универсальный GUI, удобен для нескольких СУБД</td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/darold/pgbadger">pgBadger</a></td>
+<td>Анализ логов PostgreSQL, отчёт по медленным запросам</td>
+</tr>
+<tr class="even">
+<td><a href="https://explain.dalibo.com/">explain.dalibo.com</a></td>
+<td>Визуализация плана
+<code>EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)</code></td>
+</tr>
+<tr class="odd">
+<td><a href="https://github.com/xo/usql">usql</a></td>
+<td>Универсальный CLI к разным СУБД</td>
+</tr>
+</tbody>
+</table>
+<p>Встроенные средства, которые важнее любого GUI:</p>
+<pre class="sql"><code class="language-sql">-- Тяжёлые запросы (нужен pg_stat_statements)
+SELECT query, calls, mean_exec_time, total_exec_time, rows
+FROM pg_stat_statements
+ORDER BY total_exec_time DESC
+LIMIT 20;
+
+-- Кто кого блокирует
+SELECT pid, wait_event_type, wait_event, state, query
+FROM pg_stat_activity
+WHERE state &lt;&gt; &#39;idle&#39;;
+
+-- Размеры таблиц и индексов
+SELECT relname, pg_size_pretty(pg_total_relation_size(oid)) AS total
+FROM pg_class
+WHERE relkind IN (&#39;r&#39;, &#39;i&#39;)
+ORDER BY pg_total_relation_size(oid) DESC
+LIMIT 20;</code></pre>
+</section>
+<section id="сообщества" class="level2">
+<h2>8. Сообщества</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ресурс</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.postgresql.org/list/">pgsql-general</a></td>
+<td>Официальные списки рассылки; архивы поиском по ошибке</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.postgresql.org/community/irc/">PostgreSQL
+IRC</a></td>
+<td>Быстрые вопросы в реальном времени</td>
+</tr>
+<tr class="odd">
+<td><a href="https://wiki.postgresql.org/wiki/Main_Page">PostgreSQL
+Wiki</a></td>
+<td>Рецепты, известные проблемы, планы версий</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://stackoverflow.com/questions/tagged/postgresql">Stack
+Overflow: postgresql</a></td>
+<td>Конкретные ошибки; проверяйте дату ответа и версию</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.reddit.com/r/PostgreSQL/">r/PostgreSQL</a></td>
+<td>Обсуждения и ссылки; качество нестабильно</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="что-читать-под-каждый-блок" class="level2">
+<h2>9. Что читать под каждый блок</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Блок</th>
+<th>Обязательное</th>
+<th>Дополнительно</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. SQL</td>
+<td><code>tutorial-sql</code>, <code>queries</code>,
+<code>queries-with</code>, <code>functions-window</code></td>
+<td>PGExercises, SQLBolt</td>
+</tr>
+<tr class="even">
+<td>2. DDL</td>
+<td><code>datatype</code>, <code>ddl-constraints</code>,
+<code>ddl-identity-columns</code></td>
+<td>The Art of PostgreSQL, главы о типах</td>
+</tr>
+<tr class="odd">
+<td>3. Транзакции</td>
+<td><code>transaction-iso</code>, <code>explicit-locking</code>,
+<code>mvcc</code></td>
+<td>PostgreSQL 14 Internals, главы о MVCC и блокировках</td>
+</tr>
+<tr class="even">
+<td>4. Идемпотентность</td>
+<td><code>sql-insert</code> (<code>ON CONFLICT</code>), brandur.org</td>
+<td>microservices.io, Stripe docs</td>
+</tr>
+<tr class="odd">
+<td>5. Производительность</td>
+<td><code>using-explain</code>, <code>indexes*</code>,
+<code>routine-vacuuming</code></td>
+<td>Use The Index Luke, pganalyze blog</td>
+</tr>
+<tr class="even">
+<td>6. Go</td>
+<td>pgx/v5 docs, sqlc docs, goose docs</td>
+<td>PgBouncer docs, testcontainers-go</td>
+</tr>
+</tbody>
+</table>
+</section>
+
+
+      <nav class="lesson-nav" aria-label="Навигация по разделу">
+        <a href="index.html">← Раздел PostgreSQL</a>
+        <a class="next" href="test.html">Тест · 18 вопросов →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · Ресурсы. Канонический исходник: <code>reference/research/postgresql/RESOURCES.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

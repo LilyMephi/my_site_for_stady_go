@@ -194,6 +194,61 @@ mux.HandleFunc("POST /api/v1/tasks", h.Create)
 `MaxBytesReader` возвращает `*http.MaxBytesError`; маппьте её в `413`.
 Источник: [net/http MaxBytesReader](https://pkg.go.dev/net/http#MaxBytesReader).
 
+**Worked example.** Минимальный разбор тела запроса: проверка `Content-Type`, лимит байтов,
+запрет неизвестных полей и защита от второго JSON-значения в том же теле. Пример собирается
+командой `go build` в `scripts/check_go_examples.py`; `413` и `400` маппятся на границе handler.
+
+```go
+// verified: go build
+package main
+
+import (
+    "encoding/json"
+    "errors"
+    "io"
+    "mime"
+    "net/http"
+)
+
+type createTask struct {
+    Title    string `json:"title"`
+    Assignee string `json:"assignee"`
+}
+
+func decodeCreate(w http.ResponseWriter, r *http.Request) (createTask, error) {
+    mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+    if err != nil || mediaType != "application/json" {
+        return createTask{}, errors.New("unsupported media type")
+    }
+    r.Body = http.MaxBytesReader(w, r.Body, 1<<20) // 1 MiB
+    dec := json.NewDecoder(r.Body)
+    dec.DisallowUnknownFields()
+
+    var cmd createTask
+    if err := dec.Decode(&cmd); err != nil {
+        var tooLarge *http.MaxBytesError
+        if errors.As(err, &tooLarge) {
+            return createTask{}, tooLarge // caller maps to 413
+        }
+        return createTask{}, err // caller maps to 400
+    }
+    if err := dec.Decode(&struct{}{}); err != io.EOF {
+        return createTask{}, errors.New("body must contain a single JSON object")
+    }
+    if cmd.Title == "" {
+        return createTask{}, errors.New("title is required")
+    }
+    return cmd, nil
+}
+
+func main() {}
+```
+
+`errors.As` обязателен: `MaxBytesReader` возвращает `*http.MaxBytesError`, а не sentinel.
+`Content-Type` сравнивайте через `mime.ParseMediaType`: клиент вправе прислать
+`application/json; charset=utf-8` ([RFC 9110 §8.3](https://www.rfc-editor.org/rfc/rfc9110.html#name-content-type)).
+Второй `Decode` ловит `{"title":"a"}{"title":"b"}` — иначе лишние данные молча игнорируются.
+
 **Context.** В handler создавайте дочерний context с таймаутом от `r.Context()`. Не используйте
 `context.Background()` внутри запроса: вы разрываете отмену. Если нужен фоновый процесс, который
 должен пережить запрос, это явное решение, а не случайность.

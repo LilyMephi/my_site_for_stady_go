@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go: блок 06 | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 06</p>
+  <p class="kicker">PostgreSQL · блок 06 · Go</p>
+  <h1>Go-экосистема для PostgreSQL: pgx, sqlc, миграции, ошибки, тесты</h1>
+  <p class="lede">Собрать рабочий стек доступа к PostgreSQL на Go: драйвер <code>pgx/v5</code>, пул, генерация кода через <code>sqlc</code>, миграции, обработку ошибок по SQLSTATE и тесты на реальной базе. Отдельная цель — понимать, где инструмент помогает, а где начинает мешать, и не тащить в проект лишний слой.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Блок</span><span class="value">06 · Go</span></div>
+    <div class="meta"><span class="label">Проекты</span><span class="value">01, 04, 05</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-chapter-banner">
+    <div>
+      <span class="label">Ключевые идеи блока</span>
+      <ul class="summary-list">
+        <li>pgxpool — основной пул для сервиса.</li><li>Ошибки разбираются по SQLSTATE через errors.As.</li><li>rows.Close() и rows.Err() обязательны.</li><li>sqlc генерирует код, миграции катятся отдельно.</li>
+      </ul>
+    </div>
+    <label class="pg-complete">
+      <input type="checkbox" data-pg-block="06">
+      <span>Блок пройден</span>
+    </label>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#что-нужно-освоить-карта-темы">Что нужно освоить (карта темы)</a>
+        <a href="#теория">Теория</a>
+        <a href="#почему-pgxv5" class="is-sub">1. Почему pgx/v5</a>
+        <a href="#pgx.conn-vs-pgxpool.pool-vs-stdlib" class="is-sub">2. pgx.Conn vs pgxpool.Pool vs stdlib</a>
+        <a href="#конфигурация-dsn-parseconfig-tls" class="is-sub">3. Конфигурация: DSN, ParseConfig, TLS</a>
+        <a href="#режимы-выполнения-запросов-и-pgbouncer" class="is-sub">4. Режимы выполнения запросов и PgBouncer</a>
+        <a href="#pgxpool-параметры-и-бюджет" class="is-sub">5. pgxpool: параметры и бюджет</a>
+        <a href="#сканирование-строк" class="is-sub">6. Сканирование строк</a>
+        <a href="#pgtype-и-null" class="is-sub">7. pgtype и NULL</a>
+        <a href="#batch-copyfrom-listennotify" class="is-sub">8. Batch, CopyFrom, LISTEN/NOTIFY</a>
+        <a href="#sqlc" class="is-sub">9. sqlc</a>
+        <a href="#query-builders-squirrel-и-bob" class="is-sub">10. Query builders: squirrel и bob</a>
+        <a href="#миграции-goose-golang-migrate-atlas" class="is-sub">11. Миграции: goose, golang-migrate, atlas</a>
+        <a href="#ошибки-pgconn.pgerror-и-sqlstate" class="is-sub">12. Ошибки: pgconn.PgError и SQLSTATE</a>
+        <a href="#context.context" class="is-sub">13. context.Context</a>
+        <a href="#наблюдаемость" class="is-sub">14. Наблюдаемость</a>
+        <a href="#тестирование" class="is-sub">15. Тестирование</a>
+        <a href="#примеры-sql">Примеры SQL</a>
+        <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
+        <a href="#подводные-камни">Подводные камни</a>
+        <a href="#практика-46-заданий">Практика (4–6 заданий)</a>
+        <a href="#чек-лист-самопроверки">Чек-лист самопроверки</a>
+        <a href="#источники">Источники</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html" class="is-active">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="что-нужно-освоить-карта-темы" class="level2">
+<h2>Что нужно освоить (карта темы)</h2>
+<ul>
+<li><strong>pgx/v5:</strong> почему он, <code>pgx.Conn</code> vs
+<code>pgxpool.Pool</code>, адаптер <code>stdlib</code>, конфигурация
+через DSN/<code>ParseConfig</code>, TLS, режимы кеша prepared statements
+и их совместимость с PgBouncer.</li>
+<li><strong>pgxpool:</strong> параметры пула, бюджет соединений,
+<code>Acquire</code>/<code>Release</code>/<code>Ping</code>/<code>Stat</code>,
+контекст на каждый запрос.</li>
+<li><strong>Сканирование:</strong> <code>pgx.Rows</code>,
+<code>CollectRows</code>, <code>RowToStructByName</code>,
+<code>pgtype</code> для NULL,
+<code>uuid</code>/<code>numeric</code>/<code>time</code>,
+<code>SendBatch</code>, <code>CopyFrom</code>,
+<code>LISTEN</code>/<code>NOTIFY</code>.</li>
+<li><strong>sqlc:</strong> SQL-first генерация, <code>sqlc.yaml</code>,
+аннотации <code>:one/:many/:exec/:copyfrom</code>, nullable-маппинг,
+overrides, ограничения, workflow.</li>
+<li><strong>Query builders:</strong> squirrel и bob — когда
+оправданы.</li>
+<li><strong>Миграции:</strong> goose, golang-migrate, atlas;
+forward-only, CI, embed.</li>
+<li><strong>Ошибки:</strong> <code>*pgconn.PgError</code>,
+<code>errors.As</code>, SQLSTATE, маппинг в доменные ошибки,
+retryable.</li>
+<li><strong>Контекст:</strong> проброс <code>context.Context</code>,
+таймауты, отмена, propagation из HTTP.</li>
+<li><strong>Наблюдаемость:</strong> <code>QueryTracer</code>,
+OpenTelemetry, метрики пула, логирование.</li>
+<li><strong>Тесты:</strong> testcontainers-go, реальная БД vs моки,
+миграции в тестах, транзакция-на-тест.</li>
+</ul>
+</section>
+<section id="теория" class="level2">
+<h2>Теория</h2>
+<section id="почему-pgxv5" class="level3">
+<h3>1. Почему pgx/v5</h3>
+<p>pgx — «pure Go» драйвер и тулкит для PostgreSQL: низкоуровневый
+интерфейс, который даёт доступ к специфичным возможностям —
+<code>LISTEN</code>/<code>NOTIFY</code> и <code>COPY</code>, плюс
+адаптер к <code>database/sql</code> [1]. Тулкит (<code>pgtype</code>,
+разбор протокола) используется и сторонними проектами [1].</p>
+<p>Аргументы, которые реально важны на практике:</p>
+<ul>
+<li><strong>Нативный протокол и бинарный формат.</strong> Расширенный
+протокол с кешированием prepared statements — режим по умолчанию;
+текстовый формат используется только в
+<code>QueryExecModeExec</code>/<code>QueryExecModeSimpleProtocol</code>
+[1].</li>
+<li><strong><code>COPY</code> из коробки:</strong> <code>CopyFrom</code>
+может быть быстрее серии <code>INSERT</code> уже на <strong>5
+строках</strong> [1].</li>
+<li><strong><code>LISTEN</code>/<code>NOTIFY</code></strong> через
+<code>Conn.WaitForNotification</code>, который блокируется до
+уведомления или отмены контекста [1].</li>
+<li><strong>Batch-запросы</strong> (<code>SendBatch</code>) — несколько
+запросов за один round-trip [1].</li>
+<li><strong>Богатая система типов</strong> (<code>pgtype</code>),
+включая массивы, <code>jsonb</code>, <code>numeric</code>,
+<code>uuid</code>, диапазоны [8].</li>
+</ul>
+<p>Контекст выбора: <code>lib/pq</code> находится в maintenance mode, и
+pgx стал дефолтным драйвером для многих Go-проектов — это прямо
+зафиксировано в документации sqlc [2].</p>
+</section>
+<section id="pgx.conn-vs-pgxpool.pool-vs-stdlib" class="level3">
+<h3>2. pgx.Conn vs pgxpool.Pool vs stdlib</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Что</th>
+<th>Когда использовать</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pgx.Conn</code></td>
+<td>одно соединение: CLI, одноразовые скрипты, воркер, который держит
+<code>LISTEN</code></td>
+</tr>
+<tr class="even">
+<td><code>pgxpool.Pool</code></td>
+<td>сервис с конкурентными запросами — <strong>дефолтный
+выбор</strong></td>
+</tr>
+<tr class="odd">
+<td><code>stdlib.OpenDB</code> / <code>OpenDBFromPool</code></td>
+<td>нужна совместимость с <code>database/sql</code> (библиотека, ORM,
+<code>sqlc</code> с <code>sql_package: database/sql</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>stdlib</code> — это «слой совместимости от pgx к database/sql»;
+соединение открывается через <code>sql.Open("pgx", dsn)</code>, либо
+<code>stdlib.OpenDB(pgx.ConnConfig)</code>, либо
+<code>stdlib.OpenDBFromPool(pool)</code> поверх существующего пула
+[3].</p>
+<p><strong>Ловушка:</strong> <code>stdlib.OpenDB</code> создаёт
+<strong>свой</strong> <code>database/sql</code>-пул, который внутри
+создаёт pgx-соединения. Если рядом уже есть <code>pgxpool</code>, вы
+получаете два пула и двойной бюджет соединений. Если нужен
+<code>database/sql</code>-интерфейс — берите <code>OpenDBFromPool</code>
+[3].</p>
+</section>
+<section id="конфигурация-dsn-parseconfig-tls" class="level3">
+<h3>3. Конфигурация: DSN, ParseConfig, TLS</h3>
+<p><code>pgx.Connect</code> и <code>pgxpool.New</code> принимают как URL
+(<code>postgres://user:pass@host:5432/db?sslmode=verify-full</code>),
+так и key=value строку; поддерживаемые параметры — те же, что у
+<code>pgconn.ParseConfig</code> и libpq [1].</p>
+<pre class="go"><code class="language-go">cfg, err := pgxpool.ParseConfig(os.Getenv(&quot;DATABASE_URL&quot;))
+if err != nil {
+    return fmt.Errorf(&quot;parse dsn: %w&quot;, err)
+}
+// Дальше поля cfg можно менять напрямую (MaxConns и т.д.).</code></pre>
+<p><code>ParseConfig</code> дополнительно понимает параметры pgx:
+<code>default_query_exec_mode</code> (<code>cache_statement</code>,
+<code>cache_describe</code>, <code>describe_exec</code>,
+<code>exec</code>, <code>simple_protocol</code>; по умолчанию
+<code>cache_statement</code>), <code>statement_cache_capacity</code>
+(512) и <code>description_cache_capacity</code> (512) [1].</p>
+<p>TLS задаётся в DSN через libpq-параметры.
+<code>sslmode=verify-ca</code> проверяет цепочку до корневого
+сертификата, <code>verify-full</code> дополнительно сверяет имя хоста с
+SAN/CN сертификата; <code>verify-full</code> рекомендуется для
+security-sensitive окружений [4]. Для продакшена минимум —
+<code>require</code>, норма — <code>verify-full</code> с
+<code>sslrootcert</code>.</p>
+</section>
+<section id="режимы-выполнения-запросов-и-pgbouncer" class="level3">
+<h3>4. Режимы выполнения запросов и PgBouncer</h3>
+<p><code>ConnConfig.DefaultQueryExecMode</code> управляет тем, как pgx
+готовит и выполняет запросы; по умолчанию — расширенный протокол с
+автоматической подготовкой и кешированием [1].</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Режим</th>
+<th>Что делает</th>
+<th>Round-trips</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>QueryExecModeCacheStatement</code> (default)</td>
+<td>готовит и кеширует statement</td>
+<td>1 после кеширования</td>
+</tr>
+<tr class="even">
+<td><code>QueryExecModeCacheDescribe</code></td>
+<td>кеширует описание (типы аргументов/результата)</td>
+<td>1 после кеширования</td>
+</tr>
+<tr class="odd">
+<td><code>QueryExecModeDescribeExec</code></td>
+<td>описывает на каждом выполнении, без named statements</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><code>QueryExecModeExec</code></td>
+<td>типы выводятся из Go-типов, текстовый формат</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><code>QueryExecModeSimpleProtocol</code></td>
+<td>simple protocol, клиентская интерполяция</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Документация pgx прямо описывает совместимость с PgBouncer:
+<code>QueryExecModeCacheStatement</code> можно использовать, если
+PgBouncer настроен (<code>max_prepared_statements</code>); для старых
+версий или при выключенной поддержке — <code>QueryExecModeExec</code>;
+<code>QueryExecModeCacheDescribe</code> и <code>SimpleProtocol</code>
+тоже совместимы. <code>QueryExecModeDescribeExec</code>
+<strong>нельзя</strong> использовать с transaction pooling, потому что
+PgBouncer может выдать другое серверное соединение между describe и
+execute. SQL-уровневые <code>PREPARE</code> не поддерживаются в
+transaction-режиме [1].</p>
+<p>Со стороны PgBouncer: <code>max_prepared_statements</code> по
+умолчанию 200; при <code>0</code> поддержка протокольных prepared
+statements в transaction/statement режимах отключается [5]. В таблице
+совместимости «Protocol-level prepared plans» для transaction pooling —
+«Yes» со сноской про ненулевой <code>max_prepared_statements</code>, а
+<code>PREPARE</code>/<code>DEALLOCATE</code> — «Never» [6].</p>
+<p>Практическое правило: <strong>либо</strong> PgBouncer в
+transaction-режиме с <code>max_prepared_statements &gt; 0</code> и
+дефолтным режимом pgx, <strong>либо</strong>
+<code>default_query_exec_mode=exec</code>. Смешивать «старый PgBouncer +
+cache_statement» нельзя — получите ошибку вида
+<code>prepared statement ... does not exist</code> (точная формулировка
+зависит от версии).</p>
+</section>
+<section id="pgxpool-параметры-и-бюджет" class="level3">
+<h3>5. pgxpool: параметры и бюджет</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Поле</th>
+<th>Смысл</th>
+<th>Дефолт</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MaxConns</code></td>
+<td>максимум соединений</td>
+<td>max(4, <code>NumCPU()</code>)</td>
+</tr>
+<tr class="even">
+<td><code>MinConns</code></td>
+<td>минимум (может временно просесть)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>MaxConnLifetime</code></td>
+<td>жизнь соединения</td>
+<td>1 час</td>
+</tr>
+<tr class="even">
+<td><code>MaxConnLifetimeJitter</code></td>
+<td>разброс, чтобы не пересоздавались синхронно</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>MaxConnIdleTime</code></td>
+<td>простой до закрытия health check’ом</td>
+<td>30 минут</td>
+</tr>
+<tr class="even">
+<td><code>HealthCheckPeriod</code></td>
+<td>период проверки idle-соединений</td>
+<td>1 минута</td>
+</tr>
+</tbody>
+</table>
+<p>Источник значений — документация <code>pgxpool.Config</code> [7]. Там
+же: каждая фоновая попытка добрать <code>MinConns</code> имеет таймаут
+60 секунд, включая хуки [7].</p>
+<p>Бюджет:
+<code>instances × MaxConns + миграции + админ &lt; max_connections</code>.
+При <code>max_connections=100</code> и 10 подах <code>MaxConns</code>
+должен быть ≤ 8–9. Ошибка «новичок ставит 100» приводит к тому, что база
+тратит время на переключение процессов, а не на запросы.</p>
+<p><code>Stat()</code> даёт снимок: <code>AcquireCount</code>,
+<code>AcquireDuration</code>, <code>AcquiredConns</code>,
+<code>CanceledAcquireCount</code>, <code>EmptyAcquireCount</code>,
+<code>EmptyAcquireWaitTime</code> (v5.7.3+), <code>IdleConns</code>,
+<code>MaxConns</code>, <code>ConstructingConns</code> [7]. Метрики,
+которые стоит выводить: <code>AcquiredConns/MaxConns</code>
+(утилизация), <code>EmptyAcquireCount</code> (пул мал),
+<code>CanceledAcquireCount</code> (контексты истекают в очереди).</p>
+</section>
+<section id="сканирование-строк" class="level3">
+<h3>6. Сканирование строк</h3>
+<p><code>pgx.Rows</code> — итератор; <code>CollectRows</code> собирает
+всё в срез, <code>RowToStructByName</code> маппит по именам полей
+структуры (регистронезависимо, переопределяется <code>db</code>-тегом),
+<code>RowToStructByPos</code> — по позиции,
+<code>RowToStructByNameLax</code> допускает отсутствие части полей
+[1].</p>
+<pre class="go"><code class="language-go">type User struct {
+    ID        int64      `db:&quot;id&quot;`
+    Email     string     `db:&quot;email&quot;`
+    DeletedAt *time.Time `db:&quot;deleted_at&quot;`
+}
+
+func GetUser(ctx context.Context, pool *pgxpool.Pool, id int64) (User, error) {
+    rows, err := pool.Query(ctx, `SELECT id, email, deleted_at FROM users WHERE id = $1`, id)
+    if err != nil {
+        return User{}, err
+    }
+    defer rows.Close()
+
+    u, err := pgx.CollectExactlyOneRow(rows, pgx.RowToStructByName[User])
+    if err != nil {
+        return User{}, err
+    }
+    return u, rows.Err()
+}</code></pre>
+<p>Правила:</p>
+<ul>
+<li>Всегда <code>defer rows.Close()</code> — иначе соединение не
+вернётся в пул, пока не закончится результат.</li>
+<li>Всегда проверять <code>rows.Err()</code> после цикла: ошибка
+сети/отмены приходит именно туда, а не в <code>Scan</code>.</li>
+<li><code>QueryRow(...).Scan()</code> возвращает
+<code>pgx.ErrNoRows</code> — это нормальный «не найдено», а не
+сбой.</li>
+</ul>
+</section>
+<section id="pgtype-и-null" class="level3">
+<h3>7. pgtype и NULL</h3>
+<p>Для nullable-колонок pgx предлагает <code>pgtype.*</code> с полем
+<code>Valid bool</code>: например,
+<code>pgtype.Text{String: "x", Valid: true}</code> [8]. Альтернативы:
+указатель (<code>*string</code>) для простых случаев и
+<code>sql.Null*</code> при работе через <code>database/sql</code>.</p>
+<pre class="go"><code class="language-go">var bio pgtype.Text
+err := pool.QueryRow(ctx, `SELECT bio FROM users WHERE id=$1`, id).Scan(&amp;bio)
+if err != nil { return err }
+if !bio.Valid {
+    // NULL в базе
+}</code></pre>
+<p>Для <code>uuid</code> — <code>pgtype.UUID</code> (16 байт) или
+сторонний <code>google/uuid</code> с адаптером; для <code>numeric</code>
+— <code>pgtype.Numeric</code> (не <code>float64</code>, иначе потеря
+точности на деньгах); для времени —
+<code>time.Time</code>/<code>pgtype.Timestamptz</code>.
+<code>pgtype.Text</code> реализует <code>database/sql.Scanner</code>,
+<code>TextValuer</code> и JSON-маршалинг [8].</p>
+<p>Правило: <strong>деньги — <code>numeric</code> +
+<code>pgtype.Numeric</code> (или <code>int64</code> в
+копейках)</strong>, никогда <code>float64</code>.</p>
+</section>
+<section id="batch-copyfrom-listennotify" class="level3">
+<h3>8. Batch, CopyFrom, LISTEN/NOTIFY</h3>
+<p><code>SendBatch</code> отправляет пачку запросов одним round-trip
+[1]:</p>
+<pre class="go"><code class="language-go">b := &amp;pgx.Batch{}
+b.Queue(`INSERT INTO audit (actor_id, action) VALUES ($1, $2)`, actorID, &quot;login&quot;)
+b.Queue(`UPDATE users SET last_seen_at = now() WHERE id = $1`, actorID)
+
+br := pool.SendBatch(ctx, b)
+defer br.Close()
+
+for i := 0; i &lt; b.Len(); i++ {
+    if _, err := br.Exec(); err != nil {
+        return fmt.Errorf(&quot;batch item %d: %w&quot;, i, err)
+    }
+}</code></pre>
+<p><code>CopyFrom</code> — для массовой загрузки; быстрее серии
+<code>INSERT</code> уже с 5 строк [1]. Источник данных —
+<code>pgx.CopyFromSlice</code> или собственная реализация
+<code>CopyFromSource</code> [1].</p>
+<pre class="go"><code class="language-go">_, err := pool.CopyFrom(ctx,
+    pgx.Identifier{&quot;events&quot;},
+    []string{&quot;id&quot;, &quot;kind&quot;, &quot;payload&quot;},
+    pgx.CopyFromSlice(len(events), func(i int) ([]any, error) {
+        return []any{events[i].ID, events[i].Kind, events[i].Payload}, nil
+    }),
+)</code></pre>
+<p><code>LISTEN/NOTIFY</code>. Правило: <code>LISTEN</code> и
+<code>WaitForNotification</code> держите на <strong>выделенном</strong>
+соединении (<code>pgx.Conn</code>), а не на пуле — иначе не
+контролируете, на каком именно соединении живёт подписка.
+<code>NOTIFY</code> можно отправлять через пул. Сам механизм:
+<code>WaitForNotification</code> блокируется до уведомления или отмены
+контекста [1].</p>
+<pre class="go"><code class="language-go">conn, err := pgx.Connect(ctx, dsn)
+if err != nil { return err }
+defer conn.Close(ctx)
+
+if _, err := conn.Exec(ctx, &quot;listen order_events&quot;); err != nil { return err }
+
+n, err := conn.WaitForNotification(ctx) // блокируется до уведомления или отмены ctx
+if err != nil { return err }
+log.Printf(&quot;channel=%s payload=%s&quot;, n.Channel, n.Payload)</code></pre>
+</section>
+<section id="sqlc" class="level3">
+<h3>9. sqlc</h3>
+<p>sqlc генерирует типизированный Go-код из SQL: вы пишете схему и
+запросы, он — структуры и методы. Конфигурация — <code>sqlc.yaml</code>
+версии 2 [9]:</p>
+<pre class="yaml"><code class="language-yaml">version: &quot;2&quot;
+sql:
+  - engine: &quot;postgresql&quot;
+    schema: &quot;internal/db/schema.sql&quot;
+    queries: &quot;internal/db/queries&quot;
+    gen:
+      go:
+        package: &quot;db&quot;
+        out: &quot;internal/db&quot;
+        sql_package: &quot;pgx/v5&quot;
+        emit_json_tags: true
+        emit_interface: true
+        emit_empty_slices: true</code></pre>
+<p><code>sql_package</code> — <code>pgx/v4</code>, <code>pgx/v5</code>
+или <code>database/sql</code> (по умолчанию); <code>sql_driver</code>
+обязателен, если используется <code>:copyfrom</code> [9]. Поддержка
+pgx/v5 появилась в sqlc v1.18.0 [2].</p>
+<p>Аннотации в <code>queries/*.sql</code> [10]:</p>
+<pre class="sql"><code class="language-sql">-- name: GetUser :one
+SELECT id, email, created_at FROM users WHERE id = $1;
+
+-- name: ListActiveUsers :many
+SELECT id, email FROM users WHERE deleted_at IS NULL ORDER BY id LIMIT $1 OFFSET $2;
+
+-- name: CreateUser :one
+INSERT INTO users (email) VALUES ($1) RETURNING id, email, created_at;
+
+-- name: SoftDeleteUser :exec
+UPDATE users SET deleted_at = now() WHERE id = $1;</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Аннотация</th>
+<th>Что генерируется</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>:exec</code></td>
+<td>метод, возвращающий только <code>error</code></td>
+</tr>
+<tr class="even">
+<td><code>:execresult</code> / <code>:execrows</code></td>
+<td><code>sql.Result</code> / число затронутых строк</td>
+</tr>
+<tr class="odd">
+<td><code>:one</code></td>
+<td>одна структура (<code>QueryRowContext</code>)</td>
+</tr>
+<tr class="even">
+<td><code>:many</code></td>
+<td>срез структур (<code>QueryContext</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>:copyfrom</code></td>
+<td><code>CopyFrom</code> (только pgx/driver-specific) [10]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nullable-маппинг:</strong> для nullable-колонок sqlc при
+<code>sql_package: pgx/v5</code> генерирует <code>pgtype.*</code>
+(например, <code>pgtype.Text</code> для nullable <code>TEXT</code>), для
+<code>database/sql</code> — <code>sql.Null*</code> [27]. Это поведение
+переопределяется через <code>overrides</code> в <code>sqlc.yaml</code>
+(указатели, доменные типы) [28].</p>
+<p><strong>Ограничения.</strong> sqlc не строит динамический SQL:
+количество и форма предикатов фиксированы. Для «фильтров по желанию»
+используют <code>sqlc.narg</code> (всегда nullable-параметр) и SQL,
+который умеет игнорировать NULL [11]:</p>
+<pre class="sql"><code class="language-sql">-- name: SearchUsers :many
+SELECT id, email FROM users
+WHERE (sqlc.narg(&#39;email&#39;)::text IS NULL OR email = sqlc.narg(&#39;email&#39;)::text)
+  AND (sqlc.narg(&#39;active&#39;)::bool IS NULL OR is_active = sqlc.narg(&#39;active&#39;)::bool);</code></pre>
+<p>Ещё: <code>sqlc.slice</code> генерирует динамический <code>IN</code>,
+но <strong>несовместим с prepared statements</strong>, потому что
+плейсхолдер подставляется на этапе выполнения [11]. Для сложных
+аналитических запросов с ветвлением sqlc часто проигрывает — тогда пишут
+ручной SQL.</p>
+<p><strong>Workflow:</strong> <code>sqlc generate</code> (или
+<code>go:generate sqlc generate</code>) в CI, плюс <code>sqlc vet</code>
+и <code>sqlc verify</code>; схема — те же файлы, что применяют миграции
+[9]. Проверка «сгенерированный код не разошёлся с SQL» делается
+перегенерацией в CI и <code>git diff --exit-code</code>.</p>
+</section>
+<section id="query-builders-squirrel-и-bob" class="level3">
+<h3>10. Query builders: squirrel и bob</h3>
+<p><strong>squirrel</strong> — fluent-билдер:
+<code>sq.Select("*").From("users").Where(sq.Eq{"deleted_at": nil})</code>.
+Для PostgreSQL нужен <code>PlaceholderFormat(sq.Dollar)</code>, иначе
+останутся <code>?</code> и запрос упадёт [12]. README прямо помечает
+проект как «complete»: баг-фиксы принимаются, развитие — нет [12].</p>
+<p><strong>bob</strong> — «Go SQL Access Toolkit»: билдер + исполнитель
++ генерация моделей/фабрик/запросов из схемы, с упором на «correctness,
+convenience (not magic), cooperation» [13]. Позволяет поэтапное
+внедрение — от сырых строк до полностью типизированных запросов
+[13].</p>
+<p>Когда что:</p>
+<ul>
+<li>Статичные запросы, известные на этапе компиляции →
+<strong>sqlc</strong> (лучший баланс типобезопасности и простоты).</li>
+<li>Динамические фильтры/сортировки, сборка условий в рантайме →
+<strong>squirrel</strong> (просто) или <strong>bob</strong>
+(типобезопаснее).</li>
+<li>Сложная аналитика, <code>EXPLAIN</code>-тюнинг → <strong>сырой
+SQL</strong> в константе. Билдеры добавляют слой, из-за которого план
+запроса труднее предсказать.</li>
+</ul>
+</section>
+<section id="миграции-goose-golang-migrate-atlas" class="level3">
+<h3>11. Миграции: goose, golang-migrate, atlas</h3>
+<p><strong>goose</strong> — CLI и библиотека; SQL-миграции с аннотациями
+<code>-- +goose up</code> / <code>-- +goose down</code>, Go-миграции как
+функции, поддержка embedded-миграций [14][15]. Важно: аннотации не
+должны иметь ведущих пробелов, а сложные statement’ы (PL/pgSQL)
+оборачивают в <code>-- +goose statementbegin</code> /
+<code>-- +goose statementend</code> [15].</p>
+<pre class="bash"><code class="language-bash">goose postgres &quot;$DATABASE_URL&quot; status
+goose postgres &quot;$DATABASE_URL&quot; up
+goose postgres &quot;$DATABASE_URL&quot; create add_users_index sql</code></pre>
+<p>В коде:</p>
+<pre class="go"><code class="language-go">//go:embed migrations/*.sql
+var migrationsFS embed.FS
+
+goose.SetBaseFS(migrationsFS)
+if err := goose.SetDialect(&quot;postgres&quot;); err != nil { return err }
+if err := goose.Up(db, &quot;migrations&quot;); err != nil { return err }</code></pre>
+<p><code>SetBaseFS(fs.FS)</code> и
+<code>Up(db *sql.DB, dir string, ...)</code> — публичный API [14].</p>
+<p><strong>golang-migrate</strong> — CLI + библиотека, драйверы БД и
+источников; для embed есть <code>source/iofs.New(fsys, path)</code>, а
+<code>migrate.New(sourceURL, databaseURL)</code> создаёт экземпляр с
+методом <code>Up()</code> [16][17].</p>
+<pre class="bash"><code class="language-bash">migrate -path ./migrations -database &quot;$DATABASE_URL&quot; up</code></pre>
+<pre class="go"><code class="language-go">src, err := iofs.New(migrationsFS, &quot;migrations&quot;)
+if err != nil { return err }
+m, err := migrate.NewWithSourceInstance(&quot;iofs&quot;, src, dsn)
+if err != nil { return err }
+if err := m.Up(); err != nil &amp;&amp; !errors.Is(err, migrate.ErrNoChange) { return err }</code></pre>
+<p><strong>atlas</strong> — два стиля. Versioned:
+<code>atlas migrate diff &lt;name&gt; --to file://schema.sql --dev-url "docker://postgres/17/dev?search_path=public"</code>,
+затем <code>atlas migrate apply</code>; Atlas создаёт файлы миграций и
+<code>atlas.sum</code> [18]. Declarative:
+<code>atlas schema apply</code> — вы даёте желаемое состояние
+(HCL/SQL/ORM), Atlas сравнивает с текущим, планирует и применяет
+изменения [19].</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Инструмент</th>
+<th>Плюсы</th>
+<th>Минусы</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>goose</td>
+<td>простой, embed, Go-миграции</td>
+<td>нет автоматического diff</td>
+</tr>
+<tr class="even">
+<td>golang-migrate</td>
+<td>зрелый, много драйверов и источников</td>
+<td>нет diff/линта, меньше автоматизации</td>
+</tr>
+<tr class="odd">
+<td>atlas</td>
+<td>diff, линт, планирование, CI</td>
+<td>сложнее, dev-database, часть возможностей в Pro [19]</td>
+</tr>
+</tbody>
+</table>
+<p>Правила для всех: <strong>forward-only в проде</strong>
+(down-миграции — только для локальной разработки), миграции в CI на
+чистой базе, никаких «ручных правок» на прод-базе,
+<code>CONCURRENTLY</code> для индексов на больших таблицах вне
+транзакционного блока.</p>
+</section>
+<section id="ошибки-pgconn.pgerror-и-sqlstate" class="level3">
+<h3>12. Ошибки: pgconn.PgError и SQLSTATE</h3>
+<p><code>*pgconn.PgError</code> содержит поля <code>Severity</code>,
+<code>SeverityUnlocalized</code>, <code>Code</code>,
+<code>Message</code>, <code>Detail</code>, <code>Hint</code>,
+<code>Position</code>, <code>InternalPosition</code>,
+<code>InternalQuery</code>, <code>Where</code>, <code>SchemaName</code>,
+<code>TableName</code>, <code>ColumnName</code>,
+<code>DataTypeName</code>, <code>ConstraintName</code>,
+<code>File</code>, <code>Line</code>, <code>Routine</code>; метод
+<code>SQLState()</code> возвращает код [20].</p>
+<pre class="go"><code class="language-go">var pgErr *pgconn.PgError
+if errors.As(err, &amp;pgErr) {
+    switch pgErr.Code {
+    case &quot;23505&quot;: // unique_violation
+        return ErrEmailAlreadyExists
+    case &quot;23503&quot;: // foreign_key_violation
+        return ErrUserNotFound
+    case &quot;23514&quot;: // check_violation
+        return ErrInvalidBalance
+    case &quot;40001&quot;, &quot;40P01&quot;: // serialization_failure, deadlock_detected
+        return ErrRetryable
+    case &quot;57014&quot;: // query_canceled: context, statement_timeout или ручная отмена
+        if ctxErr := ctx.Err(); ctxErr != nil {
+            return ctxErr
+        }
+        return ErrQueryCanceled
+    }
+}</code></pre>
+<p>Проверенные коды [21]:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Код</th>
+<th>Имя</th>
+<th>Класс</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>23505</code></td>
+<td><code>unique_violation</code></td>
+<td>23 — Integrity Constraint Violation</td>
+</tr>
+<tr class="even">
+<td><code>23503</code></td>
+<td><code>foreign_key_violation</code></td>
+<td>23</td>
+</tr>
+<tr class="odd">
+<td><code>23514</code></td>
+<td><code>check_violation</code></td>
+<td>23</td>
+</tr>
+<tr class="even">
+<td><code>40001</code></td>
+<td><code>serialization_failure</code></td>
+<td>40 — Transaction Rollback</td>
+</tr>
+<tr class="odd">
+<td><code>40P01</code></td>
+<td><code>deadlock_detected</code></td>
+<td>40</td>
+</tr>
+<tr class="even">
+<td><code>57014</code></td>
+<td><code>query_canceled</code></td>
+<td>57 — Operator Intervention</td>
+</tr>
+<tr class="odd">
+<td><code>42P01</code></td>
+<td><code>undefined_table</code></td>
+<td>42 — Syntax Error or Access Rule Violation</td>
+</tr>
+</tbody>
+</table>
+<p>Правила:</p>
+<ul>
+<li>Сравнивать <strong>код</strong>, а не текст сообщения: тексты
+локализуются и меняются между версиями.</li>
+<li><code>ConstraintName</code> позволяет различать два разных
+<code>23505</code> на одной таблице — используйте это, если уникальных
+индексов несколько.</li>
+<li><strong>Retryable:</strong> <code>40001</code> и <code>40P01</code>.
+Для Serializable документация прямо требует: «Applications using this
+level must be prepared to retry transactions due to serialization
+failures» [22]. Повтор <code>40P01</code> — стандартная практика;
+конкретная политика (сколько раз, с каким backoff) — на стороне
+приложения.</li>
+<li><code>57014</code> — отмена запроса; при истечении
+<code>context</code> это ожидаемый путь, а не баг.</li>
+<li>Доменные ошибки: маппинг делайте <strong>на границе
+репозитория</strong>, чтобы <code>pgconn</code> не протекал в
+бизнес-логику.</li>
+</ul>
+</section>
+<section id="context.context" class="level3">
+<h3>13. context.Context</h3>
+<ul>
+<li>Контекст передаётся <strong>везде</strong>: <code>Query</code>,
+<code>QueryRow</code>, <code>Exec</code>, <code>Begin</code>,
+<code>Acquire</code>, <code>Ping</code>.</li>
+<li><code>context.Background()</code> в слое репозитория — почти всегда
+ошибка: вы теряете дедлайн HTTP-запроса и отмену при уходе клиента.</li>
+<li>Таймаут ставьте на конкретную операцию, а не на всё приложение:
+<code>context.WithTimeout(ctx, 2*time.Second)</code> вокруг
+запроса.</li>
+<li><code>SET LOCAL statement_timeout</code> (или
+<code>statement_timeout</code> на роль) — серверная страховка: даже если
+клиент «забыл» отменить, база сама прервёт запрос [23].</li>
+</ul>
+<p>Схема: <code>HTTP handler</code> → <code>service</code> →
+<code>repository</code>, контекст один и тот же, дедлайны только
+сужаются.</p>
+<p>Отмена на клиенте приводит к отмене запроса на сервере; сервер, как
+правило, сообщает об этом SQLSTATE <code>57014</code>
+(<code>query_canceled</code>) [21]. Конкретный путь pgx при отмене
+контекста (успел ли прийти <code>PgError</code> или вернулся
+<code>context.Canceled</code>) зависит от фазы выполнения — <strong>не
+проверено экспериментально</strong>, поэтому в коде проверяйте и
+<code>errors.Is(err, context.Canceled)</code>, и <code>PgError</code> с
+кодом <code>57014</code>.</p>
+</section>
+<section id="наблюдаемость" class="level3">
+<h3>14. Наблюдаемость</h3>
+<p>pgx поддерживает трассировку через <code>ConnConfig.Tracer</code>;
+для объединения нескольких трассировщиков есть <code>multitracer</code>
+[1]. Интерфейсы: <code>QueryTracer</code>
+(<code>TraceQueryStart</code>/<code>TraceQueryEnd</code>),
+<code>ConnectTracer</code>, <code>PrepareTracer</code>,
+<code>BatchTracer</code>, <code>CopyFromTracer</code> [1].</p>
+<pre class="go"><code class="language-go">type otelTracer struct{ tracer trace.Tracer }
+
+func (t *otelTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
+    ctx, span := t.tracer.Start(ctx, &quot;pgx.query&quot;)
+    span.SetAttributes(attribute.String(&quot;db.statement&quot;, data.SQL))
+    return ctx
+}
+
+func (t *otelTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryEndData) {
+    span := trace.SpanFromContext(ctx)
+    if data.Err != nil {
+        span.RecordError(data.Err)
+    }
+    span.End()
+}
+
+cfg.ConnConfig.Tracer = &amp;otelTracer{tracer: tp.Tracer(&quot;pgx&quot;)}</code></pre>
+<p><code>TraceQueryStart</code> получает
+<code>TraceQueryStartData</code> (SQL, args) и возвращает контекст,
+который будет передан в <code>TraceQueryEnd</code> [1].</p>
+<p>Метрики: <code>pool.Stat()</code> — утилизация, ожидание, отмены [7].
+Логи: <code>tracelog</code> из pgx для структурного логирования запросов
+(в продакшене — с уровнем и семплированием, не <code>debug</code> на все
+запросы).</p>
+</section>
+<section id="тестирование" class="level3">
+<h3>15. Тестирование</h3>
+<p><strong>testcontainers-go</strong> поднимает реальный Postgres в
+Docker:
+<code>postgres.Run(ctx, "postgres:17-alpine", postgres.WithDatabase("test"), ...)</code>,
+затем <code>ConnectionString(ctx)</code> [24]. Модуль также умеет
+<code>WithInitScripts</code> для начального SQL [24].</p>
+<pre class="go"><code class="language-go">func setupDB(t *testing.T) *pgxpool.Pool {
+    t.Helper()
+    ctx := context.Background()
+
+    ctr, err := postgres.Run(ctx, &quot;postgres:17-alpine&quot;,
+        postgres.WithDatabase(&quot;app_test&quot;),
+        postgres.WithUsername(&quot;app&quot;),
+        postgres.WithPassword(&quot;secret&quot;),
+        postgres.BasicWaitStrategies(),
+    )
+    if err != nil { t.Fatal(err) }
+    t.Cleanup(func() { _ = ctr.Terminate(ctx) })
+
+    dsn, err := ctr.ConnectionString(ctx, &quot;sslmode=disable&quot;)
+    if err != nil { t.Fatal(err) }
+
+    pool, err := pgxpool.New(ctx, dsn)
+    if err != nil { t.Fatal(err) }
+    t.Cleanup(pool.Close)
+    return pool
+}</code></pre>
+<p>Стратегии:</p>
+<ul>
+<li><strong>Реальная БД</strong> — обязательна для SQL: типы,
+ограничения, <code>RETURNING</code>, <code>ON CONFLICT</code>, план
+запроса. Моки этого не проверяют.</li>
+<li><strong>Транзакция-на-тест:</strong>
+<code>tx, _ := pool.Begin(ctx)</code>, работаем через <code>tx</code>, в
+конце <code>Rollback</code> — база остаётся чистой без
+<code>TRUNCATE</code>.</li>
+<li><strong>Миграции в тестах:</strong> применяйте те же миграции, что в
+проде (goose/atlas), иначе тесты проверяют другую схему.</li>
+<li><strong>pgxmock</strong> — мок-драйвер для проверки взаимодействия;
+он не валидирует SQL и типы, поэтому подходит для unit-тестов слоя, но
+не заменяет интеграционные [25].</li>
+</ul>
+</section>
+</section>
+<section id="примеры-sql" class="level2">
+<h2>Примеры SQL</h2>
+<pre class="sql"><code class="language-sql">-- Схема под примеры.
+CREATE TABLE users (
+    id         bigserial PRIMARY KEY,
+    email      text NOT NULL,
+    bio        text,
+    is_active  boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    deleted_at timestamptz
+);
+
+CREATE UNIQUE INDEX users_email_uniq ON users (lower(email)) WHERE deleted_at IS NULL;
+
+-- UPSERT: типовой сценарий, который легко проверить в тесте.
+INSERT INTO users (email, bio) VALUES ($1, $2)
+ON CONFLICT (lower(email)) WHERE deleted_at IS NULL
+DO UPDATE SET bio = EXCLUDED.bio
+RETURNING id;</code></pre>
+<pre class="sql"><code class="language-sql">-- Диагностика из кода/psql: что реально выполнилось.
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT id, email FROM users WHERE lower(email) = $1;</code></pre>
+</section>
+<section id="пример-на-go-pgxv5" class="level2">
+<h2>Пример на Go (pgx/v5)</h2>
+<pre class="go"><code class="language-go">package store
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;fmt&quot;
+    &quot;time&quot;
+
+    &quot;github.com/jackc/pgx/v5/pgconn&quot;
+    &quot;github.com/jackc/pgx/v5/pgxpool&quot;
+)
+
+var (
+    ErrNotFound      = errors.New(&quot;not found&quot;)
+    ErrEmailConflict = errors.New(&quot;email already exists&quot;)
+    ErrRetryable     = errors.New(&quot;retryable transaction error&quot;)
+    ErrQueryCanceled = errors.New(&quot;query canceled&quot;)
+)
+
+type Store struct{ pool *pgxpool.Pool }
+
+func New(ctx context.Context, dsn string, maxConns int32) (*Store, error) {
+    cfg, err := pgxpool.ParseConfig(dsn)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;parse dsn: %w&quot;, err)
+    }
+    cfg.MaxConns = maxConns
+    cfg.MinConns = 1
+    cfg.MaxConnLifetime = 30 * time.Minute
+    cfg.MaxConnLifetimeJitter = 3 * time.Minute
+    cfg.MaxConnIdleTime = 5 * time.Minute
+    cfg.HealthCheckPeriod = time.Minute
+
+    pool, err := pgxpool.NewWithConfig(ctx, cfg)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;new pool: %w&quot;, err)
+    }
+    if err := pool.Ping(ctx); err != nil {
+        pool.Close()
+        return nil, fmt.Errorf(&quot;ping: %w&quot;, err)
+    }
+    return &amp;Store{pool: pool}, nil
+}
+
+func (s *Store) Close() { s.pool.Close() }
+
+func (s *Store) CreateUser(ctx context.Context, email, bio string) (int64, error) {
+    ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+    defer cancel()
+
+    const q = `INSERT INTO users (email, bio) VALUES ($1, $2) RETURNING id`
+
+    var id int64
+    err := s.pool.QueryRow(ctx, q, email, bio).Scan(&amp;id)
+    if err != nil {
+        var pgErr *pgconn.PgError
+        if errors.As(err, &amp;pgErr) {
+            switch pgErr.Code {
+            case &quot;23505&quot;:
+                return 0, ErrEmailConflict
+            case &quot;40001&quot;, &quot;40P01&quot;:
+                return 0, ErrRetryable
+            }
+        }
+        return 0, fmt.Errorf(&quot;insert user: %w&quot;, err)
+    }
+    return id, nil
+}</code></pre>
+</section>
+<section id="подводные-камни" class="level2">
+<h2>Подводные камни</h2>
+<ol type="1">
+<li><strong>Конкатенация SQL.</strong>
+<code>"WHERE id = " + r.URL.Query().Get("id")</code> — SQL-инъекция.
+Только параметры <code>$1..$n</code>; динамические идентификаторы —
+через allow-list, а не через <code>fmt.Sprintf</code>.</li>
+<li><strong>Игнорирование <code>rows.Err()</code> и
+<code>Close()</code>.</strong> Ошибка сети приходит в
+<code>Err()</code>, а незакрытые rows держат соединение пула.</li>
+<li><strong>Нет <code>Ping</code> на старте.</strong> Приложение
+поднимается «успешно» и падает на первом запросе; health-check должен
+проверять БД.</li>
+<li><strong>Неверный размер пула.</strong> <code>MaxConns=100</code> ×
+20 подов = 2000 соединений при <code>max_connections=100</code>;
+получите <code>too many clients already</code>.</li>
+<li><strong>Использование rows после <code>Close</code>.</strong>
+<code>rows</code> — поток; после закрытия данные недоступны, а
+<code>Scan</code> вернёт ошибку.</li>
+<li><strong>Двойной пул.</strong> <code>stdlib.OpenDB</code> рядом с
+<code>pgxpool</code> — два независимых пула [3].</li>
+<li><strong>Prepared statements + PgBouncer.</strong>
+<code>cache_statement</code> против transaction pooling без
+<code>max_prepared_statements</code> — ошибки «prepared statement does
+not exist» [1][5].</li>
+<li><strong>Огромные <code>IN</code>-списки.</strong>
+<code>IN ($1,...,$10000)</code> упирается в лимит числа параметров
+протокола и в качество плана; для больших наборов —
+<code>= ANY($1::bigint[])</code> или временная таблица + join.</li>
+<li><strong>Отсутствие контекста.</strong> Запрос без дедлайна висит
+вечно, держит соединение и транзакцию, мешает vacuum.</li>
+<li><strong><code>SELECT *</code> +
+<code>RowToStructByName</code>.</strong> Добавили колонку в таблицу —
+структура перестала матчиться; перечисляйте колонки явно.</li>
+</ol>
+</section>
+<section id="практика-46-заданий" class="level2">
+<h2>Практика (4–6 заданий)</h2>
+<ol type="1">
+<li><strong>Драйвер и пул.</strong> Поднимите Postgres в Docker,
+подключитесь через <code>pgxpool</code>, выведите
+<code>pool.Stat()</code> под нагрузкой 100 goroutine по 50 мс.
+Объясните, почему <code>EmptyAcquireWaitTime</code> растёт.</li>
+<li><strong>PgBouncer.</strong> Поставьте PgBouncer в transaction-режиме
+перед базой. Воспроизведите ошибку с <code>cache_statement</code> при
+<code>max_prepared_statements=0</code>, затем почините двумя способами
+(включить параметр / перейти на <code>exec</code>).</li>
+<li><strong>sqlc.</strong> Опишите схему
+<code>users</code>/<code>orders</code>, сгенерируйте код с
+<code>sql_package: pgx/v5</code>, добавьте <code>:one</code>,
+<code>:many</code>, <code>:exec</code>, <code>:copyfrom</code>.
+Проверьте, какие типы получились для nullable-колонок, и настройте
+<code>overrides</code>.</li>
+<li><strong>Ошибки.</strong> Напишите таблицу-тест: вставка дубликата
+(<code>23505</code>), нарушение FK (<code>23503</code>),
+<code>CHECK</code> (<code>23514</code>), отмена контекста
+(<code>57014</code>/<code>context.Canceled</code>). Убедитесь, что
+маппинг в доменные ошибки происходит в одном месте.</li>
+<li><strong>Миграции.</strong> Сделайте миграцию с индексом
+<code>CREATE INDEX CONCURRENTLY</code> для goose и для atlas. Объясните,
+почему для <code>CONCURRENTLY</code> нужен особый режим (вне
+транзакции).</li>
+<li><strong>Тесты.</strong> Настройте testcontainers-go по гайду модуля
+[26], примените миграции, напишите тест с транзакцией-на-тест и
+проверкой rollback. Сравните с тестом на pgxmock: что именно вы
+потеряли.</li>
+</ol>
+</section>
+<section id="чек-лист-самопроверки" class="level2">
+<h2>Чек-лист самопроверки</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Объясняю, почему pgx, а не <code>lib/pq</code>, и что даёт бинарный
+протокол.</li>
+<li><input type="checkbox" disabled="" />
+Знаю разницу <code>pgx.Conn</code> / <code>pgxpool.Pool</code> /
+<code>stdlib</code> и ловушку двойного пула.</li>
+<li><input type="checkbox" disabled="" />
+Настраиваю пул осознанно и считаю бюджет соединений для N
+инстансов.</li>
+<li><input type="checkbox" disabled="" />
+Перечисляю 5 режимов <code>QueryExecMode</code> и знаю, какие совместимы
+с PgBouncer.</li>
+<li><input type="checkbox" disabled="" />
+Понимаю роль <code>max_prepared_statements</code> в
+transaction-режиме.</li>
+<li><input type="checkbox" disabled="" />
+Сканирую строки через
+<code>CollectRows</code>/<code>RowToStructByName</code> и не забываю
+<code>rows.Err()</code>.</li>
+<li><input type="checkbox" disabled="" />
+Отличаю <code>pgtype.Text</code> от <code>*string</code> и не храню
+деньги в <code>float64</code>.</li>
+<li><input type="checkbox" disabled="" />
+Знаю, когда <code>CopyFrom</code> и <code>SendBatch</code> дают
+выигрыш.</li>
+<li><input type="checkbox" disabled="" />
+Пишу <code>sqlc.yaml</code>, аннотации и понимаю, где sqlc
+бессилен.</li>
+<li><input type="checkbox" disabled="" />
+Выбираю между sqlc, squirrel/bob и сырым SQL осознанно.</li>
+<li><input type="checkbox" disabled="" />
+Делаю forward-only миграции с embed и прогоняю их в CI.</li>
+<li><input type="checkbox" disabled="" />
+Разбираю <code>*pgconn.PgError</code> по коду и
+<code>ConstraintName</code>, мапплю в доменные ошибки.</li>
+<li><input type="checkbox" disabled="" />
+Классифицирую <code>40001</code>/<code>40P01</code> как retryable.</li>
+<li><input type="checkbox" disabled="" />
+Пробрасываю контекст из HTTP до запроса и ставлю таймауты.</li>
+<li><input type="checkbox" disabled="" />
+Подключаю <code>QueryTracer</code> и метрики пула.</li>
+<li><input type="checkbox" disabled="" />
+Тестирую на реальной базе через testcontainers, а не только моками.</li>
+</ul>
+</section>
+<section id="источники" class="level2">
+<h2>Источники</h2>
+<ol type="1">
+<li>pgx v5 — README и обзор (LISTEN/NOTIFY, COPY, database/sql адаптер).
+https://pkg.go.dev/github.com/jackc/pgx/v5</li>
+<li>sqlc Documentation — Using Go and pgx.
+https://docs.sqlc.dev/en/latest/guides/using-go-and-pgx.html</li>
+<li>pgx v5 — stdlib package documentation.
+https://pkg.go.dev/github.com/jackc/pgx/v5/stdlib</li>
+<li>PostgreSQL 19 Documentation — SSL Support (sslmode).
+https://www.postgresql.org/docs/current/libpq-ssl.html</li>
+<li>PgBouncer Documentation — Configuration (max_prepared_statements,
+pool modes). https://www.pgbouncer.org/config.html</li>
+<li>PgBouncer Documentation — Features (SQL feature map).
+https://www.pgbouncer.org/features.html</li>
+<li>pgx v5 — pgxpool package documentation (Config, Stat).
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool</li>
+<li>pgx v5 — pgtype package documentation.
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgtype</li>
+<li>sqlc Documentation — Configuration (sqlc.yaml v2).
+https://docs.sqlc.dev/en/latest/reference/config.html</li>
+<li>sqlc Documentation — Query annotations.
+https://docs.sqlc.dev/en/latest/reference/query-annotations.html</li>
+<li>sqlc Documentation — Macros (sqlc.narg, sqlc.slice).
+https://docs.sqlc.dev/en/latest/reference/macros.html</li>
+<li>Masterminds/squirrel — README (PlaceholderFormat, Dollar).
+https://github.com/Masterminds/squirrel</li>
+<li>stephenafamo/bob — README. https://github.com/stephenafamo/bob</li>
+<li>pressly/goose v3 — package documentation (SetBaseFS, Up).
+https://pkg.go.dev/github.com/pressly/goose/v3</li>
+<li>pressly/goose — documentation: annotations.
+https://pressly.github.io/goose/documentation/annotations/</li>
+<li>golang-migrate/migrate v4 — package documentation.
+https://pkg.go.dev/github.com/golang-migrate/migrate/v4</li>
+<li>golang-migrate — source/iofs package.
+https://pkg.go.dev/github.com/golang-migrate/migrate/v4/source/iofs</li>
+<li>Atlas Documentation — Versioned Migrations (migrate diff).
+https://atlasgo.io/versioned/intro</li>
+<li>Atlas Documentation — Declarative schema apply.
+https://atlasgo.io/declarative/apply</li>
+<li>pgx v5 — pgconn package documentation (PgError).
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn</li>
+<li>PostgreSQL 19 Documentation — Appendix A. PostgreSQL Error Codes.
+https://www.postgresql.org/docs/current/errcodes-appendix.html</li>
+<li>PostgreSQL 19 Documentation — Transaction Isolation (retry on
+serialization failure).
+https://www.postgresql.org/docs/current/transaction-iso.html</li>
+<li>PostgreSQL 19 Documentation — Client Connection Defaults
+(statement_timeout).
+https://www.postgresql.org/docs/current/runtime-config-client.html</li>
+<li>Testcontainers for Go — Postgres module, package reference (Run,
+ConnectionString, WithInitScripts).
+https://pkg.go.dev/github.com/testcontainers/testcontainers-go/modules/postgres</li>
+<li>pashagolub/pgxmock — README.
+https://github.com/pashagolub/pgxmock</li>
+<li>Testcontainers for Go — Postgres module, guide.
+https://golang.testcontainers.org/modules/postgres/</li>
+<li>sqlc Documentation — Datatypes (nullable mapping, pgtype).
+https://docs.sqlc.dev/en/latest/reference/datatypes.html</li>
+<li>sqlc Documentation — Overriding types.
+https://docs.sqlc.dev/en/latest/howto/overrides.html</li>
+</ol>
+</section>
+
+
+      <section id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <div class="pg-quiz">
+      <div class="quiz" data-quiz data-explanation="Код ошибки — структурированное поле &lt;code&gt;*pgconn.PgError&lt;/code&gt;. Текст ошибки локализуем и нестабилен.">
+        <p class="quiz-q"><span class="test-num">01</span> Как достать SQLSTATE из ошибки pgx?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Сравнить <code>err.Error()</code></button>
+          <button type="button" data-correct="false">Сравнить с <code>pgx.ErrNoRows</code></button>
+          <button type="button" data-correct="false">Через <code>recover()</code></button>
+          <button type="button" data-correct="true"><code>errors.As(err, &amp;pgErr)</code> и <code>pgErr.Code</code></button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Незакрытые rows держат соединение, а ошибка итерации видна только через rows.Err().">
+        <p class="quiz-q"><span class="test-num">02</span> Что обязательно после успешного <code>pool.Query</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false"><code>tx.Commit()</code></button>
+          <button type="button" data-correct="false"><code>runtime.GC()</code></button>
+          <button type="button" data-correct="true"><code>defer rows.Close()</code> и проверка <code>rows.Err()</code></button>
+          <button type="button" data-correct="false"><code>pool.Close()</code></button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Внешний вызов внутри транзакции растягивает блокировки и увеличивает риск таймаутов и deadlock.">
+        <p class="quiz-q"><span class="test-num">03</span> Почему нельзя держать транзакцию во время HTTP-вызова?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Kafka закроет offset</button>
+          <button type="button" data-correct="true">Долгая транзакция держит соединение и блокировки, мешает VACUUM</button>
+          <button type="button" data-correct="false">pgx запрещает HTTP</button>
+          <button type="button" data-correct="false">Транзакция станет read-only</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
+        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <div class="project-grid">
+          <a class="project-card" href="practice.html">
+            <span class="num">Практика</span>
+            <h3>Задания блока</h3>
+            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+          </a>
+          <a class="project-card" href="test.html">
+            <span class="num">Тест</span>
+            <h3>18 вопросов</h3>
+            <p>Все шесть блоков, объяснения и общий результат.</p>
+          </a>
+        </div>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Навигация по блокам">
+        <a href="05-performance-mvcc.html">← Блок 05 · Производительность</a>
+        <a class="next" href="practice.html">Практика →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · блок 06. Канонический исходник: <code>reference/research/postgresql/06-go-ecosystem.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

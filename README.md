@@ -15,6 +15,8 @@
    план — в [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
 5. Проверьте себя в [тесте](./lessons/0009-knowledge-check.html) и найдите ответы в
    [Q&A](./lessons/0010-qa.html).
+6. Если тема проекта — PostgreSQL, откройте [отдельный раздел](./postgresql/index.html):
+   шесть блоков, практика, шпаргалка и тест.
 
 ## Что есть на сайте
 
@@ -25,6 +27,8 @@
 - **Q&A** — 34 ответа по Go, SQL, Kafka, gRPC, K8s, TLS, RAG и интервью, с поиском.
 - **Гид** — как устроен сайт, прогресс, мобильная версия и деплой.
 - **Справочники** — карта стека, словарь терминов, Go-шпаргалка.
+- **PostgreSQL** — [отдельный раздел](./postgresql/index.html): 6 блоков, 44 задания, шпаргалка,
+  тест и прогресс по блокам.
 
 ## Как устроен курс
 
@@ -36,6 +40,7 @@ projects/NN-name/
   plan.html              # весь PROJECT.md в HTML: теория + план + DoD
   README.md              # как запустить, статус
 reference/               # стек, словарь, шпаргалка, гид, анализ рынка, миссия
+postgresql/              # отдельный раздел: 6 блоков, практика, шпаргалка, тест
 assets/                  # общий CSS, quiz, прогресс, подсветка, тест, Q&A
 scripts/                 # пересборка теорий, планов, рынка и миссии
 docs/                    # аудит документации и style guide
@@ -94,14 +99,36 @@ CONTENT-AUDIT.md         # аудит теории и планов
 python3 scripts/build_theory.py
 ```
 
+Отдельный раздел PostgreSQL собирается из `reference/research/postgresql/`:
+
+```bash
+python3 scripts/build_postgresql.py
+```
+
 `theory.html` содержит только §3, `plan.html` — весь `PROJECT.md`. Оба файла генерируются из Markdown;
 проверка без записи — `python3 scripts/build_theory.py --check`.
+
+## PostgreSQL
+
+[PostgreSQL для Go-бэкенда](./postgresql/index.html) — отдельный раздел, который углубляет SQL-темы
+проектов 01, 02, 04, 05 и 08:
+
+- шесть блоков: SQL, схема, транзакции, идемпотентность, производительность и Go-экосистема;
+- 44 задания в сквозном мини-ledger и трекер практики;
+- шпаргалка по `psql`, индексам, `EXPLAIN`, SQLSTATE и pgx;
+- тест из 18 вопросов и прогресс по блокам в `localStorage`.
+
+Материал сверен с PostgreSQL 19.0; примеры совместимы с 18+. Канонический Markdown —
+`reference/research/postgresql/`.
 
 ## Проверка знаний
 
 [Тест](./lessons/0009-knowledge-check.html) — 24 вопроса, по три на проект. После каждого ответа показывается
 объяснение, в конце — результат и рекомендация. 80%+ — можно переходить к mock-интервью; 60–79% — вернуться
 к слабым темам; ниже 60% — перечитать теорию и повторить тест через день.
+
+[Тест по PostgreSQL](./postgresql/test.html) — 18 вопросов по шести блокам с объяснениями и отдельным
+лучшим результатом.
 
 ## Q&A
 
@@ -119,8 +146,12 @@ python3 scripts/build_theory.py
 - [CONTENT-AUDIT.md](./CONTENT-AUDIT.md) — фактические исправления и проверка планов.
 - [DOC-AUDIT.md](./docs/DOC-AUDIT.md) — полный аудит теории: метрики, пробелы, бэклог.
 - [STYLE-GUIDE.md](./docs/STYLE-GUIDE.md) — контракт раздела теории и языковая политика.
+- [AI-WORKFLOW.md](./docs/AI-WORKFLOW.md) — скиллы, промпт и проверяемые примеры кода.
 - [Research notes](./reference/research/index.md) — доказательная база P1: Go, HTTP, PostgreSQL
   и следующие треки.
+- [PostgreSQL: учебный курс](./reference/research/postgresql/README.md) — 6 блоков, практика на
+  Docker, шпаргалка и проверенные первоисточники.
+- [PostgreSQL: HTML-раздел](./postgresql/index.html) — навигация, практика, шпаргалка, тест и прогресс.
 
 ## Прогресс
 

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест по PostgreSQL | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Тест</p>
+  <p class="kicker">PostgreSQL · 18 вопросов · 6 блоков</p>
+  <h1>Тест по PostgreSQL</h1>
+  <p class="lede">Три вопроса на каждый блок. Отвечайте без подсказок: это retrieval practice, а не экзамен.
+  После ответа появится объяснение, в конце — общий результат.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Как пользоваться</span>
+    <p>Сначала ответьте на все вопросы, затем разберите ошибки по ссылкам на блоки. 80% и выше —
+    уверенная база; 60–79% — вернитесь к слабым темам; ниже 60% — перечитайте конспект и повторите
+    тест через день.</p>
+  </div>
+
+  <div class="test-status" aria-live="polite">
+    <div class="test-status-grid">
+      <div class="test-stat"><span class="label">Отвечено</span><strong data-test-answered>0 / 18</strong></div>
+      <div class="test-stat"><span class="label">Правильно</span><strong data-test-correct>0</strong></div>
+      <div class="test-stat"><span class="label">Результат</span><strong data-test-percent>0%</strong></div>
+      <span class="small" data-test-best>Лучший результат: —</span>
+      <button class="button ghost" type="button" data-test-reset>Пройти заново</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" data-test-fill></div></div>
+  </div>
+
+  <nav class="jump-nav" aria-label="Перейти к блоку">
+    <a href="#block-01">Блок 01 · SQL</a> <a href="#block-02">Блок 02 · Схема</a> <a href="#block-03">Блок 03 · Транзакции</a> <a href="#block-04">Блок 04 · Идемпотентность</a> <a href="#block-05">Блок 05 · Производительность</a> <a href="#block-06">Блок 06 · Go</a>
+  </nav>
+
+  <div data-test data-test-key="middle-go-pg-test-best-v1">
+    <section class="test-section" id="block-01">
+      <h2>Блок 01 · SQL</h2>
+      <p class="small">Тема: <a href="01-sql-basics.html">CRUD, NULL, keyset-пагинация, RETURNING, JOIN, CTE, агрегаты и окна.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="Сравнение с NULL даёт NULL, а WHERE пропускает только true. Используйте NOT EXISTS или позитивное условие.">
+        <p class="quiz-q"><span class="test-num">01</span> Что вернёт <code>NOT IN (SELECT ...)</code>, если подзапрос содержит <code>NULL</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Все строки</button>
+          <button type="button" data-correct="false">Ошибку синтаксиса</button>
+          <button type="button" data-correct="false">Только NULL-строки</button>
+          <button type="button" data-correct="true">Ни одной строки: условие становится NULL</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Row comparison использует операторы B-tree, а индекс должен повторять порядок сортировки и tiebreaker по id.">
+        <p class="quiz-q"><span class="test-num">02</span> Какой индекс нужен для keyset-пагинации <code>WHERE (created_at, id) &lt; ($1, $2) ORDER BY created_at DESC, id DESC</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">BRIN по id</button>
+          <button type="button" data-correct="false">Hash по created_at</button>
+          <button type="button" data-correct="true">Составной B-tree <code>(created_at, id)</code></button>
+          <button type="button" data-correct="false">GIN по created_at</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="RETURNING — свойство атомарности: второй SELECT мог бы увидеть уже изменённую конкурентом строку.">
+        <p class="quiz-q"><span class="test-num">03</span> Почему <code>INSERT ... RETURNING</code> лучше пары <code>INSERT</code> + <code>SELECT</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Не требует транзакции</button>
+          <button type="button" data-correct="true">Возвращает строки этой команды в одном snapshot и без гонки</button>
+          <button type="button" data-correct="false">Сжимает WAL</button>
+          <button type="button" data-correct="false">Отключает триггеры</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section><section class="test-section" id="block-02">
+      <h2>Блок 02 · Схема</h2>
+      <p class="small">Тема: <a href="02-schema-design.html">Типы, ограничения, индексы от ограничений, паттерны схемы и безопасные миграции.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="timestamptz хранит UTC, а часовой пояс применяется на границе. timestamp без зоны молча игнорирует offset.">
+        <p class="quiz-q"><span class="test-num">04</span> Какой тип хранить для момента времени в приложении?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true"><code>timestamptz</code></button>
+          <button type="button" data-correct="false"><code>timestamp</code> без зоны</button>
+          <button type="button" data-correct="false"><code>date</code></button>
+          <button type="button" data-correct="false"><code>text</code></button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="float теряет точность, а money зависит от lc_monetary. Точная арифметика — numeric или целые копейки.">
+        <p class="quiz-q"><span class="test-num">05</span> Что выбрать для денег в PostgreSQL?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false"><code>float8</code></button>
+          <button type="button" data-correct="false"><code>real</code></button>
+          <button type="button" data-correct="false"><code>money</code> для переносимого приложения</button>
+          <button type="button" data-correct="true"><code>numeric</code> или <code>bigint</code> в минорных единицах</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="v7 включает время и растёт монотонно, поэтому вставки локальнее. Уникальность всё равно обеспечивает PK/UNIQUE.">
+        <p class="quiz-q"><span class="test-num">06</span> Что даёт <code>uuidv7()</code> по сравнению с v4?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Шифрует идентификатор</button>
+          <button type="button" data-correct="false">Заменяет primary key</button>
+          <button type="button" data-correct="true">Time-ordered значения лучше ложатся в правый край B-tree</button>
+          <button type="button" data-correct="false">Гарантирует уникальность без индекса</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section><section class="test-section" id="block-03">
+      <h2>Блок 03 · Транзакции</h2>
+      <p class="small">Тема: <a href="03-transactions-concurrency.html">ACID, уровни изоляции, FOR UPDATE, SKIP LOCKED, дедлоки и advisory locks.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="PostgreSQL принимает Read Uncommitted в синтаксисе, но ведёт себя как Read Committed.">
+        <p class="quiz-q"><span class="test-num">07</span> Какой уровень изоляции в PostgreSQL по умолчанию?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Read Uncommitted</button>
+          <button type="button" data-correct="true">Read Committed</button>
+          <button type="button" data-correct="false">Repeatable Read</button>
+          <button type="button" data-correct="false">Serializable</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Serialization failure означает, что транзакция не применена. Повторять нужно целиком, а не отдельный запрос.">
+        <p class="quiz-q"><span class="test-num">08</span> Что делать при SQLSTATE <code>40001</code> в Serializable?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Повторить всю транзакцию с нового снимка и backoff</button>
+          <button type="button" data-correct="false">Продолжить с savepoint</button>
+          <button type="button" data-correct="false">Игнорировать ошибку</button>
+          <button type="button" data-correct="false">Навсегда понизить изоляцию до RC</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="SKIP LOCKED создан для очередей. Для денег нужна согласованная блокировка всех участвующих строк.">
+        <p class="quiz-q"><span class="test-num">09</span> Почему <code>SKIP LOCKED</code> не подходит для денежных переводов?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Он блокирует всю таблицу</button>
+          <button type="button" data-correct="false">Он не работает в транзакции</button>
+          <button type="button" data-correct="false">Он требует Serializable</button>
+          <button type="button" data-correct="true">Он может пропустить строку, которую уже обрабатывает другой воркер</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section><section class="test-section" id="block-04">
+      <h2>Блок 04 · Идемпотентность</h2>
+      <p class="small">Тема: <a href="04-idempotency-outbox.html">Ключи идемпотентности, ON CONFLICT, transactional outbox, релей и очистка.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="ON CONFLICT DO NOTHING не возвращает конфликтующую строку. Пустой RETURNING — сигнал «ключ уже наш».">
+        <p class="quiz-q"><span class="test-num">10</span> <code>INSERT ... ON CONFLICT DO NOTHING RETURNING key</code> вернул 0 строк. Что это значит?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Таблица пуста</button>
+          <button type="button" data-correct="false">Ключ свободен</button>
+          <button type="button" data-correct="true">Ключ уже захвачен: нужно прочитать существующую запись</button>
+          <button type="button" data-correct="false">Транзакция отменена</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Outbox не делает доставку exactly-once. Он гарантирует, что событие не потеряется и не разойдётся с БД.">
+        <p class="quiz-q"><span class="test-num">11</span> Зачем outbox пишется в одной транзакции с бизнес-изменением?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Гарантирует exactly-once в Kafka</button>
+          <button type="button" data-correct="true">Убирает dual write: событие и изменение фиксируются вместе</button>
+          <button type="button" data-correct="false">Ускоряет Kafka</button>
+          <button type="button" data-correct="false">Заменяет консьюмера</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="At-least-once означает дубли. Идемпотентный консьюмер хранит обработанные id вместе с побочным эффектом.">
+        <p class="quiz-q"><span class="test-num">12</span> Что должен сделать консьюмер при повторной доставке?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true">Проверить id обработанного сообщения в той же транзакции</button>
+          <button type="button" data-correct="false">Всегда падать</button>
+          <button type="button" data-correct="false">Удалить offset</button>
+          <button type="button" data-correct="false">Очистить DLQ</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section><section class="test-section" id="block-05">
+      <h2>Блок 05 · Производительность</h2>
+      <p class="small">Тема: <a href="05-performance-mvcc.html">B-tree и GIN, EXPLAIN, статистика, MVCC, VACUUM, bloat и пулинг соединений.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="Сначала план и статистика. Отключение seqscan — только диагностический приём, а не настройка продакшена.">
+        <p class="quiz-q"><span class="test-num">13</span> <code>Seq Scan</code> на большой таблице с сильным фильтром — что проверить первым?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Увеличить пул соединений</button>
+          <button type="button" data-correct="false">Отключить autovacuum</button>
+          <button type="button" data-correct="false">Навсегда включить <code>enable_seqscan=off</code></button>
+          <button type="button" data-correct="true">Селективность и наличие подходящего индекса</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="hit — страница была в кеше, read — пришлось читать с диска. Это ключевой сигнал по I/O.">
+        <p class="quiz-q"><span class="test-num">14</span> Что означает <code>Buffers: shared read</code> в EXPLAIN?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Индекс не использован</button>
+          <button type="button" data-correct="false">Сортировка ушла на диск</button>
+          <button type="button" data-correct="true">Страницы читались с диска, а не из shared buffers</button>
+          <button type="button" data-correct="false">Данные уже в кеше</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Без свежей статистики оценки rows расходятся с actual rows, и план выбирается неверно.">
+        <p class="quiz-q"><span class="test-num">15</span> Зачем <code>ANALYZE</code> после массовой загрузки?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Удалить dead tuples</button>
+          <button type="button" data-correct="true">Обновить статистику, чтобы планировщик точнее оценивал строки</button>
+          <button type="button" data-correct="false">Освободить место на диске</button>
+          <button type="button" data-correct="false">Перестроить все индексы</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section><section class="test-section" id="block-06">
+      <h2>Блок 06 · Go</h2>
+      <p class="small">Тема: <a href="06-go-ecosystem.html">pgx/v5, pgxpool, pgtype, sqlc, миграции, SQLSTATE и интеграционные тесты.</a></p>
+      <div class="quiz test-question" data-test-question data-explanation="Код ошибки — структурированное поле &lt;code&gt;*pgconn.PgError&lt;/code&gt;. Текст ошибки локализуем и нестабилен.">
+        <p class="quiz-q"><span class="test-num">16</span> Как достать SQLSTATE из ошибки pgx?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="true"><code>errors.As(err, &amp;pgErr)</code> и <code>pgErr.Code</code></button>
+          <button type="button" data-correct="false">Сравнить <code>err.Error()</code></button>
+          <button type="button" data-correct="false">Сравнить с <code>pgx.ErrNoRows</code></button>
+          <button type="button" data-correct="false">Через <code>recover()</code></button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Незакрытые rows держат соединение, а ошибка итерации видна только через rows.Err().">
+        <p class="quiz-q"><span class="test-num">17</span> Что обязательно после успешного <code>pool.Query</code>?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false"><code>pool.Close()</code></button>
+          <button type="button" data-correct="false"><code>tx.Commit()</code></button>
+          <button type="button" data-correct="false"><code>runtime.GC()</code></button>
+          <button type="button" data-correct="true"><code>defer rows.Close()</code> и проверка <code>rows.Err()</code></button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div><div class="quiz test-question" data-test-question data-explanation="Внешний вызов внутри транзакции растягивает блокировки и увеличивает риск таймаутов и deadlock.">
+        <p class="quiz-q"><span class="test-num">18</span> Почему нельзя держать транзакцию во время HTTP-вызова?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Транзакция станет read-only</button>
+          <button type="button" data-correct="false">Kafka закроет offset</button>
+          <button type="button" data-correct="true">Долгая транзакция держит соединение и блокировки, мешает VACUUM</button>
+          <button type="button" data-correct="false">pgx запрещает HTTP</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="test-result" data-test-result hidden></div>
+
+  <nav class="lesson-nav" aria-label="Навигация по разделу">
+    <a href="index.html">← Раздел PostgreSQL</a>
+    <a class="next" href="cheatsheet.html">Шпаргалка →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · тест из 18 вопросов. Версия сверки: 09.12.2026.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+<script src="../assets/test.js"></script>
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>

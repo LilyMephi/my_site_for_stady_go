@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,13 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        <a href="../../postgresql/04-idempotency-outbox.html">Outbox и ключи идемпотентности</a>
+        <a href="../../postgresql/03-transactions-concurrency.html">Транзакции и блокировки</a>
+        <a href="../../postgresql/practice.html">Практика</a>
+      </div>
     </aside>
 
     <div class="theory-content">
@@ -334,6 +342,77 @@ relay-инстансов без одновременного взятия одн
 обновление <code>published_at</code> не атомарны между БД и Kafka: при
 падении после публикации событие уйдёт повторно — поэтому консьюмер всё
 равно должен быть идемпотентным.</p>
+<p><strong>Worked example.</strong> Relay на <code>database/sql</code>:
+пачка строк блокируется одной транзакцией, каждая публикация
+идемпотентна по <code>id</code>. Пример собирается <code>go build</code>
+(только stdlib); в проекте тот же цикл пишется на <code>pgx</code>, но
+порядок операций не меняется.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;context&quot;
+    &quot;database/sql&quot;
+    &quot;fmt&quot;
+)
+
+type outboxRow struct {
+    ID      int64
+    Topic   string
+    Payload []byte
+}
+
+// publish must be idempotent: a crash between Publish and the UPDATE repeats the event.
+func relay(ctx context.Context, db *sql.DB, publish func(context.Context, string, []byte) error) error {
+    tx, err := db.BeginTx(ctx, nil)
+    if err != nil {
+        return err
+    }
+    defer tx.Rollback() // no-op after Commit
+
+    rows, err := tx.QueryContext(ctx, `
+        SELECT id, topic, payload
+        FROM outbox
+        WHERE published_at IS NULL
+        ORDER BY id
+        LIMIT 100
+        FOR UPDATE SKIP LOCKED`)
+    if err != nil {
+        return err
+    }
+
+    var batch []outboxRow
+    for rows.Next() {
+        var r outboxRow
+        if err := rows.Scan(&amp;r.ID, &amp;r.Topic, &amp;r.Payload); err != nil {
+            rows.Close()
+            return err
+        }
+        batch = append(batch, r)
+    }
+    if err := rows.Err(); err != nil {
+        rows.Close()
+        return err
+    }
+    rows.Close()
+
+    for _, r := range batch {
+        if err := publish(ctx, r.Topic, r.Payload); err != nil {
+            return fmt.Errorf(&quot;publish %d: %w&quot;, r.ID, err)
+        }
+        if _, err := tx.ExecContext(ctx,
+            `UPDATE outbox SET published_at = now() WHERE id = $1`, r.ID); err != nil {
+            return fmt.Errorf(&quot;mark %d: %w&quot;, r.ID, err)
+        }
+    }
+    return tx.Commit()
+}
+
+func main() {}</code></pre>
+<p>Транзакция держит блокировку, пока идёт публикация. Для высокой
+нагрузки строки сначала «забирают» отдельным
+<code>UPDATE ... RETURNING</code>, публикуют вне транзакции и помечают
+повторно.</p>
 <p><strong>Trade-off.</strong> Polling проще и нагляднее; CDC (Debezium)
 по WAL даёт near-real-time, но добавляет инфраструктуру и схему.
 Outbox-таблицу нужно чистить/партиционировать, иначе она растёт быстрее

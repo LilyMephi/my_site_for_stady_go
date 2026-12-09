@@ -14,6 +14,7 @@
       <a href="../lessons/0000-course-map.html">Маршрут</a>
       <a href="../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../postgresql/index.html">PostgreSQL</a>
       <a href="stack-map.html">Стек</a>
       <a href="glossary.html">Словарь</a>
       <a href="go-cheatsheet.html">Шпаргалка</a>
@@ -65,6 +66,11 @@
       <strong>Стек и рынок</strong>
       <span>Какое требование вакансий закрывает какой проект.</span>
     </a>
+    <a class="guide-card" href="../postgresql/index.html">
+      <span class="label">Углубление</span>
+      <strong>PostgreSQL: 6 блоков</strong>
+      <span>SQL, схема, транзакции, outbox, EXPLAIN и pgx. Практика, шпаргалка и тест.</span>
+    </a>
   </div>
 
   <h2 id="route">1. Маршрут и прогресс</h2>
@@ -83,6 +89,9 @@
   </ul>
   <p>Начните с брифинга урока, затем читайте теорию и переходите к первому milestone. Не конспектируйте всё:
   возвращайтесь в нужный раздел, когда он нужен в коде.</p>
+  <p>Если тема проекта — PostgreSQL, SQL, транзакции или pgx, рядом с ней есть ссылка на
+  <a href="../postgresql/index.html">отдельный раздел PostgreSQL</a>: шесть блоков с практикой,
+  шпаргалкой и тестом. Это не замена теории проекта, а углубление по требованию рынка.</p>
 
   <h2 id="tests">3. Проверка знаний</h2>
   <p><a href="../lessons/0009-knowledge-check.html">Тест</a> состоит из 24 вопросов: по три на проект. После
@@ -106,9 +115,12 @@
   <code>python3 -m http.server</code> локально.</p>
 
   <h2 id="build">7. Пересборка и деплой</h2>
-  <p>Теории 01–08, <code>plan.html</code>, анализ рынка и миссия генерируются из Markdown:</p>
+  <p>Теории 01–08, <code>plan.html</code>, анализ рынка и миссия генерируются из Markdown.
+  Раздел PostgreSQL собирается отдельно из <code>reference/research/postgresql/</code>:</p>
   <pre><code>python3 scripts/build_theory.py
-python3 scripts/build_theory.py --check   # проверка без записи</code></pre>
+python3 scripts/build_theory.py --check       # проверка без записи
+python3 scripts/build_postgresql.py
+python3 scripts/build_postgresql.py --check   # проверка раздела PostgreSQL</code></pre>
   <p>Деплой — GitHub Pages; подробности в <code>DEPLOY.md</code> в корне репозитория. После push проверьте
   главную, тест, Q&amp;A, одну теорию и один <code>plan.html</code>.</p>
 
@@ -122,6 +134,8 @@ python3 scripts/build_theory.py --check   # проверка без записи
       отдельно и не сбрасывается.</li>
     <li><strong>Теория не обновилась после правки Markdown.</strong> Запустите
       <code>python3 scripts/build_theory.py</code> и обновите страницу.</li>
+    <li><strong>Не сохраняется прогресс PostgreSQL.</strong> Проверьте, что браузер не блокирует
+      <code>localStorage</code>; отметьте блок заново на странице блока.</li>
   </ul>
 
   <nav class="lesson-nav" aria-label="Навигация по проекту">

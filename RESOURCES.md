@@ -7,6 +7,10 @@
 
 - [reference/research/index.md](./reference/research/index.md) — доказательная база P1: факты, ссылки,
   следствия для проектов, заблуждения. Начинать проверку спорного утверждения отсюда.
+- [reference/research/postgresql/README.md](./reference/research/postgresql/README.md) — учебный курс
+  по PostgreSQL для Go: SQL, схема, транзакции, идемпотентность/outbox, производительность, pgx/sqlc.
+- [postgresql/index.html](./postgresql/index.html) — HTML-раздел курса с навигацией, практикой,
+  шпаргалкой и тестом.
 
 ## Knowledge
 

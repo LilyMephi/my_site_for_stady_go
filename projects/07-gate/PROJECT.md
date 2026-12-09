@@ -141,15 +141,40 @@ root CA (offline, 10 лет)
 `VerifyConnection` — дополнительная проверка после стандартной.
 
 ```go
-cfg := &tls.Config{
-    MinVersion: tls.VersionTLS12, // TLS 1.3 предпочтительнее
-    GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
-        return certStore.Get(hello.ServerName)
-    },
-    ClientAuth: tls.RequireAndVerifyClientCert,
-    ClientCAs:  clientCAPool,
-    NextProtos: []string{"h2", "http/1.1"},
+// verified: go build
+package main
+
+import (
+    "crypto/tls"
+    "crypto/x509"
+    "fmt"
+)
+
+type certStore struct {
+    byName map[string]*tls.Certificate
 }
+
+func (s certStore) Get(serverName string) (*tls.Certificate, error) {
+    cert, ok := s.byName[serverName]
+    if !ok {
+        return nil, fmt.Errorf("no certificate for %q", serverName)
+    }
+    return cert, nil
+}
+
+func serverTLSConfig(store certStore, clientCAs *x509.CertPool) *tls.Config {
+    return &tls.Config{
+        MinVersion: tls.VersionTLS12, // TLS 1.3 is preferred automatically
+        GetCertificate: func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+            return store.Get(hello.ServerName)
+        },
+        ClientAuth: tls.RequireAndVerifyClientCert, // per listener, not per route
+        ClientCAs:  clientCAs,
+        NextProtos: []string{"h2", "http/1.1"},
+    }
+}
+
+func main() {}
 ```
 
 - `GetCertificate` может вызываться на каждый handshake — держите сертификаты в памяти, обновляйте

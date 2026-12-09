@@ -15,6 +15,7 @@
       <a href="../../lessons/0000-course-map.html">Маршрут</a>
       <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
       <a href="../../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="../../postgresql/index.html">PostgreSQL</a>
       <a href="../../reference/stack-map.html">Стек</a>
       <a href="../../reference/glossary.html">Словарь</a>
       <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
@@ -49,6 +50,13 @@
       <a href="#трейсы-и-логи">3.8. Трейсы и логи</a>
       <a href="#метод-оптимизации">3.9. Метод оптимизации</a>
       <a href="#slo-и-метрики-точные-формулировки">3.10. SLO и метрики: точные формулировки</a>
+
+      <div class="pg-related">
+        <span class="toc-title">PostgreSQL deep dive</span>
+        <a href="../../postgresql/05-performance-mvcc.html">Планы, индексы и MVCC</a>
+        <a href="../../postgresql/06-go-ecosystem.html">pgxpool и наблюдаемость</a>
+        <a href="../../postgresql/practice.html">Практика</a>
+      </div>
       <a href="#summary">Конспект</a>
       <a href="#next">Что дальше</a>
     </aside>
@@ -62,15 +70,35 @@
 <p><strong>Mental model.</strong> Бенчмарк — эксперимент с
 контролируемыми условиями. Микробенчмарк измеряет функцию, а не прод:
 кэш, сеть, БД и конкурентность меняют картину.</p>
-<pre class="go"><code class="language-go">func BenchmarkParseTask(b *testing.B) {
-    b.ReportAllocs()
+<p><strong>Worked example.</strong> Бенчмарк с <code>sink</code>, чтобы
+компилятор не выбросил результат. Пример проверяется командой
+<code>go test -run . -bench . -benchtime=1x</code> в
+<code>scripts/check_go_examples.py</code>.</p>
+<pre class="go"><code class="language-go">// verified: go test
+package main
+
+import (
+    &quot;encoding/json&quot;
+    &quot;testing&quot;
+)
+
+type Task struct {
+    Title  string `json:&quot;title&quot;`
+    Status string `json:&quot;status&quot;`
+}
+
+var sink Task
+
+func BenchmarkParseTask(b *testing.B) {
     input := []byte(`{&quot;title&quot;:&quot;write docs&quot;,&quot;status&quot;:&quot;todo&quot;}`)
+    b.ReportAllocs()
     b.ResetTimer()
     for i := 0; i &lt; b.N; i++ {
         var t Task
         if err := json.Unmarshal(input, &amp;t); err != nil {
             b.Fatal(err)
         }
+        sink = t
     }
 }</code></pre>
 <ul>
@@ -108,14 +136,32 @@ href="https://pkg.go.dev/golang.org/x/perf/cmd/benchstat">benchstat</a>.</p>
 <code>allocs</code> — все аллокации, <code>goroutine</code> — стеки,
 <code>block</code>/<code>mutex</code> — ожидания.
 <code>block</code>/<code>mutex</code> по умолчанию выключены.</p>
-<pre class="go"><code class="language-go">import _ &quot;net/http/pprof&quot;
+<pre class="go"><code class="language-go">// verified: go build
+package main
 
-go func() {
-    _ = http.ListenAndServe(&quot;localhost:6060&quot;, nil)
-}()</code></pre>
-<p>Этот вариант использует <code>http.DefaultServeMux</code>. Если
-основной сервер тоже на нём, pprof окажется на публичном порту. Для
-прода — отдельный mux или auth.</p>
+import (
+    &quot;net/http&quot;
+    &quot;net/http/pprof&quot;
+)
+
+func startPprof(addr string) *http.Server {
+    mux := http.NewServeMux() // separate from the public server
+    mux.HandleFunc(&quot;/debug/pprof/&quot;, pprof.Index)
+    mux.HandleFunc(&quot;/debug/pprof/cmdline&quot;, pprof.Cmdline)
+    mux.HandleFunc(&quot;/debug/pprof/profile&quot;, pprof.Profile)
+    mux.HandleFunc(&quot;/debug/pprof/symbol&quot;, pprof.Symbol)
+    mux.HandleFunc(&quot;/debug/pprof/trace&quot;, pprof.Trace)
+
+    srv := &amp;http.Server{Addr: addr, Handler: mux}
+    go func() { _ = srv.ListenAndServe() }()
+    return srv
+}
+
+func main() {}</code></pre>
+<p>Отдельный mux не пересекается с публичным сервером; в продакшене
+добавьте аутентификацию или bind на loopback. Импорт
+<code>_ "net/http/pprof"</code> нужен только для регистрации на
+<code>DefaultServeMux</code>.</p>
 <table>
 <thead>
 <tr class="header">

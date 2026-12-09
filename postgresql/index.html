@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL для Go-бэкенда | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav aria-label="Основная навигация">
+      <a href="../lessons/0000-course-map.html">Маршрут</a>
+      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
+      <a href="../lessons/0010-qa.html">Q&amp;A</a>
+      <a href="index.html" aria-current="page">PostgreSQL</a>
+      <a href="../reference/stack-map.html">Стек</a>
+      <a href="../reference/glossary.html">Словарь</a>
+      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
+      <a href="../reference/site-guide.html">Гид</a>
+    </nav>
+  </div>
+</header>
+<main class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>PostgreSQL</p>
+  <p class="kicker">PostgreSQL · отдельный раздел · 6 блоков</p>
+  <h1>PostgreSQL для Go-бэкенда</h1>
+  <p class="lede">Шесть блоков от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx.
+  Материал сверен с документацией PostgreSQL 19.0; примеры совместимы с 18+. Это углубление
+  тем из проектов <a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a>,
+  <a href="../lessons/0002-project-pulse.html">02 Pulse</a>,
+  <a href="../lessons/0004-project-ledger.html">04 Ledger</a>,
+  <a href="../lessons/0005-project-beacon.html">05 Beacon</a> и
+  <a href="../lessons/0008-project-sage.html">08 Sage</a>.</p>
+
+  <div class="stat-grid">
+    <div class="stat"><span class="num">6</span><span class="desc">блоков: SQL → Go</span></div>
+    <div class="stat"><span class="num">44</span><span class="desc">задания в практике</span></div>
+    <div class="stat"><span class="num">18</span><span class="desc">вопросов в тесте</span></div>
+    <div class="stat"><span class="num">18+</span><span class="desc">версия PostgreSQL</span></div>
+  </div>
+
+  <section class="progress-panel" id="pg-progress" data-pg-progress>
+    <div class="progress-panel-head">
+      <div><span class="kicker">Прогресс раздела</span><h2 data-pg-title>0 из 6 блоков</h2></div>
+      <span class="progress-percent" data-pg-percent>0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" data-pg-fill></div></div>
+    <p class="progress-next" data-pg-next>Начните с блока 1: SQL и пагинация.</p>
+    <div class="progress-actions">
+      <a class="button primary" data-pg-continue href="01-sql-basics.html">Начать</a>
+      <a class="button ghost" href="test.html">Пройти тест</a>
+      <button class="button ghost" type="button" data-pg-reset>Сбросить прогресс</button>
+    </div>
+    <p class="progress-hint">Отметки «блок пройден» хранятся в этом браузере. Экспорт не нужен: это дополнение к курсу.</p>
+  </section>
+
+  <h2 id="blocks">Шесть блоков</h2>
+  <div class="pg-toolbar">
+    <label class="pg-search-label">
+      <span class="sr-only">Найти блок</span>
+      <input class="qa-search" type="search" placeholder="Найти тему: keyset, outbox, EXPLAIN…" data-pg-search>
+    </label>
+    <div class="pg-filter" data-pg-filter>
+      <button type="button" class="is-active" data-filter="all">Все</button>
+      <button type="button" data-filter="01">01 TaskFlow</button>
+      <button type="button" data-filter="02">02 Pulse</button>
+      <button type="button" data-filter="04">04 Ledger</button>
+      <button type="button" data-filter="05">05 Beacon</button>
+      <button type="button" data-filter="08">08 Sage</button>
+    </div>
+  </div>
+  <div class="project-grid pg-chapter-grid" data-pg-cards>
+    <a class="project-card pg-card" href="01-sql-basics.html" data-projects="01 04" data-block="01" data-search="SQL CRUD, NULL, keyset-пагинация, RETURNING, JOIN, CTE, агрегаты и окна. SELECT keyset RETURNING окна">
+        <span class="num">Блок 01 · SQL</span>
+        <h3>SQL</h3>
+        <p>CRUD, NULL, keyset-пагинация, RETURNING, JOIN, CTE, агрегаты и окна.</p>
+        <div class="stack"><span class="tag">SELECT</span><span class="tag">keyset</span><span class="tag">RETURNING</span><span class="tag">окна</span></div>
+        <div class="card-progress" data-pg-card="01">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="02-schema-design.html" data-projects="01 04" data-block="02" data-search="Схема Типы, ограничения, индексы от ограничений, паттерны схемы и безопасные миграции. DDL numeric timestamptz миграции">
+        <span class="num">Блок 02 · Схема</span>
+        <h3>Схема</h3>
+        <p>Типы, ограничения, индексы от ограничений, паттерны схемы и безопасные миграции.</p>
+        <div class="stack"><span class="tag">DDL</span><span class="tag">numeric</span><span class="tag">timestamptz</span><span class="tag">миграции</span></div>
+        <div class="card-progress" data-pg-card="02">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="03-transactions-concurrency.html" data-projects="01 02 04" data-block="03" data-search="Транзакции ACID, уровни изоляции, FOR UPDATE, SKIP LOCKED, дедлоки и advisory locks. ACID SERIALIZABLE deadlock SKIP LOCKED">
+        <span class="num">Блок 03 · Транзакции</span>
+        <h3>Транзакции</h3>
+        <p>ACID, уровни изоляции, FOR UPDATE, SKIP LOCKED, дедлоки и advisory locks.</p>
+        <div class="stack"><span class="tag">ACID</span><span class="tag">SERIALIZABLE</span><span class="tag">deadlock</span><span class="tag">SKIP LOCKED</span></div>
+        <div class="card-progress" data-pg-card="03">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="04-idempotency-outbox.html" data-projects="01 02 04" data-block="04" data-search="Идемпотентность Ключи идемпотентности, ON CONFLICT, transactional outbox, релей и очистка. idempotency outbox ON CONFLICT relay">
+        <span class="num">Блок 04 · Идемпотентность</span>
+        <h3>Идемпотентность</h3>
+        <p>Ключи идемпотентности, ON CONFLICT, transactional outbox, релей и очистка.</p>
+        <div class="stack"><span class="tag">idempotency</span><span class="tag">outbox</span><span class="tag">ON CONFLICT</span><span class="tag">relay</span></div>
+        <div class="card-progress" data-pg-card="04">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="05-performance-mvcc.html" data-projects="01 04 05 08" data-block="05" data-search="Производительность B-tree и GIN, EXPLAIN, статистика, MVCC, VACUUM, bloat и пулинг соединений. EXPLAIN GIN MVCC VACUUM pgxpool">
+        <span class="num">Блок 05 · Производительность</span>
+        <h3>Производительность</h3>
+        <p>B-tree и GIN, EXPLAIN, статистика, MVCC, VACUUM, bloat и пулинг соединений.</p>
+        <div class="stack"><span class="tag">EXPLAIN</span><span class="tag">GIN</span><span class="tag">MVCC</span><span class="tag">VACUUM</span><span class="tag">pgxpool</span></div>
+        <div class="card-progress" data-pg-card="05">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="06-go-ecosystem.html" data-projects="01 04 05" data-block="06" data-search="Go pgx/v5, pgxpool, pgtype, sqlc, миграции, SQLSTATE и интеграционные тесты. pgx pgxpool sqlc goose testcontainers">
+        <span class="num">Блок 06 · Go</span>
+        <h3>Go</h3>
+        <p>pgx/v5, pgxpool, pgtype, sqlc, миграции, SQLSTATE и интеграционные тесты.</p>
+        <div class="stack"><span class="tag">pgx</span><span class="tag">pgxpool</span><span class="tag">sqlc</span><span class="tag">goose</span><span class="tag">testcontainers</span></div>
+        <div class="card-progress" data-pg-card="06">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a>
+  </div>
+  <p class="qa-empty" data-pg-empty>Ничего не найдено. Сбросьте фильтр или измените запрос.</p>
+
+  <h2 id="how">Как устроен раздел</h2>
+  <div class="guide-grid">
+    <a class="guide-card" href="practice.html">
+        <span class="label">Практика</span>
+        <strong>Практика: сквозной мини-ledger</strong>
+        <span>44 задания по всем шести блокам: от CRUD и keyset до outbox, EXPLAIN и pgx.</span>
+      </a><a class="guide-card" href="cheatsheet.html">
+        <span class="label">Шпаргалка</span>
+        <strong>PostgreSQL: шпаргалка для Go-разработчика</strong>
+        <span>psql, типы, keyset, блокировки, индексы, EXPLAIN, SQLSTATE, pgx и PgBouncer.</span>
+      </a><a class="guide-card" href="resources.html">
+        <span class="label">Ресурсы</span>
+        <strong>Ресурсы для изучения PostgreSQL</strong>
+        <span>Официальная документация, тренажёры, книги, блоги и инструменты Go-экосистемы.</span>
+      </a>
+    <a class="guide-card" href="test.html">
+      <span class="label">Проверка</span>
+      <strong>Тест: 18 вопросов</strong>
+      <span>Три вопроса на блок, объяснения и общий результат.</span>
+    </a>
+  </div>
+
+  <h2 id="route">Маршрут: 6 недель по 4–6 часов</h2>
+  <div class="timeline">
+    <div class="step"><strong>Неделя 1 · SQL</strong> — CRUD, NULL, keyset-пагинация, JOIN, CTE и окна.</div>
+    <div class="step"><strong>Неделя 2 · Схема</strong> — типы, ограничения, индексы и миграции без блокировок.</div>
+    <div class="step"><strong>Неделя 3 · Транзакции</strong> — изоляция, FOR UPDATE, SKIP LOCKED, дедлоки.</div>
+    <div class="step"><strong>Неделя 4 · Идемпотентность</strong> — ключи, ON CONFLICT, outbox и релей.</div>
+    <div class="step"><strong>Неделя 5 · Производительность</strong> — индексы, EXPLAIN, MVCC, VACUUM и пул.</div>
+    <div class="step"><strong>Неделя 6 · Go</strong> — pgxpool, sqlc, goose, SQLSTATE и testcontainers.</div>
+  </div>
+
+  <h2 id="start">Быстрый старт</h2>
+  <p>Поднимите PostgreSQL 18 с учебной схемой из корня репозитория:</p>
+  <pre><code class="language-bash">cd reference/research/postgresql
+docker compose up -d
+docker compose exec db psql -U course -d course</code></pre>
+  <p>Если порт 5432 занят, задайте другой:</p>
+  <pre><code class="language-bash">POSTGRES_PORT=55432 docker compose up -d
+psql "postgres://course:course@localhost:55432/course?sslmode=disable"</code></pre>
+  <p class="small">Файлы <a href="compose.yaml">compose.yaml</a> и
+  <a href="init/01-schema.sql">init/01-schema.sql</a> скопированы в раздел для скачивания.
+  <code>sslmode=disable</code> допустим только для локального контейнера.</p>
+
+  <h2 id="projects">Связь с проектами курса</h2>
+  <table>
+    <thead><tr><th>Проект</th><th>Блоки</th><th>Что закрепляется</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>1, 2, 5, 6</td><td>CRUD, пагинация, миграции, индексы, pgx</td></tr>
+      <tr><td><a href="../lessons/0002-project-pulse.html">02 Pulse</a></td><td>4</td><td>outbox, идемпотентные консьюмеры, Kafka</td></tr>
+      <tr><td><a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>3, 4</td><td>переводы, изоляция, FOR UPDATE, идемпотентность</td></tr>
+      <tr><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a></td><td>5</td><td>pg_stat_statements, планы, пул, latency</td></tr>
+      <tr><td><a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>5</td><td>GIN, JSONB; pgvector — отдельная тема</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="limits">Границы</h2>
+  <p>Раздел не покрывает репликацию, logical decoding, backup/PITR, настройку ОС и ядра,
+  шардирование, pgvector, PL/pgSQL в глубину и администрирование кластера. Это следующий трек;
+  здесь — то, что нужно Go-разработчику каждый день.</p>
+
+  <div class="callout">
+    <span class="callout-title">Канонический источник</span>
+    <p>Markdown-файлы лежат в <code>reference/research/postgresql/</code>. HTML-страницы собираются
+    командой <code>python3 scripts/build_postgresql.py</code>; если документация и текст расходятся,
+    приоритет у официальной документации PostgreSQL.</p>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по разделу">
+    <a href="../lessons/0000-course-map.html">← Маршрут курса</a>
+    <a class="next" href="01-sql-basics.html">Блок 1 · SQL →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкенда · отдельный раздел курса. Версия сверки: 09.12.2026.</p>
+</footer>
+<script src="../assets/highlight.min.js"></script>
+<script src="../assets/highlight-languages/yaml.min.js"></script>
+<script src="../assets/highlight-languages/json.min.js"></script>
+<script src="../assets/highlight-languages/ini.min.js"></script>
+<script src="../assets/code.js"></script>
+
+<script src="../assets/postgresql.js"></script>
+</body>
+</html>
