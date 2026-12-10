@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator — задание проекта 06 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Описание проекта 06 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/06-operator/task.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Operator — задание проекта 06 | Middle Go">
+<meta property="og:description" content="Описание проекта 06 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/06-operator/task.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0006-project-operator.html">Проект 06</a><span>/</span>Задание</p>
+  <p class="kicker">Проект 06 · задание</p>
+  <h1>Operator: задание</h1>
+  <p class="lede">Описание проекта 06 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <div class="button-row">
+    <a class="button primary" href="steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0006-project-operator.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Kubernetes-оператор</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">controller-runtime · Helm · Terraform</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">CRD · reconcile · GitOps</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Оператор + чарт + инфра</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание задания">
+      <span class="toc-title">На этой странице</span>
+      <a href="#goal">Описание проекта</a>
+      <a href="#skills">Что вы освоите</a>
+      <a href="#ideas">Ключевые идеи</a>
+      <a href="#deliverables">Что сдать</a>
+      <a href="#criteria">Критерии приёмки</a>
+      <div class="aside-actions">
+      <a class="button primary" href="steps.html">Пункты исполнения</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0006-project-operator.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+      <h2 id="goal">Описание проекта</h2>
+<p>Построить <strong>Operator</strong> — Kubernetes-оператор с CRD
+<code>AppService</code>, который управляет Deployment, Service,
+ConfigMap и HPA для приложения. Плюс Helm-чарт, Terraform-модули для
+локального кластера и S3 (LocalStack), CI/CD и GitOps через Argo CD.</p>
+<p>Зачем это рынку: Kubernetes требуется в 21% вакансий РФ и
+<strong>56%</strong> зарубежных, Terraform — в 15%, CI/CD — в 48%.
+Платформенная разработка (Cloud.ru, Базис, Ozon) — отдельный
+высокооплачиваемый сегмент. Оператор — лучший способ понять, как K8s
+устроен изнутри, а не только <code>kubectl apply</code>.</p>
+<p><strong>Главный win:</strong> вы можете написать контроллер, который
+идемпотентно приводит кластер к желаемому состоянию, и объяснить, почему
+это не «скрипт на Go».</p>
+
+
+      <h2 id="skills">Что вы освоите</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control loop</td>
+<td>§3.1</td>
+<td>reconciler, requeue</td>
+<td><code>internal/controller</code></td>
+</tr>
+<tr class="even">
+<td>CRD</td>
+<td>§3.2</td>
+<td>схема, status, printer columns</td>
+<td><code>api/v1</code></td>
+</tr>
+<tr class="odd">
+<td>controller-runtime</td>
+<td>§3.3</td>
+<td>manager, cache, client</td>
+<td><code>main.go</code></td>
+</tr>
+<tr class="even">
+<td>Finalizers</td>
+<td>§3.4</td>
+<td>cleanup, ownerRefs</td>
+<td>контроллер</td>
+</tr>
+<tr class="odd">
+<td>Webhooks/RBAC</td>
+<td>§3.5</td>
+<td>validation, least privilege</td>
+<td><code>config/</code></td>
+</tr>
+<tr class="even">
+<td>Helm</td>
+<td>§3.6</td>
+<td>chart, values schema</td>
+<td><code>charts/</code></td>
+</tr>
+<tr class="odd">
+<td>Terraform</td>
+<td>§3.7</td>
+<td>модули, state, LocalStack</td>
+<td><code>infra/</code></td>
+</tr>
+<tr class="even">
+<td>GitOps</td>
+<td>§3.8</td>
+<td>Argo CD, CI</td>
+<td><code>.github/</code></td>
+</tr>
+</tbody>
+</table>
+
+
+      <h2 id="ideas">Ключевые идеи</h2>
+      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <ul class="checklist">
+        <li>Reconcile: level-triggered, идемпотентный, без состояния в памяти.</li>
+        <li>CRD: схема, <code>status</code>, версии, printer columns.</li>
+        <li>controller-runtime: manager, cache, client, predicates, leader election.</li>
+        <li>Finalizers, ownerRefs, conditions, конфликты.</li>
+        <li>Webhooks/RBAC: least privilege, non-root.</li>
+        <li>Helm/Terraform/GitOps: state, modules, drift, Argo CD.</li>
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Читать теорию проекта</a>
+        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+      </div>
+
+      <h2 id="deliverables">Что сдать</h2>
+      <p>Работа разбита на 7 milestone'ов и 32 задач — это примерно 54 часов.
+      У каждого шага свой результат и acceptance-критерий:</p>
+      <div class="button-list">
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Окружение <span class="button-meta">5 ч</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · CRD и API <span class="button-meta">7 ч</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Reconciler <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Webhooks и RBAC <span class="button-meta">7 ч</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Helm + Terraform <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · GitOps и CI/CD <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Тесты и документация <span class="button-meta">7 ч</span></a>
+      </div>
+
+      <h2 id="criteria">Критерии приёмки</h2>
+      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+<ul>
+<li><code>make kind-up &amp;&amp; make deploy</code> поднимает оператор
+и пример CR.</li>
+<li>Reconcile идемпотентен: повторный запуск не создаёт дублей.</li>
+<li>Finalizer удаляет S3 prefix; e2e проверяет, что после удаления CR
+внешний ресурс исчез.</li>
+<li>RBAC минимален; pod non-root.</li>
+<li>Helm-чарт и Terraform-модули проходят lint/plan.</li>
+<li>Argo CD синхронизирует git и ловит drift.</li>
+<li>e2e-тест создаёт, обновляет и удаляет CR.</li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+    <a class="button" rel="prev" href="../../projects/05-beacon/task.html">← 05 Beacon</a> <a class="button" rel="next" href="../../projects/07-gate/task.html">07 Gate →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 06, задание. Канонический исходник: <code>PROJECT.md</code>;
+  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+</footer>
+
+</body>
+</html>

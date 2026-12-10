@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger — задание проекта 04 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Описание проекта 04 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/task.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Ledger — задание проекта 04 | Middle Go">
+<meta property="og:description" content="Описание проекта 04 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/task.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Проект 04</a><span>/</span>Задание</p>
+  <p class="kicker">Проект 04 · задание</p>
+  <h1>Ledger: задание</h1>
+  <p class="lede">Описание проекта 04 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <div class="button-row">
+    <a class="button primary" href="steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0004-project-ledger.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Платёжный ledger</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Postgres · Kafka · ClickHouse</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Изоляция · деньги · сверка</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Ledger + antifraud + отчёт</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание задания">
+      <span class="toc-title">На этой странице</span>
+      <a href="#goal">Описание проекта</a>
+      <a href="#skills">Что вы освоите</a>
+      <a href="#ideas">Ключевые идеи</a>
+      <a href="#deliverables">Что сдать</a>
+      <a href="#criteria">Критерии приёмки</a>
+      <div class="aside-actions">
+      <a class="button primary" href="steps.html">Пункты исполнения</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0004-project-ledger.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+      <h2 id="goal">Описание проекта</h2>
+<p>Построить <strong>Ledger</strong> — ядро платежей: счета с планом
+счетов, переводы, двойная запись, идемпотентность, антифрод-правила,
+сверка с внешним провайдером и аналитика в ClickHouse.</p>
+<p>Зачем это рынку: финтех — один из самых высокооплачиваемых доменов
+для Go (антифрод, биллинг, платёжные шлюзы из §4 анализа). PostgreSQL
+требуется в 43–44% вакансий, но здесь вы учитесь не «использовать
+Postgres», а <strong>доказывать инварианты</strong> под конкурентной
+нагрузкой: <code>sum(entries)=0</code> держится не тестом, а
+constraint’ом на уровне БД. Это проект, который на интервью отделяет
+Middle от «писателя CRUD».</p>
+<p><strong>Главный win:</strong> вы можете объяснить, почему деньги
+нельзя хранить в <code>float</code>, как работает write skew, почему
+<code>40001</code> — это не баг, а приглашение повторить транзакцию, и
+чем replay идемпотентного перевода (<code>201</code>) отличается от
+«вернуть <code>200</code>».</p>
+
+
+      <h2 id="skills">Что вы освоите</h2>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Деньги и FX</td>
+<td>§3.1</td>
+<td>minor units, валюта, exponent, округление</td>
+<td><code>money</code> пакет</td>
+</tr>
+<tr class="even">
+<td>Double-entry</td>
+<td>§3.2</td>
+<td>проводки, chart of accounts, инвариант sum=0</td>
+<td><code>entries</code>, deferred-триггеры</td>
+</tr>
+<tr class="odd">
+<td>Изоляция</td>
+<td>§3.3</td>
+<td>RC/RR/Serializable, retry 40001</td>
+<td><code>transfer.go</code></td>
+</tr>
+<tr class="even">
+<td>Блокировки</td>
+<td>§3.4</td>
+<td>FOR UPDATE, advisory lock, порядок</td>
+<td><code>lock.go</code></td>
+</tr>
+<tr class="odd">
+<td>Идемпотентность</td>
+<td>§3.5</td>
+<td><code>idempotency_keys</code>, replay 201, 409</td>
+<td><code>transfers</code>, <code>idempotency_keys</code></td>
+</tr>
+<tr class="even">
+<td>Состояния и сверка</td>
+<td>§3.6</td>
+<td>state machine, reconciliation</td>
+<td><code>reconcile</code></td>
+</tr>
+<tr class="odd">
+<td>Антифрод</td>
+<td>§3.7</td>
+<td>velocity, risk score, hold, fallback</td>
+<td><code>fraud</code></td>
+</tr>
+<tr class="even">
+<td>Аналитика и аудит</td>
+<td>§3.8</td>
+<td>ClickHouse, audit, hash chain</td>
+<td><code>analytics</code></td>
+</tr>
+</tbody>
+</table>
+
+
+      <h2 id="ideas">Ключевые идеи</h2>
+      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <ul class="checklist">
+        <li>Деньги — <code>int64</code> minor units, не <code>float</code>.</li>
+        <li>Double-entry: <code>sum(entries)=0</code>, <code>balance=sum(entries)</code>, компенсации.</li>
+        <li>Изоляция: RC/RR/Serializable; write skew; retry <code>40001</code>.</li>
+        <li>Блокировки: порядок, <code>FOR UPDATE</code>, advisory, дедлоки.</li>
+        <li>Идемпотентность: ключ + хеш + unique, в одной транзакции.</li>
+        <li>Сверка, аудит, антифрод; ClickHouse — аналитика, не истина.</li>
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Читать теорию проекта</a>
+        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+      </div>
+
+      <h2 id="deliverables">Что сдать</h2>
+      <p>Работа разбита на 7 milestone'ов и 35 задач — это примерно 56 часов.
+      У каждого шага свой результат и acceptance-критерий:</p>
+      <div class="button-list">
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Схема и инфраструктура <span class="button-meta">6 ч</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · Счета и двойная запись <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Переводы и идемпотентность <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Изоляция и конкурентность <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Антифрод и события <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Сверка и аналитика <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Тесты и документация <span class="button-meta">8 ч</span></a>
+      </div>
+
+      <h2 id="criteria">Критерии приёмки</h2>
+      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+<ul>
+<li>Деньги только в <code>int64</code> minor units; валюты не
+смешиваются без FX; курс фиксируется и округляется один раз.</li>
+<li>Инвариант <code>sum(entries)=0</code> и
+<code>balance=sum(entries)</code> проверяется deferred-триггером, а не
+только тестом.</li>
+<li>Проводки неизменяемы: trigger/privileges против
+<code>UPDATE</code>/<code>DELETE</code>; исправления — компенсации.</li>
+<li><code>idempotency_keys</code> отделена от <code>transfers</code>;
+replay возвращает сохранённый <code>201</code>, <code>in_progress</code>
+→ <code>409</code> + <code>Retry-After</code>.</li>
+<li>Chart of accounts (<code>account_type</code> + <code>kind</code>) и
+trial balance сходятся к нулю.</li>
+<li>Идемпотентность работает под конкурентной нагрузкой.</li>
+<li><code>SERIALIZABLE</code> + retry; дедлоки обрабатываются.</li>
+<li>Сверка с провайдером даёт отчёт, а не молчаливое исправление.</li>
+<li>Аудит и логи содержат <code>request_id</code>, но не PII; критичные
+операции — hash chain.</li>
+<li>Есть property-based и chaos-тесты.</li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+    <a class="button" rel="prev" href="../../projects/03-mesh/task.html">← 03 Mesh</a> <a class="button" rel="next" href="../../projects/05-beacon/task.html">05 Beacon →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 04, задание. Канонический исходник: <code>PROJECT.md</code>;
+  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+</footer>
+
+</body>
+</html>

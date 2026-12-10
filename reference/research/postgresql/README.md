@@ -19,7 +19,7 @@
 | Файл | Блок | Что внутри |
 |---|---|---|
 | [01-sql-basics.md](01-sql-basics.md) | 1. SQL | CRUD, NULL, пагинация, `RETURNING`, JOIN, CTE, агрегаты, окна |
-| [02-schema-design.md](02-schema-design.md) | 2. DDL | типы, ограничения, индексы под ограничения, миграции |
+| [02-schema-design.md](02-schema-design.md) | 2. DDL | типы, ограничения, индексы под ограничения, миграции, соответствие схеме главы 04 |
 | [03-transactions-concurrency.md](03-transactions-concurrency.md) | 3. Транзакции | ACID, изоляция, `FOR UPDATE`, `SKIP LOCKED`, deadlocks |
 | [04-idempotency-outbox.md](04-idempotency-outbox.md) | 4. Идемпотентность | ключи, `ON CONFLICT`, outbox, очистка |
 | [05-performance-mvcc.md](05-performance-mvcc.md) | 5. Производительность | B-tree/GIN, `EXPLAIN`, MVCC, VACUUM, пул |

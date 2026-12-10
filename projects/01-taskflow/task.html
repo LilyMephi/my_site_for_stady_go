@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — задание проекта 01 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/task.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="TaskFlow — задание проекта 01 | Middle Go">
+<meta property="og:description" content="Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/task.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>Задание</p>
+  <p class="kicker">Проект 01 · задание</p>
+  <h1>TaskFlow: задание</h1>
+  <p class="lede">Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <div class="button-row">
+    <a class="button primary" href="steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Production-ready CRUD API</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · PostgreSQL · pgx · Docker</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">HTTP · SQL · errors · tests</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">GitHub-репозиторий + OpenAPI</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание задания">
+      <span class="toc-title">На этой странице</span>
+      <a href="#goal">Описание проекта</a>
+      <a href="#skills">Что вы освоите</a>
+      <a href="#ideas">Ключевые идеи</a>
+      <a href="#deliverables">Что сдать</a>
+      <a href="#criteria">Критерии приёмки</a>
+      <div class="aside-actions">
+      <a class="button primary" href="steps.html">Пункты исполнения</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+      <h2 id="goal">Описание проекта</h2>
+<p>Собрать <strong>TaskFlow</strong> — API для командного трекера задач:
+пользователи, команды, задачи, комментарии, статусы. Не «todo на
+выходные», а сервис, который запускается одной командой, имеет миграции,
+тесты, CI и runbook.</p>
+<p>Зачем это рынку: в анализе <code>go_middle_market.md</code>
+PostgreSQL встречается в <strong>43%</strong> вакансий РФ и
+<strong>44%</strong> зарубежных, Docker — в 29% и 25%, а
+«отказоустойчивость и выдерживаемые нагрузки» — прямая цитата из
+вакансии Ozon. Почти каждое собеседование Middle Go начинается с HTTP,
+SQL и тестов. TaskFlow закрывает этот минимум одним артефактом.</p>
+<p><strong>Главный win:</strong> после проекта вы можете с нуля поднять
+сервис с БД, объяснить каждое решение и показать его в GitHub.</p>
+<p><strong>Что это такое.</strong> TaskFlow — многопользовательский REST
+API командного трекера задач. Пользователь регистрируется, создаёт
+команду или вступает в неё, внутри команды заводит задачи и комментарии.
+Команда — это tenant: данные одной команды не видны другой. Сервис не
+хранит UI и не заменяет Jira; это production-like backend, на котором
+видно HTTP, SQL, транзакции, авторизацию и эксплуатацию.</p>
+<p>Модель: <code>users</code> (email, password_hash),
+<code>teams</code>, <code>team_members</code> (user_id, team_id, role),
+<code>tasks</code> (team_id, title, description, status, assignee_id,
+version), <code>comments</code> (task_id, author_id, body). Полная схема
+и индексы — §3.4.</p>
+<p><strong>Что нужно сделать.</strong> Собрать сервис, который
+поднимается одной командой и проходит M0–M6:</p>
+<ul>
+<li>REST API: регистрация и логин, команды и участники, задачи,
+комментарии.</li>
+<li>PostgreSQL: схема, миграции goose, repo на pgxpool, индексы,
+транзакции, keyset-пагинация.</li>
+<li>Auth: bcrypt/argon2id, JWT, RBAC, tenant isolation.</li>
+<li>Надёжность: таймауты, graceful shutdown, идемпотентный
+<code>POST</code>, rate limit, optimistic locking, лимит тела
+запроса.</li>
+<li>Тесты: unit service, <code>httptest</code>, testcontainers,
+<code>-race</code>, покрытие service ≥70%.</li>
+<li>Поставка: multi-stage Docker, compose, CI (lint, vet, tests, image),
+OpenAPI 3.1, README, runbook, бенчмарк списка задач.</li>
+</ul>
+<p><strong>Правила бизнес-логики.</strong> Правила живут в service и
+проверяются тестами; handler отвечает за транспорт, repo — за SQL.</p>
+<ol type="1">
+<li><strong>Tenant isolation.</strong> Каждый запрос к команде, задаче и
+комментарию ограничен <code>team_id</code> из JWT. <code>team_id</code>
+из тела или query не принимается. Чужой <code>id</code> возвращает
+<code>404</code>, а не <code>403</code>: сервис не раскрывает
+существование ресурса.</li>
+<li><strong>Роли.</strong> <code>owner</code> удаляет команду и
+управляет участниками; <code>admin</code> управляет участниками и
+задачами; <code>member</code> создаёт и правит задачи. Матрица прав —
+§3.9.</li>
+<li><strong>Членство.</strong> Создатель команды становится
+<code>owner</code>. Пользователь может состоять в нескольких командах.
+Исполнитель задачи — только участник этой команды.</li>
+<li><strong>Жизненный цикл задачи.</strong> Статусы: <code>todo</code>,
+<code>doing</code>, <code>done</code>. Создать задачу в
+<code>done</code> или перевести в <code>done</code> без исполнителя
+нельзя: service возвращает <code>409</code>.</li>
+<li><strong>Конкурентное обновление.</strong> <code>PATCH</code> задачи
+несёт <code>version</code> или <code>If-Match</code>. SQL обновляет
+строку только при совпадении версии и <code>team_id</code>; 0 строк →
+<code>409</code>, устаревший <code>If-Match</code> → <code>412</code>.
+Успешное обновление увеличивает <code>version</code> на 1.</li>
+<li><strong>Идемпотентность.</strong> <code>POST /api/v1/tasks</code>
+принимает <code>Idempotency-Key</code>. Тот же ключ и то же тело →
+сохранённый ответ; тот же ключ и другое тело → <code>409</code>;
+конкурентный повтор → <code>409</code> + <code>Retry-After</code>. Ключ
+занимается в БД до выполнения операции.</li>
+<li><strong>Валидация.</strong> <code>title</code> — 1–200 символов,
+<code>description</code> — строка (может быть пустой),
+<code>status</code> — только <code>todo|doing|done</code>, email
+уникален (<code>citext</code>). Семантическая ошибка → <code>422</code>
+в <code>application/problem+json</code>.</li>
+<li><strong>Комментарии.</strong> Комментарий принадлежит задаче и
+автору; автор — пользователь из JWT; доступ — только участникам команды.
+Удаление команды каскадно удаляет её задачи
+(<code>on delete cascade</code>).</li>
+<li><strong>Лимиты.</strong> Логин и создание задач ограничены;
+превышение → <code>429</code> с <code>Retry-After</code>.</li>
+<li><strong>Коды.</strong> <code>401</code> — нет или протух токен;
+<code>403</code> — роль не позволяет; <code>404</code> — нет ресурса или
+чужой tenant; <code>409</code> — конфликт версии, идемпотентности или
+закрытие без исполнителя; <code>422</code> — валидация; <code>429</code>
+— лимит.</li>
+</ol>
+
+
+      <h2 id="skills">Что вы освоите</h2>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Go: структуры, интерфейсы, композиция</td>
+<td>§3.1</td>
+<td>слои и DI без фреймворка</td>
+<td><code>internal/</code> пакеты</td>
+</tr>
+<tr class="even">
+<td>Ошибки</td>
+<td>§3.3</td>
+<td><code>%w</code>, <code>errors.Is/As</code>, маппинг в HTTP</td>
+<td>таблица ошибок</td>
+</tr>
+<tr class="odd">
+<td>Context</td>
+<td>§3.2</td>
+<td>таймауты, отмена, shutdown</td>
+<td><code>main.go</code></td>
+</tr>
+<tr class="even">
+<td><code>net/http</code></td>
+<td>§3.2</td>
+<td>роутер, middleware, JSON</td>
+<td>handlers</td>
+</tr>
+<tr class="odd">
+<td>PostgreSQL</td>
+<td>§3.4</td>
+<td>схема, индексы, EXPLAIN, транзакции</td>
+<td><code>migrations/</code>, <code>repo.go</code></td>
+</tr>
+<tr class="even">
+<td>Тесты</td>
+<td>§3.5</td>
+<td>table-driven, <code>httptest</code>, testcontainers</td>
+<td><code>*_test.go</code></td>
+</tr>
+<tr class="odd">
+<td>Надёжность</td>
+<td>§3.6</td>
+<td>idempotency, rate limit, retries</td>
+<td>middleware</td>
+</tr>
+<tr class="even">
+<td>Docker/CI</td>
+<td>§3.7</td>
+<td>multi-stage, GitHub Actions</td>
+<td><code>Dockerfile</code>, workflow</td>
+</tr>
+</tbody>
+</table>
+
+
+      <h2 id="ideas">Ключевые идеи</h2>
+      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <ul class="checklist">
+        <li>Слои внутрь, интерфейс — у потребителя, DI руками.</li>
+        <li>Таймауты сервера + context от запроса + graceful shutdown.</li>
+        <li>Ошибки — значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-код.</li>
+        <li>Индекс под запрос, keyset-пагинация, optimistic locking по <code>version</code>.</li>
+        <li>Тесты: unit + <code>httptest</code> + testcontainers, обязательно <code>-race</code>.</li>
+        <li>Идемпотентность, rate limit и раздельные <code>/healthz</code> и <code>/readyz</code>.</li>
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Читать теорию проекта</a>
+        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+      </div>
+
+      <h2 id="deliverables">Что сдать</h2>
+      <p>Работа разбита на 7 milestone'ов и 42 задач — это примерно 50 часов.
+      У каждого шага свой результат и acceptance-критерий:</p>
+      <div class="button-list">
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Каркас и окружение <span class="button-meta">4 ч</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · HTTP-скелет <span class="button-meta">6 ч</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Схема и доступ к данным <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Аутентификация и CRUD <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Production hardening <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Тесты и CI <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Документация и защита <span class="button-meta">6 ч</span></a>
+      </div>
+
+      <h2 id="criteria">Критерии приёмки</h2>
+      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+<ul>
+<li><code>docker compose up</code> поднимает API и БД; миграции
+применяются автоматически.</li>
+<li>Все тесты проходят с <code>-race</code>; CI зелёный.</li>
+<li>Нет секретов в репозитории; <code>.env.example</code> описывает
+переменные.</li>
+<li>OpenAPI совпадает с реализацией; контрактный тест (5 curl-примеров
+§3.3) прогоняется в CI.</li>
+<li>README содержит архитектурную схему и 5 curl-примеров.</li>
+<li>Логи структурированы, есть request ID; 500 не раскрывает
+внутренности.</li>
+<li>Есть тест на graceful shutdown и на идемпотентность.</li>
+<li>Есть демо-сценарий на 5 минут: создать команду → задачу →
+комментарий → закрыть задачу.</li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+    <span class="button is-disabled" aria-hidden="true">←</span> <a class="button" rel="next" href="../../projects/02-pulse/task.html">02 Pulse →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01, задание. Канонический исходник: <code>PROJECT.md</code>;
+  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+</footer>
+
+</body>
+</html>

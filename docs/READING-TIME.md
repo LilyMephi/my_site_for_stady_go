@@ -6,15 +6,15 @@
 | Документ | Слов | Блоков кода | ~Мин |
 |---|---:|---:|---:|
 | `.opencode/agents/book-editor.md` | 1396 | 0 | 7.0 |
-| `AUDIT_REPORT.md` | 14234 | 3 | 72.7 |
-| `BOOK_CONTEXT.md` | 4210 | 3 | 22.6 |
+| `AUDIT_REPORT.md` | 15061 | 3 | 76.9 |
+| `BOOK_CONTEXT.md` | 4488 | 3 | 24.0 |
 | `CONTENT-AUDIT.md` | 1829 | 3 | 10.7 |
 | `DEPLOY.md` | 1137 | 9 | 10.2 |
-| `GLOSSARY.md` | 2280 | 0 | 11.4 |
+| `GLOSSARY.md` | 3106 | 0 | 15.6 |
 | `MISSION.md` | 480 | 0 | 2.4 |
 | `NOTES.md` | 418 | 0 | 2.1 |
 | `OUTLINE.md` | 2691 | 3 | 15.0 |
-| `README.md` | 1213 | 3 | 7.6 |
+| `README.md` | 1270 | 4 | 8.4 |
 | `RESOURCES.md` | 2060 | 0 | 10.3 |
 | `docs/AI-WORKFLOW.md` | 1449 | 2 | 8.3 |
 | `docs/CONCEPT-MAP.md` | 1512 | 1 | 8.1 |
@@ -29,9 +29,9 @@
 | `projects/01-taskflow/README.md` | 167 | 1 | 1.4 |
 | `projects/02-pulse/PROJECT.md` | 5688 | 13 | 35.0 |
 | `projects/02-pulse/README.md` | 173 | 1 | 1.4 |
-| `projects/03-mesh/PROJECT.md` | 2945 | 9 | 19.3 |
+| `projects/03-mesh/PROJECT.md` | 4804 | 23 | 35.6 |
 | `projects/03-mesh/README.md` | 157 | 1 | 1.3 |
-| `projects/04-ledger/PROJECT.md` | 3485 | 8 | 21.5 |
+| `projects/04-ledger/PROJECT.md` | 7293 | 17 | 45.0 |
 | `projects/04-ledger/README.md` | 161 | 1 | 1.4 |
 | `projects/05-beacon/PROJECT.md` | 2811 | 5 | 16.6 |
 | `projects/05-beacon/README.md` | 164 | 1 | 1.4 |
@@ -53,12 +53,12 @@
 | `reference/research/10-learning-career.md` | 630 | 0 | 3.2 |
 | `reference/research/index.md` | 331 | 0 | 1.7 |
 | `reference/research/postgresql/01-sql-basics.md` | 3993 | 18 | 29.0 |
-| `reference/research/postgresql/02-schema-design.md` | 4632 | 16 | 31.2 |
+| `reference/research/postgresql/02-schema-design.md` | 5093 | 16 | 33.5 |
 | `reference/research/postgresql/03-transactions-concurrency.md` | 3788 | 20 | 29.0 |
-| `reference/research/postgresql/04-idempotency-outbox.md` | 3260 | 15 | 23.8 |
+| `reference/research/postgresql/04-idempotency-outbox.md` | 3313 | 15 | 24.1 |
 | `reference/research/postgresql/05-performance-mvcc.md` | 5394 | 16 | 35.0 |
 | `reference/research/postgresql/06-go-ecosystem.md` | 4101 | 19 | 30.1 |
 | `reference/research/postgresql/CHEATSHEET.md` | 1879 | 21 | 19.9 |
 | `reference/research/postgresql/PRACTICE.md` | 2177 | 9 | 15.4 |
-| `reference/research/postgresql/README.md` | 735 | 5 | 6.2 |
+| `reference/research/postgresql/README.md` | 739 | 5 | 6.2 |
 | `reference/research/postgresql/RESOURCES.md` | 1470 | 1 | 7.9 |

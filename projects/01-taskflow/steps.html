@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — пункты исполнения проекта 01 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/steps.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="TaskFlow — пункты исполнения проекта 01 | Middle Go">
+<meta property="og:description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/steps.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>Пункты исполнения</p>
+  <p class="kicker">Проект 01 · пункты исполнения</p>
+  <h1>TaskFlow: пункты исполнения</h1>
+  <p class="lede">Пошаговый чек-лист проекта 01: 7 milestone'ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.</p>
+  <div class="button-row">
+    <a class="button ghost" href="task.html">Описание задания</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Milestone'ов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Задач</span><span class="value">42</span></div>
+    <div class="meta"><span class="label">Объём</span><span class="value">50 ч</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · SQL · YAML</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#m0">M0. Каркас и окружение — 4 ч</a>
+      <a href="#m1">M1. HTTP-скелет — 6 ч</a>
+      <a href="#m2">M2. Схема и доступ к данным — 8 ч</a>
+      <a href="#m3">M3. Аутентификация и CRUD — 10 ч</a>
+      <a href="#m4">M4. Production hardening — 8 ч</a>
+      <a href="#m5">M5. Тесты и CI — 8 ч</a>
+      <a href="#m6">M6. Документация и защита — 6 ч</a>
+      <a href="#after">После последнего milestone&#x27;а</a>
+      <div class="aside-actions">
+      <a class="button" href="task.html">Задание</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="m0">M0. Каркас и окружение — 4 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Создать репозиторий,
+<code>go mod init github.com/&lt;user&gt;/taskflow</code>,
+<code>.gitignore</code>, <code>README.md</code>.</li>
+<li><input type="checkbox" disabled="" />
+Структура <code>cmd/api</code>, <code>internal/</code>,
+<code>migrations/</code>.</li>
+<li><input type="checkbox" disabled="" />
+Сервер-заглушка <code>cmd/api/main.go</code> (пустой
+<code>http.ServeMux</code>; <code>/healthz</code> → 200 добавлен в
+M1).</li>
+<li><input type="checkbox" disabled="" />
+<code>Makefile</code>: <code>run</code>, <code>test</code>,
+<code>lint</code> (<code>go vet</code> до M5),
+<code>migrate-up</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>docker-compose.yml</code> с PostgreSQL 19.</li>
+<li><input type="checkbox" disabled="" />
+Заготовка GitHub Actions workflow: job <code>build</code> на
+<code>push</code> и <code>pull_request</code>, без шагов сборки.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> <code>make run</code> собирает и
+запускает сервер-заглушку, <code>docker compose up -d</code> поднимает
+БД. <code>/healthz</code> появится в M1.</p>
+<h2 id="m1">M1. HTTP-скелет — 6 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Конфиг из env (порт, таймауты; <code>DATABASE_URL</code> — в M2,
+<code>JWT_SECRET</code> — в M3; <code>/readyz</code> до M2 — заглушка
+200).</li>
+<li><input type="checkbox" disabled="" />
+<code>slog</code> в JSON, request ID middleware.</li>
+<li><input type="checkbox" disabled="" />
+Роутер, <code>/healthz</code>, <code>/readyz</code> (заглушка до
+M2).</li>
+<li><input type="checkbox" disabled="" />
+Таймауты сервера (<code>ReadHeaderTimeout</code>,
+<code>ReadTimeout</code>, <code>WriteTimeout</code>,
+<code>IdleTimeout</code>) и graceful shutdown.</li>
+<li><input type="checkbox" disabled="" />
+Recover middleware.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> <code>/healthz</code> отвечает 200,
+сервер корректно завершается по SIGTERM, в логах есть request ID, есть
+тест на shutdown.</p>
+<h2 id="m2">M2. Схема и доступ к данным — 8
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Миграции: users, teams, tasks, comments, team_members (у
+<code>team_members</code> — колонка <code>role</code>; у
+<code>comments</code> — <code>task_id</code>, <code>author_id</code>,
+<code>body</code>).</li>
+<li><input type="checkbox" disabled="" />
+pgxpool с настройками (<code>MaxConns</code>, <code>MinConns</code>,
+<code>MaxConnLifetime</code>, <code>MaxConnIdleTime</code>,
+<code>HealthCheckPeriod</code>).</li>
+<li><input type="checkbox" disabled="" />
+Repo-методы для <code>tasks</code>: create/get/list/update/delete.</li>
+<li><input type="checkbox" disabled="" />
+Интеграционный тест с testcontainers: миграции с нуля и
+repo-методы.</li>
+<li><input type="checkbox" disabled="" />
+Индексы: лента (<code>team_id</code>,
+<code>created_at desc, id desc</code>), фильтр по статусу и partial
+index по <code>assignee_id</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>EXPLAIN (ANALYZE, BUFFERS)</code> для двух запросов, выводы в
+README.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> миграции накатываются с нуля,
+интеграционный тест с testcontainers проходит.</p>
+<h2 id="m3">M3. Аутентификация и CRUD — 10
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Регистрация/логин, bcrypt/argon2id.</li>
+<li><input type="checkbox" disabled="" />
+JWT (access) + middleware; проверка <code>exp</code>,
+<code>iss</code>/<code>aud</code>, подписи и <code>alg</code> из белого
+списка.</li>
+<li><input type="checkbox" disabled="" />
+RBAC и tenant isolation: owner/admin/member, <code>team_id</code> только
+из JWT.</li>
+<li><input type="checkbox" disabled="" />
+CRUD команд и участников: создание команды (создатель →
+<code>owner</code>), список, приглашение/удаление участника, смена
+роли.</li>
+<li><input type="checkbox" disabled="" />
+CRUD задач, смена статуса, назначение исполнителя из участников
+команды.</li>
+<li><input type="checkbox" disabled="" />
+Валидация входа, единый формат ошибок
+<code>application/problem+json</code>.</li>
+<li><input type="checkbox" disabled="" />
+Комментарии к задачам.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> e2e-сценарий в тесте: регистрация →
+логин → создание команды → задача → назначение исполнителя → комментарий
+→ закрытие.</p>
+<h2 id="m4">M4. Production hardening — 8
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+<code>Idempotency-Key</code> для <code>POST /api/v1/tasks</code>.</li>
+<li><input type="checkbox" disabled="" />
+Rate limit на логин и создание задач.</li>
+<li><input type="checkbox" disabled="" />
+Keyset-пагинация и фильтры.</li>
+<li><input type="checkbox" disabled="" />
+Оптимистичная блокировка задачи (<code>version</code>).</li>
+<li><input type="checkbox" disabled="" />
+Retry-хелпер с backoff и лимитом; тест, что 4xx не ретраится.</li>
+<li><input type="checkbox" disabled="" />
+Структурные логи без PII.</li>
+<li><input type="checkbox" disabled="" />
+Ограничение тела запроса.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> повторный POST с тем же ключом не
+создаёт дубль; параллельное обновление даёт 409; лимит возвращает 429 с
+<code>Retry-After</code>.</p>
+<h2 id="m5">M5. Тесты и CI — 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Unit-тесты service (table-driven).</li>
+<li><input type="checkbox" disabled="" />
+Handler-тесты через <code>httptest</code>.</li>
+<li><input type="checkbox" disabled="" />
+Интеграционные тесты с testcontainers.</li>
+<li><input type="checkbox" disabled="" />
+<code>go test -race -count=1 ./...</code>, покрытие ≥70% для
+service.</li>
+<li><input type="checkbox" disabled="" />
+<code>golangci-lint</code> + <code>go vet</code> в CI.</li>
+<li><input type="checkbox" disabled="" />
+Сборка Docker-образа в CI.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> CI зелёный на чистом клоне, тесты не
+зависят от локальной БД.</p>
+<h2 id="m6">M6. Документация и защита — 6
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+OpenAPI 3.1 для всех ручек.</li>
+<li><input type="checkbox" disabled="" />
+README: запуск, env (<code>.env.example</code>), curl-примеры,
+архитектура.</li>
+<li><input type="checkbox" disabled="" />
+Runbook: что делать при 500, недоступной БД и утечке секретов/PII.</li>
+<li><input type="checkbox" disabled="" />
+Бенчмарк списка задач, результаты в README.</li>
+<li><input type="checkbox" disabled="" />
+Self-review по чек-листу, mock-интервью 45 минут.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> на свежем клоне
+<code>cp .env.example .env &amp;&amp; docker compose up -d</code>
+поднимает API и БД без ручных правок;
+<code>curl -i localhost:8080/healthz</code> → <code>200</code>.</p>
+
+      <h2 id="after">После последнего milestone'а</h2>
+      <p>Когда все шаги закрыты, сверьтесь с критериями приёмки, прогоните self-review и покажите
+      проект на mock-интервью.</p>
+      <div class="button-row">
+        <a class="button primary" href="task.html#criteria">Критерии приёмки</a>
+        <a class="button" href="plan.html#self-review-и-вопросы-на-интервью">Self-review и вопросы</a>
+        <a class="button ghost" href="theory.html">Теория проекта</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: пункты исполнения проектов">
+    <span class="button is-disabled" aria-hidden="true">←</span> <a class="button" rel="next" href="../../projects/02-pulse/steps.html">02 Pulse →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01, пункты исполнения. Канонический исходник: <code>PROJECT.md</code> §4–§5;
+  описание задания: <a href="task.html">task.html</a>.</p>
+</footer>
+
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

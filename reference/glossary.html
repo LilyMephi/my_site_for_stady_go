@@ -4,26 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Словарь терминов | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Один термин — одно значение. Словарь фиксирует язык курса, чтобы уроки, код и code review говорили об одном и том же.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Словарь терминов | Middle Go">
+<meta property="og:description" content="Один термин — одно значение. Словарь фиксирует язык курса, чтобы уроки, код и code review говорили об одном и том же.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
+  <div class="inner header-main">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="stack-map.html">Стек</a>
-      <a href="glossary.html">Словарь</a>
-      <a href="go-cheatsheet.html">Шпаргалка</a>
-      <a href="site-guide.html">Гид</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Словарь</p>
   <p class="kicker">Reference · язык курса</p>
   <h1>Словарь терминов</h1>
@@ -182,6 +210,99 @@
     </article>
   </div>
 
+  <h2 id="fintech">Финтех и деньги</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Minor units</h3>
+      <p>Сумма в наименьшей неделимой единице валюты: копейки, центы; <code>10000</code> при exponent 2 — это 100.00 RUB.</p>
+      <p class="avoid">Не путать: с <code>float</code> — minor units целые и не теряют точность при сложении.</p>
+    </article>
+    <article class="term">
+      <h3>ISO 4217 / exponent</h3>
+      <p>Стандарт кодов валют и число знаков после запятой: 2 у RUB/USD, 0 у JPY, 3 у KWD/BHD/TND.</p>
+    </article>
+    <article class="term">
+      <h3>FX <span class="en">foreign exchange</span></h3>
+      <p>Конвертация между валютами по курсу; курс фиксируется в проводке, округление выполняется один раз.</p>
+    </article>
+    <article class="term">
+      <h3>Chart of accounts <span class="en">план счетов</span></h3>
+      <p>Список счетов с типами asset/liability/equity/revenue/expense и normal balance; задаёт, что считается
+дебетом и кредитом.</p>
+    </article>
+    <article class="term">
+      <h3>Normal balance</h3>
+      <p>Сторона счёта, на которой растёт его баланс: debit для asset/expense, credit для
+liability/equity/revenue.</p>
+    </article>
+    <article class="term">
+      <h3>Trial balance <span class="en">оборотно-сальдовая ведомость</span></h3>
+      <p>Отчёт, где суммы дебетовых и кредитовых остатков всех счетов совпадают; расхождение означает ошибку
+в проводках.</p>
+    </article>
+    <article class="term">
+      <h3>Suspense account</h3>
+      <p>Счёт для невыясненных сумм: расхождение не теряется, а висит до разбора и не заменяет решение.</p>
+    </article>
+    <article class="term">
+      <h3>Settlement file <span class="en">выписка провайдера</span></h3>
+      <p>Файл расчётов провайдера с операциями за период; источник для сверки по <code>provider_ref</code>, сумме и валюте.</p>
+    </article>
+    <article class="term">
+      <h3>Reconciliation <span class="en">сверка</span></h3>
+      <p>Сравнение ledger с выпиской провайдера: missing/extra/mismatch; расхождение — инцидент, не автопочинка.</p>
+    </article>
+    <article class="term">
+      <h3>Refund / chargeback / partial capture / hold</h3>
+      <p>Возврат, спорный возврат по инициативе плательщика, частичное списание и временная блокировка суммы;
+каждый — отдельная ledger-транзакция со ссылкой на исходную, а не <code>UPDATE</code>.</p>
+    </article>
+    <article class="term">
+      <h3>Hash chain <span class="en">цепочка хешей</span></h3>
+      <p>Каждая запись аудита включает хеш предыдущей; подмена задним числом ломает цепочку.</p>
+      <p class="avoid">Не путать: с обычным логом — там запись можно изменить без следа.</p>
+    </article>
+    <article class="term">
+      <h3>Tamper-evident</h3>
+      <p>Свойство журнала, при котором изменение задним числом обнаруживается: hash chain, подпись или WORM.</p>
+    </article>
+    <article class="term">
+      <h3>Fail-open / fail-closed</h3>
+      <p>Поведение при отказе проверки: fail-open пропускает операцию, fail-closed блокирует; для денег обычно
+fail-closed плюс очередь на ручной разбор.</p>
+    </article>
+    <article class="term">
+      <h3>AML / KYC</h3>
+      <p>Противодействие отмыванию денег и проверка клиента; отдельный контур от антифрода, свои правила
+и отчётность.</p>
+    </article>
+    <article class="term">
+      <h3>Sanctions screening</h3>
+      <p>Проверка контрагента по санкционным спискам до операции; попадание — блокировка и ручной разбор.</p>
+    </article>
+    <article class="term">
+      <h3>PCI DSS / PSD2</h3>
+      <p>Стандарт безопасности карточных данных и директива ЕС о платёжных услугах (включая SCA); не заменяют
+внутренний антифрод.</p>
+    </article>
+    <article class="term">
+      <h3>Advisory lock</h3>
+      <p>Блокировка PostgreSQL по числовому ключу: <code>pg_advisory_xact_lock</code> снимается при commit/rollback,
+session-level — только явно.</p>
+      <p class="avoid">Не путать: с <code>FOR UPDATE</code> — advisory не привязан к строке таблицы.</p>
+    </article>
+    <article class="term">
+      <h3><code>SKIP LOCKED</code></h3>
+      <p>Режим <code>SELECT ... FOR UPDATE</code>, который пропускает уже заблокированные строки; годится для очередей,
+не для денежных переводов.</p>
+    </article>
+    <article class="term">
+      <h3>Idempotency-Key</h3>
+      <p>HTTP-заголовок с ключом повтора; сервер хранит ключ, хеш тела и сохранённый ответ, чтобы повтор
+не создал второй перевод.</p>
+    </article>
+  </div>
+
   <h2 id="http">HTTP и безопасность</h2>
   <div class="glossary-grid">
     <article class="term">
@@ -311,6 +432,94 @@ sliding window — точнее, но дороже.</p>
       <h3>Hedged request</h3>
       <p>Дублирование запроса после p95, чтобы перехватить хвост. Только для идемпотентных операций.</p>
       <p class="avoid">Не путать: с retry — hedge отправляется параллельно, а не после ошибки.</p>
+    </article>
+    <article class="term">
+      <h3>Bulkhead</h3>
+      <p>Изоляция ресурсов на зависимость (отдельные пулы, семафоры): сбой одной зависимости не съедает
+ресурсы всех остальных.</p>
+      <p class="avoid">Не путать: с rate limiting — bulkhead резервирует ресурсы, rate limit ограничивает вход.</p>
+    </article>
+    <article class="term">
+      <h3>Load shedding</h3>
+      <p>Быстрый отказ части запросов при перегрузке (<code>429</code>/<code>ResourceExhausted</code>) вместо накопления очереди.</p>
+      <p class="avoid">Не путать: с backpressure — shedding отбрасывает запросы, backpressure замедляет производителя.</p>
+    </article>
+  </div>
+
+  <h2 id="grpc-protobuf-kubernetes">gRPC, protobuf и Kubernetes</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>buf</h3>
+      <p>Инструмент управления protobuf: <code>buf lint</code>, <code>buf breaking</code>, <code>buf generate</code> проверяют стиль,
+совместимость контракта и генерируют код.</p>
+      <p class="avoid">Не путать: с protoc — buf оркестрирует протобуф, используя protoc-плагины под капотом.</p>
+    </article>
+    <article class="term">
+      <h3>Wire format</h3>
+      <p>Бинарная кодировка protobuf: поле записывается тегом «номер поля + wire-тип», затем значением.</p>
+      <p class="avoid">Не путать: с JSON — wire format бинарный и компактнее, но не читается глазом.</p>
+    </article>
+    <article class="term">
+      <h3>Zigzag</h3>
+      <p>Кодировка знаковых целых перед varint: <code>0→0, -1→1, 1→2</code>; держит varint коротким для отрицательных.</p>
+      <p class="avoid">Не путать: с varint — zigzag преобразует значение, varint кодирует уже беззнаковое.</p>
+    </article>
+    <article class="term">
+      <h3>grpc-gateway</h3>
+      <p>Генератор HTTP-сервера из proto-аннотаций <code>google.api.http</code>: транслирует REST-запрос в gRPC-вызов.</p>
+      <p class="avoid">Не путать: с ручным HTTP-хендлером — gateway генерируется из контракта и не расходится с ним.</p>
+    </article>
+    <article class="term">
+      <h3>traceparent</h3>
+      <p>Заголовок W3C Trace Context формата <code>version-trace_id-span_id-flags</code>; переносит идентификаторы
+трейса между сервисами.</p>
+      <p class="avoid">Не путать: с request ID — request ID живёт в одном сервисе, trace ID проходит по всей системе.</p>
+    </article>
+    <article class="term">
+      <h3>OpenTelemetry (OTel) / Collector</h3>
+      <p>SDK инструментирования и экспорта сигналов; Collector — прокси, принимающий OTLP и
+перенаправляющий в бэкенды (Tempo/Jaeger для трейсов, Prometheus для метрик).</p>
+      <p class="avoid">Не путать: OTel — не хранилище; это SDK и конвейер доставки сигналов.</p>
+    </article>
+    <article class="term">
+      <h3>QoS <span class="en">Pod</span></h3>
+      <p>Класс пода Guaranteed/Burstable/BestEffort, определяемый requests/limits; решает порядок вытеснения.</p>
+      <p class="avoid">Не путать: с сетевым QoS (приоритет трафика) — это другой механизм.</p>
+    </article>
+    <article class="term">
+      <h3>PDB <span class="en">PodDisruptionBudget</span></h3>
+      <p>Лимит на число подов, которые можно выбить одновременно при обслуживании узла.</p>
+      <p class="avoid">Не путать: с HPA — PDB ограничивает выбытие, HPA управляет числом реплик.</p>
+    </article>
+    <article class="term">
+      <h3>HPA <span class="en">HorizontalPodAutoscaler</span></h3>
+      <p>Масштабирует число реплик по метрикам (CPU из коробки, кастомные через adapter).</p>
+      <p class="avoid">Не путать: с VPA — VPA меняет requests/limits пода, HPA — количество реплик.</p>
+    </article>
+    <article class="term">
+      <h3>metrics-server</h3>
+      <p>Компонент Kubernetes, собирающий метрики подов и отдающий их API; обязателен для HPA по CPU.</p>
+      <p class="avoid">Не путать: с Prometheus — metrics-server хранит только текущие метрики, без истории.</p>
+    </article>
+    <article class="term">
+      <h3>EndpointSlice</h3>
+      <p>Набор slice'ов адресов за Service; масштабируемая замена одного объекта Endpoints.</p>
+      <p class="avoid">Не путать: с Endpoints — один большой объект против набора slice'ов примерно по 100 адресов.</p>
+    </article>
+    <article class="term">
+      <h3>NetworkPolicy</h3>
+      <p>L3/L4-изоляция подов: правила, какие поды могут ходить друг к другу.</p>
+      <p class="avoid">Не путать: с Service — Service открывает доступ, NetworkPolicy его ограничивает.</p>
+    </article>
+    <article class="term">
+      <h3>bufconn</h3>
+      <p>In-memory listener для тестов gRPC: ведёт себя как сетевое соединение, но не занимает порт.</p>
+      <p class="avoid">Не путать: с реальным портом — bufconn не тестирует сеть и TLS.</p>
+    </article>
+    <article class="term">
+      <h3>grpcurl</h3>
+      <p>CLI-клиент gRPC, как <code>curl</code> для REST.</p>
+      <p class="avoid">Не путать: с <code>curl</code> — curl не понимает gRPC/HTTP/2 framing.</p>
     </article>
   </div>
 

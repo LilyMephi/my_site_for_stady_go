@@ -3,32 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные тесты. Вы научитесь находить bottleneck по профилю и доказывать…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0005-project-beacon.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Проект 05 — Beacon | Middle Go">
+<meta property="og:description" content="Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные тесты. Вы научитесь находить bottleneck по профилю и доказывать…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0005-project-beacon.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <title>Проект 05 — Beacon | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
-    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="0000-course-map.html">Маршрут</a>
-      <a href="0009-knowledge-check.html">Тесты</a>
-      <a href="0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="../reference/stack-map.html">Стек</a>
-      <a href="../reference/glossary.html">Словарь</a>
-      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../reference/site-guide.html">Гид</a>
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 05</p>
   <p class="kicker">Проект 05 · middle+ · 40–50 часов</p>
   <h1>Beacon: цифры вместо ощущений</h1>
   <p class="lede">Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные
   тесты. Вы научитесь находить bottleneck по профилю и доказывать улучшение графиком, а не словами.</p>
+
+  <div class="button-row">
+    <a class="button primary" href="../projects/05-beacon/task.html">Задание</a>
+    <a class="button" href="../projects/05-beacon/steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Теория</a>
+  </div>
 
   <div class="meta-grid">
     <div class="meta"><span class="label">Цель</span><span class="value">Измеряемая система</span></div>
@@ -41,7 +75,7 @@
   <p>Highload и профилирование — ядро российского рынка (Ozon, SearchInform, САЛАИР), а observability обязательна
   в <strong>58%</strong> зарубежных вакансий. В выборке есть performance-роль Salesforce с вилкой $148–246k.
   Умение находить bottleneck по профилю, а не «оптимизировать наугад», — ключевой дифференциатор.</p>
-  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §2.3, §5.</p>
+  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.html">анализ рынка</a>, §2.3, §5.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -55,13 +89,14 @@
 
   <div class="callout tip">
     <span class="callout-title">PostgreSQL глубже</span>
-    <p>Планы, индексы, MVCC, VACUUM и пул соединений:
-    <a href="../postgresql/05-performance-mvcc.html">производительность</a> ·
-    <a href="../postgresql/06-go-ecosystem.html">pgxpool и наблюдаемость</a>.</p>
+    <p>Планы, индексы, MVCC, VACUUM и пул соединений:</p>
+    <div class="button-row">
+      <a class="button ghost" href="../postgresql/05-performance-mvcc.html">производительность</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">pgxpool и наблюдаемость</a>
+    </div>
   </div>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a href="../projects/05-beacon/theory.html">theory.html</a>. Пять идей:</p>
+  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/05-beacon/theory.html">theory.html</a>. Пять идей:</p>
 
   <h3>1. Сначала измерь, потом меняй</h3>
   <p>Baseline → гипотеза → профиль → одно изменение → повторное измерение. Без профиля это гадание, а не
@@ -90,17 +125,15 @@
     график p99. Нет доказательства — нет оптимизации.</p>
   </div>
 
-  <h2 id="plan">План: семь milestone'ов</h2>
-  <div class="timeline">
-    <div class="step"><strong>M0 · Baseline (5 ч)</strong> — k6, p50/p95/p99, Prometheus, отчёт.</div>
-    <div class="step"><strong>M1 · Метрики и SLO (6 ч)</strong> — RED, histogram, дашборд, error budget.</div>
-    <div class="step"><strong>M2 · Профилирование (8 ч)</strong> — CPU/heap/allocs/goroutine, гипотезы.</div>
-    <div class="step"><strong>M3 · Оптимизация (10 ч)</strong> — аллокации, JSON, SQL, benchstat.</div>
-    <div class="step"><strong>M4 · Трейсы (7 ч)</strong> — OTel, spans, exemplars, slog.</div>
-    <div class="step"><strong>M5 · Нагрузка (8 ч)</strong> — 1k RPS, soak, goleak, деградация.</div>
-    <div class="step"><strong>M6 · Отчёт (6 ч)</strong> — до/после, runbook, mock.</div>
+  <h2 id="task">Задание</h2>
+  <p>Задание и пункты исполнения вынесены на отдельные страницы: описание — что сделать и по каким
+  критериям примут; пункты исполнения — 7 milestone'ов с задачами и acceptance-критериями.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/05-beacon/task.html">Описание задания</a>
+    <a class="button" href="../projects/05-beacon/steps.html">Пункты исполнения · 7 шагов</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Теория проекта</a>
+    <a class="button ghost" href="../projects/05-beacon/plan.html">Полный план и теория</a>
   </div>
-  <p>Детали — в <a href="../projects/05-beacon/plan.html#план-реализации">план M0–M6</a>.</p>
 
   <h2 id="quiz">Проверьте себя</h2>
 
@@ -160,8 +193,8 @@
 <footer class="site-footer">
   <p>Middle Go · проект 05. Полная теория и план: <a href="../projects/05-beacon/plan.html">план и теория</a>.</p>
 </footer>
-<script src="../assets/quiz.js"></script>
-<script src="../assets/progress-data.js"></script>
-<script src="../assets/progress.js"></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.js" defer></script>
+<script src="../assets/progress.js" defer></script>
 </body>
 </html>

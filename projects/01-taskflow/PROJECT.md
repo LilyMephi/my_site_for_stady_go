@@ -2,7 +2,7 @@
 
 > Часть курса «Middle Go». Миссия: [MISSION.md](../../MISSION.md).
 > Брифинг: [урок 0001](../../lessons/0001-project-taskflow.html).
-> **Уровень:** база Go · **Время:** 40–50 ч · **Предпосылки:** опыт C++/другого языка и pet-проекты.
+> **Уровень:** база Go · **Время:** 50 ч · **Предпосылки:** опыт C++/другого языка и pet-проекты.
 > **Стек:** Go 1.27 · PostgreSQL 19 · pgx v5.11 · goose v3.
 > Go-синтаксис освежим по ходу, а Go-специфику (context, errors, interfaces, tests) разберём с нуля.
 
@@ -37,6 +37,54 @@ Docker — в 29% и 25%, а «отказоустойчивость и выде�
 собеседование Middle Go начинается с HTTP, SQL и тестов. TaskFlow закрывает этот минимум одним артефактом.
 
 **Главный win:** после проекта вы можете с нуля поднять сервис с БД, объяснить каждое решение и показать его в GitHub.
+
+**Что это такое.** TaskFlow — многопользовательский REST API командного трекера задач. Пользователь
+регистрируется, создаёт команду или вступает в неё, внутри команды заводит задачи и комментарии.
+Команда — это tenant: данные одной команды не видны другой. Сервис не хранит UI и не заменяет Jira;
+это production-like backend, на котором видно HTTP, SQL, транзакции, авторизацию и эксплуатацию.
+
+Модель: `users` (email, password_hash), `teams`, `team_members` (user_id, team_id, role),
+`tasks` (team_id, title, description, status, assignee_id, version), `comments` (task_id,
+author_id, body). Полная схема и индексы — §3.4.
+
+**Что нужно сделать.** Собрать сервис, который поднимается одной командой и проходит M0–M6:
+
+- REST API: регистрация и логин, команды и участники, задачи, комментарии.
+- PostgreSQL: схема, миграции goose, repo на pgxpool, индексы, транзакции, keyset-пагинация.
+- Auth: bcrypt/argon2id, JWT, RBAC, tenant isolation.
+- Надёжность: таймауты, graceful shutdown, идемпотентный `POST`, rate limit, optimistic locking,
+  лимит тела запроса.
+- Тесты: unit service, `httptest`, testcontainers, `-race`, покрытие service ≥70%.
+- Поставка: multi-stage Docker, compose, CI (lint, vet, tests, image), OpenAPI 3.1, README, runbook,
+  бенчмарк списка задач.
+
+**Правила бизнес-логики.** Правила живут в service и проверяются тестами; handler отвечает за
+транспорт, repo — за SQL.
+
+1. **Tenant isolation.** Каждый запрос к команде, задаче и комментарию ограничен `team_id` из JWT.
+   `team_id` из тела или query не принимается. Чужой `id` возвращает `404`, а не `403`: сервис
+   не раскрывает существование ресурса.
+2. **Роли.** `owner` удаляет команду и управляет участниками; `admin` управляет участниками и
+   задачами; `member` создаёт и правит задачи. Матрица прав — §3.9.
+3. **Членство.** Создатель команды становится `owner`. Пользователь может состоять в нескольких
+   командах. Исполнитель задачи — только участник этой команды.
+4. **Жизненный цикл задачи.** Статусы: `todo`, `doing`, `done`. Создать задачу в `done` или
+   перевести в `done` без исполнителя нельзя: service возвращает `409`.
+5. **Конкурентное обновление.** `PATCH` задачи несёт `version` или `If-Match`. SQL обновляет
+   строку только при совпадении версии и `team_id`; 0 строк → `409`, устаревший `If-Match` → `412`.
+   Успешное обновление увеличивает `version` на 1.
+6. **Идемпотентность.** `POST /api/v1/tasks` принимает `Idempotency-Key`. Тот же ключ и то же
+   тело → сохранённый ответ; тот же ключ и другое тело → `409`; конкурентный повтор →
+   `409` + `Retry-After`. Ключ занимается в БД до выполнения операции.
+7. **Валидация.** `title` — 1–200 символов, `description` — строка (может быть пустой), `status` —
+   только `todo|doing|done`, email уникален (`citext`). Семантическая ошибка → `422` в
+   `application/problem+json`.
+8. **Комментарии.** Комментарий принадлежит задаче и автору; автор — пользователь из JWT; доступ —
+   только участникам команды. Удаление команды каскадно удаляет её задачи (`on delete cascade`).
+9. **Лимиты.** Логин и создание задач ограничены; превышение → `429` с `Retry-After`.
+10. **Коды.** `401` — нет или протух токен; `403` — роль не позволяет; `404` — нет ресурса или
+    чужой tenant; `409` — конфликт версии, идемпотентности или закрытие без исполнителя;
+    `422` — валидация; `429` — лимит.
 
 ## 2. Что вы освоите
 
@@ -1473,21 +1521,22 @@ func main() {
 
 ### M0. Каркас и окружение — 4 ч
 
-- [ ] Создать репозиторий, `go mod init`, `.gitignore`, `README.md`.
+- [ ] Создать репозиторий, `go mod init github.com/<user>/taskflow`, `.gitignore`, `README.md`.
 - [ ] Структура `cmd/api`, `internal/`, `migrations/`.
-- [ ] `Makefile`: `run`, `test`, `lint`, `migrate-up`.
+- [ ] Сервер-заглушка `cmd/api/main.go` (пустой `http.ServeMux`; `/healthz` → 200 добавлен в M1).
+- [ ] `Makefile`: `run`, `test`, `lint` (`go vet` до M5), `migrate-up`.
 - [ ] `docker-compose.yml` с PostgreSQL 19.
-- [ ] Пустой GitHub Actions workflow.
+- [ ] Заготовка GitHub Actions workflow: job `build` на `push` и `pull_request`, без шагов сборки.
 
 **Acceptance:** `make run` собирает и запускает сервер-заглушку, `docker compose up -d` поднимает БД.
 `/healthz` появится в M1.
 
 ### M1. HTTP-скелет — 6 ч
 
-- [ ] Конфиг из env (порт, DSN, JWT secret, таймауты).
+- [ ] Конфиг из env (порт, таймауты; `DATABASE_URL` — в M2, `JWT_SECRET` — в M3; `/readyz` до M2 — заглушка 200).
 - [ ] `slog` в JSON, request ID middleware.
-- [ ] Роутер, `/healthz`, `/readyz`.
-- [ ] Таймауты сервера и graceful shutdown.
+- [ ] Роутер, `/healthz`, `/readyz` (заглушка до M2).
+- [ ] Таймауты сервера (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) и graceful shutdown.
 - [ ] Recover middleware.
 
 **Acceptance:** `/healthz` отвечает 200, сервер корректно завершается по SIGTERM, в логах есть request ID,
@@ -1495,10 +1544,11 @@ func main() {
 
 ### M2. Схема и доступ к данным — 8 ч
 
-- [ ] Миграции: users, teams, tasks, comments, team_members.
-- [ ] pgxpool с настройками (`MaxConns`, `MaxConnLifetime`).
-- [ ] Repo-методы: create/get/list/update/delete.
-- [ ] Индексы под список задач и исполнителя.
+- [ ] Миграции: users, teams, tasks, comments, team_members (у `team_members` — колонка `role`; у `comments` — `task_id`, `author_id`, `body`).
+- [ ] pgxpool с настройками (`MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`, `HealthCheckPeriod`).
+- [ ] Repo-методы для `tasks`: create/get/list/update/delete.
+- [ ] Интеграционный тест с testcontainers: миграции с нуля и repo-методы.
+- [ ] Индексы: лента (`team_id`, `created_at desc, id desc`), фильтр по статусу и partial index по `assignee_id`.
 - [ ] `EXPLAIN (ANALYZE, BUFFERS)` для двух запросов, выводы в README.
 
 **Acceptance:** миграции накатываются с нуля, интеграционный тест с testcontainers проходит.
@@ -1506,17 +1556,18 @@ func main() {
 ### M3. Аутентификация и CRUD — 10 ч
 
 - [ ] Регистрация/логин, bcrypt/argon2id.
-- [ ] JWT (access) + middleware; проверка `exp`, подписи, алгоритма.
-- [ ] RBAC: owner/admin/member.
-- [ ] CRUD задач, смена статуса, назначение исполнителя.
-- [ ] Валидация входа, единый формат ошибок.
+- [ ] JWT (access) + middleware; проверка `exp`, `iss`/`aud`, подписи и `alg` из белого списка.
+- [ ] RBAC и tenant isolation: owner/admin/member, `team_id` только из JWT.
+- [ ] CRUD команд и участников: создание команды (создатель → `owner`), список, приглашение/удаление участника, смена роли.
+- [ ] CRUD задач, смена статуса, назначение исполнителя из участников команды.
+- [ ] Валидация входа, единый формат ошибок `application/problem+json`.
 - [ ] Комментарии к задачам.
 
-**Acceptance:** e2e-сценарий в тесте: регистрация → логин → создание команды → задача → комментарий → закрытие.
+**Acceptance:** e2e-сценарий в тесте: регистрация → логин → создание команды → задача → назначение исполнителя → комментарий → закрытие.
 
 ### M4. Production hardening — 8 ч
 
-- [ ] Idempotency-Key для POST.
+- [ ] `Idempotency-Key` для `POST /api/v1/tasks`.
 - [ ] Rate limit на логин и создание задач.
 - [ ] Keyset-пагинация и фильтры.
 - [ ] Оптимистичная блокировка задачи (`version`).
@@ -1541,23 +1592,23 @@ func main() {
 ### M6. Документация и защита — 6 ч
 
 - [ ] OpenAPI 3.1 для всех ручек.
-- [ ] README: запуск, env, curl-примеры, архитектура.
-- [ ] Runbook: что делать при 500/БД down/утечке.
+- [ ] README: запуск, env (`.env.example`), curl-примеры, архитектура.
+- [ ] Runbook: что делать при 500, недоступной БД и утечке секретов/PII.
 - [ ] Бенчмарк списка задач, результаты в README.
 - [ ] Self-review по чек-листу, mock-интервью 45 минут.
 
-**Acceptance:** другой человек поднимает проект по README за 10 минут.
+**Acceptance:** на свежем клоне `cp .env.example .env && docker compose up -d` поднимает API и БД без ручных правок; `curl -i localhost:8080/healthz` → `200`.
 
 ## 5. Definition of Done
 
 - `docker compose up` поднимает API и БД; миграции применяются автоматически.
 - Все тесты проходят с `-race`; CI зелёный.
 - Нет секретов в репозитории; `.env.example` описывает переменные.
-- OpenAPI совпадает с реализацией.
+- OpenAPI совпадает с реализацией; контрактный тест (5 curl-примеров §3.3) прогоняется в CI.
 - README содержит архитектурную схему и 5 curl-примеров.
 - Логи структурированы, есть request ID; 500 не раскрывает внутренности.
 - Есть тест на graceful shutdown и на идемпотентность.
-- Проект можно показать на собеседовании за 5 минут.
+- Есть демо-сценарий на 5 минут: создать команду → задачу → комментарий → закрыть задачу.
 
 ## 6. Self-review и вопросы на интервью
 

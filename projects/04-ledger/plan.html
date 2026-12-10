@@ -4,27 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ledger — план и теория проекта 04 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Полная теория проекта 04: деньги, double-entry, изоляция транзакций, блокировки, идемпотентность, сверка и антифрод. Прочитайте перед M0–M2.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/plan.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Ledger — план и теория проекта 04 | Middle Go">
+<meta property="og:description" content="Полная теория проекта 04: деньги, double-entry, изоляция транзакций, блокировки, идемпотентность, сверка и антифрод. Прочитайте перед M0–M2.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/plan.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
 <link rel="stylesheet" href="../../assets/course.css">
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
+  <div class="inner header-main">
     <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../../postgresql/index.html">PostgreSQL</a>
-      <a href="../../reference/stack-map.html">Стек</a>
-      <a href="../../reference/glossary.html">Словарь</a>
-      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../../reference/site-guide.html">Гид</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Проект 04</a><span>/</span>План и теория</p>
   <p class="kicker">Проект 04 · план и теория</p>
   <h1>Ledger: план и теория</h1>
@@ -50,6 +78,7 @@
       <a href="#definition-of-done">5. Definition of Done</a>
       <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
       <a href="#источники">7. Источники</a>
+      <a href="#что-дальше">8. Что дальше</a>
 
       <div class="pg-related">
         <span class="toc-title">PostgreSQL deep dive</span>
@@ -90,31 +119,40 @@ href="../../lessons/0004-project-ledger.html">урок 0004</a>.
 <li><a href="#38-аналитика-и-аудит">3.8. Аналитика и аудит</a></li>
 <li><a href="#39-архитектура-trade-offs-ошибки">3.9. Архитектура,
 trade-offs, ошибки</a></li>
-<li><a
-href="#310-деньги-счета-и-сверка-чего-не-хватает-в-конспекте">3.10.
-Деньги, счета и сверка: чего не хватает в конспекте</a></li>
+<li><a href="#310-деньги-счета-и-сверка-детали">3.10. Деньги, счета и
+сверка: детали</a></li>
 </ul></li>
 <li><a href="#4-план-реализации">4. План реализации</a></li>
 <li><a href="#5-definition-of-done">5. Definition of Done</a></li>
 <li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
 вопросы на интервью</a></li>
 <li><a href="#7-источники">7. Источники</a></li>
+<li><a href="#8-что-дальше">8. Что дальше</a></li>
 </ul>
 <h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
-<p>Построить <strong>Ledger</strong> — ядро платежей: счета, переводы,
-двойная запись, идемпотентность, антифрод-правила, сверка с внешним
-провайдером и аналитика в ClickHouse.</p>
+<p>Построить <strong>Ledger</strong> — ядро платежей: счета с планом
+счетов, переводы, двойная запись, идемпотентность, антифрод-правила,
+сверка с внешним провайдером и аналитика в ClickHouse.</p>
 <p>Зачем это рынку: финтех — один из самых высокооплачиваемых доменов
 для Go (антифрод, биллинг, платёжные шлюзы из §4 анализа). PostgreSQL
 требуется в 43–44% вакансий, но здесь вы учитесь не «использовать
 Postgres», а <strong>доказывать инварианты</strong> под конкурентной
-нагрузкой. Это проект, который на интервью отделяет Middle от «писателя
-CRUD».</p>
+нагрузкой: <code>sum(entries)=0</code> держится не тестом, а
+constraint’ом на уровне БД. Это проект, который на интервью отделяет
+Middle от «писателя CRUD».</p>
 <p><strong>Главный win:</strong> вы можете объяснить, почему деньги
-нельзя хранить в <code>float</code>, как работает write skew и почему
-<code>40001</code> — это не баг, а приглашение повторить транзакцию.</p>
+нельзя хранить в <code>float</code>, как работает write skew, почему
+<code>40001</code> — это не баг, а приглашение повторить транзакцию, и
+чем replay идемпотентного перевода (<code>201</code>) отличается от
+«вернуть <code>200</code>».</p>
 <h2 id="что-вы-освоите">2. Что вы освоите</h2>
 <table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>Тема</th>
@@ -125,16 +163,16 @@ CRUD».</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Деньги</td>
+<td>Деньги и FX</td>
 <td>§3.1</td>
-<td>minor units, валюта, округление</td>
+<td>minor units, валюта, exponent, округление</td>
 <td><code>money</code> пакет</td>
 </tr>
 <tr class="even">
 <td>Double-entry</td>
 <td>§3.2</td>
-<td>проводки, инвариант sum=0</td>
-<td><code>entries</code></td>
+<td>проводки, chart of accounts, инвариант sum=0</td>
+<td><code>entries</code>, deferred-триггеры</td>
 </tr>
 <tr class="odd">
 <td>Изоляция</td>
@@ -145,17 +183,17 @@ CRUD».</p>
 <tr class="even">
 <td>Блокировки</td>
 <td>§3.4</td>
-<td>FOR UPDATE, advisory, порядок</td>
+<td>FOR UPDATE, advisory lock, порядок</td>
 <td><code>lock.go</code></td>
 </tr>
 <tr class="odd">
 <td>Идемпотентность</td>
 <td>§3.5</td>
-<td>ключ + хеш + unique</td>
-<td><code>transfers</code></td>
+<td><code>idempotency_keys</code>, replay 201, 409</td>
+<td><code>transfers</code>, <code>idempotency_keys</code></td>
 </tr>
 <tr class="even">
-<td>Сверка</td>
+<td>Состояния и сверка</td>
 <td>§3.6</td>
 <td>state machine, reconciliation</td>
 <td><code>reconcile</code></td>
@@ -163,13 +201,13 @@ CRUD».</p>
 <tr class="odd">
 <td>Антифрод</td>
 <td>§3.7</td>
-<td>velocity, risk score, review</td>
+<td>velocity, risk score, hold, fallback</td>
 <td><code>fraud</code></td>
 </tr>
 <tr class="even">
-<td>Аналитика</td>
+<td>Аналитика и аудит</td>
 <td>§3.8</td>
-<td>ClickHouse, audit</td>
+<td>ClickHouse, audit, hash chain</td>
 <td><code>analytics</code></td>
 </tr>
 </tbody>
@@ -275,62 +313,133 @@ overflow.</li>
 <code>float64</code>.</li>
 <li>В JSON отдавайте строку или minor units, но не float.</li>
 </ul>
+<p><strong>FX и конвертация.</strong> <strong>FX</strong> (foreign
+exchange) — перевод суммы из одной валюты в другую. В MVP ledger
+запрещает смешивать валюты внутри одной ledger-транзакции (см. §3.2); FX
+оформляется отдельной парой транзакций, где каждая валюта сходится к
+нулю через промежуточный <strong>suspense</strong>-счёт. Курс — это не
+«рыночный сейчас», а зафиксированное в момент операции число: его
+записывают в проводку или в метаданные транзакции, чтобы сверка и аудит
+могли пересчитать сумму по тому же курсу. Рациональный курс
+<code>rateNum/rateDen</code> в целых числах избегает
+<code>float64</code> и делает конвертацию воспроизводимой:</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;fmt&quot;
+    &quot;math&quot;
+)
+
+// applyRate переводит minor units по рациональному курсу rateNum/rateDen
+// и округляет half-even. Округление выполняется один раз — в момент конвертации,
+// а не на каждой промежуточной сумме.
+func applyRate(amountMinor, rateNum, rateDen int64) (int64, bool) {
+    if amountMinor &gt; 0 &amp;&amp; rateNum &gt; math.MaxInt64/amountMinor {
+        return 0, false // overflow
+    }
+    num := amountMinor * rateNum
+    q := num / rateDen
+    r := num % rateDen
+    if r &lt; 0 {
+        r = -r
+    }
+    if 2*r &gt; rateDen || (2*r == rateDen &amp;&amp; q%2 != 0) { // half-even: 0.5 к ближайшему чётному
+        if num &gt;= 0 {
+            q++
+        } else {
+            q--
+        }
+    }
+    return q, true
+}
+
+func main() {
+    // 100.00 USD -&gt; RUB по курсу 82.3456 RUB/USD: 823456/10000.
+    // Знаменатель 10^4, потому что exponent USD = 2 и курс задан до 4 знаков.
+    got, ok := applyRate(100_00, 823_456, 10_000)
+    fmt.Println(ok, got) // true 823456  → 8234.56 RUB
+}</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li><code>float64</code> для денег — 0.1 + 0.2 ≠ 0.3.</li>
 <li>«Все валюты имеют 2 знака» — ошибки в JPY/KWD.</li>
-<li><code>int64</code> без проверки overflow — тихое переполнение.</li>
-<li>Округление без политики — расхождения в сверке.</li>
+<li><code>int64</code> без проверки overflow — тихое переполнение: сумма
+молча заворачивается в отрицательную.</li>
+<li>Округление без политики — расхождения в сверке: два инстанса
+округлят по-разному.</li>
+<li>Курс не зафиксирован в проводке — сверка не сможет пересчитать
+сумму, и аудит не сойдётся.</li>
 </ul>
+<p><strong>Trade-off.</strong> Хранить <code>int64</code> в minor units
+дешевле и точнее, чем <code>numeric</code>, но exponent нужно помнить
+вне строки — иначе сумма читается как «копейки», а это рубли.
+Альтернатива <code>numeric(20,2)</code> хранит масштаб в самой колонке,
+но медленнее и не покрывает валюты с exponent ≠ 2 без отдельной
+колонки.</p>
 <p><strong>Проверь себя.</strong> Сколько знаков у JPY и KWD? Почему
 <code>int64</code> недостаточно без проверки? Когда нужен
-<code>numeric</code>? Почему нельзя отдавать деньги float’ом?</p>
+<code>numeric</code>/<code>math/big</code>? Почему курс фиксируют в
+проводке, а не читают «по рынку» при сверке?</p>
 <p><strong>Источники:</strong> <a
 href="https://www.iso.org/iso-4217-currency-codes.html">ISO
 4217</a>.</p>
 <h3 id="double-entry-инвариант-важнее-кода">3.2. Double-entry: инвариант
 важнее кода</h3>
 <p><strong>Зачем это знать.</strong> Если баланс — это просто число,
-которое можно <code>UPDATE</code>, ошибка становится невидимой.
-Double-entry делает ошибку обнаружимой: сумма проводок не сходится.</p>
-<p><strong>Mental model.</strong> Каждая операция — транзакция с двумя и
-более проводками, сумма которых равна нулю. Ledger — источник истины,
-баланс — производная. Проводки неизменяемы; исправление —
-компенсация.</p>
+которое можно <code>UPDATE</code>, ошибка становится невидимой: вы
+записываете «списано», забываете «начислено», и баланс молча врёт.
+Double-entry делает ошибку обнаружимой — сумма проводок транзакции не
+сходится к нулю, и это ловит constraint на уровне БД, а не тест, который
+легко не дописать. Раздел питает M0–M1 и задаёт схему, на которую
+опираются все остальные разделы.</p>
+<p><strong>Mental model.</strong> Каждая операция — ledger-транзакция с
+двумя и более проводками (<strong>entries</strong>), сумма которых равна
+нулю. Ledger — источник истины, баланс — производная от проводок.
+Проводки неизменяемы; исправление — компенсация (обратная проводка), а
+не <code>UPDATE</code>.</p>
 <pre class="text"><code class="language-text">transfer 100 ₽ from A to B:
   entry A: -10000
   entry B: +10000
   sum = 0</code></pre>
+<p>Соглашение о знаке: <code>+</code> увеличивает остаток счёта,
+<code>−</code> уменьшает. У каждой транзакции дебеты и кредиты равны,
+поэтому сумма всех проводок любой транзакции — ноль.</p>
+<p><strong>Схема.</strong> Ниже канонический DDL. Ключевые отличия от
+«наивной» версии: у <code>accounts</code> появились
+<code>account_type</code> и <code>kind='suspense'</code>;
+<code>transfers</code> — вечный журнал без полей идемпотентности;
+<code>ledger_transactions.kind</code> различает
+capture/fee/fx/refund/chargeback/reversal и не имеет <code>unique</code>
+на <code>transfer_id</code>; у <code>entries</code> появилась
+валюта.</p>
 <pre class="sql"><code class="language-sql">create table accounts (
     id            bigserial primary key,
-    owner_id      bigint not null,
-    kind          text not null default &#39;user&#39; check (kind in (&#39;user&#39;,&#39;external&#39;)),
+    owner_id      bigint,               -- null для системных счетов
+    kind          text not null check (kind in (&#39;user&#39;,&#39;external&#39;,&#39;suspense&#39;)),
+    account_type  text not null check (account_type in (&#39;asset&#39;,&#39;liability&#39;,&#39;equity&#39;,&#39;revenue&#39;,&#39;expense&#39;)),
     currency      char(3) not null,
     balance_minor bigint not null default 0,
     version       bigint not null default 1,
-    status        text not null default &#39;active&#39;
+    status        text not null default &#39;active&#39; check (status in (&#39;active&#39;,&#39;closed&#39;))
 );
 
 create table transfers (
-    id               uuid primary key,
-    client_id        bigint not null,
-    idempotency_key  text not null,
-    request_hash     bytea not null,
-    from_account_id  bigint not null references accounts(id),
-    to_account_id    bigint not null references accounts(id),
-    amount_minor     bigint not null check (amount_minor &gt; 0),
-    currency         char(3) not null,
-    status           text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;settled&#39;,&#39;failed&#39;)),
-    provider_ref     text unique,
-    response         jsonb,
-    created_at       timestamptz not null default now(),
-    unique (client_id, idempotency_key)
+    id           uuid primary key,
+    client_id    bigint not null,
+    provider_ref text unique,           -- ссылка на провайдера для сверки; null, пока нет
+    status       text not null default &#39;pending&#39;
+                 check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;settled&#39;,&#39;failed&#39;,&#39;reversed&#39;)),
+    response     jsonb,                 -- последний ответ провайдера
+    created_at   timestamptz not null default now()
 );
 
 create table ledger_transactions (
     id          uuid primary key,
-    transfer_id uuid not null unique references transfers(id),
-    status      text not null check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;failed&#39;)),
+    transfer_id uuid not null references transfers(id),  -- без unique: комиссия/FX/reversal
+    kind        text not null check (kind in (&#39;capture&#39;,&#39;fee&#39;,&#39;fx&#39;,&#39;refund&#39;,&#39;chargeback&#39;,&#39;reversal&#39;)),
+    ref_tx_id   uuid references ledger_transactions(id), -- компенсация ссылается на исходную
+    status      text not null default &#39;pending&#39; check (status in (&#39;pending&#39;,&#39;posted&#39;,&#39;failed&#39;)),
     created_at  timestamptz not null default now()
 );
 
@@ -339,14 +448,50 @@ create table entries (
     tx_id        uuid not null references ledger_transactions(id),
     account_id   bigint not null references accounts(id),
     amount_minor bigint not null check (amount_minor &lt;&gt; 0),
+    currency     char(3) not null,      -- валюта проводки; в MVP одна валюта на транзакцию
     created_at   timestamptz not null default now()
 );
 
+create table idempotency_keys (
+    client_id     bigint not null,
+    key           text not null,
+    request_hash  text not null,
+    status        text not null default &#39;in_progress&#39;
+                  check (status in (&#39;in_progress&#39;,&#39;completed&#39;,&#39;failed&#39;)),
+    response_code integer,
+    response_body jsonb,
+    expires_at    timestamptz not null default now() + interval &#39;24 hours&#39;,
+    created_at    timestamptz not null default now(),
+    primary key (client_id, key),
+    constraint idempotency_keys_completed_has_response
+        check (status &lt;&gt; &#39;completed&#39; or response_code is not null)
+);
+
 create index entries_tx_idx on entries (tx_id);
-create index entries_account_idx on entries (account_id, created_at desc);</code></pre>
+create index entries_account_idx on entries (account_id, created_at desc);
+create index idempotency_keys_expires_idx on idempotency_keys (expires_at);</code></pre>
+<p><code>transfers</code> и <code>idempotency_keys</code> разделены
+намеренно: журнал финансовых операций хранится вечно, а ключи
+идемпотентности — временные и удаляются по <code>expires_at</code> (см.
+§3.5). TTL на финансовом журнале запрещён: сверка и аудит читают его
+годы спустя.</p>
+<p>Схема выше — канон главы. Раздел PostgreSQL строит упрощённый
+мини-ledger: <code>numeric(20,2)</code> вместо minor units,
+<code>ledger_entries</code> напрямую на <code>transfers</code>, без
+<code>ledger_transactions</code>, типов счетов и компенсаций. Это не та
+же схема, но и не «другая вселенная»: полная таблица соответствия полей
+и правил переноса — в <a
+href="../../postgresql/02-schema-design.html#соответствие-канонической-схеме-главы-04"><code>postgresql/02-schema-design.html</code></a>.
+Коротко: суммы умножаются на 100, один перевод мини-ledger — это одна
+ledger-транзакция <code>capture</code>,
+<code>posted</code>/<code>settled</code> свёрнуты в
+<code>completed</code>, а <code>balance</code> включает начальный
+остаток (<code>balance - opening = sum(entries)</code>). При переносе
+запроса применяйте таблицу, а не переименование колонок наугад.</p>
 <p><strong>Инварианты.</strong></p>
 <ol type="1">
-<li>Для каждой транзакции <code>sum(amount_minor) = 0</code>.</li>
+<li>Для каждой транзакции <code>sum(amount_minor) = 0</code> по каждой
+валюте.</li>
 <li><code>accounts.balance_minor = sum(entries.amount_minor)</code> по
 счёту.</li>
 <li>Нет отрицательного баланса там, где это запрещено.</li>
@@ -355,27 +500,180 @@ create index entries_account_idx on entries (account_id, created_at desc);</code
 </ol>
 <p>Пополнение/вывод не создают деньги из воздуха: нужен системный счёт
 <code>kind='external'</code>. Пополнение 100 ₽ — две проводки:
-<code>external -10000</code> и <code>user +10000</code>.</p>
-<p><strong>Chart of accounts.</strong> Для полноты нужны типы счетов
-(asset/liability/equity/revenue/expense), normal balance, trial balance
-и suspense account для невыясненных сумм. Без этого «баланс» — просто
-число, а не учёт.</p>
+<code>external -10000</code> и <code>user +10000</code>. Начальный
+остаток — не исключение из инварианта, а обычная транзакция
+<code>kind='capture'</code> с проводками от equity/external к счёту: без
+<strong>opening entry</strong> правило
+<code>balance = sum(entries)</code> не выполняется, и первая же сверка
+найдёт расхождение.</p>
+<p><strong>Chart of accounts.</strong> <strong>План счетов</strong>
+(chart of accounts) — полный список счетов с их учётной классификацией.
+Два измерения не путайте: <code>kind</code> отвечает «кто этот счёт в
+операционной модели»
+(<code>user</code>/<code>external</code>/<code>suspense</code>), а
+<code>account_type</code> — «как он классифицируется в учёте»:</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>account_type</th>
+<th>Что это</th>
+<th>Normal balance (знак остатка)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>asset</code></td>
+<td>деньги и имущество, которыми владеет ledger-владелец</td>
+<td>положительный</td>
+</tr>
+<tr class="even">
+<td><code>liability</code></td>
+<td>то, что ledger-владелец должен другим</td>
+<td>отрицательный</td>
+</tr>
+<tr class="odd">
+<td><code>equity</code></td>
+<td>собственный капитал</td>
+<td>отрицательный</td>
+</tr>
+<tr class="even">
+<td><code>revenue</code></td>
+<td>доходы (комиссии)</td>
+<td>отрицательный</td>
+</tr>
+<tr class="odd">
+<td><code>expense</code></td>
+<td>расходы</td>
+<td>положительный</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Normal balance</strong> — ожидаемый знак остатка счёта в
+нашей signed-модели. Он не запрещает обратный знак (счёт может уйти в
+минус по ошибке или при овердрафте), но помогает при сверке:
+<code>asset</code> с отрицательным остатком — подозрение. Упрощение: в
+MVP счёт пользователя трактуем как <code>asset</code> с точки зрения
+клиента; в полной модели депозит клиента — <code>liability</code> банка.
+Различие важно для trial balance, но не для механики переводов.</p>
+<p><strong>Trial balance.</strong> Оборотно-сальдовая ведомость — отчёт,
+в котором сумма дебетов равна сумме кредитов. Поскольку каждая
+транзакция сходится к нулю, сумма всех проводок по всем счетам — ноль;
+если это не так, где-то сломан инвариант. Запрос:</p>
+<pre class="sql"><code class="language-sql">select a.id, a.kind, a.account_type, a.currency,
+       coalesce(sum(e.amount_minor), 0) as balance_minor
+from accounts a
+left join entries e on e.account_id = a.id
+group by a.id
+order by a.id;</code></pre>
+<p>Сумма колонки <code>balance_minor</code> по всем строкам должна быть
+нулём. <strong>Suspense-счёт</strong> (<code>kind='suspense'</code>) —
+временное место для невыясненных сумм, пока их не разберут; он не может
+быть «свалкой», иначе trial balance «сходится», а деньги зависли.</p>
+<p><strong>DB-инвариант.</strong> Тест ловит только то, что покрыто.
+Чтобы инвариант держался даже при ошибке кода, его проверяет сама БД —
+deferred constraint trigger в конце транзакции:</p>
+<pre class="sql"><code class="language-sql">-- 1) Проводки неизменяемы: ни UPDATE, ни DELETE.
+create function forbid_entry_mutation() returns trigger as $$
+begin
+    raise exception &#39;entries are immutable: no UPDATE/DELETE&#39;;
+end;
+$$ language plpgsql;
+
+create trigger trg_forbid_entry_update
+    before update or delete on entries
+    for each row execute function forbid_entry_mutation();
+
+-- 2) Каждая транзакция сходится к нулю по каждой валюте (проверяется при COMMIT).
+create function check_tx_balanced() returns trigger as $$
+declare
+    bad bigint;
+begin
+    select count(*) into bad
+    from entries e
+    where e.tx_id = new.tx_id
+    group by e.currency
+    having sum(e.amount_minor) &lt;&gt; 0;
+    if bad &gt; 0 then
+        raise exception &#39;transaction % is not balanced&#39;, new.tx_id;
+    end if;
+    return new;
+end;
+$$ language plpgsql;
+
+create constraint trigger trg_check_tx_balanced
+    after insert on entries
+    deferrable initially deferred
+    for each row execute function check_tx_balanced();</code></pre>
+<pre class="sql"><code class="language-sql">-- 3) Баланс-кэш совпадает с суммой проводок счёта.
+create function check_account_balance() returns trigger as $$
+declare
+    derived bigint;
+    cached  bigint;
+begin
+    select coalesce(sum(e.amount_minor), 0) into derived
+    from entries e where e.account_id = new.account_id;
+    select balance_minor into cached
+    from accounts where id = new.account_id;
+    if cached &lt;&gt; derived then
+        raise exception &#39;account % balance_minor=% does not match sum(entries)=%&#39;,
+            new.account_id, cached, derived;
+    end if;
+    return new;
+end;
+$$ language plpgsql;
+
+create constraint trigger trg_check_account_balance
+    after insert on entries
+    deferrable initially deferred
+    for each row execute function check_account_balance();</code></pre>
+<p><code>deferrable initially deferred</code> откладывает проверку до
+<code>COMMIT</code>: внутри транзакции можно сначала вставить все
+проводки, потом обновить баланс. Trigger против
+<code>UPDATE</code>/<code>DELETE</code> защищает неизменяемость;
+дополнительно отнимите права:
+<code>revoke update, delete on entries from app_user;</code>. Для батчей
+per-row проверка избыточна — выносите в statement-level; здесь per-row
+ради простоты. Нарушение видно так:</p>
+<pre class="sql"><code class="language-sql">begin;
+insert into entries (tx_id, account_id, amount_minor, currency)
+values (&#39;00000000-0000-0000-0000-000000000001&#39;, 7, 10000, &#39;RUB&#39;); -- только одна сторона
+commit;
+-- ERROR: transaction 00000000-0000-0000-0000-000000000001 is not balanced</code></pre>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li><code>UPDATE accounts SET balance = ...</code> без проводок — баланс
 врёт.</li>
-<li><code>DELETE</code>/<code>UPDATE</code> проводок — аудит
-теряется.</li>
+<li><code>DELETE</code>/<code>UPDATE</code> проводок — аудит теряется;
+trigger/privileges это блокируют.</li>
 <li>Нет системного external-счёта — деньги «из воздуха».</li>
-<li>Нет trial balance — расхождение не видно.</li>
-<li>Suspense account используют как свалку.</li>
+<li>Нет opening entry — <code>balance = sum(entries)</code> не
+выполняется с первой проводки.</li>
+<li>Нет trial balance — расхождение не видно, пока не упадёт
+сверка.</li>
+<li>Suspense account используют как свалку — суммы «висят» годами.</li>
 </ul>
+<p><strong>Trade-off.</strong> Держать баланс как производную
+(view/функция) — всегда сходится, но медленнее читается. Кэш
+<code>balance_minor</code> + deferred-проверка — быстрее, но требует
+триггера и согласованного обновления в каждой транзакции. Для MVP
+выбирайте кэш с проверкой: он и показывает «как в проде», и ловит
+рассинхрон.</p>
 <p><strong>Проверь себя.</strong> Почему сумма проводок = 0? Зачем
-external-счёт? Почему проводки неизменяемы? Что такое suspense
-account?</p>
+external-счёт и opening entry? Чем <code>kind</code> отличается от
+<code>account_type</code>? Что поймает deferred trigger, а что —
+нет?</p>
 <p><strong>Источники:</strong> <a
-href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL:
-Transaction Isolation</a>.</p>
+href="https://www.postgresql.org/docs/current/sql-createtrigger.html">PostgreSQL:
+CREATE TRIGGER</a>, <a
+href="https://www.postgresql.org/docs/current/sql-set-constraints.html">PostgreSQL:
+SET CONSTRAINTS</a>, <a
+href="https://www.iso.org/iso-4217-currency-codes.html">ISO
+4217</a>.</p>
 <h3 id="транзакции-изоляция-аномалии">3.3. Транзакции, изоляция,
 аномалии</h3>
 <p><strong>Зачем это знать.</strong> Деньги — это инвариант, который
@@ -386,11 +684,11 @@ PostgreSQL использует MVCC; уровень изоляции выбир
 допустимы. Write skew — главная ловушка для инвариантов.</p>
 <table>
 <colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -435,10 +733,54 @@ Isolation</a>.</p>
 обычные блокировки не помогают. Решения: <code>SERIALIZABLE</code> +
 retry, якорная строка <code>FOR UPDATE</code>, advisory lock,
 constraint/триггер.</p>
+<p><strong>Write skew в ledger.</strong> Инвариант может охватывать
+несколько строк, и тогда проверка «каждой строки по отдельности» его не
+держит. Пример: правило «суммарный остаток всех счетов клиента ≥ 0». Два
+перевода с разных счетов одного клиента одновременно читают сумму 100 ₽,
+каждый списывает 60 ₽ со своего счёта, обе проверки проходят — суммарный
+остаток −20 ₽. Строки разные, <code>FOR UPDATE</code> на своей строке не
+мешает соседней транзакции. Решения: <code>SERIALIZABLE</code> + retry
+(SSI увидит конфликт чтения/записи), якорная строка клиента под
+<code>FOR UPDATE</code>, advisory lock по <code>client_id</code> или
+constraint/триггер, проверяющий группу. Если же обе транзакции пишут
+один и тот же <code>accounts.balance_minor</code>, это lost update, а не
+write skew: условный
+<code>UPDATE ... WHERE balance_minor &gt;= $1</code> или
+<code>FOR UPDATE</code> заставляют вторую транзакцию перечитать строку и
+увидеть новый остаток.</p>
 <p><strong>Retry.</strong> При <code>40001</code> транзакция не
 применена; выполняйте <strong>всю транзакцию</strong> заново с новым
 снимком. Не retry’те <code>23505</code> вслепую: это может быть
 идемпотентный повтор. Backoff + jitter + лимит попыток.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;fmt&quot;
+)
+
+var errSerialization = errors.New(&quot;40001 serialization_failure&quot;)
+
+// runSerializable повторяет fn целиком при ошибке сериализации.
+// Повторяется вся транзакция с новым снимком, а не её часть.
+func runSerializable(ctx context.Context, attempts int, fn func() error) error {
+    for i := 0; i &lt; attempts; i++ {
+        err := fn()
+        if err == nil {
+            return nil
+        }
+        if !errors.Is(err, errSerialization) || ctx.Err() != nil {
+            return err
+        }
+        // На практике здесь — sleep с backoff + jitter (10ms → 40ms → 160ms…).
+        fmt.Println(&quot;retry:&quot;, err)
+    }
+    return errors.New(&quot;serializable: retries exhausted&quot;)
+}
+
+func main() {}</code></pre>
 <p><strong>Sequence.</strong> <code>nextval</code> не транзакционен:
 значение не откатывается. Не используйте sequence как
 бизнес-идентификатор, если нужна атомарность.</p>
@@ -471,14 +813,32 @@ Isolation</a>.</p>
 FK-проверки.</li>
 <li><code>FOR SHARE</code>/<code>FOR KEY SHARE</code> — разделяемые
 блокировки.</li>
-<li><code>advisory lock</code> (<code>pg_advisory_xact_lock</code>) — по
-числовому ключу; освобождается при commit/rollback.</li>
-<li><code>SKIP LOCKED</code> — для очередей, не для денег.</li>
+<li><strong>Advisory lock</strong>
+(<code>pg_advisory_xact_lock(k)</code> и двухключевой
+<code>pg_advisory_xact_lock(bigint, bigint)</code>) — блокировка по
+произвольному числовому ключу, не привязанная к строке. Транзакционная
+версия (<code>_xact_</code>) освобождается при commit/rollback;
+session-level <code>pg_advisory_lock</code> висит до явного unlock и
+<strong>не</strong> отпускается rollback’ом. Нужна там, где нет строки
+для <code>FOR UPDATE</code> (например, блокировка по бизнес-ключу).</li>
+<li><code>SKIP LOCKED</code> — пропустить строки, уже заблокированные
+другими транзакциями. Подходит для очередей (outbox-релей), но не для
+денег: перевод, пропустивший заблокированный счёт, потеряет порядок и
+сумму.</li>
 <li>Порядок блокировок одинаковый (меньший <code>account_id</code>
 первым), иначе дедлок.</li>
 <li>Дедлок — ошибка дизайна; ловите <code>40P01</code>, повторяйте с
 backoff.</li>
 </ul>
+<p><strong>Worked example.</strong> Два счёта <code>7</code> и
+<code>9</code> блокируются в одном порядке, независимо от направления
+перевода:</p>
+<pre class="sql"><code class="language-sql">-- порядок фиксирован: меньший account_id первым
+select * from accounts where id in (7, 9) order by id for update;</code></pre>
+<p>Транзакции A→B и B→A блокируют счета в одном порядке, поэтому вторая
+ждёт первую на строке, а не пересекается с ней — дедлока нет.
+<code>pg_advisory_xact_lock</code> для той же задачи выглядел бы как
+<code>select pg_advisory_xact_lock(least(a, b), greatest(a, b))</code>.</p>
 <pre class="go"><code class="language-go">// Блокируем счета в детерминированном порядке, чтобы не поймать дедлок.
 ids := []int64{fromID, toID}
 sort.Slice(ids, func(i, j int) bool { return ids[i] &lt; ids[j] })
@@ -503,118 +863,346 @@ Locking</a>.</p>
 операции</h3>
 <p><strong>Зачем это знать.</strong> Клиент может повторить запрос из-за
 таймаута. Без идемпотентности получится два перевода, и никакой
-retry-политикой это не исправить.</p>
-<p><strong>Mental model.</strong> Идемпотентность — это уникальный ключ
-+ хеш тела + сохранённый ответ. Ключ уникален в рамках клиента; хеш
-покрывает все семантически значимые поля.</p>
-<p>Алгоритм:</p>
+retry-политикой это не исправить. Раздел питает M2 и задаёт протокол,
+который сверка §3.6 считает само собой разумеющимся.</p>
+<p><strong>Mental model.</strong> Идемпотентность — это отдельная
+таблица <code>idempotency_keys</code> (ключ + хеш тела + сохранённый
+ответ) с <code>primary key (client_id, key)</code>. Ключ генерирует
+клиент; сервер хранит состояние обработки и при повторе возвращает
+сохранённый ответ вместо повторного выполнения. <code>transfers</code>
+при этом — вечный журнал (см. §3.2): ключи живут по
+<code>expires_at</code>, а переводы — вечно.</p>
+<p><strong>Механика.</strong> Протокол из четырёх веток:</p>
 <ol type="1">
-<li>Начать транзакцию.</li>
-<li><code>INSERT INTO transfers (...) VALUES (...) ON CONFLICT (client_id, idempotency_key) DO NOTHING RETURNING id</code>.</li>
-<li>Если строка не вставилась — прочитать существующую:
-<ul>
-<li>тот же <code>request_hash</code> → вернуть сохранённый
-<code>response</code> (200);</li>
-<li>другой хеш → <code>409</code>.</li>
-</ul></li>
-<li>Если вставка успешна — создать <code>ledger_transactions</code>,
-проводки, обновить балансы, сохранить <code>response</code>.</li>
-<li>Закоммитить.</li>
+<li>Начать транзакцию БД.</li>
+<li><code>INSERT INTO idempotency_keys (...) VALUES (...) ON CONFLICT (client_id, key) DO NOTHING RETURNING key</code>.</li>
+<li>Строка вернулась (<code>INSERT 0 1</code>) — ключ наш: выполняем
+операцию, сохраняем ответ, коммитим.</li>
+<li>Строка не вернулась (<code>INSERT 0 0</code>) — читаем существующую
+под <code>FOR UPDATE</code> и ветвим по таблице:</li>
 </ol>
+<table>
+<colgroup>
+<col class="col-50" />
+<col class="col-50" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Состояние ключа</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>request_hash</code> не совпал</td>
+<td><code>409</code> — тот же ключ с другим телом</td>
+</tr>
+<tr class="even">
+<td><code>completed</code>, hash совпал</td>
+<td>сохранённые <code>response_code</code> + <code>response_body</code>
+(это <code>201</code>, а не <code>200</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>in_progress</code>, не истёк</td>
+<td><code>409</code> + <code>Retry-After</code> (модель claim, см.
+ниже)</td>
+</tr>
+<tr class="even">
+<td><code>failed</code> или <code>expires_at &lt;= now()</code></td>
+<td>takeover: перезаписываем ключ и выполняем заново</td>
+</tr>
+</tbody>
+</table>
+<p>Ключевое отличие от «наивной» версии: replay возвращает
+<strong>сохранённый код</strong> (<code>201</code> для успешного
+перевода), а не фиксированный <code>200</code> — иначе клиент и тесты
+видят разное поведение при повторе. Второй нюанс:
+<code>in_progress</code> — это не «выполнить заново», а <code>409</code>
++ <code>Retry-After</code>; повторитель ждёт, а не гоняет ту же операцию
+параллельно.</p>
+<pre class="go"><code class="language-go">// Фрагмент: выбор ответа по состоянию ключа (иллюстрация, не компилируется).
+switch {
+case storedHash != reqHash:
+    return Result{}, errKeyReuse          // 409
+case status == &quot;completed&quot;:
+    return Result{Code: *code, Body: body}, nil // replay: сохранённый 201
+case status == &quot;in_progress&quot; &amp;&amp; !expired:
+    return Result{}, errInProgress        // 409 + Retry-After
+default:
+    // failed / expired → takeover и повторное выполнение
+}</code></pre>
 <p><code>ON CONFLICT</code> не прерывает транзакцию, в отличие от
-простого <code>23505</code>. Конкурентные запросы с одним ключом
-сериализуются уникальным индексом. TTL ключей обязателен: иначе таблица
-растёт.</p>
+простого <code>23505</code>; конкурентные запросы с одним ключом
+сериализуются уникальным индексом
+<code>primary key (client_id, key)</code>.</p>
+<p><strong>Две модели захвата ключа.</strong> Их важно не смешивать,
+иначе <code>in_progress</code> превращается в недостижимое
+состояние.</p>
+<ol type="1">
+<li><strong>Одна транзакция.</strong> <code>INSERT</code> ключа,
+<code>transfers</code>, <code>ledger_transactions</code>,
+<code>entries</code>, обновление балансов и <code>COMMIT</code> — всё
+вместе. Атомарно: при падении откатывается и ключ, и деньги, поэтому
+«зависших» ключей нет. Конкурентный повтор ждёт блокировку уникального
+индекса, затем видит <code>completed</code> и получает replay; ветка
+<code>in_progress</code> здесь почти не наблюдаема.</li>
+<li><strong>Claim отдельной транзакцией.</strong> Короткая транзакция
+вставляет ключ в <code>in_progress</code> и коммитит, затем вторая
+транзакция выполняет перевод и переводит ключ в <code>completed</code>.
+<code>in_progress</code> виден конкурентам, поэтому они получают
+<code>409</code> + <code>Retry-After</code>; при падении процесса ключ
+висит до <code>expires_at</code>, и нужен takeover по TTL. Цена — окно,
+в котором ключ уже есть, а денег ещё нет.</li>
+</ol>
+<p>MVP проще на одной транзакции. <code>409</code> +
+<code>Retry-After</code> включайте, если перешли на claim: тогда таблица
+веток выше работает буквально. В обеих моделях ключ нельзя вставлять
+после бизнес-записи — повтор успеет создать дубль до того, как увидит
+ключ.</p>
+<p><strong>TTL и очистка.</strong> Ключ нужен на горизонте ретраев —
+24–72 часа. Фоновая задача удаляет строки с
+<code>expires_at &lt; now()</code> батчами; массовый <code>DELETE</code>
+раздувает таблицу без возврата места ОС, поэтому либо батчи по 1–10 тыс.
+строк, либо партиции по дате. Это касается
+<code>idempotency_keys</code>, но <strong>не</strong>
+<code>transfers</code>: финансовый журнал не удаляют.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>Ключ без хеша тела — подмена суммы пройдёт как повтор.</li>
-<li>Ключ глобальный, а не per-client — коллизии.</li>
-<li>TTL нет — рост таблицы.</li>
-<li><code>23505</code> не обработан — 500 вместо 409.</li>
-<li>Сохранённый ответ неполный — повтор возвращает не то.</li>
+<li>Ключ глобальный, а не per-client — коллизии между клиентами.</li>
+<li><code>completed</code> без <code>response_code</code> — ловится
+<code>CHECK</code>, иначе replay вернёт пустоту.</li>
+<li>Replay жёстко закодирован как <code>200</code> — клиент видит разные
+коды при первом и повторном запросе.</li>
+<li><code>in_progress</code> не отдаёт <code>409</code> — два
+параллельных повтора выполнят операцию дважды.</li>
+<li>TTL на <code>transfers</code> вместо <code>idempotency_keys</code> —
+потеря финансового журнала.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Зачем хеш тела? Почему
-<code>ON CONFLICT</code> лучше <code>23505</code>? Что вернуть при
-другом теле? Зачем TTL?</p>
+<p><strong>Trade-off.</strong> Отдельная <code>idempotency_keys</code>
+даёт и хранение ответа, и состояние обработки, но добавляет таблицу и
+протокол выше. Один <code>unique</code> на
+<code>(client_id, idempotency_key)</code> прямо в <code>transfers</code>
+проще, но не хранит ответ, не различает
+<code>in_progress</code>/<code>failed</code> и тянет TTL на финансовый
+журнал. Для денег выбирайте раздельные таблицы.</p>
+<p><strong>Проверь себя.</strong> Зачем хеш тела? Почему replay
+возвращает <code>201</code>, а не <code>200</code>? Что вернуть при
+<code>in_progress</code>? Почему TTL нельзя вешать на
+<code>transfers</code>?</p>
 <p><strong>Источники:</strong> <a
 href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL:
-INSERT</a>.</p>
+INSERT — ON CONFLICT</a>, <a
+href="https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10">RFC
+9110: 409 Conflict и Retry-After</a>, <a
+href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF:
+Idempotency-Key (draft)</a>.</p>
 <h3 id="состояния-компенсации-сверка">3.6. Состояния, компенсации,
 сверка</h3>
 <p><strong>Зачем это знать.</strong> Перевод — это не одно мгновенное
-событие, а машина состояний. Провайдер может подтвердить, отклонить или
-зависнуть; деньги уже могут быть списаны.</p>
+событие, а машина состояний: провайдер может подтвердить, отклонить или
+зависнуть, деньги уже могут быть списаны. Неправильная модель состояний
+ведёт к <code>UPDATE</code> статуса без проводок, и сверка вскроет это
+неделями позже. Раздел питает M5 и задаёт переходы, которые выполняет
+код.</p>
 <p><strong>Mental model.</strong> Состояние — это факт; переход — это
-операция. Ошибка не «откатывается» <code>UPDATE</code>: она
-компенсируется обратной проводкой. Сверка — детектор, а не
+операция с проводками. Ошибка не «откатывается» <code>UPDATE</code>: она
+компенсируется обратной проводкой. Refund, chargeback, partial capture и
+hold — не <code>UPDATE</code> исходного перевода, а новые
+ledger-транзакции с <code>kind</code>, которые ссылаются на исходную
+через <code>ref_tx_id</code> (см. §3.2). Сверка — детектор, а не
 автопочинка.</p>
-<pre class="text"><code class="language-text">pending → posted → settled
-   │         │
-   └─────────┴──► failed (с компенсацией)</code></pre>
+<p><strong>State machine перевода.</strong> Топ-уровневая операция —
+<code>transfer</code> (строка <code>transfers</code>). Её жизненный
+цикл:</p>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Состояние</th>
+<th>Кто переводит</th>
+<th>Что происходит</th>
+<th>Проводки</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pending</code></td>
+<td>сервис</td>
+<td>запрос принят, провайдер не подтвердил</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>posted</code></td>
+<td>сервис</td>
+<td>проводки записаны, деньги двинулись</td>
+<td><code>capture</code></td>
+</tr>
+<tr class="odd">
+<td><code>settled</code></td>
+<td>reconciliation job</td>
+<td>провайдер подтвердил расчёт</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>failed</code></td>
+<td>сервис/провайдер</td>
+<td>операция не состоялась</td>
+<td><code>reversal</code>, если деньги были списаны</td>
+</tr>
+<tr class="odd">
+<td><code>reversed</code></td>
+<td>сервис</td>
+<td>возврат/chargeback завершён</td>
+<td><code>refund</code>/<code>chargeback</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="text"><code class="language-text">pending ──► posted ──► settled
+   │           │
+   │           └──► refund ──► reversed
+   └──► failed (с reversal, если деньги списаны)
+
+chargeback: posted/settled ──► reversed (компенсация ссылается на исходный capture)</code></pre>
+<p>Дополнительные операции — это отдельные ledger-транзакции, а не
+состояния исходной:</p>
 <ul>
-<li><code>pending</code> — запрос принят, провайдер не подтвердил.</li>
-<li><code>posted</code> — проводки в ledger выполнены.</li>
-<li><code>settled</code> — провайдер подтвердил расчёт.</li>
-<li><code>failed</code> — операция не состоялась; если деньги списаны —
-компенсация.</li>
+<li><strong>Hold</strong> (авторизация): сумма зарезервирована, но не
+списана; в MVP это <code>pending</code> без проводок. <strong>Partial
+capture</strong> — списание части зарезервированной суммы:
+ledger-транзакция <code>capture</code> с суммой меньше
+зарезервированной.</li>
+<li><strong>Refund</strong> — добровольный возврат части/всей суммы:
+<code>refund</code>-транзакция с обратными проводками.</li>
+<li><strong>Chargeback</strong> — принудительный возврат по инициативе
+эмитента карты: <code>chargeback</code>-транзакция. Отличается от refund
+тем, что инициатор и правила спора внешние.</li>
 </ul>
-<p><strong>Сверка.</strong> Ежедневно сравнивайте ledger с выпиской
-провайдера по <code>(provider_ref, amount_minor, currency)</code>:</p>
+<p><strong>Компенсация ≠ откат.</strong> Откат
+<code>DELETE</code>/<code>UPDATE</code> стирает историю; компенсация
+добавляет обратные проводки, и оба эффекта остаются в журнале.
+<code>reversal</code>-транзакция имеет <code>ref_tx_id</code> на
+исходный <code>capture</code>, поэтому аудитор видит цепочку «списали →
+вернули», а не дыру.</p>
+<p><strong>Сверка (reconciliation).</strong> Ежедневно сравнивайте
+ledger с <strong>settlement-файлом</strong> провайдера — выпиской с
+внешними операциями и их идентификаторами. Формат MVP — CSV/JSON со
+строками
+<code>(provider_ref, amount_minor, currency, settled_at)</code>.
+Сопоставление по ключу <code>provider_ref</code> + сумме:</p>
 <ul>
 <li>есть в ledger, нет у провайдера → потерянный платёж;</li>
 <li>есть у провайдера, нет в ledger → пропущенное начисление;</li>
-<li>сумма/валюта не совпадают → инцидент.</li>
+<li>сумма/валюта не совпадают → mismatch, инцидент.</li>
 </ul>
-<p>Расхождения не «чинятся» автоматически: отчёт, решение, отдельная
-проводка. Suspense account помогает не потерять сумму, но не заменяет
-разбор.</p>
+<p>Механика matching: нормализуйте строки обеих сторон по
+<code>provider_ref</code>, отсортируйте, слейте. <strong>Дубли</strong>
+(один <code>provider_ref</code> дважды) — признак двойной обработки,
+проверяйте отдельно. <strong>Partial</strong> (частичное совпадение
+сумм, например chargeback на часть) связывайте по
+<code>provider_ref</code> + комментарию, а не слепо по сумме.
+<strong>Tolerance</strong> — допустимое расхождение в копейку из-за
+округления; задавайте явно (обычно 0), иначе FX-копейки превратятся в
+вечные инциденты.</p>
+<p>Расхождения не «чинятся» автоматически: отчёт → решение человека →
+отдельная корректирующая проводка. Невыясненную сумму кладут на
+<strong>suspense</strong>-счёт, а не теряют; <strong>ручная
+очередь</strong> (список расхождений с ответственным) не даёт им
+залежаться. Suspense — временная парковка, а не замена разбора.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li><code>UPDATE</code> статуса без проводки — состояние врёт.</li>
 <li>Автоматическая «починка» расхождений — аудит теряется.</li>
 <li>Нет компенсации — деньги списаны, но операция failed.</li>
-<li>Сверка по одному полю — ложные совпадения.</li>
+<li>Сверка по одному полю — ложные совпадения (совпал
+<code>provider_ref</code>, а сумма другая).</li>
+<li>Нет tolerance — FX-копейки дают шум инцидентов.</li>
 </ul>
+<p><strong>Trade-off.</strong> Сверка по
+<code>(provider_ref, amount, currency)</code> ловит большинство
+расхождений, но не ловит случай, когда обе стороны ошиблись одинаково.
+Полная сверка по всем полям надёжнее, но дороже и даёт ложные
+срабатывания. Для MVP начните с ключа
+<code>(provider_ref, amount, currency)</code> и добавляйте поля по мере
+появления реальных инцидентов.</p>
 <p><strong>Проверь себя.</strong> Чем <code>posted</code> отличается от
-<code>settled</code>? Когда нужна компенсация? Почему сверка не чинит
-автоматически? Зачем suspense?</p>
+<code>settled</code>? Чем chargeback отличается от refund? Когда нужна
+компенсация? Почему сверка не чинит автоматически? Зачем suspense и
+ручная очередь?</p>
 <p><strong>Источники:</strong> <a href="https://www.iso20022.org/">ISO
 20022</a>, <a
 href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL:
 Transaction Isolation</a>.</p>
 <h3 id="антифрод">3.7. Антифрод</h3>
 <p><strong>Зачем это знать.</strong> Деньги — привлекательная цель.
-Антифрод снижает риск, но не должен стать единственной точкой
-отказа.</p>
+Антифрод снижает риск, но, встроенный в критический путь без fallback,
+сам становится точкой отказа: когда rule engine лежит, переводы встают.
+Раздел питает M4 и задаёт архитектуру, где фрод-проверка не блокирует
+платёж без запасного сценария.</p>
 <p><strong>Mental model.</strong> Правила — это фильтры, а не приговор.
-Velocity/порог/география/списки дают risk score; выше порога —
-hold/ручная проверка. Redis-счётчик приблизительный, не атомарный с
-переводом.</p>
+Velocity, порог суммы, география и списки дают <strong>risk
+score</strong> (0–100); выше порога операция уходит в
+<strong>hold</strong> (ручную проверку), а не отклоняется. Redis-счётчик
+приблизительный: он не атомарен с переводом в PostgreSQL.</p>
+<p><strong>Rule engine.</strong> Правило — функция «контекст → (признак,
+вес)». Контекст: счёт, устройство, IP, сумма, валюта, история.
+Примеры:</p>
 <ul>
 <li><strong>Velocity</strong>: N переводов за M минут с
-счёта/устройства/IP.</li>
-<li><strong>Порог суммы</strong>: крупная сумма → ручная проверка.</li>
+счёта/устройства/IP. Считается в Redis (<code>INCR</code> +
+<code>EXPIRE</code>); гонка между <code>INCR</code> и переводом даёт
+«±1» — приемлемо для скоринга, неприемлемо для лимита денег.</li>
+<li><strong>Порог суммы</strong>: крупная сумма → выше вес.</li>
 <li><strong>География/устройство</strong>: смена страны за короткое
 время.</li>
 <li><strong>Списки</strong>: заблокированные счета/merchant’ы.</li>
-<li><strong>Risk score</strong>: сумма правил → 0–100.</li>
-<li><strong>Fallback</strong>: fail-open или fail-closed; для денег
-обычно fail-closed + очередь.</li>
 </ul>
+<p>Score — взвешенная сумма признаков. <strong>Threshold</strong>
+(порог) определяет действие: <code>&lt; 30</code> — пропустить,
+<code>30–70</code> — усиленная проверка, <code>&gt; 70</code> — hold.
+Пороги настраиваются, а не зашиваются: команда антифрода меняет их без
+деплоя сервиса.</p>
+<p><strong>Hold и case management.</strong> Hold — состояние
+<code>pending</code> без проводок (см. §3.6): деньги не списаны,
+операция ждёт решения. <strong>Case management</strong> — очередь на
+ручную проверку с ответственным и SLA: заявка не должна висеть дольше N
+часов. Это отдельный контур, а не «свалка» наподобие suspense-счёта.</p>
+<p><strong>Fallback.</strong> Когда rule engine недоступен, выбирайте
+политику: <strong>fail-open</strong> (пропустить с алертом) или
+<strong>fail-closed</strong> (отклонить/в очередь). Для денег обычно
+fail-closed, но тогда нужна очередь: иначе легитимные переводы встают на
+время инцидента. Упрощение: если операции некритичны, fail-open с
+усиленным логированием снижает отток, но увеличивает риск — это решение
+продукта, а не инженера (мнение).</p>
 <p>AML/KYC, sanctions screening, chargebacks, PCI DSS/PSD2 — отдельные
-контуры; не смешивайте их с rule engine. Источники: <a
+контуры, их не смешивают с rule engine: AML/KYC проверяет личность и
+происхождение средств, <strong>sanctions screening</strong> сверяет
+стороны со списками ограничений, PCI DSS/PSD2 — требования к карточным
+данным и аутентификации. Источники: <a
 href="https://www.pcisecuritystandards.org/">PCI DSS</a>, <a
 href="https://www.eba.europa.eu/regulation-and-policy/payment-services-and-electronic-money/revised-payment-services-directive-psd2">PSD2</a>.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
-<li>Антифрод в критическом пути без fallback.</li>
-<li>Velocity в Redis считают атомарным с переводом — нет.</li>
+<li>Антифрод в критическом пути без fallback — единая точка отказа.</li>
+<li>Velocity в Redis считают атомарным с переводом — лимит пробивается
+гонкой.</li>
 <li>Нет ручной очереди — fail-closed блокирует всё.</li>
-<li>Нет chargeback-процесса — потери.</li>
+<li>Порог зашит в код — антифрод не может реагировать на новую схему без
+релиза.</li>
+<li>Нет chargeback-процесса — потери не возвращаются.</li>
 </ul>
+<p><strong>Trade-off.</strong> Fail-closed защищает деньги ценой
+доступности; fail-open сохраняет доступность ценой риска. Выбор зависит
+от того, что дороже для бизнеса на этом этапе — отток клиентов или ущерб
+от фрода.</p>
 <p><strong>Проверь себя.</strong> Почему Redis-velocity не атомарен? Что
-выбрать: fail-open или fail-closed? Зачем ручная очередь? Чем AML
-отличается от антифрода?</p>
+выбрать: fail-open или fail-closed? Зачем case management? Чем AML/KYC
+отличается от rule engine?</p>
 <p><strong>Источники:</strong> <a
 href="https://www.pcisecuritystandards.org/">PCI DSS</a>, <a
 href="https://www.eba.europa.eu/regulation-and-policy/payment-services-and-electronic-money/revised-payment-services-directive-psd2">PSD2</a>.</p>
@@ -624,7 +1212,8 @@ href="https://www.eba.europa.eu/regulation-and-policy/payment-services-and-elect
 «сходиться» в отчёте, но не в ledger.</p>
 <p><strong>Mental model.</strong> PostgreSQL — источник истины;
 ClickHouse — аналитика; audit log — доказательство. PII маскируется,
-retention определяется регуляторикой.</p>
+retention определяется регуляторикой. ClickHouse eventual и допускает
+потери — для платежей это недопустимо, поэтому он не первичен.</p>
 <pre class="sql"><code class="language-sql">create table ledger_events (
     event_id    UUID,
     tx_id       UUID,
@@ -649,22 +1238,53 @@ order by (account_id, occurred_at, tx_id);</code></pre>
 );
 
 create index audit_log_entity_idx on audit_log (entity, entity_id, created_at desc);</code></pre>
-<p>Для критичных операций — tamper-evident log (hash chain). Логи
-финансовых операций нельзя удалять; PII — маскировать.</p>
+<p><strong>Dedup.</strong> Вставка в ClickHouse из Kafka/outbox —
+at-least-once, поэтому дубли неизбежны. Дедуплицируйте через
+<code>ReplacingMergeTree</code> по <code>event_id</code> (хранит
+последнюю версию строки) или
+<code>INSERT ... SELECT ... GROUP BY event_id</code>. Без dedup один и
+тот же <code>event_id</code> засчитается дважды, и отчёты разойдутся с
+ledger.</p>
+<p><strong>Hash chain.</strong> Для критичных операций обычного журнала
+мало: злоумышленник с доступом к БД может отредактировать строку, не
+оставив следа. <strong>Hash chain</strong> — каждая запись хранит хеш
+предыдущей (<code>hash(prev_hash, payload)</code>), образуя цепочку, где
+изменение любой записи ломает все последующие хеши.
+<strong>Tamper-evident</strong> (защищённый от подделки) — свойство
+такой цепочки: подделку видно, даже если сама запись изменена. Хеш можно
+дублировать во внешнее WORM-хранилище или периодически публиковать
+«якорь» цепочки. Логи финансовых операций нельзя удалять; PII —
+маскировать.</p>
+<p><strong>Retention и PII.</strong> Retention определяется
+регуляторикой: для карточных операций PCI DSS — минимум 12 месяцев. PII
+(имена, карты, телефоны) маскируется — хранят последние 4 цифры или
+токен, а не полное значение. Запись в audit log пишется без PII:
+<code>request_id</code>, <code>actor_id</code>, <code>entity_id</code>,
+но не номер карты.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>ClickHouse как источник истины — eventual/потери.</li>
 <li>Нет audit trail — нельзя доказать операцию.</li>
 <li>PII в логах — утечка.</li>
 <li>Retention не определён — удаление/рост.</li>
+<li>Нет dedup — отчёты разъезжаются с ledger.</li>
 </ul>
+<p><strong>Trade-off.</strong> Hash chain даёт tamper-evident ценой CPU
+на каждый хеш и сложности «якоря». Для MVP начните с обычного
+<code>audit_log</code> + WORM-копии критичных событий; hash chain
+добавляйте на операции, где регулятор требует доказуемость (мнение).</p>
 <p><strong>Проверь себя.</strong> Почему ClickHouse не источник истины?
-Что делает audit log? Зачем hash chain? Какой retention?</p>
+Что делает hash chain и что такое tamper-evident? Какой retention и
+почему PII маскируется?</p>
 <p><strong>Источники:</strong> <a
 href="https://clickhouse.com/docs">ClickHouse Docs</a>, <a
 href="https://www.pcisecuritystandards.org/">PCI DSS</a>.</p>
 <h3 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
 ошибки</h3>
+<p><strong>Зачем это знать.</strong> Разрозненные правильные куски ещё
+не дают рабочую систему: их нужно собрать в архитектуру с явным
+источником истины и проверить конкурентность, а не поверить на слово.
+Раздел питает M3 и M6 и собирает trade-offs в одном месте.</p>
 <p><strong>Mental model.</strong> API → transfer service → PostgreSQL
 (ledger). Outbox → Kafka → fraud/notifications; ClickHouse — аналитика;
 reconciliation job — выписка провайдера.</p>
@@ -673,12 +1293,19 @@ reconciliation job — выписка провайдера.</p>
                     ├── outbox ──► Kafka ──► fraud / notifications
                     │                     └─► ClickHouse (analytics)
                     └── reconciliation job ◄── provider settlement file</code></pre>
+<p>Outbox и событие <code>transfer.posted</code> пишутся в той же
+транзакции БД, что и проводки (см. §3.5); релей публикует их в Kafka.
+Упрощение: релей держит транзакцию на время публикации; в
+высоконагруженном варианте строки «забирают» отдельным
+<code>UPDATE ... RETURNING</code>, публикуют вне транзакции и помечают
+повторно — тогда возможен дубль, который гасит идемпотентный
+консьюмер.</p>
 <table>
 <colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -727,6 +1354,46 @@ reconciliation job — выписка провайдера.</p>
 </tr>
 </tbody>
 </table>
+<p><strong>Property-based и chaos-тесты.</strong> Unit-тест проверяет
+конкретные входы; <strong>property-based</strong> (stdlib
+<code>testing/quick</code>) генерирует тысячи случайных входов и
+проверяет свойство, а не пример. Для Ledger свойство — «любой набор
+проводок плюс его компенсация даёт ноль»:</p>
+<pre class="go"><code class="language-go">// verified: go test
+package main
+
+import (
+    &quot;testing&quot;
+    &quot;testing/quick&quot;
+)
+
+func TestCompensationBalances(t *testing.T) {
+    // Свойство: компенсация (обратные проводки) возвращает баланс к нулю.
+    f := func(amounts []int64) bool {
+        var s int64
+        for _, a := range amounts {
+            s += a
+        }
+        for _, a := range amounts {
+            s -= a
+        }
+        return s == 0
+    }
+    if err := quick.Check(f, nil); err != nil {
+        t.Fatal(err)
+    }
+}</code></pre>
+<p><strong>Chaos</strong> — kill <code>-9</code> процесса в середине
+транзакции: после рестарта инварианты должны сходиться. PostgreSQL
+откатывает незакоммиченную транзакцию при падении соединения; проверьте,
+что повтор с тем же <code>Idempotency-Key</code> не создал дубль, а
+балансы сходятся с проводками.</p>
+<p><strong>Runbook расхождения.</strong> Сверка нашла расхождение — что
+делает дежурный: (1) зафиксировать <code>provider_ref</code> и суммы;
+(2) проверить <code>audit_log</code> по <code>request_id</code>; (3) НЕ
+править баланс вручную; (4) положить сумму на suspense и создать case;
+(5) оповестить ответственного за провайдера. Runbook — пошаговый, а не
+«разобраться».</p>
 <p><strong>Частые ошибки.</strong></p>
 <ul>
 <li><code>float64</code> для денег.</li>
@@ -739,69 +1406,125 @@ reconciliation job — выписка провайдера.</p>
 <li>Автоматическая «починка» расхождений без аудита.</li>
 <li>Антифрод в критическом пути без fallback.</li>
 <li><code>DELETE</code>/<code>UPDATE</code> проводок.</li>
+<li>TTL на <code>transfers</code> вместо
+<code>idempotency_keys</code>.</li>
 </ul>
 <p><strong>Проверь себя.</strong> Где источник истины? Почему cached
-balance опасен? Когда нужен Serializable? Почему ClickHouse не для
-платежей?</p>
+balance опасен? Когда нужен Serializable? Что проверяет property-based
+тест, чего не проверяет unit-тест?</p>
 <p><strong>Источники:</strong> <a
 href="https://www.postgresql.org/docs/current/">PostgreSQL Docs</a>, <a
-href="https://clickhouse.com/docs">ClickHouse Docs</a>.</p>
+href="https://clickhouse.com/docs">ClickHouse Docs</a>, <a
+href="https://pkg.go.dev/testing/quick">Go: testing/quick</a>.</p>
 <h3 id="деньги-счета-и-сверка-детали">3.10. Деньги, счета и сверка:
 детали</h3>
-<p><strong>Mental model.</strong> Деньги — тип «сумма + валюта +
-точность». Ledger — источник истины, баланс — производная. Ошибка
-исправляется компенсацией и аудитом, а не <code>UPDATE</code>.</p>
+<p><strong>Зачем это знать.</strong> Предыдущие разделы раскрывают
+механику по отдельности; здесь — компактная шпаргалка для сверки с кодом
+и интервью: коды ошибок, инварианты, правила округления и ключи сверки.
+Раздел добавляет коды и числа, разбросанные по тексту, а не
+пересказывает его.</p>
+<p><strong>SQLSTATE.</strong></p>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Код</th>
+<th>Имя</th>
+<th>Когда</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>23505</code></td>
+<td>unique_violation</td>
+<td>повтор ключа/дубль</td>
+<td>replay или <code>409</code></td>
+</tr>
+<tr class="even">
+<td><code>23514</code></td>
+<td>check_violation</td>
+<td>сломан <code>CHECK</code> (например, <code>completed</code> без
+кода)</td>
+<td>баг схемы/логики</td>
+</tr>
+<tr class="odd">
+<td><code>40001</code></td>
+<td>serialization_failure</td>
+<td>SSI-конфликт</td>
+<td>повторить транзакцию целиком</td>
+</tr>
+<tr class="even">
+<td><code>40P01</code></td>
+<td>deadlock_detected</td>
+<td>дедлок</td>
+<td>повторить с backoff</td>
+</tr>
+<tr class="odd">
+<td><code>23P01</code></td>
+<td>exclusion_violation</td>
+<td>нарушение exclusion constraint</td>
+<td>баг логики</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Инварианты (проверяются deferred-триггерами
+§3.2).</strong></p>
+<ol type="1">
+<li><code>sum(entries.amount_minor) = 0</code> по каждой валюте
+транзакции.</li>
+<li><code>accounts.balance_minor = sum(entries.amount_minor)</code>.</li>
+<li>Проводки неизменяемы (<code>UPDATE</code>/<code>DELETE</code>
+запрещены).</li>
+<li>В MVP одна валюта на ledger-транзакцию; FX — отдельная пара
+транзакций.</li>
+</ol>
 <p><strong>Валюты и точность.</strong> ISO 4217 minor units: JPY 0,
-KWD/BHD/TND 3, большинство 2. Храните exponent или фиксируйте его в
-<code>Money</code>. <code>int64</code> проверяйте на overflow; для
-FX/процентов — <code>numeric</code>/<code>math/big</code>. Источник: <a
+KWD/BHD/TND 3, большинство 2. Exponent — свойство валюты, хранится в
+пакете <code>money</code>, в БД — <code>currency</code> у проводки.
+<code>int64</code> проверяйте на overflow; для FX/процентов —
+<code>numeric</code>/<code>math/big</code>. Округление — half-even, один
+раз, в момент конвертации, с записью курса в проводку. Источник: <a
 href="https://www.iso.org/iso-4217-currency-codes.html">ISO
 4217</a>.</p>
-<p><strong>Счета и проводки.</strong> Double-entry — инвариант: сумма
-проводок = 0, баланс = сумма проводок, проводки неизменяемы. Нужны chart
-of accounts, normal balance, trial balance, suspense account.</p>
-<p><strong>Состояния и операции.</strong> Chargeback, refund, partial
-capture, hold — отдельные состояния и проводки, а не <code>UPDATE</code>
-исходной. Компенсация ссылается на исходную транзакцию и имеет audit
-trail.</p>
+<p><strong>Состояния и операции.</strong>
+<code>pending → posted → settled</code>, терминалы
+<code>failed</code>/<code>reversed</code>. Chargeback, refund, partial
+capture, hold — новые ledger-транзакции (<code>kind</code> +
+<code>ref_tx_id</code>), а не <code>UPDATE</code> исходной. Компенсация
+ссылается на исходную транзакцию и имеет audit trail.</p>
 <p><strong>Транзакции и блокировки.</strong> <code>SERIALIZABLE</code> +
 retry <code>40001</code> или явные блокировки в детерминированном
 порядке. <code>FOR UPDATE</code>/<code>FOR NO KEY UPDATE</code> —
-точечные; <code>SKIP LOCKED</code> — для очередей, не для денег.
-<code>23P01</code> — exclusion constraint, <code>40P01</code> —
-deadlock, <code>23505</code> — unique violation.</p>
-<p><strong>Идемпотентность.</strong> Уникальный
-<code>(client_id, idempotency_key)</code> + хеш + response; конкурентные
-запросы сериализуются индексом; TTL обязателен.</p>
-<p><strong>Сверка.</strong> Сравнение по
-<code>(provider_ref, amount, currency)</code>; расхождения — incident,
-не автопочинка. Suspense помогает не потерять сумму, но не заменяет
-разбор.</p>
-<p><strong>Аудит.</strong> Кто/что/когда/request_id/версия кода;
-tamper-evident log для критичных операций; retention по регуляторике;
-PII маскируется. PCI DSS — карты, PSD2/SCA — ЕС, AML/KYC — отдельный
-контур.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>«Все валюты имеют 2 знака» — JPY/KWD.</li>
-<li><code>int64</code> overflow.</li>
-<li><code>UPDATE balance</code> без инварианта.</li>
-<li><code>UPDATE</code>/<code>DELETE</code> проводок.</li>
-<li><code>SKIP LOCKED</code> для денег.</li>
-<li>Idempotency без TTL.</li>
-<li>Сверка «чинит» без аудита.</li>
-<li>Антифрод без fallback.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Сколько знаков у JPY и KWD? Зачем
-chart of accounts? Что делать при <code>40001</code>? Почему
-<code>SKIP LOCKED</code> не для денег? Чем chargeback отличается от
-refund?</p>
+точечные; <code>SKIP LOCKED</code> — для очередей, не для денег.</p>
+<p><strong>Идемпотентность.</strong> <code>idempotency_keys</code> с TTL
+и <code>status in_progress/completed/failed</code>; replay возвращает
+сохранённый <code>response_code</code> (<code>201</code>),
+<code>in_progress</code> → <code>409</code> + <code>Retry-After</code>;
+<code>transfers</code> — вечный журнал без TTL.</p>
+<p><strong>Сверка.</strong> Ключ matching
+<code>(provider_ref, amount, currency)</code>; дубли, partial и
+tolerance — отдельные проверки; расхождения — incident + suspense +
+ручная очередь, а не автопочинка.</p>
+<p><strong>Аудит.</strong> <code>audit_log</code>
+(кто/что/когда/<code>request_id</code>/версия кода) без PII; hash chain
+для tamper-evident; retention по регуляторике.</p>
+<p><strong>Проверь себя.</strong> Какой код при дедлоке и что делать?
+Чем chargeback отличается от refund? Почему replay — <code>201</code>?
+Что делает deferred trigger и что он не ловит?</p>
 <p><strong>Источники:</strong> <a
 href="https://www.iso.org/iso-4217-currency-codes.html">ISO 4217</a>, <a
 href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL:
 Transaction Isolation</a>, <a
 href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL:
-Explicit Locking</a>.</p>
+Explicit Locking</a>, <a
+href="https://www.postgresql.org/docs/current/errcodes-appendix.html">PostgreSQL:
+Error Codes</a>.</p>
 <h2 id="план-реализации">4. План реализации</h2>
 <h3 id="m0.-схема-и-инфраструктура-6-ч">M0. Схема и инфраструктура — 6
 ч</h3>
@@ -809,11 +1532,14 @@ Explicit Locking</a>.</p>
 <li><input type="checkbox" disabled="" />
 PostgreSQL + Kafka + ClickHouse в compose.</li>
 <li><input type="checkbox" disabled="" />
-Миграции: accounts, ledger_transactions, entries, transfers.</li>
+Миграции: accounts (chart of accounts), ledger_transactions, entries,
+transfers, idempotency_keys.</li>
 <li><input type="checkbox" disabled="" />
-Пакет <code>money</code>, тесты на переполнение и валюты.</li>
+Пакет <code>money</code>, тесты на переполнение, валюты и
+FX-округление.</li>
 <li><input type="checkbox" disabled="" />
-Инвариант-чекер: sum(entries)=0, balance=sum(entries).</li>
+Deferred-триггеры: sum(entries)=0, balance=sum(entries), запрет
+UPDATE/DELETE проводок.</li>
 </ul>
 <p><strong>Acceptance:</strong> миграции с нуля; чекер находит
 искусственно сломанный баланс.</p>
@@ -821,11 +1547,13 @@ PostgreSQL + Kafka + ClickHouse в compose.</li>
 ч</h3>
 <ul class="task-list">
 <li><input type="checkbox" disabled="" />
-Создание счёта, пополнение (из «внешнего» счёта).</li>
+Создание счёта, пополнение (из «внешнего» счёта), opening entry.</li>
 <li><input type="checkbox" disabled="" />
-Проводки с signed amount, транзакция.</li>
+Проводки с signed amount и валютой, транзакция.</li>
 <li><input type="checkbox" disabled="" />
 Запрет отрицательного баланса (check/conditional update).</li>
+<li><input type="checkbox" disabled="" />
+Trial balance query: сумма всех счетов = 0.</li>
 <li><input type="checkbox" disabled="" />
 Тест: после 1000 случайных операций инварианты держатся.</li>
 </ul>
@@ -837,11 +1565,13 @@ PostgreSQL + Kafka + ClickHouse в compose.</li>
 <li><input type="checkbox" disabled="" />
 <code>POST /transfers</code> с <code>Idempotency-Key</code>.</li>
 <li><input type="checkbox" disabled="" />
-Уникальный ключ + хеш тела, повтор возвращает результат.</li>
+<code>idempotency_keys</code> (unique + хеш тела); replay возвращает
+сохранённый код (201).</li>
 <li><input type="checkbox" disabled="" />
-Разный хеш с тем же ключом → 409.</li>
+Разный хеш с тем же ключом → 409; <code>in_progress</code> → 409 +
+<code>Retry-After</code>.</li>
 <li><input type="checkbox" disabled="" />
-Сохранение ответа для повтора.</li>
+Сохранение ответа для повтора; TTL и фоновая очистка ключей.</li>
 <li><input type="checkbox" disabled="" />
 Тест: 100 параллельных одинаковых запросов → один перевод.</li>
 </ul>
@@ -859,7 +1589,8 @@ PostgreSQL + Kafka + ClickHouse в compose.</li>
 Advisory lock (<code>pg_advisory_xact_lock</code>) для бизнес-ключа;
 освобождается при commit/rollback.</li>
 <li><input type="checkbox" disabled="" />
-Тест на write skew (правило «хотя бы один»).</li>
+Тест на write skew: два перевода с разных счетов клиента нарушают
+суммарный лимит.</li>
 <li><input type="checkbox" disabled="" />
 Тест на дедлок и успешный retry.</li>
 <li><input type="checkbox" disabled="" />
@@ -874,7 +1605,10 @@ advisory lock — альтернативы для сравнения в README.<
 <li><input type="checkbox" disabled="" />
 Velocity-правила (Redis), порог суммы, риск-скор.</li>
 <li><input type="checkbox" disabled="" />
-Hold на ручную проверку.</li>
+Hold на ручную проверку (case management).</li>
+<li><input type="checkbox" disabled="" />
+Fallback: fail-closed с очередью; алерт при недоступности rule
+engine.</li>
 <li><input type="checkbox" disabled="" />
 Outbox → Kafka события <code>transfer.posted</code>.</li>
 <li><input type="checkbox" disabled="" />
@@ -885,11 +1619,12 @@ Outbox → Kafka события <code>transfer.posted</code>.</li>
 <h3 id="m5.-сверка-и-аналитика-8-ч">M5. Сверка и аналитика — 8 ч</h3>
 <ul class="task-list">
 <li><input type="checkbox" disabled="" />
-Импорт settlement-файла провайдера.</li>
+Импорт settlement-файла провайдера (CSV/JSON).</li>
 <li><input type="checkbox" disabled="" />
-Отчёт: missing/extra/mismatch.</li>
+Matching по (provider_ref, amount, currency); отчёт:
+missing/extra/mismatch.</li>
 <li><input type="checkbox" disabled="" />
-ClickHouse-таблица и батчевая вставка.</li>
+ClickHouse-таблица с dedup по event_id и батчевая вставка.</li>
 <li><input type="checkbox" disabled="" />
 Audit log: кто, что, когда, <code>request_id</code>; без PII.</li>
 <li><input type="checkbox" disabled="" />
@@ -902,7 +1637,7 @@ Audit log: кто, что, когда, <code>request_id</code>; без PII.</li>
 ч</h3>
 <ul class="task-list">
 <li><input type="checkbox" disabled="" />
-Property-based тесты (rapid) на инварианты.</li>
+Property-based тесты (testing/quick) на инварианты.</li>
 <li><input type="checkbox" disabled="" />
 Fuzz на парсер сумм/валют.</li>
 <li><input type="checkbox" disabled="" />
@@ -917,14 +1652,22 @@ runbook описывает действия при расхождении.</p>
 <h2 id="definition-of-done">5. Definition of Done</h2>
 <ul>
 <li>Деньги только в <code>int64</code> minor units; валюты не
-смешиваются без FX.</li>
+смешиваются без FX; курс фиксируется и округляется один раз.</li>
 <li>Инвариант <code>sum(entries)=0</code> и
-<code>balance=sum(entries)</code> проверяется тестом и job’ой.</li>
+<code>balance=sum(entries)</code> проверяется deferred-триггером, а не
+только тестом.</li>
+<li>Проводки неизменяемы: trigger/privileges против
+<code>UPDATE</code>/<code>DELETE</code>; исправления — компенсации.</li>
+<li><code>idempotency_keys</code> отделена от <code>transfers</code>;
+replay возвращает сохранённый <code>201</code>, <code>in_progress</code>
+→ <code>409</code> + <code>Retry-After</code>.</li>
+<li>Chart of accounts (<code>account_type</code> + <code>kind</code>) и
+trial balance сходятся к нулю.</li>
 <li>Идемпотентность работает под конкурентной нагрузкой.</li>
 <li><code>SERIALIZABLE</code> + retry; дедлоки обрабатываются.</li>
-<li>Проводки неизменяемы; исправления — компенсации.</li>
 <li>Сверка с провайдером даёт отчёт, а не молчаливое исправление.</li>
-<li>Аудит и логи содержат <code>request_id</code>, но не PII.</li>
+<li>Аудит и логи содержат <code>request_id</code>, но не PII; критичные
+операции — hash chain.</li>
 <li>Есть property-based и chaos-тесты.</li>
 </ul>
 <h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
@@ -938,7 +1681,14 @@ runbook описывает действия при расхождении.</p>
 подряд?</li>
 <li>Как избежать дедлоков при переводах?</li>
 <li>Как сделать перевод идемпотентным?</li>
+<li>Почему replay возвращает сохранённый код (<code>201</code>), а не
+<code>200</code>?</li>
+<li>Почему <code>transfers</code> и <code>idempotency_keys</code>
+разделены?</li>
 <li>Чем компенсация отличается от отката?</li>
+<li>Чем chargeback отличается от refund и partial capture от hold?</li>
+<li>Что делает deferred constraint trigger и что он не ловит?</li>
+<li>Как вы фиксируете FX-курс и почему округляете один раз?</li>
 <li>Как вы сверяете ledger с внешним провайдером?</li>
 <li>Что делать, если антифрод недоступен?</li>
 </ul>
@@ -950,15 +1700,62 @@ Transaction Isolation</a></li>
 <li><a
 href="https://www.postgresql.org/docs/current/explicit-locking.html">PostgreSQL:
 Explicit Locking</a></li>
-<li><a href="https://use-the-index-luke.com/">Use The Index,
-Luke!</a></li>
+<li><a
+href="https://www.postgresql.org/docs/current/sql-createtrigger.html">PostgreSQL:
+CREATE TRIGGER</a> — constraint trigger и
+<code>DEFERRABLE INITIALLY DEFERRED</code></li>
+<li><a
+href="https://www.postgresql.org/docs/current/errcodes-appendix.html">PostgreSQL:
+Error Codes</a></li>
+<li><a href="https://www.iso.org/iso-4217-currency-codes.html">ISO
+4217</a> — коды валют и minor units</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110: 409
+Conflict и Retry-After</a> — семантика кодов при повторе</li>
+<li><a
+href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF:
+Idempotency-Key (draft)</a></li>
+<li><a href="https://clickhouse.com/docs">ClickHouse Docs</a></li>
 <li><a href="https://dataintensive.net/">Designing Data-Intensive
 Applications</a> — главы про транзакции и консистентность.</li>
-<li><a href="https://clickhouse.com/docs">ClickHouse Docs</a></li>
-<li><a href="https://owasp.org/www-project-top-ten/">OWASP Top 10</a> —
-контекст безопасности веб-приложений.</li>
 <li><a href="https://pkg.go.dev/math/big">Go: math/big</a> — если нужна
 десятичная арифметика.</li>
+</ul>
+<h2 id="что-дальше">8. Что дальше</h2>
+<ul>
+<li><strong>Вы уже умеете:</strong> держать деньги в целых minor units,
+доказывать <code>sum(entries)=0</code> deferred-триггером, а не
+надеждой, повторять транзакцию на <code>40001</code>, делать перевод
+идемпотентным через <code>idempotency_keys</code>, различать компенсацию
+и откат и сверять ledger с выпиской провайдера.</li>
+<li><strong>Откуда вы пришли:</strong> глава 03 дала контракты, деплой и
+наблюдаемость. Для Ledger она не обязательна — достаточно 01–02; из 03
+пригодятся дисциплина контрактов и <code>request_id</code>, а Kubernetes
+и Helm подождут до главы 06. Четыре главы назад та же ошибка стоила
+перезапуска сервиса, здесь она стоит денег.</li>
+<li><strong>Глава 05 добавляет:</strong> измерение и оптимизацию
+TaskFlow — бенчмарки, pprof, k6, SLO и OTel. Это не продолжение Ledger:
+Beacon работает с сервисом главы 01.</li>
+<li><strong>Возьмите с собой:</strong> PostgreSQL-навыки (изоляция,
+блокировки, deferred constraint), дисциплину тестов, Docker/compose и
+привычку фиксировать инвариант в схеме, а не только в голове
+проверяющего.</li>
+<li><strong>Не переносите:</strong> ledger-схему, антифрод, сверку и
+ClickHouse-витрину. В главе 05 они не нужны и уводят от темы —
+производительности.</li>
+<li><strong>Почему это логично:</strong> Ledger научил доказывать
+финансовую корректность, но в нём слишком много внешних зависимостей для
+чистых экспериментов с pprof. Beacon возвращается к TaskFlow, чтобы
+отделить производительность от денег: сначала baseline, потом узкое
+место, потом отчёт «до/после». Если TaskFlow не сохранился, возьмите
+минимальный API из главы 01.</li>
+<li><strong>Если вы шли маршрутом «База»</strong> (00 → 01 → IX → 04 →
+05), для M4 нужна Kafka: прочитайте §3.3 главы 02 или упростите M4 до
+outbox-таблицы и релея без брокера — инвариант «событие пишется в той же
+транзакции» от этого не меняется.</li>
+<li><strong>Проверьте перед стартом:</strong>
+<code>docker compose up -d</code> в TaskFlow, зелёный
+<code>go test -race ./...</code>, установленные <code>k6</code> (или
+<code>hey</code>) и <code>go tool pprof</code>.</li>
 </ul>
 
     </div>
@@ -974,14 +1771,9 @@ Applications</a> — главы про транзакции и консисте�
   <p>Middle Go · проект 04, план и теория. Канонический исходник: <code>PROJECT.md</code>
   в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
 </footer>
-<script src="../../assets/highlight.min.js"></script>
-<script src="../../assets/highlight-languages/yaml.min.js"></script>
-<script src="../../assets/highlight-languages/json.min.js"></script>
-<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
-<script src="../../assets/highlight-languages/protobuf.min.js"></script>
-<script src="../../assets/highlight-languages/ini.min.js"></script>
-<script src="../../assets/code.js"></script>
-<script src="../../assets/progress-data.js"></script>
-<script src="../../assets/progress.js"></script>
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
 </body>
 </html>

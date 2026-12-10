@@ -3,32 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="Первый артефакт портфолио: REST API с PostgreSQL, аутентификацией, миграциями, тестами, Docker и CI. Здесь вы собираете фундамент, без которого остальные семь…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0001-project-taskflow.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Проект 01 — TaskFlow | Middle Go">
+<meta property="og:description" content="Первый артефакт портфолио: REST API с PostgreSQL, аутентификацией, миграциями, тестами, Docker и CI. Здесь вы собираете фундамент, без которого остальные семь…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0001-project-taskflow.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <title>Проект 01 — TaskFlow | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
-    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="0000-course-map.html">Маршрут</a>
-      <a href="0009-knowledge-check.html">Тесты</a>
-      <a href="0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="../reference/stack-map.html">Стек</a>
-      <a href="../reference/glossary.html">Словарь</a>
-      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../reference/site-guide.html">Гид</a>
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 01</p>
-  <p class="kicker">Проект 01 · база · 40–50 часов</p>
+  <p class="kicker">Проект 01 · база · 50 часов</p>
   <h1>TaskFlow: API, который не стыдно показать</h1>
   <p class="lede">Первый артефакт портфолио: REST API с PostgreSQL, аутентификацией, миграциями, тестами, Docker
   и CI. Здесь вы собираете фундамент, без которого остальные семь проектов превращаются в копипаст.</p>
+
+  <div class="button-row">
+    <a class="button primary" href="../projects/01-taskflow/task.html">Задание</a>
+    <a class="button" href="../projects/01-taskflow/steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="../projects/01-taskflow/theory.html">Теория</a>
+  </div>
 
   <div class="meta-grid">
     <div class="meta"><span class="label">Цель</span><span class="value">Production-ready CRUD API</span></div>
@@ -42,7 +76,7 @@
   описаний, Docker — в 29% и 25%, а «отказоустойчивость и выдерживаемые нагрузки» — прямая формулировка из вакансии
   Ozon. Почти любое интервью Middle Go начинается с HTTP, SQL и тестов. TaskFlow закрывает этот минимум одним
   работающим сервисом, а не тремя разрозненными упражнениями.</p>
-  <p class="small">Источник: <a href="../reference/market.html">анализ рынка</a>, §1.3 и §4.</p>
+  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.html">анализ рынка</a>, §1.3 и §4.</p>
 
   <h2 id="learn">Что вы освоите</h2>
   <ul class="checklist">
@@ -56,15 +90,14 @@
 
   <div class="callout tip">
     <span class="callout-title">PostgreSQL глубже</span>
-    <p>SQL и keyset-пагинация, схема и миграции, индексы и EXPLAIN, pgx — в отдельном разделе:
-    <a href="../postgresql/01-sql-basics.html">SQL</a> ·
-    <a href="../postgresql/02-schema-design.html">схема</a> ·
-    <a href="../postgresql/05-performance-mvcc.html">производительность</a> ·
-    <a href="../postgresql/06-go-ecosystem.html">Go</a>.</p>
+    <p>SQL и keyset-пагинация, схема и миграции, индексы и EXPLAIN, pgx — в отдельном разделе:</p>
+    <div class="button-row">
+      <a class="button ghost" href="../postgresql/01-sql-basics.html">SQL</a> <a class="button ghost" href="../postgresql/02-schema-design.html">схема</a> <a class="button ghost" href="../postgresql/05-performance-mvcc.html">производительность</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">Go</a>
+    </div>
   </div>
 
   <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория с кодом и trade-offs — в <a href="../projects/01-taskflow/theory.html">theory.html</a>.
+  <p>Полная теория с кодом и trade-offs — в <a class="button ghost button-inline" href="../projects/01-taskflow/theory.html">theory.html</a>.
   Ниже — пять идей, которые нужно унести из брифинга.</p>
 
   <h3>1. Зависимости направлены внутрь</h3>
@@ -93,26 +126,15 @@
     без потери in-flight запросов.</p>
   </div>
 
-  <h2 id="plan">План: шесть milestone'ов</h2>
-  <div class="timeline">
-    <div class="step"><strong>M0 · Каркас (4 ч)</strong> — репозиторий, Makefile, docker-compose с PostgreSQL, CI-заготовка.</div>
-    <div class="step"><strong>M1 · HTTP-скелет (6 ч)</strong> — конфиг, slog, health, таймауты, graceful shutdown.</div>
-    <div class="step"><strong>M2 · Схема (8 ч)</strong> — миграции, pgxpool, repo, индексы, EXPLAIN.</div>
-    <div class="step"><strong>M3 · Auth + CRUD (10 ч)</strong> — bcrypt, JWT, RBAC, задачи, комментарии, валидация.</div>
-    <div class="step"><strong>M4 · Hardening (8 ч)</strong> — idempotency, rate limit, keyset, optimistic locking.</div>
-    <div class="step"><strong>M5 · Тесты и CI (8 ч)</strong> — unit, httptest, testcontainers, race, линтер.</div>
-    <div class="step"><strong>M6 · Документация (6 ч)</strong> — OpenAPI, README, runbook, бенчмарк, mock-интервью.</div>
+  <h2 id="task">Задание</h2>
+  <p>Задание и пункты исполнения вынесены на отдельные страницы: описание — что сделать и по каким
+  критериям примут; пункты исполнения — 7 milestone'ов с задачами и acceptance-критериями.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/01-taskflow/task.html">Описание задания</a>
+    <a class="button" href="../projects/01-taskflow/steps.html">Пункты исполнения · 7 шагов</a>
+    <a class="button ghost" href="../projects/01-taskflow/theory.html">Теория проекта</a>
+    <a class="button ghost" href="../projects/01-taskflow/plan.html">Полный план и теория</a>
   </div>
-  <p>Детальные задачи и acceptance-критерии каждого шага — в
-  <a href="../projects/01-taskflow/plan.html#план-реализации">план M0–M6</a>.</p>
-
-  <h2 id="done">Критерии готовности</h2>
-  <ul>
-    <li><code>docker compose up</code> поднимает API и БД, миграции применяются автоматически.</li>
-    <li>Тесты проходят с <code>-race</code>, CI зелёный, секретов в репозитории нет.</li>
-    <li>OpenAPI совпадает с реализацией; README позволяет запустить проект за 10 минут.</li>
-    <li>Есть тесты на graceful shutdown и идемпотентность.</li>
-  </ul>
 
   <h2 id="quiz">Проверьте себя</h2>
   <p>Ответьте не подглядывая. Если ошиблись — вернитесь к соответствующему разделу теории.</p>
@@ -174,8 +196,8 @@
 <footer class="site-footer">
   <p>Middle Go · проект 01. Полная теория и план: <a href="../projects/01-taskflow/plan.html">план и теория</a>.</p>
 </footer>
-<script src="../assets/quiz.js"></script>
-<script src="../assets/progress-data.js"></script>
-<script src="../assets/progress.js"></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.js" defer></script>
+<script src="../assets/progress.js" defer></script>
 </body>
 </html>

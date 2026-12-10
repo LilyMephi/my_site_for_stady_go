@@ -3,27 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Middle Go: маршрут из 8 проектов | Курс</title>
+<!-- site-meta -->
+<meta name="description" content="Переход C++ → Go для удалённой работы за рубежом. Восемь крупных проектов, собранных из требований рынка в анализ рынка . В каждом — файл PROJECT.md с теорией и…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0000-course-map.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Middle Go: маршрут из 8 проектов | Middle Go">
+<meta property="og:description" content="Переход C++ → Go для удалённой работы за рубежом. Восемь крупных проектов, собранных из требований рынка в анализ рынка . В каждом — файл PROJECT.md с теорией и…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0000-course-map.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<title>Middle Go: маршрут из 8 проектов | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
-    <a class="brand" href="0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="0000-course-map.html">Маршрут</a>
-      <a href="0009-knowledge-check.html">Тесты</a>
-      <a href="0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="../reference/stack-map.html">Стек</a>
-      <a href="../reference/glossary.html">Словарь</a>
-      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../reference/site-guide.html">Гид</a>
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main class="wide">
+<main id="main" class="wide">
   <p class="kicker">Курс · 8 проектов · 6–9 месяцев</p>
   <h1>Middle Go: маршрут, который заканчивается оффером</h1>
   <p class="lede">Переход C++ → Go для удалённой работы за рубежом. Восемь крупных проектов, собранных из требований
@@ -99,6 +127,58 @@
       <span class="num">08 · capstone</span>
       <h3>Sage</h3>
       <p>RAG-сервис: chunking, pgvector, hybrid search, цитаты, eval, стоимость. Собирает всё вместе.</p>
+      <div class="stack"><span class="tag">pgvector</span><span class="tag">RAG</span><span class="tag">eval</span></div>
+    </a>
+  </div>
+
+  <h2 id="theory">Теория проектов</h2>
+  <div class="project-grid">
+    <a class="project-card" href="../projects/01-taskflow/theory.html">
+      <span class="num">01 · теория</span>
+      <h3>TaskFlow</h3>
+      <p>Архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, Docker и CI.</p>
+      <div class="stack"><span class="tag">HTTP</span><span class="tag">PostgreSQL</span><span class="tag">tests</span></div>
+    </a>
+    <a class="project-card" href="../projects/02-pulse/theory.html">
+      <span class="num">02 · теория</span>
+      <h3>Pulse</h3>
+      <p>Kafka, outbox, Redis, ClickHouse и наблюдаемость пайплайна.</p>
+      <div class="stack"><span class="tag">Kafka</span><span class="tag">outbox</span><span class="tag">ClickHouse</span></div>
+    </a>
+    <a class="project-card" href="../projects/03-mesh/theory.html">
+      <span class="num">03 · теория</span>
+      <h3>Mesh</h3>
+      <p>Protobuf, gRPC, дедлайны, Kubernetes, Helm и отказоустойчивость.</p>
+      <div class="stack"><span class="tag">gRPC</span><span class="tag">protobuf</span><span class="tag">K8s</span></div>
+    </a>
+    <a class="project-card" href="../projects/04-ledger/theory.html">
+      <span class="num">04 · теория</span>
+      <h3>Ledger</h3>
+      <p>Double-entry, изоляция, идемпотентные переводы, антифрод и сверка.</p>
+      <div class="stack"><span class="tag">money</span><span class="tag">isolation</span><span class="tag">reconciliation</span></div>
+    </a>
+    <a class="project-card" href="../projects/05-beacon/theory.html">
+      <span class="num">05 · теория</span>
+      <h3>Beacon</h3>
+      <p>pprof, бенчмарки, k6, Prometheus, OTel, SLO и профилирование.</p>
+      <div class="stack"><span class="tag">pprof</span><span class="tag">k6</span><span class="tag">SLO</span></div>
+    </a>
+    <a class="project-card" href="../projects/06-operator/theory.html">
+      <span class="num">06 · теория</span>
+      <h3>Operator</h3>
+      <p>CRD, reconcile loop, webhooks, Terraform, LocalStack и Argo CD.</p>
+      <div class="stack"><span class="tag">controller-runtime</span><span class="tag">Terraform</span><span class="tag">GitOps</span></div>
+    </a>
+    <a class="project-card" href="../projects/07-gate/theory.html">
+      <span class="num">07 · теория</span>
+      <h3>Gate</h3>
+      <p>TLS/PKI, SNI, mTLS, rate limiting, circuit breaker и hot reload.</p>
+      <div class="stack"><span class="tag">crypto/tls</span><span class="tag">mTLS</span><span class="tag">Redis</span></div>
+    </a>
+    <a class="project-card" href="../projects/08-sage/theory.html">
+      <span class="num">08 · теория</span>
+      <h3>Sage</h3>
+      <p>Chunking, pgvector, hybrid search, цитаты и eval RAG-сервиса.</p>
       <div class="stack"><span class="tag">pgvector</span><span class="tag">RAG</span><span class="tag">eval</span></div>
     </a>
   </div>
@@ -268,8 +348,8 @@
   и планы <code>plan.html</code>. Источник рынка: <a href="../reference/market.html">анализ рынка</a>,
   срез 04.12.2026.</p>
 </footer>
-<script src="../assets/quiz.js"></script>
-<script src="../assets/progress-data.js"></script>
-<script src="../assets/progress.js"></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.js" defer></script>
+<script src="../assets/progress.js" defer></script>
 </body>
 </html>

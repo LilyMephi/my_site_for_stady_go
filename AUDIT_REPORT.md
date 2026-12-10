@@ -24,24 +24,29 @@
 
 Четыре причины:
 
-1. **Объём.** Шесть из восьми глав ниже минимальных 2 500 слов теории; суммарно §3 глав — около
-   18,9 тыс. слов против 20–32 тыс. по контракту `BOOK_CONTEXT.md` §1.5 (8 глав × 2 500–4 000;
-   в `OUTLINE.md` 28–32 тыс. уже с разделом PostgreSQL). Это не «стиль», а нераскрытые темы,
-   которые видны в milestone'ах.
-2. **Связность.** Главы 01 и 02 получили §8 «Что дальше» (10.12.2026); в остальных шести
+1. **Объём.** Четыре из восьми глав ниже минимальных 2 500 слов теории (05–08); суммарно §3 глав —
+   около 29,2 тыс. слов при контракте 20–32 тыс. из `BOOK_CONTEXT.md` §1.5 (8 глав × 2 500–4 000;
+   в `OUTLINE.md` 28–32 тыс. уже с разделом PostgreSQL). Глава 03 закрыта 10.12.2026: 3 713 слов;
+   глава 04 переписана 10.12.2026: 5 991 токенов §3, из них 4 608 слов прозы без кода (допуск
+   пользователя +500–800 слов к тексту). Дефицит остальных глав — это не «стиль», а нераскрытые
+   темы, которые видны в milestone'ах.
+2. **Связность.** Главы 01–04 получили §8 «Что дальше» (10.12.2026); в 05–08
    канонических `PROJECT.md` перехода к следующей главе по-прежнему нет. В HTML есть общий блок
    «Что дальше», но он ведёт к практике, а не к следующей главе. Предпосылки в `OUTLINE`,
    `PROJECT.md`, `CM` и `BOOK_CONTEXT` противоречат друг другу; маршруты чтения нарушают
    собственные предпосылки.
 3. **Логика и схемы.** Есть минимум восемь мест, где текст, пример или схема противоречат друг другу:
-   reconcile в главе 06, BM25 в главе 08, replay-код в главе 04, hot reload сертификатов в главе 07,
-   версии PostgreSQL/pgx/Go, а также три версии `idempotency_keys` и `outbox` и две версии модели
-   денег. В главах 01–02 `idempotency_keys`, outbox и версия PostgreSQL исправлены (§3.6, §3.3, M0);
-   общий grep по остальным главам по-прежнему находит конфликты.
+   reconcile в главе 06, BM25 в главе 08, replay-код в главе 04 (закрыт 10.12.2026), hot reload
+   сертификатов в главе 07, версии PostgreSQL/pgx/Go, `outbox` (02 и PG используют разные схемы),
+   `idempotency_keys` (закрыто 10.12.2026: канон — отдельная таблица) и две модели денег
+   (согласованы таблицей соответствия 04↔PG). В главах 01–02 `idempotency_keys`, outbox и версия
+   PostgreSQL исправлены (§3.6, §3.3, M0); в главе 04 схема, `idempotency_keys`, replay и FX приведены
+   к одной модели (§6.2). Общий grep по остальным главам по-прежнему находит конфликты.
 4. **Самодостаточность.** Ключевые термины вводятся без определения (`ETag`, `ISR`, `traceparent`,
-   `suspense`, `coordinated omission`, `CEL`, `CT/ECH`, `BM25`), а примеры иногда нельзя повторить
+   `coordinated omission`, `CEL`, `CT/ECH`, `BM25`), а примеры иногда нельзя повторить
    без внешнего контекста (`target` в главе 07). В главе 01 `srv`, `ETag`, `SSE`, `slowloris`,
-   `JWT`, `RBAC`, `pgxpool` и `slog` определены при первом употреблении.
+   `JWT`, `RBAC`, `pgxpool` и `slog` определены при первом употреблении; в главе 04 добавлен
+   разбор `suspense`, chart of accounts, FX и `idempotency_keys`, а термины внесены в `GLOSSARY.md`.
 
 При этом **не нужно переписывать всё**. Точечные P0-правки (см. §13) закрывают блокирующие
 противоречия; P1 — добирает объём и переходы; P2 — убирает дублирование и стилистические нарушения.
@@ -65,8 +70,8 @@
 | 00 + фронтматтер | — | 2 | 2 | 3 | Диагностика 6 вопросов вместо 10; нет 0.3–0.5; ритм есть, прогресс/DoD — нет |
 | 01 TaskFlow | 7 190 | 4 | 3 | 4 | §3 выше верхней границы 4 000 слов (см. §1.1); `pgxpool` sizing и rate limit даны как rule-of-thumb, без замера |
 | 02 Pulse | 4 580 | 4 | 3 | 4 | §3 выше верхней границы 4 000; нет compose-файла и сценария нагрузки 1k событий/с (M0, M5) |
-| 03 Mesh | 1 990 | 2 | 2 | 2 | Нет ни одного K8s-манифеста и кода gRPC-сервера; §3.9 дублирует §3.3–3.6 |
-| 04 Ledger | 2 626 | 3 | 2 | 2 | Схема не поддерживает состояния §3.10 и FX; replay 200 вместо 201; TTL конфликтует с неизменяемым ledger |
+| 03 Mesh | 3 713 | 4 | 4 | 4 | Манифесты и Helm-чарт не прогонялись на живом `kind`; Go-фрагменты с внешними зависимостями не собирались |
+| 04 Ledger | 5 991 (4 608 прозы) | 4 | 4 | 4 | Схема, replay и FX приведены к одной модели; остаточный риск — триггеры и Go-примеры не прогонялись на живой БД |
 | 05 Beacon | 1 798 | 2 | 2 | 2 | Нет вывода burn rate и формулы GC; p99-цели 200 и 300 мс противоречат друг другу |
 | 06 Operator | 2 064 | 2 | 2 | 2 | Reconcile-пример пропускает дочерние ресурсы; EKS в схеме и «EKS вне проекта» |
 | 07 Gate | 1 839 | 2 | 2 | 2 | Предпосылки 01 vs 01+03; пример certStore не hot-reloadable; `target` не объявлен |
@@ -86,17 +91,20 @@
 |---|---:|---:|
 | 01 | 7 190 | +4 690 к минимуму; +3 190 к максимуму 4 000 |
 | 02 | 4 580 | +2 080 к минимуму; +580 к максимуму 4 000 |
-| 03 | 1 990 | −510 |
-| 04 | 2 626 | +126 |
+| 03 | 3 713 | +1 213 к минимуму; в контракте 2 500–4 000 |
+| 04 | 5 991 (4 608 прозы) | +3 491 к минимуму; выше максимума на 1 991 токен, из них ≈1 400 — код; проза в допуске +608 |
 | 05 | 1 798 | −702 |
 | 06 | 2 064 | −436 |
 | 07 | 1 839 | −661 |
 | 08 | 2 322 | −178 |
-| **Итого** | **24 409** | **выше минимума 20 000 на 4 409** |
+| **Итого** | **29 406** | **выше минимума 20 000 на 9 406; в контракте 20 000–32 000** |
 
-Вывод: 04 — на нижней границе; 03, 05, 06, 07, 08 — ниже контракта; 01 и 02 после редактуры
-выше верхней границы (см. ниже). Дефицит в остальных главах совпадает с темами из разделов
-5–10; добирать объём нужно не вступлением, а настройками, примерами и пограничными случаями.
+Вывод: 03 и 04 — в контракте по прозе; 05, 06, 07, 08 — ниже контракта; 01 и 02 после редактуры
+выше верхней границы (см. ниже). Глава 04 после редактуры 10.12.2026 вышла за верхнюю границу
+по счётчику «включая код» (5 991), но её проза — 4 608 слов, то есть в допуске пользователя
+(+500–800 к тексту); превышение дают три новых Go-примера и SQL-триггеры. Дефицит в остальных
+главах совпадает с темами из разделов 5–10; добирать объём нужно не вступлением, а настройками,
+примерами и пограничными случаями.
 Глава 01 после редактуры 10.12.2026 вышла за верхнюю границу: аудит требовал §3.9 на 500–700 слов
 (аутентификация) и §3.10 (конфиг/логи) при исходных 3 793 словах, то есть превышение 4 000 было
 заложено самим ТЗ. Решение о пределе нужно принять отдельно — либо поднять потолок для глав
@@ -306,8 +314,8 @@ failure modes → trade-offs → «Проверь себя» → источни�
 | Тема | Где | Проблема |
 |---|---|---|
 | Outbox | 02 §3.3; `PG/04`; 04 M4 | Три описания, две разные схемы (`key/topic/payload` vs `aggregate_type/aggregate_id/event_type`), в 04 нет теории |
-| Идемпотентность | 01 §3.6; 04 §3.5; `PG/04` | Три схемы `idempotency_keys`, разные типы и состояния |
-| Деньги/double-entry | 04 §3.2; `PG/01`, `PG/04`, `PG/PRACTICE` | `bigint` minor units vs `numeric(20,2)`; `entries` vs `ledger_entries` |
+| Идемпотентность | 01 §3.6; 04 §3.5; `PG/04` | **Согласовано 10.12.2026:** канон — отдельная `idempotency_keys`; `transfers.idempotency_key` в мини-ledger помечен упрощением без TTL (PG/04 §4.4) |
+| Деньги/double-entry | 04 §3.2; `PG/01`, `PG/04`, `PG/PRACTICE` | **Согласовано 10.12.2026:** `bigint` minor units vs `numeric(20,2)` — осознанные модели, таблица соответствия и правило ×100 в `PG/02` |
 | SLO | 05 §3.7/3.10; 08 M6 | Разная глубина, нет ссылки на канонический раздел |
 | Kafka-гарантии | 02 §3.2 и §3.9 | §3.9 добавляет ISR/транзакции, но не ссылается на §3.2 |
 
@@ -366,12 +374,12 @@ PostgreSQL видит другую.
 
 | Сущность | 04 | `PG/init` |
 |---|---|---|
-| Счёт | `accounts(owner_id, kind, currency, balance_minor bigint, version, status)` | `accounts(user_id, currency, balance numeric(20,2), version, created_at)` |
-| Транзакция | `ledger_transactions(id, transfer_id unique, status, created_at)` | нет; `transfers` сразу связан с `ledger_entries` |
-| Проводка | `entries(tx_id, account_id, amount_minor bigint)` | `ledger_entries(transfer_id, account_id, amount numeric(20,2))` |
-| Статусы | `pending/posted/settled/failed` | `pending/completed/failed` |
-| Валюта проводки | нет (берётся из счёта) | нет (берётся из счёта) |
-| Системный счёт | `kind='external'` | нет |
+| Счёт | `accounts(owner_id, kind, account_type, currency, balance_minor bigint, version, status)` | `accounts(user_id, currency, balance numeric(20,2), version, created_at)` |
+| Транзакция | `ledger_transactions(id, transfer_id, kind, ref_tx_id, status, created_at)` | нет; `transfers` сразу связан с `ledger_entries` |
+| Проводка | `entries(tx_id, account_id, amount_minor bigint, currency)` | `ledger_entries(transfer_id, account_id, amount numeric(20,2))` |
+| Статусы | `pending/posted/settled/failed/reversed` | `pending/completed/failed` |
+| Валюта проводки | `entries.currency` | нет (берётся из счёта) |
+| Системный счёт | `kind='external'` и `kind='suspense'` | нет |
 
 Следствие: `BOOK_CONTEXT.md` §4.1 говорит, что PG-раздел «не вводит новых сущностей», но
 фактически вводит `ledger_entries` вместо `entries`, `amount` вместо `amount_minor`, `balance`
@@ -385,12 +393,17 @@ PostgreSQL видит другую.
 Это допустимо как учебный приём («объясните, почему нужна проводка открытия»), но тогда
 глава 04 не должна утверждать `balance = sum(entries)` без оговорки о начальном остатке.
 
-**Что сделать:** выбрать один канонический набор:
-- либо привести PG-схему к главе 04 (`ledger_transactions`, `entries`, `amount_minor`,
-  `balance_minor`, статусы `posted/settled`, внешний счёт);
-- либо оставить PG-схему как «упрощённую учебную» и добавить таблицу соответствия
-  «глава 04 → PG-практика» + явную оговорку, что это другая модель, а не тот же ledger.
-Первый вариант лучше: он убирает три схемы и сохраняет обещание «не вводить новых сущностей».
+**Решение 10.12.2026:** выбран второй вариант — PG-схема остаётся упрощённой учебной моделью,
+но расхождение больше не «на словах». В `reference/research/postgresql/02-schema-design.md` добавлена
+таблица соответствия по каждому полю (счета, переводы, `ledger_transactions` → `transfers`,
+`entries` → `ledger_entries`, единицы, статусы, идемпотентность, outbox) и правила переноса:
+×100 для сумм, `posted`/`settled` → `completed`, `balance - opening = SUM(amount)`. В главе 04
+§3.2 вместо оговорки стоит ссылка на эту таблицу и краткая выжимка. Рекомендация по
+идемпотентности унифицирована: канон — отдельная `idempotency_keys`, `transfers.idempotency_key`
+в мини-ledger помечен как упрощение без TTL (PG/04 §4.4). `BOOK_CONTEXT.md` §4.1 больше не
+обещает «не вводить новых сущностей», а ссылается на соответствие. Первый вариант отклонён:
+он требует переписать 44 задания PRACTICE, CHEATSHEET и все SQL-примеры и убирает урок про
+`numeric` — цена выше пользы, а таблица соответствия закрывает перенос запросов.
 
 ### 1.10. Структура файлов расходится с `OUTLINE.md`
 
@@ -768,9 +781,16 @@ replay старого диапазона снова применит эффек�
 
 ## 5. Глава 03 — Mesh
 
-**Метрика:** 1 990 слов §3 (ниже контракта на 510), §3.1–3.9, 54 ч практики.
+**Метрика:** 3 713 слов §3 (в контракте 2 500–4 000), §3.1–3.9, 54 ч практики.
+
+**Статус:** закрыто 10.12.2026. Все пункты §5.1–5.4 ниже — исходные пробелы на момент аудита;
+каждый закрыт в `projects/03-mesh/PROJECT.md`, веб-версия пересобрана в `theory.html`/`plan.html`.
+Итог — в §5.5.
 
 ### 5.1. Что не раскрыто
+
+> Номера строк в таблице — на момент аудита, до правки 10.12.2026; после переписывания
+> §3 они сместились.
 
 | Требование плана | Где | Чего нет в теории |
 |---|---|---|
@@ -844,44 +864,57 @@ resolver/balancer config, outlier detection, `MaxConcurrentStreams`, keepalive, 
 Проблема: `grpc-gateway` и `bufconn` появляются в плане, но не в теории. Читатель не знает,
 что это, зачем и как настраивать; M3/M1 превращаются в самостоятельный ресёрч.
 
-### 5.3. Самодостаточность
+### 5.3. Самодостаточность — закрыто
 
-Без определения: `buf`, `wire format`, `zigzag`, `grpc-gateway`, `traceparent`, `OTel`,
-`Collector`, `Tempo/Jaeger`, `QoS`, `PDB`, `HPA`, `metrics-server`, `EndpointSlice`,
-`NetworkPolicy`, `bulkhead`, `load shedding`, `bufconn`, `grpcurl`.
+Все термины ниже определены при первом употреблении в §3.1–3.9 и внесены в `GLOSSARY.md`
+(разделы «gRPC, protobuf и Kubernetes» и «Распределённые системы»): `buf`, `wire format`,
+`zigzag`, `grpc-gateway`, `traceparent`, `OTel`, `Collector`, `Tempo/Jaeger`, `QoS`, `PDB`,
+`HPA`, `metrics-server`, `EndpointSlice`, `NetworkPolicy`, `bulkhead`, `load shedding`,
+`bufconn`, `grpcurl`.
 
-### 5.4. ТЗ на доработку
+### 5.4. ТЗ на доработку — закрыто
 
 **P0**
-- [ ] Добавить K8s worked example: Deployment, Service (headless), Ingress, HPA, PDB,
-  NetworkPolicy, securityContext, probes, resources — с числами и комментариями.
-- [ ] Добавить шаги `kind`: create cluster, ingress-nginx, metrics-server, `kind load
-  docker-image`, `kubectl apply`, проверка.
-- [ ] Добавить gRPC-сервер/клиент и маппинг ошибок; все четыре режима streaming; propagation
-  дедлайна/metadata.
-- [ ] Исправить `retryIdempotent`: classify `codes.Unavailable`/`DeadlineExceeded`, jitter,
-  тест «не retry'ит InvalidArgument».
-- [ ] Добавить grpc-gateway: аннотации `google.api.http`, генерация, error mapping, CORS,
-  OpenAPI.
-- [ ] Добавить OTel setup и определить `traceparent`.
+- [x] K8s worked example: Deployment, headless Service, Ingress, HPA, PDB, NetworkPolicy,
+  securityContext, probes, resources — с числами и комментариями (§3.6).
+- [x] Шаги `kind`: create cluster, ingress-nginx, metrics-server, `kind load docker-image`,
+  `kubectl apply`, проверка (§3.7).
+- [x] gRPC-сервер/клиент и маппинг ошибок; все четыре режима streaming; propagation
+  дедлайна/metadata (§3.2, §3.9).
+- [x] `retryIdempotent` исправлен: классификация `status.Code(err)`, jitter, тест
+  «не retry'ит `InvalidArgument`» (§3.4).
+- [x] grpc-gateway: аннотации `google.api.http`, генерация, error mapping, CORS, OpenAPI (§3.8).
+- [x] OTel setup и определение `traceparent` (§3.5).
 
 **P1**
-- [ ] Расширить protobuf: enum zero value, well-known types, JSON mapping, `oneof`/`map`,
-  reserved ranges, `buf` config.
-- [ ] Добавить Helm chart skeleton, `values.schema.json`, hooks, CRD.
-- [ ] Добавить оговорку про общую БД и альтернативу «схема на сервис».
-- [ ] Переписать §3.9 как deep dive (DNS TTL, resolver/balancer, keepalive, flow control,
-  outlier detection) или убрать.
-- [ ] Добавить «Что дальше» и ссылку на главу 04; убрать 02 из предпосылок, если Kafka не
-  используется.
+- [x] Protobuf: enum zero value, well-known types, JSON mapping, `oneof`/`map`, reserved ranges,
+  `buf` config (§3.1).
+- [x] Helm chart skeleton, `values.schema.json`, hooks; CRD — с оговоркой, что в Mesh не нужны
+  (§3.7).
+- [x] Оговорка про общую БД и альтернативу «схема на сервис» (§3.8).
+- [x] §3.9 переписан как deep dive: DNS TTL, resolver/balancer, keepalive, flow control,
+  `MaxConcurrentStreams`, `EndpointSlice` vs `Endpoints`, outlier detection (§3.9).
+- [x] «Что дальше» со ссылкой на главу 04; предпосылки исправлены на проект 01 (§8, метаданные).
+- [x] «Pod, который запускается локально» заменено на «контейнер через `docker run`» (§3.6).
+
+### 5.5. Итог
+
+§3 — 3 713 слов (контракт 2 500–4 000), 9 подразделов, 23 блока кода. Все пункты P0/P1 закрыты,
+термины §5.3 определены. `theory.html` и `plan.html` пересобраны генератором; `build_theory.py
+--check` без `STALE`, `check_links.py` — OK, `check_go_examples.py` — 13/13.
+
+Остаточный риск: манифесты, Helm-чарт и шаги `kind` не прогонялись на живом кластере, а новые
+Go-фрагменты — иллюстрации с внешними зависимостями и не собирались как `verified`-примеры.
+Проверить при первом прохождении M4–M6.
 
 ---
 
 ## 6. Глава 04 — Ledger
 
-**Метрика:** 2 626 слов §3 (на нижней границе), §3.1–3.10, 56 ч практики.
+**Метрика:** 5 991 токенов §3 (4 608 слов прозы без кода), §3.1–3.10, 56 ч практики.
+Статус 10.12.2026: глава переписана, P0/P1 закрыты; ниже — исходный разбор и доказательства.
 
-### 6.1. Что не раскрыто
+### 6.1. Что не раскрыто (исходный разбор, закрыт)
 
 | Требование плана | Где | Чего нет в теории |
 |---|---|---|
@@ -907,6 +940,14 @@ resolver/balancer config, outlier detection, `MaxConcurrentStreams`, keepalive, 
 
 ### 6.2. Где нарушена логика
 
+> **Статус 10.12.2026: закрыто.** Состояния `reversed`/`failed` и операции refund/chargeback/partial
+> capture/hold описаны как отдельные ledger-транзакции (`kind`, `ref_tx_id`) со ссылкой на исходную
+> (§3.6). Идемпотентность вынесена в `idempotency_keys` (TTL, `status`, `response_code`), replay
+> возвращает `201`, `in_progress` — `409` + `Retry-After`; `transfers` — вечный журнал (§3.5).
+> `ledger_transactions.transfer_id` больше не `unique`, добавлен `kind` (§3.2). В `entries` появилась
+> `currency`, FX-курс фиксируется в проводке (§3.1). Инварианты обеспечивают deferred constraint
+> triggers и запрет `UPDATE/DELETE entries` (§3.2); chart of accounts, trial balance и suspense —
+> там же. Исходные формулировки ниже оставлены как история аудита.
 > «`status text not null check (status in ('pending','posted','settled','failed'))`» —
 > `04/PROJECT.md:200`
 >
@@ -962,7 +1003,12 @@ ledger-транзакций: комиссия, FX, reversal, partial capture. `u
 
 ### 6.3. Самодостаточность
 
-Без определения: `FX`, `suspense`, `chart of accounts`, `normal balance`, `trial balance`,
+**Статус 10.12.2026: закрыто.** FX, suspense, chart of accounts, normal balance, trial balance,
+chargeback, refund, partial capture, hold, AML/KYC, sanctions screening, PCI DSS/PSD2, hash chain,
+tamper-evident, settlement file, fail-open/fail-closed, SSI, advisory lock и `SKIP LOCKED` определены
+при первом употреблении и внесены в `GLOSSARY.md` (раздел «Финтех и деньги») и `BOOK_CONTEXT.md` §3.
+
+Исходный список терминов без определения (закрыт 10.12.2026): `FX`, `suspense`, `chart of accounts`, `normal balance`, `trial balance`,
 `chargeback`, `refund`, `partial capture`, `hold`, `AML/KYC`, `sanctions screening`,
 `PCI DSS/PSD2`, `hash chain`, `tamper-evident`, `settlement file`, `fail-open/fail-closed`,
 `SSI`, `advisory lock`, `SKIP LOCKED`.
@@ -970,24 +1016,25 @@ ledger-транзакций: комиссия, FX, reversal, partial capture. `u
 ### 6.4. ТЗ на доработку
 
 **P0**
-- [ ] Привести state machine и схему в соответствие: добавить `reversed`/`refunded`/
-  `chargeback` или отдельную таблицу операций; описать переходы и кто их делает.
-- [ ] Разделить `transfers` (вечный журнал) и `idempotency_keys` (TTL/status/response);
-  replay возвращает сохранённый код (201), in-progress → 409 + Retry-After.
-- [ ] Добавить DB-инвариант: deferred constraint trigger или проверка в транзакции;
-  trigger/privileges против `UPDATE/DELETE entries`; тест на нарушение.
-- [ ] Добавить валюту/exponent в проводку или явно ограничить MVP одной валютой; добавить
-  FX-раздел с курсом, округлением и аудитом.
-- [ ] Добавить chart of accounts (account types, normal balance, external/suspense) и
-  trial balance query; связать с `kind`.
+- [x] State machine и схема согласованы: `pending → posted → settled`, терминалы `failed`/`reversed`;
+  refund/chargeback/partial capture/hold — ledger-транзакции с `kind` и `ref_tx_id` (§3.6).
+- [x] `transfers` (вечный журнал) и `idempotency_keys` (TTL/status/`response_code`) разделены;
+  replay возвращает `201`, `in_progress` → `409` + `Retry-After` (§3.5).
+- [x] DB-инвариант: deferred constraint triggers `trg_check_tx_balanced`, `trg_check_account_balance`,
+  `trg_forbid_entry_update`; тест на искусственно сломанный баланс (§3.2).
+- [x] В `entries` добавлена `currency`; FX-раздел с курсом, half-even округлением и записью курса
+  в проводку; MVP — одна валюта на ledger-транзакцию, FX — пара транзакций (§3.1, §3.10).
+- [x] Chart of accounts: `account_type`, normal balance, external/suspense, trial balance query;
+  связано с `kind` (§3.2).
 
 **P1**
-- [ ] Добавить reconciliation: формат settlement-файла, ключи matching, дубли, partial,
-  tolerance, отчёт, suspense, ручная очередь.
-- [ ] Добавить fraud: rule engine, velocity, score, thresholds, hold, fallback, case management.
-- [ ] Добавить audit: hash chain, retention, PII, ClickHouse-схема, dedup.
-- [ ] Добавить property-based/chaos-примеры и runbook для расхождения.
-- [ ] Добавить «Что дальше» и ссылку на главу 05; явно сказать, что 03 не требуется.
+- [x] Reconciliation: settlement-файл, ключи matching, дубли, partial, tolerance, отчёт, suspense,
+  ручная очередь (§3.6).
+- [x] Fraud: rule engine, velocity, score, thresholds, hold, fallback, case management (§3.7).
+- [x] Audit: hash chain, retention, PII, ClickHouse-схема, dedup `ReplacingMergeTree` (§3.8).
+- [x] Property-based/chaos-примеры и runbook расхождения (§3.9).
+- [x] §8 «Что дальше»: связки 03→04 и 04→05, маршрут «База» и упрощение M4; явно сказано, что 03
+  не требуется.
 
 ---
 
@@ -1593,6 +1640,9 @@ DB-транзакции после публикации». Формулиров�
   прочитайте 02 §3.3, либо упростите M4».
 - **Acceptance:** читатель не ждёт gRPC в 04; маршрут «База» явно закрывает M4.
 
+**Статус 10.12.2026:** `closed` — §8 «Что дальше» содержит что берём из 03 (дисциплина контрактов,
+`request_id`), что не переносим (K8s/Helm до 06) и оговорку про маршрут «База» и M4.
+
 ### 12.5. [Глава 04 → Глава 05]
 
 - **Уже есть:** ledger, транзакции, блокировки, идемпотентность, аудит.
@@ -1605,6 +1655,10 @@ DB-транзакции после публикации». Формулиров�
   минимальный API из 01».
 - **Acceptance:** читатель понимает, почему после Ledger идёт TaskFlow; нет ожидания, что
   05 будет оптимизировать ledger.
+
+**Статус 10.12.2026:** `closed` — §8 объясняет переход к Beacon, перечисляет, что переносим
+(PostgreSQL-навыки, тесты, Docker), что не переносим (ledger-схема, антифрод, сверка), и даёт
+команды проверки перед стартом.
 
 ### 12.6. [Глава 05 → Глава 06]
 
@@ -1672,21 +1726,21 @@ DB-транзакции после публикации». Формулиров�
 | P0-02 | 01 §3.6 | Схема idempotency не позволяет claim до ответа | `status`, nullable response, `expires_at`, cleanup | 100 конкурентных POST → один эффект; replay того же кода |
 | P0-03 | 06 §3.1 | Reconcile пропускает drift дочерних ресурсов | Всегда сверять children; `observedGeneration` после apply | Тест: удалить Deployment → reconcile восстанавливает |
 | P0-04 | 08 §3.6/3.12/M3 | BM25 vs `ts_rank_cd` | Выбрать один вариант и согласовать текст/план | Текст и M3 используют один термин; hybrid-метрика воспроизводится |
-| P0-05 | 04 §3.5/3.10 | Replay 200 vs 201; TTL на transfers; нет in-progress | Отдельная `idempotency_keys`, replay кода, состояния | 100 повторов → один перевод; replay = 201; TTL не удаляет transfers |
+| P0-05 | 04 §3.5/3.10 | Replay 200 vs 201; TTL на transfers; нет in-progress | Отдельная `idempotency_keys`, replay кода, состояния — **сделано 10.12.2026** | 100 повторов → один перевод; replay = 201; TTL не удаляет transfers |
 | P0-06 | Глобально | Версии PostgreSQL/pgx/Go/Kafka | Привести к `BOOK_CONTEXT` §2.1 | `grep` не находит конфликтов |
 | P0-07 | 02 §3.3 | Outbox-релей теряет key | `aggregate_id` в Go/SQL, публикация с ключом — **сделано 10.12.2026** | Key доходит до Kafka; тест порядка при одном relay на aggregate/partition |
 | P0-08 | 07 §3.3/3.7 | certStore не hot-reloadable | `atomic.Pointer`, SIGHUP, валидация, тест reload | Reload без обрыва in-flight; нет data race |
-| P0-09 | 04/PG | Схемы ledger расходятся | Один канон или таблица соответствия | SQL из 04 работает в PRACTICE без правок или mapping покрывает все поля |
-| P0-10 | Все | Нет переходов между главами | Добавить §8 «Что дальше» + кросс-ссылки | В каждой главе есть следующий шаг и список переносимого |
+| P0-09 | 04/PG | Схемы ledger расходятся | **Сделано 10.12.2026:** таблица соответствия по всем полям в `PG/02`, ссылка и выжимка в 04 §3.2, единая рекомендация по идемпотентности (PG/04 §4.4), `BOOK_CONTEXT` §4.1 исправлен | SQL из 04 работает в PRACTICE без правок или mapping покрывает все поля |
+| P0-10 | Все | Нет переходов между главами | Добавить §8 «Что дальше» + кросс-ссылки — **01–04 готовы; 05–08 открыты** | В каждой главе есть следующий шаг и список переносимого |
 
 ### 13.2. P1 — контракт и полнота
 
 | ID | Где | Действие |
 |---|---|---|
-| P1-01 | 03, 05, 06, 07, 08 | Добрать теорию до 2 500+ слов по §3 (настройки, примеры, границы), не вступлением. 02 закрыт 10.12.2026 (4 580 слов) |
+| P1-01 | 05, 06, 07, 08 | Добрать теорию до 2 500+ слов по §3 (настройки, примеры, границы), не вступлением. 02 закрыт 10.12.2026 (4 580 слов), 03 — 10.12.2026 (3 713 слов), 04 — 10.12.2026 (4 608 слов прозы; 5 991 с кодом) |
 | P1-02 | Все | Добавить недостающие worked examples/trade-offs в ключевые §3.x |
 | P1-03 | 00 | 10 вопросов диагностики, разделы 0.1–0.5, `PROJECT.md` |
-| P1-04 | 03 | K8s-манифесты, kind-шаги, gRPC-код, grpc-gateway |
+| P1-04 | 03 | K8s-манифесты, kind-шаги, gRPC-код, grpc-gateway — **сделано 10.12.2026** |
 | P1-05 | 05 | SLO-математика, k6 VU, GC-формула, OTel |
 | P1-06 | 06 | Terraform LocalStack, envtest, webhook TLS, Argo CD |
 | P1-07 | 07 | PKI-команды, hot reload, Redis Lua, Linux-runbook |
@@ -1702,17 +1756,18 @@ DB-транзакции после публикации». Формулиров�
 |---|---|---|
 | P2-01 | Все | Убрать стоп-фразы «просто», «очевидно», «итак» там, где они нарушают style guide (примеры: `01/PROJECT.md:505`, `03/PROJECT.md:424`, `07/PROJECT.md:384`) |
 | P2-02 | 03/05/06/07/08 | Переписать deep-dive как «что не вошло», а не summary |
-| P2-03 | 01/02/03/05/07 | Исправить/дополнить код-примеры (`srv`, `target`, retry, outbox key, certStore) |
+| P2-03 | 01/02/05/07 | Исправить/дополнить код-примеры (`srv`, `target`, outbox key, certStore); retry в 03 исправлен 10.12.2026 |
 | P2-04 | `OUTLINE.md` §7 | Привести файловую структуру к фактической или создать `chapters/` |
 | P2-05 | `postgresql/init` | Убрать дубль или добавить CI-проверку идентичности |
 | P2-06 | `GLOSSARY.md`/`NOTES.md`/`OUTLINE.md` | Согласовать число терминов (60/61/62) |
 
 **Статус на 10.12.2026:** `P0-01`, `P0-02`, `P0-07` закрыты (главы 01 и 02); `P0-06` — `partial`:
 главы 01–02 и `docs/STYLE-GUIDE.md` §6.3 приведены к канону (Go 1.27, PostgreSQL 19, pgx v5.11),
-остальные главы и раздел PostgreSQL — нет; `P0-09` — `partial`: outbox главы 02 приведён к
-каноническим именам (`aggregate_id`), но схема ledger в 04 и PG по-прежнему расходится; `P0-10` —
-`partial`: §8 «Что дальше» есть в главах 01 и 02. P1 главы 01 закрыты: testcontainers/`httptest`/fuzz и gate покрытия (§3.5),
-OpenAPI + 5 curl (§3.3), compose/migrate-on-start + CI workflow (§3.7).
+остальные главы и раздел PostgreSQL — нет; `P0-09` закрыт: таблица соответствия 04↔PG по всем полям
+(PG/02), единая рекомендация по идемпотентности (PG/04 §4.4), ссылка из 04 §3.2; `P0-10` —
+`partial`: §8 «Что дальше» есть в главах 01–04. P1 главы 01 закрыты: testcontainers/`httptest`/fuzz и gate покрытия (§3.5),
+OpenAPI + 5 curl (§3.3), compose/migrate-on-start + CI workflow (§3.7). Глава 03 закрыта
+10.12.2026: §3.1–3.9, все P0/P1 из §5.4, 3 713 слов.
 
 ---
 

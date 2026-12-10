@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sage — задание проекта 08 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Описание проекта 08 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/08-sage/task.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Sage — задание проекта 08 | Middle Go">
+<meta property="og:description" content="Описание проекта 08 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/08-sage/task.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0008-project-sage.html">Проект 08</a><span>/</span>Задание</p>
+  <p class="kicker">Проект 08 · задание</p>
+  <h1>Sage: задание</h1>
+  <p class="lede">Описание проекта 08 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <div class="button-row">
+    <a class="button primary" href="steps.html">Пункты исполнения</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0008-project-sage.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">RAG-сервис с eval</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · pgvector · Kafka · OTel</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Chunking · retrieval · eval</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">RAG + golden set + Helm</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание задания">
+      <span class="toc-title">На этой странице</span>
+      <a href="#goal">Описание проекта</a>
+      <a href="#skills">Что вы освоите</a>
+      <a href="#ideas">Ключевые идеи</a>
+      <a href="#deliverables">Что сдать</a>
+      <a href="#criteria">Критерии приёмки</a>
+      <div class="aside-actions">
+      <a class="button primary" href="steps.html">Пункты исполнения</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0008-project-sage.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+      <h2 id="goal">Описание проекта</h2>
+<p>Построить <strong>Sage</strong> — RAG-сервис по внутренней
+документации: загрузка документов, chunking, эмбеддинги, векторный
+поиск, hybrid retrieval, генерация ответа с цитатами, стриминг и оценка
+качества.</p>
+<p>Зачем это рынку: AI/LLM-интеграции — растущий сегмент и в РФ, и за
+рубежом (например, требования «RAG/векторный поиск» в вакансиях Яндекса
+и финтеха). Go здесь — язык оркестрации: API, ingestion pipeline, кэш,
+очереди, наблюдаемость. Модели можно вызвать по HTTP или вынести в
+Python-sidecar; ценность Go-инженера — надёжный пайплайн и
+стоимость.</p>
+<p><strong>Главный win:</strong> вы можете показать RAG-сервис с
+измеримым recall@k, трейсами по стадиям и контролем стоимости, а не «чат
+с PDF».</p>
+
+
+      <h2 id="skills">Что вы освоите</h2>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Тема</th>
+<th>Теория</th>
+<th>Практика</th>
+<th>Доказательство</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ingestion</td>
+<td>§3.2</td>
+<td>парсинг, metadata, идемпотентность</td>
+<td><code>internal/ingest</code></td>
+</tr>
+<tr class="even">
+<td>Chunking</td>
+<td>§3.3</td>
+<td>recursive, overlap, parent-child</td>
+<td><code>internal/chunk</code></td>
+</tr>
+<tr class="odd">
+<td>Embeddings</td>
+<td>§3.4</td>
+<td>batch, cache, нормализация</td>
+<td><code>internal/embed</code></td>
+</tr>
+<tr class="even">
+<td>pgvector</td>
+<td>§3.5</td>
+<td>HNSW, distance, filters</td>
+<td><code>migrations/</code></td>
+</tr>
+<tr class="odd">
+<td>Hybrid search</td>
+<td>§3.6</td>
+<td>полнотекст + vector, RRF, rerank</td>
+<td><code>internal/search</code></td>
+</tr>
+<tr class="even">
+<td>Generation</td>
+<td>§3.7</td>
+<td>prompt, citations, streaming</td>
+<td><code>internal/generate</code></td>
+</tr>
+<tr class="odd">
+<td>Evaluation</td>
+<td>§3.8</td>
+<td>golden set, recall@k, faithfulness</td>
+<td><code>eval/</code></td>
+</tr>
+<tr class="even">
+<td>Observability</td>
+<td>§3.9</td>
+<td>spans, tokens, cost</td>
+<td><code>internal/otel</code></td>
+</tr>
+</tbody>
+</table>
+
+
+      <h2 id="ideas">Ключевые идеи</h2>
+      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <ul class="checklist">
+        <li>RAG — пайплайн; качество определяется retrieval.</li>
+        <li>Ingestion: metadata, идемпотентность, версии.</li>
+        <li>Chunking: recursive, overlap, parent-child.</li>
+        <li>Embeddings: batch, cache, normalize, версия модели.</li>
+        <li>pgvector HNSW; фильтры, recall@k; hybrid + RRF + rerank.</li>
+        <li>Генерация: citations, refusal, injection; eval: golden set, faithfulness, cost.</li>
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Читать теорию проекта</a>
+        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+      </div>
+
+      <h2 id="deliverables">Что сдать</h2>
+      <p>Работа разбита на 7 milestone'ов и 29 задач — это примерно 60 часов.
+      У каждого шага свой результат и acceptance-критерий:</p>
+      <div class="button-list">
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Каркас <span class="button-meta">6 ч</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · Ingestion и chunking <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Эмбеддинги и индекс <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Retrieval <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Генерация <span class="button-meta">8 ч</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Eval и observability <span class="button-meta">10 ч</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Capstone-интеграция <span class="button-meta">8 ч</span></a>
+      </div>
+
+      <h2 id="criteria">Критерии приёмки</h2>
+      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+<ul>
+<li>Ingestion идемпотентен; документы версионируются.</li>
+<li>Chunking с overlap и метаданными; стратегия обоснована.</li>
+<li>Эмбеддинги кэшируются, модель версионирована.</li>
+<li>pgvector HNSW; фильтры не ломают recall.</li>
+<li>Hybrid retrieval и (опционально) rerank с замером.</li>
+<li>Ответы с цитатами и refusal; injection-защита.</li>
+<li>Golden set, recall@k, faithfulness, latency и cost в
+CI/дашборде.</li>
+<li>Helm-деплой, SLO, runbook.</li>
+</ul>
+
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+    <a class="button" rel="prev" href="../../projects/07-gate/task.html">← 07 Gate</a> <span class="button is-disabled" aria-hidden="true">→</span>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 08, задание. Канонический исходник: <code>PROJECT.md</code>;
+  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+</footer>
+
+</body>
+</html>

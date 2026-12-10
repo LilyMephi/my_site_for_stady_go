@@ -5,7 +5,8 @@
  *
  * UI is injected automatically:
  *   - lessons/0000-course-map.html  -> global bar + per-project cards
- *   - lessons/0001..0008-*.html     -> full milestone panel
+ *   - lessons/0001..0008-*.html     -> compact panel with a link to the checklist
+ *   - projects/<project-id>/steps.html  -> full milestone panel
  *   - projects/<project-id>/theory.html -> compact "theory read" panel
  */
 (function () {
@@ -161,6 +162,7 @@
       var project = PROJECTS[i];
       if (path.endsWith("/lessons/" + project.lesson)) return project;
       if (path.endsWith("/projects/" + project.id + "/theory.html")) return project;
+      if (path.endsWith("/projects/" + project.id + "/steps.html")) return project;
     }
     return null;
   }
@@ -170,8 +172,8 @@
       window.location.pathname.endsWith("/0000-course-map.html");
   }
 
-  function isTheoryPage() {
-    return window.location.pathname.endsWith("/theory.html");
+  function isChecklistPage() {
+    return window.location.pathname.endsWith("/steps.html");
   }
 
   function renderCourseMap() {
@@ -251,7 +253,7 @@
         continueEl.hidden = false;
         continueEl.href = next.step === THEORY
           ? "../projects/" + next.project.id + "/theory.html"
-          : next.project.lesson;
+          : "../projects/" + next.project.id + "/steps.html";
         continueEl.textContent = "Продолжить";
       } else {
         nextEl.textContent = "Все 8 проектов пройдены. Можно переходить к mock-интервью и резюме.";
@@ -351,7 +353,7 @@
             '</label>' +
             '<div class="progress-actions"><button class="button ghost" type="button" data-reset>Сбросить проект</button></div>'
           : '<div class="progress-actions">' +
-              '<a class="button primary" href="../../lessons/' + project.lesson + '">Открыть чек-лист проекта →</a>' +
+              '<a class="button primary" href="../../projects/' + project.id + '/steps.html">Открыть пункты исполнения →</a>' +
             '</div>') +
       '</section>'
     );
@@ -439,7 +441,7 @@
     }
     var project = projectFromPage();
     if (project) {
-      renderProject(project, isTheoryPage());
+      renderProject(project, !isChecklistPage());
     }
   }
 

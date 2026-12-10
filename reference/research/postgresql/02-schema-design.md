@@ -299,6 +299,55 @@ atlas migrate apply --env local
 
 Atlas предлагает два workflow: declarative (диф текущего состояния БД с желаемым) и versioned (каталог миграций как source of truth) [27]. В versioned-режиме `migrate diff` генерирует SQL по `schema.sql`, а `atlas.sum` защищает каталог от изменения уже применённых файлов [28]. Проверка миграций (в том числе деструктивных изменений и блокировок) встраивается в CI [27].
 
+## Соответствие канонической схеме главы 04
+
+Мини-ledger в [`init/01-schema.sql`](init/01-schema.sql) — упрощённая модель для SQL-практики,
+а не копия схемы `projects/04-ledger/PROJECT.md`. Ниже —
+соответствие по каждому полю: по нему запросы переносятся в обе стороны без догадок.
+
+| Глава 04 | Мини-ledger | Правило переноса |
+|---|---|---|
+| `accounts.id` | `accounts.id` | surrogate key; в 04 `bigserial`, здесь identity |
+| `accounts.owner_id` | `accounts.user_id` | клиент главы 04 → пользователь мини-ledger |
+| `accounts.kind` | — | в мини-ledger только пользовательские счета; `external`/`suspense` не моделируются |
+| `accounts.account_type` | — | chart of accounts вне охвата мини-ledger |
+| `accounts.currency char(3)` | `accounts.currency text` + `CHECK (~ '^[A-Z]{3}$')` | одно и то же значение |
+| `accounts.balance_minor bigint` | `accounts.balance numeric(20,2)` | умножить или разделить на 100 (exponent 2); в 04 minor units, здесь точный decimal |
+| `accounts.version` | `accounts.version` | optimistic locking, семантика та же |
+| `accounts.status` | — | закрытие счёта — задание 2.1 |
+| — | `accounts.created_at` | дополнительная колонка мини-ledger |
+| `transfers.id` | `transfers.id` | uuid |
+| `transfers.created_at` | `transfers.created_at` | то же |
+| `transfers.client_id` | `accounts.user_id` через `from_account_id` | клиент вычисляется |
+| `transfers.provider_ref`, `response` | — | интеграция с провайдером вне мини-ledger |
+| `transfers.status`: `pending/posted/settled/failed/reversed` | `pending/completed/failed` | `posted` и `settled` свёрнуты в `completed`; `reversed` не моделируется |
+| `ledger_transactions.id`, `kind`, `ref_tx_id`, `status` | — | один перевод = одна ledger-транзакция, её роль играет `transfers`; fee/fx/refund/chargeback/reversal не моделируются |
+| `entries.tx_id` | `ledger_entries.transfer_id` | FK напрямую на `transfers`, без промежуточной таблицы |
+| `entries.account_id` | `ledger_entries.account_id` | то же |
+| `entries.id` | `ledger_entries.id` | surrogate key |
+| `entries.amount_minor bigint` | `ledger_entries.amount numeric(20,2)` | ×100; знак сохраняется |
+| `entries.currency` | `accounts.currency` | валюта выводится из счёта; одна валюта на счёт |
+| `entries.created_at` | `ledger_entries.created_at` | то же |
+| `idempotency_keys (client_id, key)` | `idempotency_keys.key` + `user_id` | в 04 составной ключ, здесь глобальный ключ плюс `user_id` в запросах; альтернатива — `UNIQUE (user_id, key)` |
+| `idempotency_keys.response_code/body` | те же + `response_headers`, `updated_at` | заголовки и `updated_at` — расширение мини-ledger |
+| `idempotency_keys.expires_at` | `expires_at` | TTL только на ключах; `transfers` не очищается |
+| `transfers.idempotency_key` | `transfers.idempotency_key UNIQUE` | упрощение мини-ledger: альтернатива отдельной таблице; TTL к журналу не применяется, канон — `idempotency_keys` |
+| `outbox` | `outbox` | те же `aggregate_type`, `aggregate_id`, `event_type`, `payload`, `published_at` |
+| `audit_log`, ClickHouse | — | аудит и аналитика вне мини-ledger |
+
+**Инварианты.**
+
+- Сумма проводок по переводу равна нулю — в обеих моделях.
+- `accounts.balance = sum(entries)` — в главе 04 с opening entry; в мини-ledger `balance` включает
+  начальный остаток, поэтому `balance - opening = SUM(ledger_entries.amount)`. Задание 1.6 как раз
+  показывает, зачем нужна проводка открытия, а не «магическое» число в колонке.
+- В главе 04 одна валюта на ledger-транзакцию; в мини-ledger — одна валюта на счёт.
+
+**Что канон.** Для денег, состояний и аудита канон — глава 04: `bigint` minor units, отдельная
+`idempotency_keys`, `ledger_transactions` со ссылкой на исходную операцию. Мини-ledger остаётся
+полигоном для SQL: `numeric`, простые переводы, один слой проводок. При переносе запроса сначала
+примените правила из таблицы, потом проверьте инвариант на данных.
+
 ## Примеры SQL
 
 ```sql

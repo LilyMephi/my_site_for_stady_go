@@ -11,8 +11,10 @@
 1. Откройте [`lessons/0000-course-map.html`](./lessons/0000-course-map.html) — маршрут, диагностика, ритм.
 2. Прочитайте [миссию](./reference/mission.html) — зачем всё это.
 3. Начните с [`lessons/0001-project-taskflow.html`](./lessons/0001-project-taskflow.html).
-4. Теория проекта — в [`projects/01-taskflow/theory.html`](./projects/01-taskflow/theory.html),
-   план — в [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
+4. Задание проекта — в [`projects/01-taskflow/task.html`](./projects/01-taskflow/task.html),
+   пункты исполнения — в [`projects/01-taskflow/steps.html`](./projects/01-taskflow/steps.html),
+   теория — в [`projects/01-taskflow/theory.html`](./projects/01-taskflow/theory.html),
+   полный план — в [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
 5. Проверьте себя в [тесте](./lessons/0009-knowledge-check.html) и найдите ответы в
    [Q&A](./lessons/0010-qa.html).
 6. Если тема проекта — PostgreSQL, откройте [отдельный раздел](./postgresql/index.html):
@@ -21,7 +23,9 @@
 ## Что есть на сайте
 
 - **Маршрут** — восемь проектов, диагностика, прогресс и кнопка «Продолжить».
-- **Брифинги** — 15–20 минут на проект: зачем рынку, теория за 10 минут, план и quiz.
+- **Брифинги** — 15–20 минут на проект: зачем рынку, теория за 10 минут, quiz и кнопки на задание.
+- **Задание** — отдельная страница проекта: описание, состав работы и критерии приёмки.
+- **Пункты исполнения** — пошаговый чек-лист M0–M6 с задачами, acceptance-критериями и прогрессом.
 - **Теория** — отдельные HTML-страницы с оглавлением, подсветкой кода и копированием.
 - **Тест** — 24 вопроса по всем проектам с объяснениями и результатом.
 - **Q&A** — 34 ответа по Go, SQL, Kafka, gRPC, K8s, TLS, RAG и интервью, с поиском.
@@ -36,6 +40,8 @@
 lessons/                 # брифинги 0000–0008, тест 0009, Q&A 0010
 projects/NN-name/
   PROJECT.md             # ГЛАВНЫЙ ФАЙЛ: теория + архитектура + план M0–M6
+  task.html              # описание задания и критерии приёмки
+  steps.html             # пункты исполнения M0–M6 с задачами и прогрессом
   theory.html            # §3 теория в виде сайта
   plan.html              # весь PROJECT.md в HTML: теория + план + DoD
   README.md              # как запустить, статус
@@ -57,7 +63,7 @@ CONTENT-AUDIT.md         # аудит теории и планов
 
 | № | Проект | Что доказывает | Время |
 |---|---|---|---|
-| 01 | [TaskFlow](./lessons/0001-project-taskflow.html) | REST, PostgreSQL, тесты, Docker, CI | 40–50 ч |
+| 01 | [TaskFlow](./lessons/0001-project-taskflow.html) | REST, PostgreSQL, тесты, Docker, CI | 50 ч |
 | 02 | [Pulse](./lessons/0002-project-pulse.html) | Kafka, outbox, Redis, ClickHouse | 45–55 ч |
 | 03 | [Mesh](./lessons/0003-project-mesh.html) | gRPC, protobuf, Kubernetes, Helm | 50–60 ч |
 | 04 | [Ledger](./lessons/0004-project-ledger.html) | double-entry, изоляция, антифрод | 50–60 ч |
@@ -107,6 +113,15 @@ python3 scripts/build_postgresql.py
 
 `theory.html` содержит только §3, `plan.html` — весь `PROJECT.md`. Оба файла генерируются из Markdown;
 проверка без записи — `python3 scripts/build_theory.py --check`.
+
+Общая шапка с выпадающими меню и метатеги живут в `scripts/site_shell.py`. Рукописные уроки
+синхронизируются с ней командой `python3 scripts/apply_site_shell.py` (проверка — `--check`).
+Поиск, `sitemap.xml`, `robots.txt` и `404.html` собираются из готовых страниц:
+
+```bash
+python3 scripts/build_site_meta.py          # search-index.json, sitemap, robots, 404
+python3 scripts/check_shell.py              # шапка, skip-link, meta, один h1
+```
 
 ## PostgreSQL
 

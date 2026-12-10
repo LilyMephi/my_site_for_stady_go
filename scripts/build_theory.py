@@ -25,6 +25,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import site_shell as shell
+
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS_DIR = ROOT / "projects"
 LESSONS_DIR = ROOT / "lessons"
@@ -315,7 +317,7 @@ def render_markdown(md: str, md_path: Path) -> str:
         body,
     )
     body = body.replace("<pre><code>", '<pre><code class="language-plaintext">')
-    return body
+    return shell.deinline_widths(body)
 
 
 def toc_from_body(body: str) -> str:
@@ -390,33 +392,26 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     body = body.replace('href="../../MISSION.md"', 'href="../../reference/mission.html"')
     toc = toc_from_body(body)
 
+    page_title = f"{meta['name']} — план и теория проекта {meta['num']} | Middle Go"
+    meta_block = shell.head_meta(
+        page_title, meta["lede"], f"projects/{project_dir}/plan.html", 2
+    )
+    header = shell.header(2, active_group="course")
+
     page = f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{meta['name']} — план и теория проекта {meta['num']} | Middle Go</title>
+<title>{page_title}</title>
+{meta_block}
 <link rel="stylesheet" href="../../assets/course.css">
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../../postgresql/index.html">PostgreSQL</a>
-      <a href="../../reference/stack-map.html">Стек</a>
-      <a href="../../reference/glossary.html">Словарь</a>
-      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../../reference/site-guide.html">Гид</a>
-    </nav>
-  </div>
-</header>
+{header}
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/{meta['lesson']}">Проект {meta['num']}</a><span>/</span>План и теория</p>
   <p class="kicker">Проект {meta['num']} · план и теория</p>
   <h1>{meta['name']}: план и теория</h1>
@@ -453,15 +448,9 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
   <p>Middle Go · проект {meta['num']}, план и теория. Канонический исходник: <code>PROJECT.md</code>
   в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
 </footer>
-<script src="../../assets/highlight.min.js"></script>
-<script src="../../assets/highlight-languages/yaml.min.js"></script>
-<script src="../../assets/highlight-languages/json.min.js"></script>
-<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
-<script src="../../assets/highlight-languages/protobuf.min.js"></script>
-<script src="../../assets/highlight-languages/ini.min.js"></script>
-<script src="../../assets/code.js"></script>
-<script src="../../assets/progress-data.js"></script>
-<script src="../../assets/progress.js"></script>
+{shell.highlight_scripts(body, 2)}
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
 </body>
 </html>
 """
@@ -480,38 +469,351 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     return True
 
 
-def build_market_page(check: bool = False) -> bool:
-    md_path = ROOT / "go_middle_market.md"
-    body = drop_first_h1(render_markdown(md_path.read_text(encoding="utf-8"), md_path))
-    toc = toc_from_body(body)
+MILESTONE_RE = re.compile(r"^### (M\d+)\.\s*(.+?)\s*—\s*(\d+)\s*ч\s*$", re.M)
+FACT_RE = re.compile(
+    r'<span class="label">(.*?)</span><span class="value">(.*?)</span>', re.S
+)
+
+
+def lesson_facts(lesson_name: str) -> dict[str, str]:
+    """Read the Цель/Стек/Темы/Артефакт cards from the hand-written lesson."""
+    text = (LESSONS_DIR / lesson_name).read_text(encoding="utf-8")
+    facts: dict[str, str] = {}
+    for label, value in FACT_RE.findall(text):
+        key = html.unescape(re.sub(r"\s+", " ", label)).strip()
+        facts[key] = re.sub(r"\s+", " ", value).strip()
+    return facts
+
+
+def split_project_md(md_path: Path) -> dict[str, tuple[str, str]]:
+    """Split PROJECT.md into numbered sections: {"1": (title, body), ...}."""
+    text = md_path.read_text(encoding="utf-8")
+    chunks = re.split(r"^## (\d+)\.\s*(.*)$", text, flags=re.M)
+    sections: dict[str, tuple[str, str]] = {}
+    for i in range(1, len(chunks), 3):
+        sections[chunks[i]] = (chunks[i + 1].strip(), chunks[i + 2].strip())
+    if "4" not in sections or "5" not in sections:
+        raise SystemExit(f"Could not parse numbered sections in {md_path}")
+    return sections
+
+
+def parse_milestones(plan_md: str) -> list[tuple[str, str, int]]:
+    return [
+        (match.group(1), match.group(2), int(match.group(3)))
+        for match in MILESTONE_RE.finditer(plan_md)
+    ]
+
+
+def project_actions(meta: dict, current: str, primary: str | None = None) -> str:
+    """Button row for the pages that belong to one project (current page omitted)."""
+    items = [
+        ("task.html", "Описание задания"),
+        ("steps.html", "Пункты исполнения"),
+        ("theory.html", "Теория"),
+        ("plan.html", "Полный PROJECT.md"),
+    ]
+    links = []
+    for slug, label in items:
+        if slug == current:
+            continue
+        classes = "button primary" if slug == primary else "button ghost"
+        links.append(f'<a class="{classes}" href="{slug}">{label}</a>')
+    links.append(
+        f'<a class="button ghost" href="../../lessons/{meta["lesson"]}">Бриф урока</a>'
+    )
+    return '<div class="button-row">\n    ' + "\n    ".join(links) + "\n  </div>"
+
+
+def aside_actions(meta: dict, current: str, primary: str | None = None) -> str:
+    items = [
+        ("task.html", "Задание"),
+        ("steps.html", "Пункты исполнения"),
+        ("theory.html", "Теория"),
+        ("plan.html", "PROJECT.md"),
+    ]
+    links = []
+    for slug, label in items:
+        if slug == current:
+            continue
+        classes = "button" + (" primary" if slug == primary else "")
+        links.append(f'<a class="{classes}" href="{slug}">{label}</a>')
+    return (
+        '<div class="aside-actions">\n      '
+        + "\n      ".join(links)
+        + f'\n      <a class="button ghost" href="../../lessons/{meta["lesson"]}">Бриф урока</a>'
+        + "\n      </div>"
+    )
+
+
+def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
+    """The assignment description: goal, skills, deliverables and acceptance."""
+    md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
+    sections = split_project_md(md_path)
+    plan_md = sections["4"][1]
+    milestones = parse_milestones(plan_md)
+    tasks = len(re.findall(r"^- \[ \] ", plan_md, re.M))
+    hours = sum(duration for _, _, duration in milestones)
+
+    goal = render_markdown(sections["1"][1], md_path)
+    skills = render_markdown(sections["2"][1], md_path)
+    dod = render_markdown(sections["5"][1], md_path)
+
+    deliverables = "\n      ".join(
+        f'<a class="button" href="steps.html#{mid.lower()}">'
+        f'<strong>{mid}</strong> · {name} <span class="button-meta">{duration} ч</span></a>'
+        for mid, name, duration in milestones
+    )
+    ideas = "\n        ".join(f"<li>{item}</li>" for item in meta["summary"])
+    facts = lesson_facts(meta["lesson"])
+    fact_cards = "\n    ".join(
+        f'<div class="meta"><span class="label">{label}</span>'
+        f'<span class="value">{facts.get(label, "")}</span></div>'
+        for label in ["Цель", "Стек", "Темы", "Артефакт"]
+    )
+    toc = "\n      ".join(
+        [
+            '<a href="#goal">Описание проекта</a>',
+            '<a href="#skills">Что вы освоите</a>',
+            '<a href="#ideas">Ключевые идеи</a>',
+            '<a href="#deliverables">Что сдать</a>',
+            '<a href="#criteria">Критерии приёмки</a>',
+        ]
+    )
+
+    page_title = f"{meta['name']} — задание проекта {meta['num']} | Middle Go"
+    page_lede = (
+        f"Описание проекта {meta['num']} и задание: что нужно сделать, какие навыки он закрепляет, "
+        "из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице "
+        "«Пункты исполнения»."
+    )
+    meta_block = shell.head_meta(
+        page_title, page_lede, f"projects/{project_dir}/task.html", 2
+    )
+    header = shell.header(2, active_group="course")
 
     page = f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Анализ рынка Middle Go | Middle Go</title>
+<title>{page_title}</title>
+{meta_block}
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+{header}
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/{meta['lesson']}">Проект {meta['num']}</a><span>/</span>Задание</p>
+  <p class="kicker">Проект {meta['num']} · задание</p>
+  <h1>{meta['name']}: задание</h1>
+  <p class="lede">{page_lede}</p>
+  {project_actions(meta, "task.html", "steps.html")}
+
+  <div class="meta-grid">
+    {fact_cards}
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание задания">
+      <span class="toc-title">На этой странице</span>
+      {toc}
+      {aside_actions(meta, "task.html", "steps.html")}
+    </aside>
+
+    <div class="theory-content">
+      <h2 id="goal">Описание проекта</h2>
+{goal}
+
+      <h2 id="skills">Что вы освоите</h2>
+{skills}
+
+      <h2 id="ideas">Ключевые идеи</h2>
+      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <ul class="checklist">
+        {ideas}
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Читать теорию проекта</a>
+        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+      </div>
+
+      <h2 id="deliverables">Что сдать</h2>
+      <p>Работа разбита на {len(milestones)} milestone'ов и {tasks} задач — это примерно {hours} часов.
+      У каждого шага свой результат и acceptance-критерий:</p>
+      <div class="button-list">
+      {deliverables}
+      </div>
+
+      <h2 id="criteria">Критерии приёмки</h2>
+      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+{dod}
+    </div>
+  </div>
+
+  {shell.project_pager(2, project_dir, "task.html", "задания проектов")}
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект {meta['num']}, задание. Канонический исходник: <code>PROJECT.md</code>;
+  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+</footer>
+{shell.highlight_scripts(goal + skills + dod, 2)}
+</body>
+</html>
+"""
+
+    out_path = PROJECTS_DIR / project_dir / "task.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
+    out_path.write_text(page, encoding="utf-8")
+    print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines)")
+    return True
+
+
+def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
+    """The execution checklist: PROJECT.md §4 milestones with acceptance."""
+    md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
+    sections = split_project_md(md_path)
+    plan_md = sections["4"][1]
+    milestones = parse_milestones(plan_md)
+    tasks = len(re.findall(r"^- \[ \] ", plan_md, re.M))
+    hours = sum(duration for _, _, duration in milestones)
+
+    # §4 subsections become page sections; anchors stay short and stable (m0…m6).
+    plan_web = re.sub(r"^### ", "## ", plan_md, flags=re.M)
+    body = render_markdown(plan_web, md_path)
+    body = re.sub(
+        r'<h2 id="[^"]*">(M\d+)\.',
+        lambda match: f'<h2 id="{match.group(1).lower()}">{match.group(1)}.',
+        body,
+    )
+    body = body.replace(
+        "<p><strong>Acceptance:</strong>",
+        '<p class="acceptance"><strong>Acceptance:</strong>',
+    )
+    body += f"""
+      <h2 id="after">После последнего milestone'а</h2>
+      <p>Когда все шаги закрыты, сверьтесь с критериями приёмки, прогоните self-review и покажите
+      проект на mock-интервью.</p>
+      <div class="button-row">
+        <a class="button primary" href="task.html#criteria">Критерии приёмки</a>
+        <a class="button" href="plan.html#self-review-и-вопросы-на-интервью">Self-review и вопросы</a>
+        <a class="button ghost" href="theory.html">Теория проекта</a>
+      </div>"""
+    toc = toc_from_body(body)
+
+    page_title = f"{meta['name']} — пункты исполнения проекта {meta['num']} | Middle Go"
+    page_lede = (
+        f"Пошаговый чек-лист проекта {meta['num']}: {len(milestones)} milestone'ов, {tasks} задач "
+        "и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере."
+    )
+    meta_block = shell.head_meta(
+        page_title, page_lede, f"projects/{project_dir}/steps.html", 2
+    )
+    header = shell.header(2, active_group="course")
+
+    page = f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page_title}</title>
+{meta_block}
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+{header}
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/{meta['lesson']}">Проект {meta['num']}</a><span>/</span>Пункты исполнения</p>
+  <p class="kicker">Проект {meta['num']} · пункты исполнения</p>
+  <h1>{meta['name']}: пункты исполнения</h1>
+  <p class="lede">{page_lede}</p>
+  {project_actions(meta, "steps.html")}
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Milestone'ов</span><span class="value">{len(milestones)}</span></div>
+    <div class="meta"><span class="label">Задач</span><span class="value">{tasks}</span></div>
+    <div class="meta"><span class="label">Объём</span><span class="value">{hours} ч</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">{meta['code']}</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      {toc}
+      {aside_actions(meta, "steps.html")}
+    </aside>
+
+    <div class="theory-content">
+{body}
+    </div>
+  </div>
+
+  {shell.project_pager(2, project_dir, "steps.html", "пункты исполнения проектов")}
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект {meta['num']}, пункты исполнения. Канонический исходник: <code>PROJECT.md</code> §4–§5;
+  описание задания: <a href="task.html">task.html</a>.</p>
+</footer>
+{shell.highlight_scripts(body, 2)}
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>
+"""
+
+    out_path = PROJECTS_DIR / project_dir / "steps.html"
+    if check:
+        current = out_path.read_text(encoding="utf-8") if out_path.exists() else ""
+        if current != page:
+            print(f"STALE: {out_path.relative_to(ROOT)}", file=sys.stderr)
+            return False
+        print(f"OK: {out_path.relative_to(ROOT)}")
+        return True
+
+    out_path.write_text(page, encoding="utf-8")
+    print(f"wrote {out_path.relative_to(ROOT)} ({len(page.splitlines())} lines)")
+    return True
+
+
+def build_market_page(check: bool = False) -> bool:
+    md_path = ROOT / "go_middle_market.md"
+    body = drop_first_h1(render_markdown(md_path.read_text(encoding="utf-8"), md_path))
+    toc = toc_from_body(body)
+
+    page_title = "Анализ рынка Middle Go: вакансии и требования | Middle Go"
+    page_lede = (
+        "Вакансии, вилки и требования РФ и зарубежного рынка. Снимок на 04.12.2026: "
+        "цифры не обновляются автоматически, ограничения выборки описаны в начале документа."
+    )
+    meta_block = shell.head_meta(page_title, page_lede, "reference/market.html", 1)
+    header = shell.header(1, "market")
+
+    page = f"""<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page_title}</title>
+{meta_block}
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="stack-map.html">Стек</a>
-      <a href="glossary.html">Словарь</a>
-      <a href="go-cheatsheet.html">Шпаргалка</a>
-      <a href="site-guide.html">Гид</a>
-    </nav>
-  </div>
-</header>
+{header}
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Анализ рынка</p>
   <p class="kicker">Reference · срез 04.12.2026</p>
   <h1>Анализ рынка Middle Go</h1>
@@ -534,10 +836,7 @@ def build_market_page(check: bool = False) -> bool:
   <p>Middle Go · анализ рынка. Канонический исходник: <code>go_middle_market.md</code> в репозитории.
   Срез 04.12.2026.</p>
 </footer>
-<script src="../assets/highlight.min.js"></script>
-<script src="../assets/highlight-languages/yaml.min.js"></script>
-<script src="../assets/highlight-languages/json.min.js"></script>
-<script src="../assets/code.js"></script>
+{shell.highlight_scripts(body, 1)}
 </body>
 </html>
 """
@@ -561,33 +860,28 @@ def build_mission_page(check: bool = False) -> bool:
     body = drop_first_h1(render_markdown(md_path.read_text(encoding="utf-8"), md_path))
     toc = toc_from_body(body)
 
+    page_title = "Mission: Remote Go Developer | Middle Go"
+    page_lede = (
+        "Цель перехода C++ → Go, критерии успеха, ограничения и границы курса. "
+        "Все решения о темах и порядке проектов сверяются с этим документом."
+    )
+    meta_block = shell.head_meta(page_title, page_lede, "reference/mission.html", 1)
+    header = shell.header(1, "mission")
+
     page = f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission: Remote Go Developer | Middle Go</title>
+<title>{page_title}</title>
+{meta_block}
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="stack-map.html">Стек</a>
-      <a href="glossary.html">Словарь</a>
-      <a href="go-cheatsheet.html">Шпаргалка</a>
-      <a href="site-guide.html">Гид</a>
-    </nav>
-  </div>
-</header>
+{header}
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Миссия</p>
   <p class="kicker">Reference · зачем этот курс</p>
   <h1>Mission: Remote Go Developer</h1>
@@ -609,10 +903,7 @@ def build_mission_page(check: bool = False) -> bool:
 <footer class="site-footer">
   <p>Middle Go · миссия. Канонический исходник: <code>MISSION.md</code> в репозитории.</p>
 </footer>
-<script src="../assets/highlight.min.js"></script>
-<script src="../assets/highlight-languages/yaml.min.js"></script>
-<script src="../assets/highlight-languages/json.min.js"></script>
-<script src="../assets/code.js"></script>
+{shell.highlight_scripts(body, 1)}
 </body>
 </html>
 """
@@ -646,33 +937,27 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <div class="meta"><span class="label">Артефакт</span><span class="value">{meta['artifact']}</span></div>
   </div>"""
 
+    page_title = f"{meta['name']} — теория проекта {meta['num']} | Middle Go"
+    meta_block = shell.head_meta(
+        page_title, meta["lede"], f"projects/{project_dir}/theory.html", 2
+    )
+    header = shell.header(2, active_group="course")
+    pager = shell.theory_pager(2, project_dir)
+
     page = f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{meta['name']} — теория проекта {meta['num']} | Middle Go</title>
+<title>{page_title}</title>
+{meta_block}
 <link rel="stylesheet" href="../../assets/course.css">
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../../postgresql/index.html">PostgreSQL</a>
-      <a href="../../reference/stack-map.html">Стек</a>
-      <a href="../../reference/glossary.html">Словарь</a>
-      <a href="../../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../../reference/site-guide.html">Гид</a>
-    </nav>
-  </div>
-</header>
+{header}
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/{meta['lesson']}">Проект {meta['num']}</a><span>/</span>Теория</p>
   <p class="kicker">{meta['kicker']}</p>
   <h1>{meta['title']}</h1>
@@ -722,6 +1007,8 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     </div>
   </div>
 
+  {pager}
+
   <nav class="lesson-nav" aria-label="Навигация по проекту">
     <a href="../../lessons/{meta['prev_lesson']}">← {meta['prev_label']}</a>
     <a class="next" href="../../lessons/{meta['next_lesson']}">{meta['next_label']} →</a>
@@ -732,15 +1019,9 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
   <p>Middle Go · проект {meta['num']}, теория. Канонический исходник: <code>PROJECT.md</code> в репозитории;
   веб-версия: <a href="plan.html">plan.html</a>.</p>
 </footer>
-<script src="../../assets/highlight.min.js"></script>
-<script src="../../assets/highlight-languages/yaml.min.js"></script>
-<script src="../../assets/highlight-languages/json.min.js"></script>
-<script src="../../assets/highlight-languages/dockerfile.min.js"></script>
-<script src="../../assets/highlight-languages/protobuf.min.js"></script>
-<script src="../../assets/highlight-languages/ini.min.js"></script>
-<script src="../../assets/code.js"></script>
-<script src="../../assets/progress-data.js"></script>
-<script src="../../assets/progress.js"></script>
+{shell.highlight_scripts(body, 2)}
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
 </body>
 </html>
 """
@@ -772,6 +1053,8 @@ def main() -> int:
     for project_dir, meta in PROJECTS.items():
         ok = build_page(project_dir, meta, check=args.check) and ok
         ok = build_plan_page(project_dir, meta, check=args.check) and ok
+        ok = build_task_page(project_dir, meta, check=args.check) and ok
+        ok = build_steps_page(project_dir, meta, check=args.check) and ok
     ok = build_market_page(check=args.check) and ok
     ok = build_mission_page(check=args.check) and ok
     return 0 if ok else 1

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lilymephi.github.io/my_site_for_stady_go/sitemap.xml

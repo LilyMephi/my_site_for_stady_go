@@ -2,6 +2,13 @@
 
 Production-ready REST API для командного трекера задач. Первый проект курса «Middle Go».
 
+## Что внутри
+
+- Команды и роли `owner`/`admin`/`member`; tenant isolation по `team_id` из JWT.
+- Задачи: `todo`/`doing`/`done`, исполнитель из участников команды, optimistic locking по `version`.
+- Комментарии к задачам; доступ — только участникам команды.
+- Идемпотентный `POST /api/v1/tasks`, rate limit, keyset-пагинация.
+
 ## Запуск
 
 ```bash
@@ -36,5 +43,5 @@ Go · PostgreSQL · pgx · goose · JWT · slog · httptest · testcontainers ·
 ## Definition of Done
 
 Проект считается готовым, когда `docker compose up` поднимает API и БД, тесты проходят с `-race`, CI зелёный,
-а README позволяет другому человеку запустить сервис за 10 минут. Полный чек-лист — в
+а README позволяет поднять сервис по шагам M6 без ручных правок. Полный чек-лист — в
 [PROJECT.md §5](./PROJECT.md#5-definition-of-done).

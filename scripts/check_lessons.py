@@ -14,11 +14,42 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LESSONS = ROOT / "lessons"
 
-REQUIRED_IDS = {"why", "learn", "theory", "plan", "quiz", "source"}
+REQUIRED_IDS = {"why", "learn", "theory", "task", "quiz", "source"}
+PROJECTS_DIR = ROOT / "projects"
 
 
 def count(text: str, pattern: str) -> int:
     return len(re.findall(pattern, text))
+
+
+def check_task_pages(num: str, slug: str, issues: list[str]) -> None:
+    project_dir = PROJECTS_DIR / f"{int(num):02d}-{slug}"
+    task = project_dir / "task.html"
+    steps = project_dir / "steps.html"
+    if not task.exists():
+        issues.append(f"{project_dir.name}/task.html: missing")
+    else:
+        text = task.read_text(encoding="utf-8")
+        for anchor in ("goal", "skills", "ideas", "deliverables", "criteria"):
+            if f'id="{anchor}"' not in text:
+                issues.append(f"{project_dir.name}/task.html: missing section #{anchor}")
+        if 'class="button-row"' not in text:
+            issues.append(f"{project_dir.name}/task.html: missing button navigation")
+    if not steps.exists():
+        issues.append(f"{project_dir.name}/steps.html: missing")
+    else:
+        text = steps.read_text(encoding="utf-8")
+        milestones = count(text, r'<h2 id="m\d">')
+        if milestones != 7:
+            issues.append(f"{project_dir.name}/steps.html: expected 7 milestones, got {milestones}")
+        tasks = count(text, r'<input type="checkbox" disabled=""')
+        if tasks < 25:
+            issues.append(f"{project_dir.name}/steps.html: expected >=25 tasks, got {tasks}")
+        acceptance = count(text, r'class="acceptance"')
+        if acceptance != milestones:
+            issues.append(
+                f"{project_dir.name}/steps.html: expected {milestones} acceptance blocks, got {acceptance}"
+            )
 
 
 def check_briefing(path: Path, issues: list[str]) -> None:
@@ -34,6 +65,13 @@ def check_briefing(path: Path, issues: list[str]) -> None:
         issues.append(f"{path.name}: missing lesson-nav")
     if not re.search(r'id="source".*?<a href="https?://', text, re.S):
         issues.append(f"{path.name}: missing primary source link")
+    match = re.match(r"(000[1-8])-project-([a-z]+)\.html$", path.name)
+    if match:
+        project = f"../projects/{int(match.group(1)):02d}-{match.group(2)}"
+        for page in ("task.html", "steps.html"):
+            if f'href="{project}/{page}"' not in text:
+                issues.append(f"{path.name}: missing link to {page}")
+        check_task_pages(match.group(1), match.group(2), issues)
 
 
 def main() -> int:
@@ -77,7 +115,7 @@ def main() -> int:
         for issue in issues:
             print(issue, file=sys.stderr)
         return 1
-    print("OK: 8 briefings, 24 test questions, 34 Q&A items, 18 PostgreSQL questions")
+    print("OK: 8 briefings + 8 task/steps pairs, 24 test questions, 34 Q&A items, 18 PostgreSQL questions")
     return 0
 
 

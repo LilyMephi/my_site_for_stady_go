@@ -4,26 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Производительность: блок 05 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="научиться осознанно проектировать индексы и читать план запроса, понимать, во что обходится каждая строка CREATE INDEX на записи, и объяснять, почему в…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/05-performance-mvcc.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Производительность: блок 05 | Middle Go">
+<meta property="og:description" content="научиться осознанно проектировать индексы и читать план запроса, понимать, во что обходится каждая строка CREATE INDEX на записи, и объяснять, почему в…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/05-performance-mvcc.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
+  <div class="inner header-main">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="index.html">PostgreSQL</a>
-      <a href="../reference/stack-map.html">Стек</a>
-      <a href="../reference/glossary.html">Словарь</a>
-      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../reference/site-guide.html">Гид</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
-<main class="wide">
+<main id="main" class="wide">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 05</p>
   <p class="kicker">PostgreSQL · блок 05 · Производительность</p>
   <h1>Производительность PostgreSQL: индексы, EXPLAIN, MVCC, VACUUM и пулинг</h1>
@@ -160,10 +188,10 @@ heap) [2][22]. Отсюда два неизбежных вывода:</p>
 <p>Практические следствия:</p>
 <table>
 <colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -287,8 +315,8 @@ VACUUM</strong> [6][24]. Проверять:
 <p>Встроенные опклассы [7]:</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col class="col-50" />
+<col class="col-50" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -418,8 +446,8 @@ join/sort/aggregate [13]. Читать надо <strong>снизу вверх</s
 <p>Типы узлов, которые нужно узнавать без подсказки:</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col class="col-50" />
+<col class="col-50" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -705,9 +733,9 @@ backend-структуры), и «пусть будет 500 соединений
 переиспользует серверные. Режимы [31][32]:</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -763,9 +791,9 @@ user/database), <code>max_client_conn = 100</code> [31].</p>
 <code>ParseConfig</code>, менять поля напрямую) [34]:</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1283,12 +1311,9 @@ https://www.postgresql.org/docs/current/pgtrgm.html</li>
 <footer class="site-footer">
   <p>PostgreSQL для Go-бэкенда · блок 05. Канонический исходник: <code>reference/research/postgresql/05-performance-mvcc.md</code>.</p>
 </footer>
-<script src="../assets/highlight.min.js"></script>
-<script src="../assets/highlight-languages/yaml.min.js"></script>
-<script src="../assets/highlight-languages/json.min.js"></script>
-<script src="../assets/highlight-languages/ini.min.js"></script>
-<script src="../assets/code.js"></script>
-<script src="../assets/quiz.js"></script>
-<script src="../assets/postgresql.js"></script>
+<script src="../assets/highlight.min.js" defer></script>
+<script src="../assets/code.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/postgresql.js" defer></script>
 </body>
 </html>

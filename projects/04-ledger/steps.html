@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger — пункты исполнения проекта 04 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Пошаговый чек-лист проекта 04: 7 milestone&#x27;ов, 35 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/steps.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Ledger — пункты исполнения проекта 04 | Middle Go">
+<meta property="og:description" content="Пошаговый чек-лист проекта 04: 7 milestone&#x27;ов, 35 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/04-ledger/steps.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Проект 04</a><span>/</span>Пункты исполнения</p>
+  <p class="kicker">Проект 04 · пункты исполнения</p>
+  <h1>Ledger: пункты исполнения</h1>
+  <p class="lede">Пошаговый чек-лист проекта 04: 7 milestone'ов, 35 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.</p>
+  <div class="button-row">
+    <a class="button ghost" href="task.html">Описание задания</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0004-project-ledger.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Milestone'ов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Задач</span><span class="value">35</span></div>
+    <div class="meta"><span class="label">Объём</span><span class="value">56 ч</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · SQL · ClickHouse</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#m0">M0. Схема и инфраструктура — 6 ч</a>
+      <a href="#m1">M1. Счета и двойная запись — 8 ч</a>
+      <a href="#m2">M2. Переводы и идемпотентность — 10 ч</a>
+      <a href="#m3">M3. Изоляция и конкурентность — 8 ч</a>
+      <a href="#m4">M4. Антифрод и события — 8 ч</a>
+      <a href="#m5">M5. Сверка и аналитика — 8 ч</a>
+      <a href="#m6">M6. Тесты и документация — 8 ч</a>
+      <a href="#after">После последнего milestone&#x27;а</a>
+      <div class="aside-actions">
+      <a class="button" href="task.html">Задание</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0004-project-ledger.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="m0">M0. Схема и инфраструктура — 6
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+PostgreSQL + Kafka + ClickHouse в compose.</li>
+<li><input type="checkbox" disabled="" />
+Миграции: accounts (chart of accounts), ledger_transactions, entries,
+transfers, idempotency_keys.</li>
+<li><input type="checkbox" disabled="" />
+Пакет <code>money</code>, тесты на переполнение, валюты и
+FX-округление.</li>
+<li><input type="checkbox" disabled="" />
+Deferred-триггеры: sum(entries)=0, balance=sum(entries), запрет
+UPDATE/DELETE проводок.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> миграции с нуля; чекер находит
+искусственно сломанный баланс.</p>
+<h2 id="m1">M1. Счета и двойная запись — 8
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Создание счёта, пополнение (из «внешнего» счёта), opening entry.</li>
+<li><input type="checkbox" disabled="" />
+Проводки с signed amount и валютой, транзакция.</li>
+<li><input type="checkbox" disabled="" />
+Запрет отрицательного баланса (check/conditional update).</li>
+<li><input type="checkbox" disabled="" />
+Trial balance query: сумма всех счетов = 0.</li>
+<li><input type="checkbox" disabled="" />
+Тест: после 1000 случайных операций инварианты держатся.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> сумма всех проводок = 0; баланс сходится
+с проводками.</p>
+<h2 id="m2">M2. Переводы и
+идемпотентность — 10 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+<code>POST /transfers</code> с <code>Idempotency-Key</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>idempotency_keys</code> (unique + хеш тела); replay возвращает
+сохранённый код (201).</li>
+<li><input type="checkbox" disabled="" />
+Разный хеш с тем же ключом → 409; <code>in_progress</code> → 409 +
+<code>Retry-After</code>.</li>
+<li><input type="checkbox" disabled="" />
+Сохранение ответа для повтора; TTL и фоновая очистка ключей.</li>
+<li><input type="checkbox" disabled="" />
+Тест: 100 параллельных одинаковых запросов → один перевод.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> повтор не создаёт дубль; конкурентные
+запросы не ломают баланс.</p>
+<h2 id="m3">M3. Изоляция и конкурентность
+— 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Перевод под <code>SERIALIZABLE</code> + retry на
+<code>40001</code>.</li>
+<li><input type="checkbox" disabled="" />
+Детерминированный порядок блокировок.</li>
+<li><input type="checkbox" disabled="" />
+Advisory lock (<code>pg_advisory_xact_lock</code>) для бизнес-ключа;
+освобождается при commit/rollback.</li>
+<li><input type="checkbox" disabled="" />
+Тест на write skew: два перевода с разных счетов клиента нарушают
+суммарный лимит.</li>
+<li><input type="checkbox" disabled="" />
+Тест на дедлок и успешный retry.</li>
+<li><input type="checkbox" disabled="" />
+Метрика <code>transfer_retries_total</code>.</li>
+</ul>
+<p>Основной путь — <code>SERIALIZABLE</code>; <code>FOR UPDATE</code> и
+advisory lock — альтернативы для сравнения в README.</p>
+<p class="acceptance"><strong>Acceptance:</strong> под нагрузкой нет потерянных обновлений;
+при конфликте транзакция повторяется.</p>
+<h2 id="m4">M4. Антифрод и события — 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Velocity-правила (Redis), порог суммы, риск-скор.</li>
+<li><input type="checkbox" disabled="" />
+Hold на ручную проверку (case management).</li>
+<li><input type="checkbox" disabled="" />
+Fallback: fail-closed с очередью; алерт при недоступности rule
+engine.</li>
+<li><input type="checkbox" disabled="" />
+Outbox → Kafka события <code>transfer.posted</code>.</li>
+<li><input type="checkbox" disabled="" />
+Идемпотентный консьюмер уведомлений.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> серия быстрых переводов уходит в hold;
+событие публикуется атомарно с эффектом (outbox).</p>
+<h2 id="m5">M5. Сверка и аналитика — 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Импорт settlement-файла провайдера (CSV/JSON).</li>
+<li><input type="checkbox" disabled="" />
+Matching по (provider_ref, amount, currency); отчёт:
+missing/extra/mismatch.</li>
+<li><input type="checkbox" disabled="" />
+ClickHouse-таблица с dedup по event_id и батчевая вставка.</li>
+<li><input type="checkbox" disabled="" />
+Audit log: кто, что, когда, <code>request_id</code>; без PII.</li>
+<li><input type="checkbox" disabled="" />
+Ежедневная job’а сверки + алерт.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> искусственное расхождение попадает в
+отчёт, а не «исчезает»; по audit log можно восстановить историю
+операции.</p>
+<h2 id="m6">M6. Тесты и документация — 8
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Property-based тесты (testing/quick) на инварианты.</li>
+<li><input type="checkbox" disabled="" />
+Fuzz на парсер сумм/валют.</li>
+<li><input type="checkbox" disabled="" />
+Chaos: kill -9 в середине транзакции, проверка сходимости.</li>
+<li><input type="checkbox" disabled="" />
+README: архитектура, API, runbook инцидента.</li>
+<li><input type="checkbox" disabled="" />
+Mock-интервью: изоляция, идемпотентность, сверка.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> после хаос-теста инварианты сходятся;
+runbook описывает действия при расхождении.</p>
+
+      <h2 id="after">После последнего milestone'а</h2>
+      <p>Когда все шаги закрыты, сверьтесь с критериями приёмки, прогоните self-review и покажите
+      проект на mock-интервью.</p>
+      <div class="button-row">
+        <a class="button primary" href="task.html#criteria">Критерии приёмки</a>
+        <a class="button" href="plan.html#self-review-и-вопросы-на-интервью">Self-review и вопросы</a>
+        <a class="button ghost" href="theory.html">Теория проекта</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: пункты исполнения проектов">
+    <a class="button" rel="prev" href="../../projects/03-mesh/steps.html">← 03 Mesh</a> <a class="button" rel="next" href="../../projects/05-beacon/steps.html">05 Beacon →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 04, пункты исполнения. Канонический исходник: <code>PROJECT.md</code> §4–§5;
+  описание задания: <a href="task.html">task.html</a>.</p>
+</footer>
+
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

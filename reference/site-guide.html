@@ -3,27 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="Короткая карта сайта: где маршрут, где теория, где тесты и как сохранить прогресс. Начните с маршрута, если открываете курс впервые.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/site-guide.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Как пользоваться сайтом | Middle Go">
+<meta property="og:description" content="Короткая карта сайта: где маршрут, где теория, где тесты и как сохранить прогресс. Начните с маршрута, если открываете курс впервые.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/site-guide.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <title>Как пользоваться сайтом | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
+  <div class="inner header-main">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="stack-map.html">Стек</a>
-      <a href="glossary.html">Словарь</a>
-      <a href="go-cheatsheet.html">Шпаргалка</a>
-      <a href="site-guide.html">Гид</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Гид по сайту</p>
   <p class="kicker">Документация · как учиться</p>
   <h1>Как пользоваться сайтом</h1>
@@ -39,7 +67,17 @@
     <a class="guide-card" href="../lessons/0001-project-taskflow.html">
       <span class="label">Урок</span>
       <strong>Брифинг проекта</strong>
-      <span>15–20 минут: зачем проект рынку, теория за 10 минут, план и quiz.</span>
+      <span>15–20 минут: зачем проект рынку, теория за 10 минут, quiz и кнопки на задание.</span>
+    </a>
+    <a class="guide-card" href="../projects/01-taskflow/task.html">
+      <span class="label">Задание</span>
+      <strong>Описание задания</strong>
+      <span>Что сделать, какие навыки закрепить и по каким критериям примут проект.</span>
+    </a>
+    <a class="guide-card" href="../projects/01-taskflow/steps.html">
+      <span class="label">Чек-лист</span>
+      <strong>Пункты исполнения</strong>
+      <span>M0–M6 с задачами, acceptance-критериями и сохранением прогресса.</span>
     </a>
     <a class="guide-card" href="../projects/01-taskflow/theory.html">
       <span class="label">Теория</span>
@@ -47,9 +85,9 @@
       <span>Восемь разделов с кодом, trade-offs, навигацией и копированием кода.</span>
     </a>
     <a class="guide-card" href="../projects/01-taskflow/plan.html">
-      <span class="label">План</span>
-      <strong>План и теория</strong>
-      <span>Весь PROJECT.md: цель, теория, M0–M6, DoD и вопросы на интервью.</span>
+      <span class="label">Источник</span>
+      <strong>Весь PROJECT.md</strong>
+      <span>Цель, теория, M0–M6, DoD и вопросы на интервью одной страницей.</span>
     </a>
     <a class="guide-card" href="../lessons/0009-knowledge-check.html">
       <span class="label">Практика</span>
@@ -77,18 +115,20 @@
   <p>Откройте <a href="../lessons/0000-course-map.html">маршрут</a>. Наверху — общий прогресс, ниже — карточки
   восьми проектов. Кнопка <strong>«Продолжить»</strong> ведёт к следующему незакрытому шагу: теории или
   milestone. Текущий проект подсвечен рамкой.</p>
-  <p>В каждом проекте есть чек-лист: теория и M0–M6. Отмечайте шаги по мере выполнения. Прогресс сохраняется
-  в браузере; заметка в проекте помогает вспомнить, где вы остановились.</p>
+  <p>В каждом проекте есть чек-лист на странице «Пункты исполнения»: теория и M0–M6. Отмечайте шаги по мере
+  выполнения. Прогресс сохраняется в браузере; заметка в проекте помогает вспомнить, где вы остановились.</p>
 
-  <h2 id="theory">2. Теория и планы</h2>
-  <p>У каждого проекта два слоя:</p>
+  <h2 id="theory">2. Задание, теория и план</h2>
+  <p>У каждого проекта четыре слоя:</p>
   <ul>
+    <li><strong>task.html</strong> — описание задания: цель, навыки, состав работы и критерии приёмки.</li>
+    <li><strong>steps.html</strong> — пункты исполнения M0–M6: задачи, acceptance-критерии и чек-лист прогресса.</li>
     <li><strong>theory.html</strong> — §3 теория с оглавлением, кодом и кнопкой «Копировать».</li>
     <li><strong>plan.html</strong> — весь <code>PROJECT.md</code>: цель, теория, план M0–M6, DoD и вопросы.</li>
     <li><strong>PROJECT.md</strong> — канонический Markdown-исходник в репозитории.</li>
   </ul>
-  <p>Начните с брифинга урока, затем читайте теорию и переходите к первому milestone. Не конспектируйте всё:
-  возвращайтесь в нужный раздел, когда он нужен в коде.</p>
+  <p>Начните с брифинга урока, откройте описание задания, затем читайте теорию и переходите к первому
+  milestone в пунктах исполнения. Не конспектируйте всё: возвращайтесь в нужный раздел, когда он нужен в коде.</p>
   <p>Если тема проекта — PostgreSQL, SQL, транзакции или pgx, рядом с ней есть ссылка на
   <a href="../postgresql/index.html">отдельный раздел PostgreSQL</a>: шесть блоков с практикой,
   шпаргалкой и тестом. Это не замена теории проекта, а углубление по требованию рынка.</p>
@@ -115,8 +155,8 @@
   <code>python3 -m http.server</code> локально.</p>
 
   <h2 id="build">7. Пересборка и деплой</h2>
-  <p>Теории 01–08, <code>plan.html</code>, анализ рынка и миссия генерируются из Markdown.
-  Раздел PostgreSQL собирается отдельно из <code>reference/research/postgresql/</code>:</p>
+  <p>Теории 01–08, задания, пункты исполнения, <code>plan.html</code>, анализ рынка и миссия генерируются
+  из Markdown. Раздел PostgreSQL собирается отдельно из <code>reference/research/postgresql/</code>:</p>
   <pre><code>python3 scripts/build_theory.py
 python3 scripts/build_theory.py --check       # проверка без записи
 python3 scripts/build_postgresql.py

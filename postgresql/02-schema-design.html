@@ -4,26 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Схема: блок 02 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="научиться выбирать типы и ограничения так, чтобы корректность обеспечивала база, а не код на Go. После блока вы должны уметь спроектировать таблицу с…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/02-schema-design.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Схема: блок 02 | Middle Go">
+<meta property="og:description" content="научиться выбирать типы и ограничения так, чтобы корректность обеспечивала база, а не код на Go. После блока вы должны уметь спроектировать таблицу с…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/02-schema-design.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
+<a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header">
-  <div class="inner">
+  <div class="inner header-main">
     <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="index.html">PostgreSQL</a>
-      <a href="../reference/stack-map.html">Стек</a>
-      <a href="../reference/glossary.html">Словарь</a>
-      <a href="../reference/go-cheatsheet.html">Шпаргалка</a>
-      <a href="../reference/site-guide.html">Гид</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
-<main class="wide">
+<main id="main" class="wide">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 02</p>
   <p class="kicker">PostgreSQL · блок 02 · Схема</p>
   <h1>Проектирование схемы: типы, ограничения, индексы, миграции</h1>
@@ -65,6 +93,7 @@
         <a href="#ограничения-constraints" class="is-sub">9. Ограничения (constraints)</a>
         <a href="#паттерны-схемы" class="is-sub">11. Паттерны схемы</a>
         <a href="#миграции" class="is-sub">12. Миграции</a>
+        <a href="#соответствие-канонической-схеме-главы-04">Соответствие канонической схеме главы 04</a>
         <a href="#примеры-sql">Примеры SQL</a>
         <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
         <a href="#подводные-камни">Подводные камни</a>
@@ -130,9 +159,9 @@ functions that implement other standard algorithms» [3] — он нужен
 <p>Правило выбора места генерации:</p>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -277,9 +306,9 @@ for specific array elements can be a sign of database misdesign» — лучше
 <h3>6. <code>enum</code> vs <code>CHECK</code> vs lookup-таблица</h3>
 <table>
 <colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -384,8 +413,8 @@ CREATE TABLE t (col integer UNIQUE NULLS NOT DISTINCT);</code></pre>
 при удалении:</p>
 <table>
 <colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
+<col class="col-50" />
+<col class="col-50" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -614,6 +643,197 @@ versioned-режиме <code>migrate diff</code> генерирует SQL по
 изменения уже применённых файлов [28]. Проверка миграций (в том числе
 деструктивных изменений и блокировок) встраивается в CI [27].</p>
 </section>
+</section>
+<section id="соответствие-канонической-схеме-главы-04" class="level2">
+<h2>Соответствие канонической схеме главы 04</h2>
+<p>Мини-ledger в <a
+href="init/01-schema.sql"><code>init/01-schema.sql</code></a> —
+упрощённая модель для SQL-практики, а не копия схемы
+<code>projects/04-ledger/PROJECT.md</code>. Ниже — соответствие по
+каждому полю: по нему запросы переносятся в обе стороны без догадок.</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Глава 04</th>
+<th>Мини-ledger</th>
+<th>Правило переноса</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>accounts.id</code></td>
+<td><code>accounts.id</code></td>
+<td>surrogate key; в 04 <code>bigserial</code>, здесь identity</td>
+</tr>
+<tr class="even">
+<td><code>accounts.owner_id</code></td>
+<td><code>accounts.user_id</code></td>
+<td>клиент главы 04 → пользователь мини-ledger</td>
+</tr>
+<tr class="odd">
+<td><code>accounts.kind</code></td>
+<td>—</td>
+<td>в мини-ledger только пользовательские счета;
+<code>external</code>/<code>suspense</code> не моделируются</td>
+</tr>
+<tr class="even">
+<td><code>accounts.account_type</code></td>
+<td>—</td>
+<td>chart of accounts вне охвата мини-ledger</td>
+</tr>
+<tr class="odd">
+<td><code>accounts.currency char(3)</code></td>
+<td><code>accounts.currency text</code> +
+<code>CHECK (~ '^[A-Z]{3}$')</code></td>
+<td>одно и то же значение</td>
+</tr>
+<tr class="even">
+<td><code>accounts.balance_minor bigint</code></td>
+<td><code>accounts.balance numeric(20,2)</code></td>
+<td>умножить или разделить на 100 (exponent 2); в 04 minor units, здесь
+точный decimal</td>
+</tr>
+<tr class="odd">
+<td><code>accounts.version</code></td>
+<td><code>accounts.version</code></td>
+<td>optimistic locking, семантика та же</td>
+</tr>
+<tr class="even">
+<td><code>accounts.status</code></td>
+<td>—</td>
+<td>закрытие счёта — задание 2.1</td>
+</tr>
+<tr class="odd">
+<td>—</td>
+<td><code>accounts.created_at</code></td>
+<td>дополнительная колонка мини-ledger</td>
+</tr>
+<tr class="even">
+<td><code>transfers.id</code></td>
+<td><code>transfers.id</code></td>
+<td>uuid</td>
+</tr>
+<tr class="odd">
+<td><code>transfers.created_at</code></td>
+<td><code>transfers.created_at</code></td>
+<td>то же</td>
+</tr>
+<tr class="even">
+<td><code>transfers.client_id</code></td>
+<td><code>accounts.user_id</code> через
+<code>from_account_id</code></td>
+<td>клиент вычисляется</td>
+</tr>
+<tr class="odd">
+<td><code>transfers.provider_ref</code>, <code>response</code></td>
+<td>—</td>
+<td>интеграция с провайдером вне мини-ledger</td>
+</tr>
+<tr class="even">
+<td><code>transfers.status</code>:
+<code>pending/posted/settled/failed/reversed</code></td>
+<td><code>pending/completed/failed</code></td>
+<td><code>posted</code> и <code>settled</code> свёрнуты в
+<code>completed</code>; <code>reversed</code> не моделируется</td>
+</tr>
+<tr class="odd">
+<td><code>ledger_transactions.id</code>, <code>kind</code>,
+<code>ref_tx_id</code>, <code>status</code></td>
+<td>—</td>
+<td>один перевод = одна ledger-транзакция, её роль играет
+<code>transfers</code>; fee/fx/refund/chargeback/reversal не
+моделируются</td>
+</tr>
+<tr class="even">
+<td><code>entries.tx_id</code></td>
+<td><code>ledger_entries.transfer_id</code></td>
+<td>FK напрямую на <code>transfers</code>, без промежуточной
+таблицы</td>
+</tr>
+<tr class="odd">
+<td><code>entries.account_id</code></td>
+<td><code>ledger_entries.account_id</code></td>
+<td>то же</td>
+</tr>
+<tr class="even">
+<td><code>entries.id</code></td>
+<td><code>ledger_entries.id</code></td>
+<td>surrogate key</td>
+</tr>
+<tr class="odd">
+<td><code>entries.amount_minor bigint</code></td>
+<td><code>ledger_entries.amount numeric(20,2)</code></td>
+<td>×100; знак сохраняется</td>
+</tr>
+<tr class="even">
+<td><code>entries.currency</code></td>
+<td><code>accounts.currency</code></td>
+<td>валюта выводится из счёта; одна валюта на счёт</td>
+</tr>
+<tr class="odd">
+<td><code>entries.created_at</code></td>
+<td><code>ledger_entries.created_at</code></td>
+<td>то же</td>
+</tr>
+<tr class="even">
+<td><code>idempotency_keys (client_id, key)</code></td>
+<td><code>idempotency_keys.key</code> + <code>user_id</code></td>
+<td>в 04 составной ключ, здесь глобальный ключ плюс <code>user_id</code>
+в запросах; альтернатива — <code>UNIQUE (user_id, key)</code></td>
+</tr>
+<tr class="odd">
+<td><code>idempotency_keys.response_code/body</code></td>
+<td>те же + <code>response_headers</code>, <code>updated_at</code></td>
+<td>заголовки и <code>updated_at</code> — расширение мини-ledger</td>
+</tr>
+<tr class="even">
+<td><code>idempotency_keys.expires_at</code></td>
+<td><code>expires_at</code></td>
+<td>TTL только на ключах; <code>transfers</code> не очищается</td>
+</tr>
+<tr class="odd">
+<td><code>transfers.idempotency_key</code></td>
+<td><code>transfers.idempotency_key UNIQUE</code></td>
+<td>упрощение мини-ledger: альтернатива отдельной таблице; TTL к журналу
+не применяется, канон — <code>idempotency_keys</code></td>
+</tr>
+<tr class="even">
+<td><code>outbox</code></td>
+<td><code>outbox</code></td>
+<td>те же <code>aggregate_type</code>, <code>aggregate_id</code>,
+<code>event_type</code>, <code>payload</code>,
+<code>published_at</code></td>
+</tr>
+<tr class="odd">
+<td><code>audit_log</code>, ClickHouse</td>
+<td>—</td>
+<td>аудит и аналитика вне мини-ledger</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Инварианты.</strong></p>
+<ul>
+<li>Сумма проводок по переводу равна нулю — в обеих моделях.</li>
+<li><code>accounts.balance = sum(entries)</code> — в главе 04 с opening
+entry; в мини-ledger <code>balance</code> включает начальный остаток,
+поэтому <code>balance - opening = SUM(ledger_entries.amount)</code>.
+Задание 1.6 как раз показывает, зачем нужна проводка открытия, а не
+«магическое» число в колонке.</li>
+<li>В главе 04 одна валюта на ledger-транзакцию; в мини-ledger — одна
+валюта на счёт.</li>
+</ul>
+<p><strong>Что канон.</strong> Для денег, состояний и аудита канон —
+глава 04: <code>bigint</code> minor units, отдельная
+<code>idempotency_keys</code>, <code>ledger_transactions</code> со
+ссылкой на исходную операцию. Мини-ledger остаётся полигоном для SQL:
+<code>numeric</code>, простые переводы, один слой проводок. При переносе
+запроса сначала примените правила из таблицы, потом проверьте инвариант
+на данных.</p>
 </section>
 <section id="примеры-sql" class="level2">
 <h2>Примеры SQL</h2>
@@ -1067,12 +1287,9 @@ https://www.postgresql.org/docs/18/ddl-generated-columns.html</li>
 <footer class="site-footer">
   <p>PostgreSQL для Go-бэкенда · блок 02. Канонический исходник: <code>reference/research/postgresql/02-schema-design.md</code>.</p>
 </footer>
-<script src="../assets/highlight.min.js"></script>
-<script src="../assets/highlight-languages/yaml.min.js"></script>
-<script src="../assets/highlight-languages/json.min.js"></script>
-<script src="../assets/highlight-languages/ini.min.js"></script>
-<script src="../assets/code.js"></script>
-<script src="../assets/quiz.js"></script>
-<script src="../assets/postgresql.js"></script>
+<script src="../assets/highlight.min.js" defer></script>
+<script src="../assets/code.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/postgresql.js" defer></script>
 </body>
 </html>

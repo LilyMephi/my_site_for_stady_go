@@ -28,6 +28,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import site_shell as shell
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "reference" / "research" / "postgresql"
 OUT = ROOT / "postgresql"
@@ -277,12 +279,12 @@ def run_pandoc(md: str, source: Path) -> str:
         body,
     )
     body = body.replace("<pre><code>", '<pre><code class="language-plaintext">')
-    return body
+    return shell.deinline_widths(body)
 
 
 def rewrite_links(body: str) -> str:
-    body = re.sub(r'href="([^"]+)\.md"', r'href="\1.html"', body)
-    body = body.replace('href="README.html"', 'href="index.html"')
+    body = re.sub(r'href="([^"]+)\.md(#[^"]*)?"', r'href="\1.html\2"', body)
+    body = re.sub(r'href="README\.html(#[^"]*)?"', r'href="index.html\1"', body)
     return body
 
 
@@ -363,25 +365,11 @@ def sidebar(toc: list[tuple[str, str, int]], active: str | None) -> str:
 
 
 def header(active: str, prefix: str = "") -> str:
-    def item(href: str, label: str, current: bool = False) -> str:
-        attr = ' aria-current="page"' if current else ""
-        return f'<a href="{href}"{attr}>{label}</a>'
-
-    return f"""<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="{prefix}../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      {item(f"{prefix}../lessons/0000-course-map.html", "Маршрут")}
-      {item(f"{prefix}../lessons/0009-knowledge-check.html", "Тесты")}
-      {item(f"{prefix}../lessons/0010-qa.html", "Q&amp;A")}
-      {item("index.html", "PostgreSQL", active == "index")}
-      {item(f"{prefix}../reference/stack-map.html", "Стек")}
-      {item(f"{prefix}../reference/glossary.html", "Словарь")}
-      {item(f"{prefix}../reference/go-cheatsheet.html", "Шпаргалка")}
-      {item(f"{prefix}../reference/site-guide.html", "Гид")}
-    </nav>
-  </div>
-</header>"""
+    if active in {"index", ""}:
+        key = "postgresql"
+    else:
+        key = f"pg-{active}"
+    return shell.header(1, key)
 
 
 def footer(text: str) -> str:
@@ -390,26 +378,34 @@ def footer(text: str) -> str:
 </footer>"""
 
 
-def page_shell(title: str, body: str, active: str, scripts: str = "") -> str:
+def page_shell(
+    title: str,
+    body: str,
+    active: str,
+    scripts: str = "",
+    description: str = "",
+    rel_path: str = "",
+) -> str:
+    page_title = f"{title} | Middle Go"
+    meta_block = shell.head_meta(page_title, description or title, rel_path, 1)
+    if '<main id="main"' not in body:
+        body = body.replace("<main", '<main id="main"', 1)
     return f"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} | Middle Go</title>
+<title>{html.escape(page_title)}</title>
+{meta_block}
 <link rel="stylesheet" href="../assets/course.css">
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
 {header(active)}
 {body}
-<script src="../assets/highlight.min.js"></script>
-<script src="../assets/highlight-languages/yaml.min.js"></script>
-<script src="../assets/highlight-languages/json.min.js"></script>
-<script src="../assets/highlight-languages/ini.min.js"></script>
-<script src="../assets/code.js"></script>
+{shell.highlight_scripts(body, 1)}
 {scripts}
-<script src="../assets/postgresql.js"></script>
+<script src="../assets/postgresql.js" defer></script>
 </body>
 </html>
 """
@@ -539,7 +535,14 @@ def build_chapter(block: dict) -> str:
 
 {footer("PostgreSQL для Go-бэкенда · блок " + block["id"] + ". Канонический исходник: <code>reference/research/postgresql/" + block["file"] + "</code>.")}"""
 
-    return page_shell(f"{block['label']}: блок {block['id']}", content, block["id"], '<script src="../assets/quiz.js"></script>')
+    return page_shell(
+        f"{block['label']}: блок {block['id']}",
+        content,
+        block["id"],
+        '<script src="../assets/quiz.js" defer></script>',
+        description=inline_md(goal),
+        rel_path=f"postgresql/{block['slug']}.html",
+    )
 
 
 def chapter_prev(block: dict) -> str:
@@ -637,7 +640,13 @@ def build_reference(ref: dict) -> str:
 
 {footer("PostgreSQL для Go-бэкенда · " + ref["label"] + ". Канонический исходник: <code>reference/research/postgresql/" + ref["file"] + "</code>.")}"""
 
-    return page_shell(ref["title"], content, ref["slug"])
+    return page_shell(
+        ref["title"],
+        content,
+        ref["slug"],
+        description=inline_md(lede),
+        rel_path=f"postgresql/{ref['slug']}.html",
+    )
 
 
 def build_hub() -> str:
@@ -790,7 +799,16 @@ psql "postgres://course:course@localhost:55432/course?sslmode=disable"</code></p
 
 {footer("PostgreSQL для Go-бэкенда · отдельный раздел курса. Версия сверки: 09.12.2026.")}"""
 
-    return page_shell("PostgreSQL для Go-бэкенда", content, "index")
+    return page_shell(
+        "PostgreSQL для Go-бэкенда",
+        content,
+        "index",
+        description=(
+            "Шесть блоков от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx. "
+            "Практика, шпаргалка и тест для Go-бэкенда."
+        ),
+        rel_path="postgresql/index.html",
+    )
 
 
 def build_test() -> str:
@@ -867,7 +885,17 @@ def build_test() -> str:
 
 {footer("PostgreSQL для Go-бэкенда · тест из 18 вопросов. Версия сверки: 09.12.2026.")}"""
 
-    return page_shell("Тест по PostgreSQL", content, "test", '<script src="../assets/test.js"></script>')
+    return page_shell(
+        "Тест по PostgreSQL",
+        content,
+        "test",
+        '<script src="../assets/test.js" defer></script>',
+        description=(
+            "Три вопроса на каждый блок PostgreSQL. Ответы без подсказок, объяснения "
+            "после ответа и общий результат."
+        ),
+        rel_path="postgresql/test.html",
+    )
 
 
 def build() -> dict[Path, str]:

@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+import site_shell as shell
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "GLOSSARY.md"
 TARGET = ROOT / "reference" / "glossary.html"
@@ -24,6 +26,7 @@ TARGET = ROOT / "reference" / "glossary.html"
 GROUP_IDS = {
     "Go и конкурентность": "go",
     "Данные и SQL": "data",
+    "Финтех и деньги": "fintech",
     "Распределённые системы": "distributed",
     "Инфраструктура и эксплуатация": "infra",
     "AI / RAG": "ai",
@@ -46,26 +49,13 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Словарь терминов | Middle Go</title>
+{meta_block}
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="inner">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav aria-label="Основная навигация">
-      <a href="../lessons/0000-course-map.html">Маршрут</a>
-      <a href="../lessons/0009-knowledge-check.html">Тесты</a>
-      <a href="../lessons/0010-qa.html">Q&amp;A</a>
-      <a href="../postgresql/index.html">PostgreSQL</a>
-      <a href="stack-map.html">Стек</a>
-      <a href="glossary.html">Словарь</a>
-      <a href="go-cheatsheet.html">Шпаргалка</a>
-      <a href="site-guide.html">Гид</a>
-    </nav>
-  </div>
-</header>
+{header}
 
-<main class="wide">
+<main class="wide" id="main">
   <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Словарь</p>
   <p class="kicker">Reference · язык курса</p>
   <h1>Словарь терминов</h1>
@@ -185,7 +175,18 @@ def render() -> str:
             + "\n".join(cards)
             + "\n  </div>"
         )
-    return PAGE.format(groups="\n\n".join(blocks))
+    meta_block = shell.head_meta(
+        "Словарь терминов | Middle Go",
+        "Один термин — одно значение. Словарь фиксирует язык курса, чтобы уроки, код "
+        "и code review говорили об одном и том же.",
+        "reference/glossary.html",
+        1,
+    )
+    return PAGE.format(
+        groups="\n\n".join(blocks),
+        header=shell.header(1, "glossary"),
+        meta_block=meta_block,
+    )
 
 
 def main() -> int:

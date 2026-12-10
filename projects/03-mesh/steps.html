@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesh — пункты исполнения проекта 03 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Пошаговый чек-лист проекта 03: 7 milestone&#x27;ов, 33 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/steps.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Mesh — пункты исполнения проекта 03 | Middle Go">
+<meta property="og:description" content="Пошаговый чек-лист проекта 03: 7 milestone&#x27;ов, 33 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/steps.html">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0003-project-mesh.html">Проект 03</a><span>/</span>Пункты исполнения</p>
+  <p class="kicker">Проект 03 · пункты исполнения</p>
+  <h1>Mesh: пункты исполнения</h1>
+  <p class="lede">Пошаговый чек-лист проекта 03: 7 milestone'ов, 33 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.</p>
+  <div class="button-row">
+    <a class="button ghost" href="task.html">Описание задания</a>
+    <a class="button ghost" href="theory.html">Теория</a>
+    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0003-project-mesh.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Milestone'ов</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Задач</span><span class="value">33</span></div>
+    <div class="meta"><span class="label">Объём</span><span class="value">54 ч</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · protobuf · YAML</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#m0">M0. Контракты — 6 ч</a>
+      <a href="#m1">M1. Auth-сервис — 8 ч</a>
+      <a href="#m2">M2. Catalog и Orders — 10 ч</a>
+      <a href="#m3">M3. REST gateway — 6 ч</a>
+      <a href="#m4">M4. Kubernetes + Helm — 10 ч</a>
+      <a href="#m5">M5. Observability и resilience — 8 ч</a>
+      <a href="#m6">M6. Тесты и документация — 6 ч</a>
+      <a href="#after">После последнего milestone&#x27;а</a>
+      <div class="aside-actions">
+      <a class="button" href="task.html">Задание</a>
+      <a class="button" href="theory.html">Теория</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0003-project-mesh.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="m0">M0. Контракты — 6 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+<code>buf.yaml</code>, <code>buf.gen.yaml</code>, структура
+<code>proto/</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>auth.v1</code>, <code>catalog.v1</code>,
+<code>orders.v1</code>.</li>
+<li><input type="checkbox" disabled="" />
+Генерация Go-кода, <code>buf lint</code>, <code>buf breaking</code> в CI
+(в <code>actions/checkout</code> — <code>fetch-depth: 0</code>, иначе не
+с чем сравнивать).</li>
+<li><input type="checkbox" disabled="" />
+Health-сервис в каждом.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> <code>buf generate</code> воспроизводим;
+CI падает при удалении поля.</p>
+<h2 id="m1">M1. Auth-сервис — 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Register/Login, bcrypt/argon2id, JWT.</li>
+<li><input type="checkbox" disabled="" />
+gRPC-сервер с interceptors: recovery, request ID, logging.</li>
+<li><input type="checkbox" disabled="" />
+Валидация, маппинг ошибок в gRPC codes.</li>
+<li><input type="checkbox" disabled="" />
+Интеграционные тесты с bufconn.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> <code>grpcurl</code> логинит
+пользователя; неверный пароль → <code>Unauthenticated</code>.</p>
+<h2 id="m2">M2. Catalog и Orders — 10 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+CRUD товаров, создание заказа.</li>
+<li><input type="checkbox" disabled="" />
+Orders вызывает Catalog и Auth по gRPC с дедлайнами.</li>
+<li><input type="checkbox" disabled="" />
+Метаданные: <code>authorization</code>, <code>x-request-id</code>.</li>
+<li><input type="checkbox" disabled="" />
+Server streaming <code>WatchProducts</code>.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> заказ создаётся только с валидным
+токеном и существующим товаром; при таймауте Catalog заказ не
+создаётся.</p>
+<h2 id="m3">M3. REST gateway — 6 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+grpc-gateway с аннотациями.</li>
+<li><input type="checkbox" disabled="" />
+Единый формат ошибок, маппинг gRPC → HTTP.</li>
+<li><input type="checkbox" disabled="" />
+CORS, лимит тела, таймауты.</li>
+<li><input type="checkbox" disabled="" />
+OpenAPI из proto.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> <code>curl</code> создаёт заказ;
+<code>404</code> и <code>401</code> соответствуют gRPC-кодам.</p>
+<h2 id="m4">M4. Kubernetes + Helm — 10 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+kind-кластер, ingress-nginx, metrics-server.</li>
+<li><input type="checkbox" disabled="" />
+Deployment/Service/ConfigMap/Secret для трёх сервисов.</li>
+<li><input type="checkbox" disabled="" />
+Headless Service для catalog + <code>round_robin</code>; сравнить
+распределение с ClusterIP.</li>
+<li><input type="checkbox" disabled="" />
+Probes, resources (requests/limits), HPA, PDB.</li>
+<li><input type="checkbox" disabled="" />
+Makefile: <code>kind-up</code>, <code>deploy</code>,
+<code>undeploy</code>.</li>
+<li><input type="checkbox" disabled="" />
+Helm-чарт с <code>values-local.yaml</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>helm upgrade --install</code> и smoke-тест.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> поды проходят readiness; убийство пода
+не роняет сервис; HPA масштабирует при нагрузке (для этого установлен
+metrics-server и заданы CPU requests).</p>
+<h2 id="m5">M5. Observability и
+resilience — 8 ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+OTel interceptors, экспорт в Collector/Jaeger.</li>
+<li><input type="checkbox" disabled="" />
+Prometheus-метрики по RPC.</li>
+<li><input type="checkbox" disabled="" />
+Retry с backoff, circuit breaker на клиенте.</li>
+<li><input type="checkbox" disabled="" />
+Bulkhead/load shedding на gateway; hedged requests — обсудить, не
+включать по умолчанию.</li>
+<li><input type="checkbox" disabled="" />
+Health/readiness, graceful stop.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> в Jaeger виден трейс из gateway через
+три сервиса; при падении Catalog gateway отдаёт 503, а не висит.</p>
+<h2 id="m6">M6. Тесты и документация — 6
+ч</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Интеграционный тест «gateway → auth → catalog → orders».</li>
+<li><input type="checkbox" disabled="" />
+Нагрузочный тест 100 RPS, замер p99.</li>
+<li><input type="checkbox" disabled="" />
+README: архитектура, деплой, grpcurl-примеры.</li>
+<li><input type="checkbox" disabled="" />
+Runbook: pod CrashLoop, 503, OOM.</li>
+<li><input type="checkbox" disabled="" />
+Mock-интервью.</li>
+</ul>
+<p class="acceptance"><strong>Acceptance:</strong> новый разработчик деплоит по README за
+15 минут.</p>
+
+      <h2 id="after">После последнего milestone'а</h2>
+      <p>Когда все шаги закрыты, сверьтесь с критериями приёмки, прогоните self-review и покажите
+      проект на mock-интервью.</p>
+      <div class="button-row">
+        <a class="button primary" href="task.html#criteria">Критерии приёмки</a>
+        <a class="button" href="plan.html#self-review-и-вопросы-на-интервью">Self-review и вопросы</a>
+        <a class="button ghost" href="theory.html">Теория проекта</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: пункты исполнения проектов">
+    <a class="button" rel="prev" href="../../projects/02-pulse/steps.html">← 02 Pulse</a> <a class="button" rel="next" href="../../projects/04-ledger/steps.html">04 Ledger →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 03, пункты исполнения. Канонический исходник: <code>PROJECT.md</code> §4–§5;
+  описание задания: <a href="task.html">task.html</a>.</p>
+</footer>
+
+<script src="../../assets/progress-data.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>
