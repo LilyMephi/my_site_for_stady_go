@@ -5,25 +5,29 @@
 
 | Документ | Слов | Блоков кода | ~Мин |
 |---|---:|---:|---:|
+| `.opencode/agents/book-editor.md` | 1396 | 0 | 7.0 |
+| `AUDIT_REPORT.md` | 14234 | 3 | 72.7 |
+| `BOOK_CONTEXT.md` | 4210 | 3 | 22.6 |
 | `CONTENT-AUDIT.md` | 1829 | 3 | 10.7 |
 | `DEPLOY.md` | 1137 | 9 | 10.2 |
-| `GLOSSARY.md` | 1788 | 0 | 9.0 |
+| `GLOSSARY.md` | 2280 | 0 | 11.4 |
 | `MISSION.md` | 480 | 0 | 2.4 |
 | `NOTES.md` | 418 | 0 | 2.1 |
+| `OUTLINE.md` | 2691 | 3 | 15.0 |
 | `README.md` | 1213 | 3 | 7.6 |
 | `RESOURCES.md` | 2060 | 0 | 10.3 |
 | `docs/AI-WORKFLOW.md` | 1449 | 2 | 8.3 |
 | `docs/CONCEPT-MAP.md` | 1512 | 1 | 8.1 |
 | `docs/DOC-AUDIT.md` | 6119 | 1 | 31.1 |
-| `docs/INDEX.md` | 770 | 1 | 4.4 |
-| `docs/STYLE-GUIDE.md` | 1217 | 0 | 6.1 |
+| `docs/INDEX.md` | 799 | 1 | 4.5 |
+| `docs/STYLE-GUIDE.md` | 1225 | 0 | 6.2 |
 | `go_middle_market.md` | 2729 | 0 | 13.7 |
 | `learning-records/0001-starting-point.md` | 103 | 0 | 0.6 |
 | `learning-records/0002-mission-clarified.md` | 139 | 0 | 0.7 |
 | `learning-records/0003-doc-architecture.md` | 139 | 0 | 0.7 |
-| `projects/01-taskflow/PROJECT.md` | 4693 | 12 | 29.5 |
+| `projects/01-taskflow/PROJECT.md` | 8273 | 27 | 54.9 |
 | `projects/01-taskflow/README.md` | 167 | 1 | 1.4 |
-| `projects/02-pulse/PROJECT.md` | 3379 | 7 | 20.4 |
+| `projects/02-pulse/PROJECT.md` | 5688 | 13 | 35.0 |
 | `projects/02-pulse/README.md` | 173 | 1 | 1.4 |
 | `projects/03-mesh/PROJECT.md` | 2945 | 9 | 19.3 |
 | `projects/03-mesh/README.md` | 157 | 1 | 1.3 |

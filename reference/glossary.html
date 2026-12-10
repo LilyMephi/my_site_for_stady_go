@@ -168,6 +168,54 @@
 реальные строки, время и чтения страниц.</p>
       <p class="avoid">Не путать: с оценкой стоимости — план без <code>ANALYZE</code> основан на статистике, а не на факте.</p>
     </article>
+    <article class="term">
+      <h3>pgx / pgxpool</h3>
+      <p>Драйвер PostgreSQL и пул соединений для Go. Основной путь книги вместо <code>database/sql</code>; даёт типы,
+<code>CopyFrom</code>, batch и настраиваемый пул.</p>
+      <p class="avoid">Не путать: с <code>database/sql</code> — pgx привязан к PostgreSQL, но быстрее и ближе к протоколу.</p>
+    </article>
+    <article class="term">
+      <h3>SQLSTATE</h3>
+      <p>Пятисимвольный код ошибки PostgreSQL: <code>23505</code> — unique_violation, <code>40P01</code> — дедлок, <code>40001</code> — сериализация.
+Ловят по коду, а не по тексту сообщения.</p>
+      <p class="avoid">Не путать: с текстом ошибки — текст локализуется, SQLSTATE стабилен.</p>
+    </article>
+  </div>
+
+  <h2 id="http">HTTP и безопасность</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>JWT <span class="en">JSON Web Token</span></h3>
+      <p>Подписанный токен из трёх base64url-частей: <code>header.claims.signature</code>. Заменяет пароль при повторных
+запросах; проверяется подпись и claims (<code>exp</code>, <code>iss</code>, <code>aud</code>, <code>kid</code>).</p>
+      <p class="avoid">Не путать: с session — JWT проверяется без обращения к БД, но отзывается только по <code>exp</code>.</p>
+    </article>
+    <article class="term">
+      <h3>RBAC <span class="en">role-based access control</span></h3>
+      <p>Разграничение прав по ролям (owner/admin/member) и действиям над ресурсом.</p>
+      <p class="avoid">Не путать: с аутентификацией — RBAC отвечает «что можно», а не «кто вы».</p>
+    </article>
+    <article class="term">
+      <h3>Парольный KDF <span class="en">bcrypt / argon2id</span></h3>
+      <p>Медленный хеш пароля с солью: bcrypt cost 10–12, argon2id m/t/p. Медленность делает офлайн-перебор дорогим.</p>
+      <p class="avoid">Не путать: с SHA/MD5 — быстрый хеш перебирается миллиардами в секунду.</p>
+    </article>
+    <article class="term">
+      <h3>ETag / If-Match</h3>
+      <p>HTTP-механизм optimistic concurrency: <code>ETag</code> — «отпечаток» ресурса, <code>If-Match</code> шлёт его обратно;
+сервер отвечает <code>412</code>, если отпечаток устарел.</p>
+      <p class="avoid">Не путать: с полем <code>version</code> — тот же эффект, но внутри доменной модели, а не в транспорте.</p>
+    </article>
+    <article class="term">
+      <h3>SSE <span class="en">Server-Sent Events</span></h3>
+      <p>Односторонний поток событий от сервера к клиенту по одному HTTP-соединению.</p>
+      <p class="avoid">Не путать: с WebSocket — там двусторонний обмен сообщениями.</p>
+    </article>
+    <article class="term">
+      <h3>Slowloris</h3>
+      <p>DoS-атака: клиент шлёт заголовки по байту и держит соединение открытым; лечится <code>ReadHeaderTimeout</code>.</p>
+      <p class="avoid">Не путать: с обычным таймаутом чтения тела — slowloris атакует фазу заголовков.</p>
+    </article>
   </div>
 
   <h2 id="distributed">Распределённые системы</h2>
@@ -228,6 +276,24 @@
       <h3>Backpressure</h3>
       <p>Механизм замедления производителя или отправителя, когда потребитель не успевает обрабатывать поток.</p>
       <p class="avoid">Не путать: с rate limiting — лимитирование ограничивает вход, backpressure сигнализирует о перегрузке.</p>
+    </article>
+    <article class="term">
+      <h3>Fencing token</h3>
+      <p>Монотонный номер версии lease'а: каждый перехват задачи увеличивает его, и устаревший исполнитель
+не может продлить чужой lease или записать результат от старого владельца.</p>
+      <p class="avoid">Не путать: с Redis-lock — lock защищает короткую секцию, fencing нужен, когда задача живёт дольше TTL.</p>
+    </article>
+    <article class="term">
+      <h3>DB-lease</h3>
+      <p>Взятие фоновой задачи условным <code>UPDATE ... WHERE (locked_until IS NULL OR locked_until &lt; now())
+RETURNING version</code> с периодическим heartbeat; перехват фиксируется версией.</p>
+      <p class="avoid">Не путать: с pessimistic lock на всю транзакцию — lease живёт дольше транзакции и истекает сам.</p>
+    </article>
+    <article class="term">
+      <h3>Cache stampede / penetration / avalanche</h3>
+      <p>Три отказа кэша: stampede — шквал промахов по горячему ключу (лечится <code>singleflight</code>); penetration —
+запросы на несуществующие ключи (negative cache); avalanche — массовое истечение TTL (jitter).</p>
+      <p class="avoid">Не путать: stampede и avalanche — про разные причины одновременной нагрузки: один ключ против всех сразу.</p>
     </article>
     <article class="term">
       <h3>Circuit breaker</h3>
@@ -305,6 +371,26 @@ sliding window — точнее, но дороже.</p>
       <h3>eBPF</h3>
       <p>Технология запуска программ в ядре Linux на события (kprobe, tracepoint, XDP) без модулей ядра.</p>
       <p class="avoid">Не путать: с обычным профилированием — eBPF может менять поведение и требует прав.</p>
+    </article>
+    <article class="term">
+      <h3>slog</h3>
+      <p>Пакет структурированного логирования из stdlib (Go 1.21+). Логи — это поля (<code>key=value</code>), а не строки.</p>
+      <p class="avoid">Не путать: с <code>log</code> — <code>slog</code> даёт уровни, атрибуты и JSON/текстовые хендлеры.</p>
+    </article>
+    <article class="term">
+      <h3>Request ID</h3>
+      <p>Идентификатор запроса, который сквозит через все логи и возвращается клиенту; связывает записи одного запроса.</p>
+      <p class="avoid">Не путать: с trace ID — request ID живёт в одном сервисе, trace ID проходит по всей системе.</p>
+    </article>
+    <article class="term">
+      <h3>Testcontainers</h3>
+      <p>Библиотека, поднимающая реальные зависимости (PostgreSQL, Kafka, Redis) в контейнере для интеграционных тестов.</p>
+      <p class="avoid">Не путать: с моками — testcontainers ловит ошибки SQL/протокола, которые fake-репозиторий не поймает.</p>
+    </article>
+    <article class="term">
+      <h3>OpenAPI</h3>
+      <p>Машиночитаемая спецификация HTTP-API: пути, схемы запросов/ответов, коды ошибок. Генерирует клиентов и документацию.</p>
+      <p class="avoid">Не путать: с реализацией — OpenAPI описывает контракт, а не диктует его исполнение.</p>
     </article>
   </div>
 

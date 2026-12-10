@@ -3,6 +3,7 @@
 > Часть курса «Middle Go». Миссия: [MISSION.md](../../MISSION.md).
 > Брифинг: [урок 0002](../../lessons/0002-project-pulse.html).
 > **Уровень:** middle · **Время:** 45–55 ч · **Предпосылки:** проект 01 (HTTP, SQL, Docker, тесты).
+> **Стек:** Go 1.27 · PostgreSQL 19 (`pgx` v5.11) · Apache Kafka 4.x (KRaft, `franz-go` v1.x) · Redis 8.x · ClickHouse 26.11 LTS.
 
 ## Содержание
 
@@ -22,6 +23,7 @@
 - [5. Definition of Done](#5-definition-of-done)
 - [6. Self-review и вопросы на интервью](#6-self-review-и-вопросы-на-интервью)
 - [7. Источники](#7-источники)
+- [8. Что дальше](#8-что-дальше)
 
 ## 1. Цель и контекст рынка
 
@@ -76,6 +78,12 @@ producer ── key hash ──► partition 0 ──► consumer A
   обработка останавливается.
 - **Retention** — время/размер хранения; Kafka не «удаляет после прочтения».
 
+**Worked example.** Событие `user_id = 7` уходит в топик `events` с ключом `"7"`. Производитель
+хеширует ключ (murmur2, тот же алгоритм, что в Java-клиенте), маскирует старший бит и берёт остаток
+от деления на число партиций. Пока партиций не меняется, все события пользователя 7 попадают в одну
+партицию и сохраняют порядок. Консьюмер группы читает её строго по offset: порядок виден внутри
+партиции, но не между событиями разных пользователей.
+
 **Практические выводы.**
 
 - Нужен порядок по сущности — стабильный ключ (`user_id`, `order_id`).
@@ -129,11 +137,96 @@ create table processed_events (
 ```
 
 Ключевой момент: **дедупликация и побочный эффект — в одной транзакции**. Иначе можно записать
-эффект, но не записать факт обработки (или наоборот). `processed_events` тоже растёт: чистите по
-retention (7–30 дней) или партиционируйте по `processed_at`.
+эффект, но не записать факт обработки (или наоборот). `processed_events` тоже растёт, поэтому его
+чистят или партиционируют по `processed_at`. Правило удержания: дедупликация живёт **не меньше**, чем
+события в Kafka, иначе replay старого диапазона снова применит эффект:
+
+```text
+dedup_retention >= kafka_retention + safety_margin
+```
+
+Kafka хранит события 7 дней — держите `processed_events` 9–10 дней. Реализация — фоновая очистка
+`delete from processed_events where processed_at < now() - interval '10 days'` плюс тест: после
+очистки replay'ьте диапазон внутри Kafka-retention и проверьте, что агрегат не вырос. Этот тест падает,
+если кто-то снизил retention дедупликации ниже окна Kafka.
 
 **Граница exactly-once.** Kafka-транзакция покрывает запись в Kafka и offset, но не внешнюю БД,
 HTTP или ClickHouse. Для внешней системы нужен идемпотентный приёмник или outbox.
+
+**Worked example.** Цикл консьюмера на franz-go: `PollFetches` отдаёт пачку, `EachRecord` применяет
+обработку, `CommitRecords` коммитит offset только успешно обработанных записей. `DisableAutoCommit`
+отключает автокоммит — по умолчанию kgo раз в 5 секунд коммитит то, что уже отдано в `PollFetches`,
+это тоже at-least-once, но грубее, чем нужно для ручного контроля.
+
+```go
+package main
+
+import (
+    "context"
+    "log"
+
+    "github.com/twmb/franz-go/pkg/kgo"
+)
+
+// process — бизнес-логика: агрегат + processed_events в одной транзакции БД.
+func process(r *kgo.Record) error { return nil }
+
+func consume(ctx context.Context, brokers []string, group, topic string) error {
+    cl, err := kgo.NewClient(
+        kgo.SeedBrokers(brokers...),
+        kgo.ConsumerGroup(group),
+        kgo.ConsumeTopics(topic),
+        kgo.ConsumeResetOffset(kgo.NewOffset().AtEnd()), // auto.offset.reset: свежие события
+        kgo.Balancers(kgo.CooperativeStickyBalancer()),
+        kgo.DisableAutoCommit(), // коммитим только после успешной обработки
+    )
+    if err != nil {
+        return err
+    }
+    defer cl.Close()
+
+    for ctx.Err() == nil {
+        fetches := cl.PollFetches(ctx)
+
+        fetches.EachError(func(t string, p int32, err error) {
+            log.Printf("fetch %s/%d: %v", t, p, err)
+        })
+
+        var toCommit []*kgo.Record
+        fetches.EachPartition(func(p kgo.FetchTopicPartition) {
+            var last *kgo.Record
+            for _, r := range p.Records {
+                if err := process(r); err != nil {
+                    // offset в партиции монотонен: дальше не идём, иначе коммит
+                    // более поздней записи «перепрыгнет» неудачную
+                    log.Printf("process %s/%d@%d: %v", p.Topic, p.Partition, r.Offset, err)
+                    break
+                }
+                last = r
+            }
+            if last != nil {
+                toCommit = append(toCommit, last) // коммитим последнюю успешную в партиции
+            }
+        })
+        if err := cl.CommitRecords(ctx, toCommit...); err != nil {
+            log.Printf("commit: %v", err)
+        }
+    }
+    return ctx.Err()
+}
+```
+
+Коммит после обработки, а не до: если процесс упадёт между `process` и `CommitRecords`, offset не
+закоммичен, событие перечитается — дубль, который гасит `processed_events`. Коммит считается по
+партиции, а не по каждой записи: offset монотонен, и коммит более поздней записи подтвердил бы
+неудачную. Поэтому цикл останавливается на первой ошибке в партиции, а коммитится последняя
+успешная запись до неё. Обратите внимание на `ConsumeResetOffset(kgo.NewOffset().AtEnd())`:
+в отличие от Java-клиента, где `auto.offset.reset` по умолчанию `latest`, kgo по умолчанию
+начинает с начала партиции (`AtStart`). Без явного `AtEnd` свежий консьюмер перечитает всю историю
+топика. При ребалансе регистрируют `OnPartitionsRevoked`, чтобы закоммитить незакоммиченную работу
+до ухода партиции; строгий вариант — `BlockRebalanceOnPoll` + `AllowRebalance`, при котором
+ребаланс ждёт окончания обработки пачки, но слишком долгая пачка рискует вышвырнуть воркера из
+группы по session timeout.
 
 **Failure modes.**
 
@@ -169,9 +262,13 @@ create table events (
 create table outbox (
     id           bigserial primary key,
     topic        text not null,
-    key          text not null,
+    aggregate_id text not null,             -- partition key: id агрегата, порядок по сущности
     payload      jsonb not null,
     created_at   timestamptz not null default now(),
+    available_at timestamptz not null default now(),  -- следующий разрешённый момент публикации
+    attempts     int not null default 0,
+    last_error   text,
+    locked_at    timestamptz,                -- NULL = никем не занята
     published_at timestamptz
 );
 
@@ -181,9 +278,11 @@ create index outbox_unpublished_idx on outbox (id) where published_at is null;
 Relay:
 
 ```sql
-select id, topic, key, payload
+select id, topic, aggregate_id, payload, attempts
 from outbox
 where published_at is null
+  and available_at <= now()
+  and (locked_at is null or locked_at < now() - interval '5 minutes')
 order by id
 limit 100
 for update skip locked;
@@ -191,94 +290,128 @@ for update skip locked;
 
 `SKIP LOCKED` позволяет запускать несколько relay-инстансов без одновременного взятия одной строки.
 Публикация и обновление `published_at` не атомарны между БД и Kafka: при падении после публикации
-событие уйдёт повторно — поэтому консьюмер всё равно должен быть идемпотентным.
+событие уйдёт повторно — поэтому консьюмер всё равно должен быть идемпотентным. `available_at`
+реализует backoff после ошибки, а `locked_at` — возврат зависших строк: если relay умер, не сняв
+блокировку, через 5 минут строку подхватит другой инстанс.
 
-**Worked example.** Relay на `database/sql`: пачка строк блокируется одной транзакцией, каждая
-публикация идемпотентна по `id`. Пример собирается `go build` (только stdlib); в проекте тот же
-цикл пишется на `pgx`, но порядок операций не меняется.
+**Worked example.** Relay на `pgx` + `franz-go` в две фазы: сначала атомарно «захватить» пачку
+(`UPDATE ... RETURNING` с `SKIP LOCKED`) и закоммитить, потом публиковать уже вне транзакции. Так
+соединение с БД не держится на время сетевых вызовов к брокеру, а `locked_at` остаётся видимым
+другим relay. Каждая публикация идёт с ключом. Пример — иллюстрация на внешних пакетах, поэтому
+без метки `verified`.
 
 ```go
-// verified: go build
 package main
 
 import (
     "context"
-    "database/sql"
     "fmt"
+
+    "github.com/jackc/pgx/v5"
+    "github.com/jackc/pgx/v5/pgxpool"
+    "github.com/twmb/franz-go/pkg/kgo"
 )
 
 type outboxRow struct {
-    ID      int64
-    Topic   string
-    Payload []byte
+    ID          int64
+    Topic       string
+    AggregateID string
+    Payload     []byte
+    Attempts    int
 }
 
-// publish must be idempotent: a crash between Publish and the UPDATE repeats the event.
-func relay(ctx context.Context, db *sql.DB, publish func(context.Context, string, []byte) error) error {
-    tx, err := db.BeginTx(ctx, nil)
-    if err != nil {
-        return err
+func backoffSeconds(attempts int) int {
+    if attempts > 8 { // 2^8 = 256s, дальше не растём
+        attempts = 8
     }
-    defer tx.Rollback() // no-op after Commit
+    return 1 << attempts // 1s, 2s, 4s, ... 256s
+}
 
-    rows, err := tx.QueryContext(ctx, `
-        SELECT id, topic, payload
-        FROM outbox
-        WHERE published_at IS NULL
-        ORDER BY id
-        LIMIT 100
-        FOR UPDATE SKIP LOCKED`)
+// claim одной командой помечает пачку: locked_at делает строки невидимыми для других relay.
+func claim(ctx context.Context, db *pgxpool.Pool, limit int) ([]outboxRow, error) {
+    rows, err := db.Query(ctx, `
+        update outbox
+        set locked_at = now()
+        where id in (
+            select id from outbox
+            where published_at is null
+              and available_at <= now()
+              and (locked_at is null or locked_at < now() - interval '5 minutes')
+            order by id
+            limit $1
+            for update skip locked
+        )
+        returning id, topic, aggregate_id, payload, attempts`, limit)
     if err != nil {
-        return err
+        return nil, err
     }
-
-    var batch []outboxRow
-    for rows.Next() {
+    return pgx.CollectRows(rows, func(row pgx.CollectableRow) (outboxRow, error) {
         var r outboxRow
-        if err := rows.Scan(&r.ID, &r.Topic, &r.Payload); err != nil {
-            rows.Close()
-            return err
-        }
-        batch = append(batch, r)
-    }
-    if err := rows.Err(); err != nil {
-        rows.Close()
+        err := row.Scan(&r.ID, &r.Topic, &r.AggregateID, &r.Payload, &r.Attempts)
+        return r, err
+    })
+}
+
+// relay публикует захваченную пачку и помечает результат: published_at или backoff.
+func relay(ctx context.Context, db *pgxpool.Pool, producer *kgo.Client) error {
+    batch, err := claim(ctx, db, 100)
+    if err != nil {
         return err
     }
-    rows.Close()
 
     for _, r := range batch {
-        if err := publish(ctx, r.Topic, r.Payload); err != nil {
-            return fmt.Errorf("publish %d: %w", r.ID, err)
+        rec := &kgo.Record{Topic: r.Topic, Key: []byte(r.AggregateID), Value: r.Payload}
+        if err := producer.ProduceSync(ctx, rec).FirstErr(); err != nil {
+            // временная ошибка: backoff, снять блокировку, вернуться позже
+            _, _ = db.Exec(ctx, `
+                update outbox
+                set attempts = attempts + 1,
+                    last_error = $2,
+                    available_at = now() + make_interval(secs => $3),
+                    locked_at = null
+                where id = $1`,
+                r.ID, err.Error(), backoffSeconds(r.Attempts+1))
+            continue
         }
-        if _, err := tx.ExecContext(ctx,
-            `UPDATE outbox SET published_at = now() WHERE id = $1`, r.ID); err != nil {
+
+        if _, err := db.Exec(ctx,
+            `update outbox set published_at = now(), locked_at = null where id = $1`, r.ID); err != nil {
             return fmt.Errorf("mark %d: %w", r.ID, err)
         }
     }
-    return tx.Commit()
+    return nil
 }
 
 func main() {}
 ```
 
-Транзакция держит блокировку, пока идёт публикация. Для высокой нагрузки строки сначала
-«забирают» отдельным `UPDATE ... RETURNING`, публикуют вне транзакции и помечают повторно.
+`ProduceSync` ждёт подтверждения от брокера и сам повторяет временные ошибки сети; если он вернул
+ошибку, строка снимает блокировку и ждёт `available_at`. Ключ `[]byte(r.AggregateID)` попадает в
+partitioner и стабильно определяет партицию, поэтому порядок по агрегату сохраняется. Если relay
+умрёт между публикацией и `UPDATE published_at`, строка вернётся через 5 минут и уйдёт повторно —
+это at-least-once, и его закрывает идемпотентный консьюмер из §3.2. Обратная сторона двух фаз:
+между `claim` и публикацией строки помечены `locked_at`, поэтому `claim` не должен быть больше
+пачки, которую процесс успевает обработать за lease.
 
 **Trade-off.** Polling проще и нагляднее; CDC (Debezium) по WAL даёт near-real-time, но добавляет
 инфраструктуру и схему. Outbox-таблицу нужно чистить/партиционировать, иначе она растёт быстрее
-событий. Порядок публикации — по `id`, но при нескольких relay порядок между ними не гарантирован;
-если порядок критичен, используйте один relay на ключ/партицию или keyed outbox.
+событий. `aggregate_id` — это и partition key, и identity агрегата: для событий уровня «пользователь»
+там лежит `user_id`. Имя колонки совпадает с канонической схемой из раздела PostgreSQL, поэтому
+релей можно переиспользовать без маппинга. Порядок публикации — по `id`, но при нескольких relay
+порядок между ними не гарантирован; если порядок критичен, используйте один relay на ключ/партицию
+или keyed outbox.
 
 **Failure modes.**
 
 - `SELECT * FROM outbox` без `SKIP LOCKED` — два relay дублируют.
 - Нет индекса по непубликованным — full scan.
+- `aggregate_id` потерян в `SELECT` или `Record` — публикация без ключа, порядок по агрегату ломается.
+- Нет `available_at`/`locked_at` — poison-строка навсегда блокирует relay или зависшие строки не возвращаются.
 - Outbox не чистится — bloat.
 - Считают, что outbox даёт exactly-once сам по себе — нет, нужен идемпотентный консьюмер.
 
 **Проверь себя.** Что такое dual write? Почему `SKIP LOCKED` не даёт exactly-once? Что произойдёт,
-если relay упадёт после `Produce`, но до `UPDATE published_at`?
+если relay упадёт после `Produce`, но до `UPDATE published_at`? Зачем `available_at` и `locked_at`?
 
 **Источники:** [Kafka Design](https://kafka.apache.org/documentation/#design),
 [Debezium](https://debezium.io/documentation/).
@@ -300,16 +433,59 @@ retry «poison message» блокирует партицию. Backpressure за�
   `max.poll.records`). Если консьюмер не успевает, lag растёт.
 - **Batching** — меньше сетевых вызовов, но больше задержка; для платежей осторожно.
 
+**Worked example.** Экспоненциальный backoff с jitter и увод в DLQ после лимита. Упрощение: реальный
+цикл держит попытки и лимит времени на запись, а не считает попытки глобально.
+
+```go
+package main
+
+import (
+    "context"
+    "math/rand"
+    "time"
+
+    "github.com/twmb/franz-go/pkg/kgo"
+)
+
+const maxAttempts = 5
+
+// backoff — экспоненциальная задержка с jitter: 2^n секунд ± случайная половина.
+func backoff(attempt int) time.Duration {
+    base := time.Duration(1<<attempt) * time.Second
+    jitter := time.Duration(rand.Int63n(int64(base / 2)))
+    return base + jitter
+}
+
+// route решает судьбу записи: применить, отложить или увести в DLQ после maxAttempts.
+func route(ctx context.Context, r *kgo.Record, attempts int, producer *kgo.Client) {
+    if process(r) == nil {
+        return
+    }
+    if attempts >= maxAttempts {
+        dlq := &kgo.Record{Topic: "events-dlq", Key: r.Key, Value: r.Value}
+        _ = producer.ProduceSync(ctx, dlq).FirstErr()
+    }
+}
+```
+
+**Replay из DLQ.** Процедура: 1) найдите и исправьте причину poison-сообщения (схема, валидация);
+2) остановите штатного консьюмера или replay'ьте отдельной consumer group; 3) переложите записи DLQ
+обратно в `events` с тем же ключом, сохраняя порядок; 4) идемпотентный консьюмер поглотит дубли через
+`processed_events`; 5) после replay проверьте, что `dlq_size == 0`, а lag вернулся к норме. Replay
+безопасен только при выполнении правила §3.2: dedup-retention не короче Kafka-retention, иначе
+обработанные события применятся повторно.
+
 **Failure modes.**
 
 - Бесконечный retry poison message — партиция встала.
 - DLQ без алерта — сообщения копятся незаметно.
-- `max.poll.interval.ms` меньше времени обработки — бесконечные ребалансы.
+- Обработка пачки дольше session timeout — воркер вышвырнут из группы, ребаланс, дубли.
 - Батч больше памяти — OOM.
 - Retry неидемпотентной операции — дубли.
+- Replay из DLQ без проверки dedup-retention — повторное применение старых событий.
 
 **Проверь себя.** Какие ошибки retry'ить? Зачем DLQ? Что такое backpressure? Почему
-`PollRecords(ctx, N)` влияет на lag?
+`PollRecords(ctx, N)` влияет на lag? Что может пойти не так при replay из DLQ?
 
 **Источники:** [Kafka Consumer](https://kafka.apache.org/documentation/#consumerconfigs),
 [franz-go kgo](https://pkg.go.dev/github.com/twmb/franz-go/pkg/kgo#Client.PollRecords).
@@ -323,11 +499,39 @@ retry «poison message» блокирует партицию. Backpressure за�
 не истекали одновременно. `singleflight` схлопывает параллельные промахи по одному ключу.
 
 **Инвалидация.** По ключу при записи; для агрегатов — короткий TTL. «Идеальный» кэш не нужен:
-устаревание на несколько секунд обычно приемлемо. Для cache stampede — `singleflight`; для
-penetration — negative cache; для avalanche — jitter.
+устаревание на несколько секунд обычно приемлемо. Три типовых отказа кэша лечатся по-разному:
+**cache stampede** — десятки потоков одновременно бьют в БД после промаха по горячему ключу, лечится
+`singleflight` (схлопывает параллельные запросы одного ключа в один); **cache penetration** — запросы
+на несуществующие ключи каждый раз доходят до БД, лечится negative cache (короткий TTL на «ключа нет»);
+**cache avalanche** — массовое истечение TTL одновременно, лечится jitter (разброс TTL).
 
-**Distributed lock.** `SET key value NX PX ttl` + проверка владельца при удалении (Lua). Redlock
-имеет известные ограничения при сетевых разделах; для денег он не заменяет транзакцию в БД.
+**Distributed lock.** Для короткого взаимного исключения (несколько секунд) — `SET key token NX PX ttl`,
+а при удалении сверяйте владельца Lua-скриптом, чтобы не снять чужой lock. Redlock имеет известные
+ограничения при сетевых разделах и для денег не заменяет транзакцию в БД. Для фоновой задачи, которая
+может работать **дольше TTL**, проверка владельца при удалении уже не защищает: lock истёк, второй
+воркер взял задачу, а первый всё ещё пишет. Здесь нужен fencing-механизм — DB-lease с compare-and-swap:
+
+```sql
+create table background_jobs (
+    id           bigint primary key,
+    payload      jsonb not null,
+    locked_until timestamptz,
+    locked_by    text,
+    version      bigint not null default 0
+);
+
+-- взять задачу атомарно: только если свободна или истёк lease
+update background_jobs
+set locked_by = $1, locked_until = now() + interval '30 seconds', version = version + 1
+where id = $2 and (locked_until is null or locked_until < now())
+returning version;
+```
+
+Воркер берёт задачу этим `UPDATE ... RETURNING`: если строк нет — задачу уже взял другой. Пока работает,
+он продлевает lease (`update ... where id=$2 and locked_by=$1 and version=$3`); если 0 строк обновлено —
+lease перехвачен, и текущий воркер обязан остановиться. `version` — монотонный fencing token: каждый
+перехват увеличивает его, поэтому устаревший воркер не может «продлить» чужой lease. Гарантию
+M4-acceptance «два воркера не берут одну задачу» даёт условный `UPDATE`, а не Lua при удалении.
 
 **Rate limit.** Token bucket: средняя скорость + burst. В одном процессе — `golang.org/x/time/rate`.
 В кластере — Redis + Lua: атомарно проверить и уменьшить счётчик. Ключ — user/IP/API-key;
@@ -338,10 +542,16 @@ penetration — negative cache; для avalanche — jitter.
 - Кэш без TTL — вечно устаревшие данные.
 - TTL без jitter — лавина промахов.
 - Lock без проверки владельца — удаление чужого lock'а.
+- Фоновая задача дольше TTL lock'а — два исполнителя пишут одновременно.
 - In-memory rate limit в кластере — лимит не общий.
 - Redis как источник истины — потеря при eviction/restart.
 
-**Проверь себя.** Что такое cache-aside? Зачем jitter? Почему Redlock не для денег? Чем token bucket
+**Trade-off.** Redis-lock дёшев и годится для коротких секций; DB-lease требует таблицы и heartbeat,
+но переживает перехват и даёт fencing token. Если задача умеет идемпотентно завершаться, можно было бы
+обойтись at-least-once без строгого fencing — но acceptance M4 требует «не берут одну задачу».
+
+**Проверь себя.** Что такое cache-aside? Зачем jitter? Чем stampede отличается от penetration?
+Почему проверка владельца при удалении не защищает задачу дольше TTL? Чем token bucket
 отличается от fixed window?
 
 **Источники:** [Redis Docs](https://redis.io/docs/latest/),
@@ -375,15 +585,58 @@ order by (event_type, occurred_at, user_id);
   историю нужно перелить отдельно.
 - Батчевые вставки обязательны: по одной строке — антипаттерн.
 
+**Дедупликация.** ClickHouse не гарантирует уникальность при вставке. Для аналитики хватает
+`ReplacingMergeTree`: `event_id` в `ORDER BY` плюс версия (или `is_deleted`), и при слиянии parts
+остаётся последняя версия строки. До слияния дубли видны в запросах, поэтому в отчётах либо ждут
+слияния, либо берут `argMax(...)`. Это «со временем», а не гарантия записи: источником истины остаётся
+`processed_events` из §3.2.
+
+**TTL.** `TTL occurred_at + INTERVAL 90 DAY` на колонке или всей таблице — ClickHouse сам выбрасывает
+старые parts. Это дешевле ручного `DELETE`, который в MergeTree дорог.
+
+**Worked example.** Батч из нескольких строк одной вставкой; в Go буферизуйте события и сбрасывайте
+пачку по числу строк или по таймеру, что наступит раньше:
+
+```sql
+insert into events_raw (event_id, event_type, user_id, occurred_at, payload) values
+    ('<uuid>', 'page_view', 7, '2026-12-10 09:00:00', '{"path":"/"}'),
+    ('<uuid>', 'purchase',  7, '2026-12-10 09:05:00', '{"amount":1999}');
+```
+
+```go
+// sink копит события и сбрасывает батчем: по числу строк или по таймеру.
+type sink struct {
+    buf     []event
+    maxRows int
+}
+
+func (s *sink) add(e event) {
+    s.buf = append(s.buf, e)
+    if len(s.buf) >= s.maxRows {
+        s.flush()
+    }
+}
+
+func (s *sink) flush() { insertBatch(s.buf); s.buf = s.buf[:0] }
+```
+
+Таймерную ветку (`ticker`, при тике — `flush`) добавьте рядом; обе ветки должны быть безопасны для
+конкурентного вызова из одного консьюмера.
+
+**Trade-off.** `ReplacingMergeTree` дёшев, но дубли видны до слияния; точный дедуп стоил бы дорогих
+`FINAL`-запросов. Для сырых событий Pulse выбирает eventual-дедуп: точность агрегатов обеспечивает
+PostgreSQL-агрегатор, ClickHouse отвечает за скорость на больших объёмах.
+
 **Failure modes.**
 
 - `ORDER BY` не под запросы — full scan.
 - Вставка по одной строке — parts explosion.
 - MV считают, что забэкфиллят историю — нет.
 - ClickHouse используют как источник истины — нет транзакций.
+- Полагаются на `ReplacingMergeTree` как на мгновенный дедуп — дубли видны до слияния.
 
 **Проверь себя.** Чем ClickHouse отличается от PostgreSQL? Зачем `ORDER BY`? Что делает MV при
-вставке? Почему батчи обязательны?
+вставке? Почему батчи обязательны? Почему дедуп в ClickHouse — «со временем», а не гарантия?
 
 **Источники:** [ClickHouse Docs](https://clickhouse.com/docs).
 
@@ -395,17 +648,27 @@ order by (event_type, occurred_at, user_id);
 **Mental model.** Наблюдаемость пайплайна — три сигнала: lag, outbox, DLQ. Логи и трейсы помогают
 найти конкретное событие, но не заменяют метрики.
 
-Минимальные метрики:
+Минимальные метрики (тип в скобках):
 
-- `ingest_requests_total{status}` — приём.
-- `outbox_unpublished` (gauge) — relay не успевает.
-- `kafka_consumer_lag{partition}` — главный сигнал отставания.
-- `events_processed_total{consumer,status}`.
-- `dlq_size` — сообщения, требующие человека.
-- `processing_duration_seconds` (histogram).
+- `ingest_events_total{status}` (counter) — приём; `status` различает `201` и `4xx/5xx`.
+- `outbox_unpublished` (gauge) — relay не успевает; растёт — значит relay отстаёт от ingest.
+- `kafka_consumer_lag{partition,consumer_group}` (gauge) — главный сигнал отставания.
+- `events_processed_total{consumer,status}` (counter) — `status` = `ok` / `dlq` / `error`.
+- `dlq_size` (gauge) — сообщения, требующие человека.
+- `processing_duration_seconds` (histogram) — задержка обработки по стадиям.
+
+Counter растёт монотонно (его не «сбрасывают»), gauge показывает текущее значение, histogram считает
+квантили. Lag — это gauge: он и растёт, и падает. Два алерта, без которых пайплайн «слепой»: рост
+`kafka_consumer_lag` выше порога дольше X минут (например, `sum by (partition) (kafka_consumer_lag) > 1000
+for 5m`) и `dlq_size > 0` (любое сообщение в DLQ — инцидент, а не фон).
 
 Логи — структурные, с `event_id`, `consumer`, `partition`, `offset`. Трейс — по возможности,
 с propagation через Kafka headers.
+
+**Интеграционные тесты.** Юнит-тесты не ловят рассинхрон схемы Kafka и ClickHouse. M5 поднимает
+testcontainers: реальные Kafka, Redis и ClickHouse в контейнере, тест прогоняет `produce → consume →
+assert`, рестарт консьюмера (`kill` контейнера) и доказательство идемпотентности. Это тот же приём,
+что testcontainers для PostgreSQL в главе 01, но на брокере и OLAP-хранилище.
 
 **Failure modes.**
 
@@ -486,31 +749,71 @@ ingest API ──tx──► PostgreSQL (events + outbox)
 | `1` | лидера | потеря при падении лидера до репликации |
 | `all` | все ISR | выше latency, нужен `min.insync.replicas` |
 
-**Idempotent producer.** `enable.idempotence=true`; клиент выставит `acks=all`, `retries>0` и
-ограничит `max.in.flight.requests.per.connection<=5`. Это дедупликация в рамках producer session,
-а не глобальная гарантия.
+**Настройки для Pulse.**
 
-**Транзакции.** Для atomic write across partitions и offsets: `transactional.id`, `initTransactions`,
-`beginTransaction`, `sendOffsetsToTransaction`, `commitTransaction`. Консьюмер с
-`isolation.level=read_committed` не видит незакоммиченные записи. Exactly-once ограничен Kafka:
-внешняя система всё равно должна быть идемпотентной.
+| Настройка | Значение Pulse | kgo / зачем |
+|---|---|---|
+| Партиции `events` | 6 | верхняя граница параллелизма консьюмеров |
+| Replication factor | 3 | пережить потерю одного брокера |
+| `min.insync.replicas` | 2 | при `acks=all` запись ждёт минимум 2 реплики |
+| `acks` | `all` | `kgo.RequiredAcks(kgo.AllISRAcks())` |
+| Compression | `zstd` | меньше сеть/диск, цена — CPU |
+| Linger | 5–10 мс | `kgo.ProducerLinger` — батчинг без заметной задержки |
+| `max.poll.records` | — | `client.PollRecords(ctx, N)`; в kgo нет прямого флага |
+| `max.poll.interval.ms` | — | в kgo аналога нет: heartbeats шлёт фоновая горутина |
+| `session.timeout.ms` | 45 с | `kgo.SessionTimeout` — вышвырнуть мёртвого воркера |
+| `heartbeat.interval.ms` | 3 с | `kgo.HeartbeatInterval` — не выше 1/3 session timeout |
+| `auto.offset.reset` | `latest` | `kgo.ConsumeResetOffset(kgo.NewOffset().AtEnd())`; kgo по умолчанию — `AtStart` |
+
+**Idempotent producer.** В Java-клиенте это `enable.idempotence=true` + `acks=all`; в franz-go
+идемпотентная запись включена **по умолчанию**, чтобы выключить — `kgo.DisableIdempotentWrite()`.
+Производитель добавляет sequence number, брокер отбрасывает повторно переданные записи в рамках
+producer session. Это дедупликация на уровне записи, а не глобальная гарантия: она не спасает, если
+приложение само дважды публикует одно событие.
+
+**Транзакции.** Java-концепты переводятся в franz-go так:
+
+| Java-клиент | franz-go (`kgo`) |
+|---|---|
+| `enable.idempotence=true` | по умолчанию; `DisableIdempotentWrite()` выключает |
+| `acks=all` | `RequiredAcks(kgo.AllISRAcks())` |
+| `transactional.id` | `kgo.TransactionalID("...")` |
+| `initTransactions` + `beginTransaction` | `client.BeginTransaction()` |
+| `sendOffsetsToTransaction` + `commitTransaction` | `client.EndTransaction(ctx, kgo.TryCommit)` |
+| `isolation.level=read_committed` | `kgo.FetchIsolationLevel(kgo.ReadCommitted())` |
+| consume-transform-produce (EOS) | `kgo.NewGroupTransactSession(...)` |
+| `max.poll.records` | `client.PollRecords(ctx, N)` |
+
+Транзакция даёт атомарность между записью в топики и коммитом offset, но не покрывает внешнюю БД,
+HTTP или ClickHouse. Exactly-once ограничен Kafka: внешняя система всё равно должна быть идемпотентной.
+В Pulse транзакции не нужны: достаточно идемпотентного producer (§3.2 дедуплицирует эффект), а
+`GroupTransactSession` оставлен как опция для сценария «консьюмер пишет результат и коммитит offset
+атомарно».
 
 **Ребаланс.** Eager-ребаланс останавливает всю группу; cooperative sticky перераспределяет
-инкрементально. Static membership (`group.instance.id`) уменьшает ребалансы при рестартах.
-`max.poll.interval.ms` ограничивает время между `poll`; превышение — ребаланс.
+инкрементально, не останавливая обработку (kgo: `Balancers(kgo.CooperativeStickyBalancer())`, он же
+по умолчанию). Static membership (`kgo.InstanceID(id)`, в Java — `group.instance.id`) уменьшает
+ребалансы при рестартах. В отличие от Java-клиента, у kgo нет `max.poll.interval.ms`: сердечные удары
+шлёт фоновая горутина, поэтому долгая обработка записи сама по себе не вышвыривает воркера из группы.
+Строгий контроль — `BlockRebalanceOnPoll` + `AllowRebalance`: ребаланс ждёт окончания пачки, но слишком
+долгая пачка рискует превысить `SessionTimeout`, и воркера вышвырнут уже по таймауту сессии.
 
 **Consumer lag.** Lag = log-end-offset - committed offset, по каждой партиции. Он растёт и при
 медленной обработке, и при остановке консьюмера; смотрите на тренд, а не на одно число.
 
 **Schema registry.** Контракты Avro/Protobuf/JSON Schema и режимы совместимости
-(BACKWARD/FORWARD/FULL). Без registry изменение схемы ломает консьюмеров.
+(BACKWARD/FORWARD/FULL). Registry валидирует схему на границе и не даёт закоммитить несовместимое
+изменение: продюсер пишет v2, старый консьюмер читает v1 — при BACKWARD-совместимости это работает.
+На старте Pulse можно обойтись JSON без registry, но для событий с контрактом Protobuf добавьте
+проверку совместимости в CI (тот же приём, что `buf breaking` в главе 03): пайплайн ломается, если
+новая версия схемы не BACKWARD-совместима с задеплоенной.
 
 **Failure modes.**
 
 - `acks=all` без `min.insync.replicas` — подтверждение от одного ISR.
-- Idempotent producer выключен — дубли после retry.
-- `max.poll.interval.ms` меньше времени обработки — бесконечные ребалансы.
-- `read_committed` не включён — видны незакоммиченные записи.
+- `DisableIdempotentWrite()` — дубли после retry.
+- Обработка пачки дольше `SessionTimeout` (при `BlockRebalanceOnPoll`) — воркер вышвырнут, ребаланс.
+- Не задан `FetchIsolationLevel(ReadCommitted())` при чтении транзакционных записей — видны незакоммиченные.
 - Lag смотрят только по одной партиции — «горячая» партиция остаётся незамеченной.
 - Нет schema registry — несовместимое изменение ломает прод.
 
@@ -527,7 +830,7 @@ exactly-once?
 
 ### M0. Инфраструктура — 4 ч
 
-- [ ] `docker-compose`: Redpanda (Kafka API), PostgreSQL, Redis, ClickHouse.
+- [ ] `docker-compose`: Apache Kafka (KRaft), PostgreSQL, Redis, ClickHouse.
 - [ ] Makefile: `up`, `down`, `topics`, `logs`, `demo`.
 - [ ] Проверить, что Go-клиент подключается ко всем четырём.
 
@@ -544,8 +847,9 @@ exactly-once?
 
 ### M2. Relay в Kafka — 6 ч
 
-- [ ] Poll outbox с `FOR UPDATE SKIP LOCKED`.
+- [ ] Poll outbox с `FOR UPDATE SKIP LOCKED` (фильтр по `available_at` и `locked_at`).
 - [ ] Публикация с ключом `user_id`, `acks=all`, идемпотентный producer.
+- [ ] Backoff после ошибки (`attempts`, `last_error`, `available_at`).
 - [ ] Пометка `published_at` после успешной отправки.
 - [ ] Метрика `outbox_unpublished`.
 
@@ -568,7 +872,7 @@ exactly-once?
 - [ ] Cache-aside для топ-событий и дневных агрегатов.
 - [ ] TTL + jitter, `singleflight` на промахах.
 - [ ] Rate limit на ingest (token bucket, Redis Lua для кластера).
-- [ ] Distributed lock (`SET NX PX` + проверка владельца) для фоновой задачи.
+- [ ] Distributed lock для фоновой задачи — DB-lease (`locked_until`, `locked_by`, `version`) с heartbeat.
 - [ ] Эндпоинт `GET /v1/stats/top?window=1d`.
 
 **Acceptance:** при 100 параллельных промахах по одному ключу в БД уходит один запрос; лимит возвращает 429;
@@ -577,7 +881,7 @@ exactly-once?
 ### M5. Наблюдаемость и тесты — 8 ч
 
 - [ ] Prometheus-метрики: ingest, lag, processed, DLQ, duration.
-- [ ] Интеграционные тесты с testcontainers (Postgres, Redpanda, Redis, ClickHouse).
+- [ ] Интеграционные тесты с testcontainers (Postgres, Kafka, Redis, ClickHouse).
 - [ ] Тест на дубликат, на DLQ, на рестарт консьюмера.
 - [ ] `-race`, линтер, CI.
 - [ ] Нагрузочный тест: 1k событий/с, замер lag.
@@ -615,13 +919,32 @@ exactly-once?
 - Почему ClickHouse не подходит для платежей?
 - Как вы поймёте, что пайплайн отстаёт, до жалоб пользователей?
 - Как replay'ить DLQ, не создав дубликаты?
+- Почему `processed_events` нельзя чистить раньше, чем Kafka удалит события?
+- Чем fencing token лучше проверки владельца lock'а?
 
 ## 7. Источники
 
 - [Kafka Documentation](https://kafka.apache.org/documentation/) · [Kafka: Design](https://kafka.apache.org/documentation/#design)
-- [Redpanda Docs](https://docs.redpanda.com/) · [franz-go](https://github.com/twmb/franz-go)
-- [Designing Data-Intensive Applications](https://dataintensive.net/)
+- [Kafka Producer Configs](https://kafka.apache.org/documentation/#producerconfigs) · [Kafka Transactions](https://kafka.apache.org/documentation/#transactions)
+- [franz-go](https://github.com/twmb/franz-go) · [kgo API](https://pkg.go.dev/github.com/twmb/franz-go/pkg/kgo)
+- [Debezium](https://debezium.io/documentation/) · [Designing Data-Intensive Applications](https://dataintensive.net/)
 - [Redis Docs](https://redis.io/docs/latest/) · [Redis distributed locks](https://redis.io/docs/latest/develop/use/patterns/distributed-locks/)
 - [ClickHouse Docs](https://clickhouse.com/docs)
 - [Prometheus Docs](https://prometheus.io/docs/) · [OpenTelemetry Go](https://pkg.go.dev/go.opentelemetry.io/otel)
 - [testcontainers-go](https://golang.testcontainers.org/)
+
+## 8. Что дальше
+
+- **Вы уже умеете:** передавать событие из БД в Kafka без dual write, держать порядок по ключу,
+  делать консьюмер идемпотентным, чинить lag и DLQ, кэшировать чтение и считать лимиты.
+- **Глава 03 добавляет:** синхронный контракт (protobuf/gRPC) вместо событий, несколько сервисов,
+  деплой в Kubernetes с Helm, дедлайны, OTel и circuit breaker.
+- **Возьмите с собой:** Docker/CI, дисциплину идемпотентности, request ID и метрики, структуру
+  `cmd/`/`internal/`, подход к интеграционным тестам.
+- **Не переносите:** Kafka, Redis и ClickHouse — в главе 03 их нет. Если вы пропустили 02, для 03
+  достаточно главы 01 плюс Docker/HTTP/SQL: события не нужны.
+- **Почему это логично:** Pulse показал асинхронный обмен через брокер; Mesh добавляет
+  синхронный контракт между сервисами и эксплуатацию в кластере — следующий шаг той же линии
+  «сервис → несколько сервисов».
+- **Проверьте перед стартом:** `docker compose up -d` в Pulse, зелёный `go test -race ./...`,
+  `kubectl version --client`, `kind version`, `buf --version`.

@@ -162,7 +162,8 @@ observability, fintech, RAG).
 - Комментарии — только там, где объясняют неочевидный шаг.
 - Не давайте код без контекста: откуда он, что делает, что ожидать.
 - Для ошибок/вывода — отдельный блок `text`.
-- Версии фиксируйте: `golang:1.27`, `postgres:16`, `pgvector 0.8.7`.
+- Версии фиксируйте по `BOOK_CONTEXT.md` §2.1: `golang:1.27`, `postgres:19`, `pgx v5.11`,
+  `pgvector 0.8.7`.
 - Проверяемый пример — полный `package main` только на stdlib, первая строка
   `// verified: go build` или `// verified: go test`; подробности — в
   [`AI-WORKFLOW.md`](./AI-WORKFLOW.md) §5.
