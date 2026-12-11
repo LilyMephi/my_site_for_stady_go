@@ -76,6 +76,7 @@
 | [CONCEPT-MAP](CONCEPT-MAP.md) | Темы → понятия → глубина → пробелы → предпосылки |
 | [STYLE-GUIDE](STYLE-GUIDE.md) | Как писать теорию: язык, структура, claim-evidence |
 | [AI-WORKFLOW](AI-WORKFLOW.md) | Скиллы, готовый промпт и контракт проверяемых примеров |
+| [LITERATURE-PLAN](LITERATURE-PLAN.md) | План дополнения теории: карточки тем, ресёрч, встраивание, проверки |
 | [READING-TIME](READING-TIME.md) | Время чтения по единой формуле |
 | [CONTENT-AUDIT](../CONTENT-AUDIT.md) | История фактических исправлений |
 | [DEPLOY](../DEPLOY.md) | GitHub Pages, Actions, проверка после деплоя |

@@ -24,6 +24,8 @@
 | `08-tls-pki-network.md` | TLS, PKI, mTLS, proxy, Linux, eBPF | 07 | applied to 07 |
 | `09-rag-llm.md` | RAG, pgvector, hybrid search, eval | 08 | applied to 08 |
 | `10-learning-career.md` | Retrieval practice, CEFR, интервью | все | applied to lessons/plan |
+| `11-auth-jwt.md` | JWT, claims, HS256/RS256, refresh, отзыв | 01, 03, 07 | applied to 01 |
+| `12-infra-ci.md` | Compose, PostgreSQL в контейнере, GitHub Actions | 01, 02, 04, 06 | applied to 01 |
 
 ## Учебные материалы
 

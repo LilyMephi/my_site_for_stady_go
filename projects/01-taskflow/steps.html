@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TaskFlow — пункты исполнения проекта 01 | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<meta name="description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 44 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/steps.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
 <meta property="og:title" content="TaskFlow — пункты исполнения проекта 01 | Middle Go">
-<meta property="og:description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
+<meta property="og:description" content="Пошаговый чек-лист проекта 01: 7 milestone&#x27;ов, 44 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/steps.html">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary">
@@ -56,7 +56,7 @@
   <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>Пункты исполнения</p>
   <p class="kicker">Проект 01 · пункты исполнения</p>
   <h1>TaskFlow: пункты исполнения</h1>
-  <p class="lede">Пошаговый чек-лист проекта 01: 7 milestone'ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.</p>
+  <p class="lede">Пошаговый чек-лист проекта 01: 7 milestone'ов, 44 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере.</p>
   <div class="button-row">
     <a class="button ghost" href="task.html">Описание задания</a>
     <a class="button ghost" href="theory.html">Теория</a>
@@ -66,7 +66,7 @@
 
   <div class="meta-grid">
     <div class="meta"><span class="label">Milestone'ов</span><span class="value">7</span></div>
-    <div class="meta"><span class="label">Задач</span><span class="value">42</span></div>
+    <div class="meta"><span class="label">Задач</span><span class="value">44</span></div>
     <div class="meta"><span class="label">Объём</span><span class="value">50 ч</span></div>
     <div class="meta"><span class="label">Стек</span><span class="value">Go · SQL · YAML</span></div>
   </div>
@@ -109,14 +109,22 @@ M1).</li>
 <code>lint</code> (<code>go vet</code> до M5),
 <code>migrate-up</code>.</li>
 <li><input type="checkbox" disabled="" />
+<code>.env.example</code> (<code>POSTGRES_PASSWORD</code>,
+<code>JWT_SECRET</code>, <code>HTTP_ADDR</code>); <code>.env</code> — в
+<code>.gitignore</code>.</li>
+<li><input type="checkbox" disabled="" />
 <code>docker-compose.yml</code> с PostgreSQL 19.</li>
 <li><input type="checkbox" disabled="" />
 Заготовка GitHub Actions workflow: job <code>build</code> на
 <code>push</code> и <code>pull_request</code>, без шагов сборки.</li>
 </ul>
 <p class="acceptance"><strong>Acceptance:</strong> <code>make run</code> собирает и
-запускает сервер-заглушку, <code>docker compose up -d</code> поднимает
-БД. <code>/healthz</code> появится в M1.</p>
+запускает сервер-заглушку;
+<code>cp .env.example .env &amp;&amp; docker compose up -d</code>
+поднимает БД, <code>pg_isready</code> возвращает
+<code>accepting connections</code>; workflow <code>ci</code> зелёный на
+<code>push</code> и <code>pull_request</code>. <code>/healthz</code>
+появится в M1.</p>
 <h2 id="m1">M1. HTTP-скелет — 6 ч</h2>
 <ul class="task-list">
 <li><input type="checkbox" disabled="" />
@@ -174,6 +182,9 @@ README.</li>
 JWT (access) + middleware; проверка <code>exp</code>,
 <code>iss</code>/<code>aud</code>, подписи и <code>alg</code> из белого
 списка.</li>
+<li><input type="checkbox" disabled="" />
+Refresh-токен в БД с rotation и logout/revoke; access TTL 15–30
+минут.</li>
 <li><input type="checkbox" disabled="" />
 RBAC и tenant isolation: owner/admin/member, <code>team_id</code> только
 из JWT.</li>

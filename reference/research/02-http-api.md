@@ -47,6 +47,23 @@
 - `Shutdown(ctx)` перестаёт принимать новые соединения и ждёт in-flight запросы; после `ctx` —
   `Close()`. Источник: [net/http Server.Shutdown](https://pkg.go.dev/net/http#Server.Shutdown).
 - `signal.NotifyContext` связывает SIGINT/SIGTERM с context. Источник: [os/signal](https://pkg.go.dev/os/signal#NotifyContext).
+- Бюджет shutdown должен быть меньше `terminationGracePeriodSeconds` в Kubernetes и
+  `stop_grace_period` в Compose; readiness снимается до `Shutdown`.
+  Источник: [Kubernetes Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/),
+  [Compose stop_grace_period](https://docs.docker.com/compose/compose-file/).
+
+### Middleware
+
+- Middleware — `func(http.Handler) http.Handler`; цепочка собирается снаружи внутрь, ответ идёт
+  обратно. Источник: [net/http Handler](https://pkg.go.dev/net/http#Handler).
+- Recovery ловит panic, пишет stack и отдаёт `500`; `http.ErrAbortHandler` — намеренный обрыв,
+  его не логируют как ошибку. Источник: [net/http ErrAbortHandler](https://pkg.go.dev/net/http#pkg-variables),
+  [runtime/debug.Stack](https://pkg.go.dev/runtime/debug#Stack).
+- Обёртка `ResponseWriter` должна сохранять `Flusher`, `Hijacker`, `Pusher`; для таймаутов и
+  streaming есть `http.ResponseController`.
+  Источник: [net/http ResponseController](https://pkg.go.dev/net/http#ResponseController).
+- Порядок: recovery снаружи, request ID до logging, CORS до auth (preflight), rate limit до или
+  после auth в зависимости от ключа (IP vs user).
 
 ### JSON и лимиты
 
@@ -102,6 +119,8 @@
 - Добавить `413` для `MaxBytesReader`, `415` для `Content-Type`, `422` для валидации.
 - Добавить таблицу кодов и пример ошибки.
 - Добавить security headers и CORS как отдельный пункт.
+- В §3.2 добавить middleware: сигнатура, цепочка, recovery, request ID, logging, порядок.
+- В §3.2 добавить `Shutdown` vs `Close`, бюджет и тест на shutdown.
 
 ### 07 Gate
 
@@ -131,6 +150,10 @@
 - [RFC 9457: Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html)
 - [net/http](https://pkg.go.dev/net/http)
 - [net/http/httptest](https://pkg.go.dev/net/http/httptest)
+- [net/http ResponseController](https://pkg.go.dev/net/http#ResponseController)
+- [runtime/debug](https://pkg.go.dev/runtime/debug)
 - [encoding/json](https://pkg.go.dev/encoding/json)
 - [os/signal](https://pkg.go.dev/os/signal)
+- [Kubernetes Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
+- [Docker Compose file](https://docs.docker.com/compose/compose-file/)
 - [OWASP Secure Headers](https://owasp.org/www-project-secure-headers/)

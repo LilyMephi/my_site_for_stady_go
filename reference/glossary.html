@@ -121,6 +121,12 @@
       <p class="avoid">Не путать: с кэшем — после завершения вызова результат не сохраняется.</p>
     </article>
     <article class="term">
+      <h3>Middleware <span class="en">HTTP</span></h3>
+      <p>Обёртка <code>func(http.Handler) http.Handler</code>, которая выполняет сквозную задачу до или после handler:
+recovery, request ID, logging, auth, rate limit.</p>
+      <p class="avoid">Не путать: с handler — handler пишет ответ, middleware оборачивает его.</p>
+    </article>
+    <article class="term">
       <h3>Мьютекс <span class="en">mutex</span></h3>
       <p><code>sync.Mutex</code>/<code>sync.RWMutex</code> защищает разделяемое состояние от одновременного доступа.</p>
       <p class="avoid">Не путать: с каналом — мьютекс защищает данные, канал передаёт владение.</p>
@@ -310,6 +316,28 @@ session-level — только явно.</p>
       <p>Подписанный токен из трёх base64url-частей: <code>header.claims.signature</code>. Заменяет пароль при повторных
 запросах; проверяется подпись и claims (<code>exp</code>, <code>iss</code>, <code>aud</code>, <code>kid</code>).</p>
       <p class="avoid">Не путать: с session — JWT проверяется без обращения к БД, но отзывается только по <code>exp</code>.</p>
+    </article>
+    <article class="term">
+      <h3>Access token / Refresh token</h3>
+      <p>Access — короткоживущий JWT для запросов; refresh — долгоживущий opaque-токен для получения новой
+пары, хранится в БД хешем и ротируется при каждом обновлении.</p>
+      <p class="avoid">Не путать: с session — refresh stateful, access stateless.</p>
+    </article>
+    <article class="term">
+      <h3>Claims</h3>
+      <p>Поля payload JWT: <code>sub</code>, <code>exp</code>, <code>iss</code>, <code>aud</code>, <code>jti</code>, <code>kid</code> и прикладные (<code>user_id</code>, <code>team_id</code>, <code>role</code>).</p>
+      <p class="avoid">Не путать: с подписью — claims читаются без ключа, подпись подтверждает целостность.</p>
+    </article>
+    <article class="term">
+      <h3><code>kid</code> <span class="en">key ID</span></h3>
+      <p>Идентификатор ключа в header JWT; по нему выбирают ключ при ротации.</p>
+      <p class="avoid">Не путать: с <code>jti</code> — <code>kid</code> про ключ, <code>jti</code> про конкретный токен.</p>
+    </article>
+    <article class="term">
+      <h3>Graceful shutdown</h3>
+      <p>Контролируемое завершение: сервер перестаёт принимать новые соединения, доигрывает in-flight
+запросы, закрывает пулы и выходит с кодом 0.</p>
+      <p class="avoid">Не путать: с <code>Close</code>/<code>SIGKILL</code> — те рвут соединения сразу.</p>
     </article>
     <article class="term">
       <h3>RBAC <span class="en">role-based access control</span></h3>
@@ -572,6 +600,29 @@ sliding window — точнее, но дороже.</p>
       <p class="avoid">Не путать: с мониторингом — мониторинг отвечает на известные вопросы, наблюдаемость помогает задавать новые.</p>
     </article>
     <article class="term">
+      <h3>Docker Compose</h3>
+      <p>Инструмент запуска многоконтейнерного проекта по <code>docker-compose.yml</code>: сервисы, сеть, тома,
+healthcheck и порядок запуска.</p>
+      <p class="avoid">Не путать: с Dockerfile — Dockerfile собирает один образ, compose запускает несколько сервисов.</p>
+    </article>
+    <article class="term">
+      <h3>Healthcheck</h3>
+      <p>Команда или HTTP-проба, по которой Compose/Kubernetes понимает, готов ли контейнер принимать трафик.</p>
+      <p class="avoid">Не путать: с <code>depends_on</code> без <code>condition</code> — он ждёт только старта, а не готовности.</p>
+    </article>
+    <article class="term">
+      <h3>GitHub Actions workflow</h3>
+      <p>YAML-файл в <code>.github/workflows/</code>, который запускается по событию (<code>push</code>, <code>pull_request</code>) и состоит
+из jobs и steps.</p>
+      <p class="avoid">Не путать: с GitOps — workflow выполняет CI, GitOps доставляет состояние в кластер.</p>
+    </article>
+    <article class="term">
+      <h3>Job / Runner / Step</h3>
+      <p>Job — набор шагов на одном runner; runner — машина, которая выполняет job; step — один <code>uses</code> или
+<code>run</code>.</p>
+      <p class="avoid">Не путать: с workflow — workflow объединяет несколько jobs.</p>
+    </article>
+    <article class="term">
       <h3>GitOps</h3>
       <p>Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует кластер.</p>
       <p class="avoid">Не путать: с CI — CI собирает и тестирует, GitOps доставляет состояние.</p>
@@ -585,6 +636,22 @@ sliding window — точнее, но дороже.</p>
       <h3>slog</h3>
       <p>Пакет структурированного логирования из stdlib (Go 1.21+). Логи — это поля (<code>key=value</code>), а не строки.</p>
       <p class="avoid">Не путать: с <code>log</code> — <code>slog</code> даёт уровни, атрибуты и JSON/текстовые хендлеры.</p>
+    </article>
+    <article class="term">
+      <h3><code>slog.Handler</code></h3>
+      <p>Интерфейс приёмника записей: <code>Enabled</code>, <code>Handle</code>, <code>WithAttrs</code>, <code>WithGroup</code>.</p>
+      <p class="avoid">Не путать: с <code>http.Handler</code> — это разные интерфейсы.</p>
+    </article>
+    <article class="term">
+      <h3><code>slog.Record</code> / <code>slog.Attr</code></h3>
+      <p><code>Record</code> — одна запись (время, уровень, сообщение, <code>PC</code>, атрибуты); <code>Attr</code> — типизированная пара
+ключ-значение.</p>
+      <p class="avoid">Не путать: с <code>map</code> — атрибуты упорядочены и сохраняют тип.</p>
+    </article>
+    <article class="term">
+      <h3><code>LogValuer</code></h3>
+      <p>Интерфейс <code>LogValue() slog.Value</code> для кастомного представления значения в логе, например redaction.</p>
+      <p class="avoid">Не путать: с <code>fmt.Stringer</code> — <code>slog</code> вызывает <code>LogValue</code>, а не <code>String</code>.</p>
     </article>
     <article class="term">
       <h3>Request ID</h3>

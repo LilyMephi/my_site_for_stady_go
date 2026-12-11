@@ -162,6 +162,8 @@ python3 scripts/check_shell.py              # шапка, skip-link, meta, од�
 - [DOC-AUDIT.md](./docs/DOC-AUDIT.md) — полный аудит теории: метрики, пробелы, бэклог.
 - [STYLE-GUIDE.md](./docs/STYLE-GUIDE.md) — контракт раздела теории и языковая политика.
 - [AI-WORKFLOW.md](./docs/AI-WORKFLOW.md) — скиллы, промпт и проверяемые примеры кода.
+- [LITERATURE-PLAN.md](./docs/LITERATURE-PLAN.md) — план дополнения теории: карточки тем,
+  ресёрч, встраивание и проверки.
 - [Research notes](./reference/research/index.md) — доказательная база P1: Go, HTTP, PostgreSQL
   и следующие треки.
 - [PostgreSQL: учебный курс](./reference/research/postgresql/README.md) — 6 блоков, практика на

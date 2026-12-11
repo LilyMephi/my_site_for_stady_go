@@ -351,10 +351,292 @@ mux.HandleFunc(&quot;POST /api/v1/tasks&quot;, h.Create)</code></pre>
 <p>Этого достаточно для проекта. <code>chi</code> добавляет группы и
 middleware-стек; берите, если стандартного мало, но объясните на
 интервью, что именно вы получили.</p>
-<p><strong>Middleware.</strong> Порядок: recover → request ID → logging
-→ auth → rate limit → handler. Recovery пишет stack в лог, но наружу
-отдаёт <code>500</code> без деталей. Request ID должен попадать в лог и
-в ответ.</p>
+<p><strong>Handler и middleware.</strong> Handler — конечная точка: он
+разбирает запрос, вызывает service и пишет ответ. Middleware — обёртка
+того же типа <code>func(http.Handler) http.Handler</code>, которая
+выполняет сквозную задачу до или после handler. Цепочка собирается
+снаружи внутрь: запрос проходит recovery, request ID, logging, auth,
+rate limit и попадает в mux; ответ идёт обратно в том же порядке.
+Порядок — часть контракта. Recovery снаружи ловит паники всех внутренних
+слоёв; request ID стоит до logging, иначе логи не свяжутся; CORS — до
+auth, иначе preflight <code>OPTIONS</code> получит <code>401</code>.</p>
+<p><strong>Сигнатура и цепочка.</strong></p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import &quot;net/http&quot;
+
+type Middleware func(http.Handler) http.Handler
+
+func chain(h http.Handler, mw ...Middleware) http.Handler {
+    for i := len(mw) - 1; i &gt;= 0; i-- {
+        h = mw[i](h)
+    }
+    return h
+}
+
+func main() {
+    mux := http.NewServeMux()
+    _ = chain(mux, func(next http.Handler) http.Handler { return next })
+}</code></pre>
+<p><code>chain</code> применяет middleware в обратном порядке, поэтому
+первый в списке становится самым внешним. Middleware не меняет интерфейс
+<code>http.Handler</code>: цепочку можно собрать в <code>main</code>, а
+каждый слой протестировать отдельно.</p>
+<p><strong>Что бывает.</strong> У каждого слоя одна задача, и порядок
+меняет поведение:</p>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Middleware</th>
+<th>Задача</th>
+<th>Где в цепочке</th>
+<th>Что ломается без него</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>recovery</td>
+<td>panic → stack в лог, <code>500</code> без деталей</td>
+<td>снаружи</td>
+<td>паника закрывает соединение</td>
+</tr>
+<tr class="even">
+<td>request ID</td>
+<td>принять <code>X-Request-Id</code> или сгенерировать; в context и
+ответ</td>
+<td>после recovery, до logging</td>
+<td>логи не связать с запросом</td>
+</tr>
+<tr class="odd">
+<td>logging</td>
+<td>метод, путь, статус, длительность, request ID</td>
+<td>после request ID</td>
+<td>нет следа запроса</td>
+</tr>
+<tr class="even">
+<td>auth</td>
+<td><code>Authorization: Bearer</code> → claims в context</td>
+<td>после logging</td>
+<td>доступ без проверки</td>
+</tr>
+<tr class="odd">
+<td>rate limit</td>
+<td>per-IP/per-user, <code>429</code> + <code>Retry-After</code></td>
+<td>после auth для per-user</td>
+<td>перегрузка</td>
+</tr>
+<tr class="even">
+<td>CORS</td>
+<td>preflight, allow-origin/methods/headers</td>
+<td>до auth</td>
+<td>браузер блокирует запрос</td>
+</tr>
+<tr class="odd">
+<td>timeout</td>
+<td>context/deadline или <code>http.TimeoutHandler</code></td>
+<td>вокруг handler</td>
+<td>зависшие запросы</td>
+</tr>
+<tr class="even">
+<td>body limit</td>
+<td><code>http.MaxBytesReader</code></td>
+<td>до чтения тела</td>
+<td>большой JSON съедает память</td>
+</tr>
+<tr class="odd">
+<td>security headers</td>
+<td>HSTS, <code>X-Content-Type-Options</code>, CSP</td>
+<td>в конце</td>
+<td>XSS/clickjacking</td>
+</tr>
+<tr class="even">
+<td>metrics/tracing</td>
+<td>счётчики, спаны</td>
+<td>вокруг handler</td>
+<td>нет наблюдаемости</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recovery.</strong> Паника в handler не должна ронять процесс.
+Recovery ловит её, пишет stack в лог и возвращает <code>500</code> без
+внутренних деталей:</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;log/slog&quot;
+    &quot;net/http&quot;
+    &quot;runtime/debug&quot;
+)
+
+func recovery(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        defer func() {
+            if rec := recover(); rec != nil {
+                if rec == http.ErrAbortHandler {
+                    panic(rec)
+                }
+                slog.Error(&quot;panic&quot;, &quot;err&quot;, rec, &quot;stack&quot;, string(debug.Stack()))
+                http.Error(w, &quot;internal error&quot;, http.StatusInternalServerError)
+            }
+        }()
+        next.ServeHTTP(w, r)
+    })
+}
+
+func main() {
+    _ = recovery(http.NotFoundHandler())
+}</code></pre>
+<p><code>http.ErrAbortHandler</code> — специальное значение: оно
+означает намеренный обрыв, его не логируют и не превращают в
+<code>500</code>. Паника в отдельной горутине middleware не ловится: там
+нужен свой <code>recover</code>.</p>
+<p><strong>Request ID и logging.</strong> Request ID принимается из
+<code>X-Request-Id</code> или генерируется, кладётся в context и
+возвращается клиенту. Logging пишет метод, путь, статус, длительность и
+request ID; тело запроса и <code>Authorization</code> не логируются:</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;bufio&quot;
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;io&quot;
+    &quot;log/slog&quot;
+    &quot;net&quot;
+    &quot;net/http&quot;
+    &quot;time&quot;
+)
+
+type ctxKey int
+
+const requestIDKey ctxKey = iota
+
+func requestID(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        id := r.Header.Get(&quot;X-Request-Id&quot;)
+        if id == &quot;&quot; {
+            id = &quot;req-1&quot; // в реальном коде — UUID/ULID
+        }
+        ctx := context.WithValue(r.Context(), requestIDKey, id)
+        w.Header().Set(&quot;X-Request-Id&quot;, id)
+        next.ServeHTTP(w, r.WithContext(ctx))
+    })
+}
+
+type statusWriter struct {
+    http.ResponseWriter
+    status int
+    bytes  int
+}
+
+func (w *statusWriter) WriteHeader(code int) {
+    if w.status != 0 {
+        return
+    }
+    w.status = code
+    w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *statusWriter) Write(p []byte) (int, error) {
+    if w.status == 0 {
+        w.status = http.StatusOK
+    }
+    n, err := w.ResponseWriter.Write(p)
+    w.bytes += n
+    return n, err
+}
+
+func (w *statusWriter) Flush() {
+    if f, ok := w.ResponseWriter.(http.Flusher); ok {
+        f.Flush()
+    }
+}
+
+func (w *statusWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+    h, ok := w.ResponseWriter.(http.Hijacker)
+    if !ok {
+        return nil, nil, errors.New(&quot;hijack not supported&quot;)
+    }
+    return h.Hijack()
+}
+
+func logging(logger *slog.Logger, next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        sw := &amp;statusWriter{ResponseWriter: w}
+        next.ServeHTTP(sw, r)
+        id, _ := r.Context().Value(requestIDKey).(string)
+        logger.Info(&quot;request&quot;,
+            &quot;request_id&quot;, id,
+            &quot;method&quot;, r.Method,
+            &quot;path&quot;, r.URL.Path,
+            &quot;status&quot;, sw.status,
+            &quot;bytes&quot;, sw.bytes,
+            &quot;duration&quot;, time.Since(start),
+        )
+    })
+}
+
+func main() {
+    logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+    h := logging(logger, requestID(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        w.WriteHeader(http.StatusNoContent)
+    })))
+    _ = h
+}</code></pre>
+<p><code>statusWriter</code> запоминает код и число байт; без него
+logging не узнает, что handler ответил <code>500</code>. Обёртка обязана
+сохранять <code>http.Flusher</code> и <code>http.Hijacker</code> (или
+использовать <code>http.ResponseController</code>), иначе SSE и
+WebSocket ломаются.</p>
+<p><strong>Порядок под задачу.</strong> Универсального порядка нет; он
+зависит от того, что именно ограничивается:</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Сценарий</th>
+<th>Порядок</th>
+<th>Почему</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>auth на пользователя</td>
+<td>recovery → request ID → logging → auth → rate limit → handler</td>
+<td>лимит считается по <code>sub</code> из токена</td>
+</tr>
+<tr class="even">
+<td>rate limit на IP</td>
+<td>recovery → request ID → logging → rate limit → auth → handler</td>
+<td>лимит срабатывает до дорогой проверки токена</td>
+</tr>
+<tr class="odd">
+<td>CORS</td>
+<td>recovery → request ID → logging → CORS → auth → rate limit →
+handler</td>
+<td>preflight не должен требовать токен</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Timeout.</strong> <code>http.TimeoutHandler</code>
+ограничивает время handler, но буферизует ответ; для streaming надёжнее
+<code>http.ResponseController</code> и context с дедлайном. Таймаут
+ставится вокруг handler, а не вокруг recovery: recovery должен успеть
+записать <code>500</code>.</p>
 <p><strong>JSON.</strong> Ограничивайте тело
 (<code>http.MaxBytesReader</code>), отключайте неизвестные поля
 (<code>DisallowUnknownFields</code>), проверяйте
@@ -426,12 +708,17 @@ href="https://www.rfc-editor.org/rfc/rfc9110.html#name-content-type">RFC
 <code>context.Background()</code> внутри запроса: вы разрываете отмену.
 Если нужен фоновый процесс, который должен пережить запрос, это явное
 решение, а не случайность.</p>
-<p><strong>Graceful shutdown.</strong> По <code>SIGTERM</code>
-перестаньте принимать новые соединения и дайте текущим до 10 секунд.
-Если <code>ListenAndServe</code> вернул ошибку, процесс должен
-завершиться с ненулевым кодом, а не молча залогировать её. Пример
-собирается как единый файл (<code>go build</code>); <code>srv</code>
-здесь объявлен минимально — полный набор таймаутов показан выше:</p>
+<p><strong>Graceful shutdown.</strong> Graceful shutdown —
+контролируемое завершение: сервер перестаёт принимать новые соединения,
+доигрывает in-flight запросы, закрывает пулы и выходит с кодом 0.
+Форсированное завершение (<code>Close</code>, <code>SIGKILL</code>) рвёт
+соединения и оставляет транзакции в неопределённом состоянии. По
+<code>SIGTERM</code> снимите readiness, остановите listener и дайте
+текущим запросам до 10 секунд. Если <code>ListenAndServe</code> вернул
+ошибку, процесс должен завершиться с ненулевым кодом, а не молча
+залогировать её. Пример собирается как единый файл
+(<code>go build</code>); <code>srv</code> здесь объявлен минимально —
+полный набор таймаутов показан выше:</p>
 <pre class="go"><code class="language-go">// verified: go build
 package main
 
@@ -489,6 +776,86 @@ func main() {
 него второй <code>Ctrl-C</code> не завершит процесс принудительно.
 <code>Shutdown</code> ждёт in-flight запросы до истечения
 <code>shutdownCtx</code>; после этого соединения рвутся.</p>
+<p><strong><code>Shutdown</code> vs <code>Close</code>.</strong></p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Вызов</th>
+<th>Что делает</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Shutdown(ctx)</code></td>
+<td>закрывает listener и idle-соединения, ждёт активные</td>
+<td>штатный деплой по <code>SIGTERM</code></td>
+</tr>
+<tr class="even">
+<td><code>Close()</code></td>
+<td>закрывает все соединения сразу</td>
+<td>бюджет истёк, нужен принудительный выход</td>
+</tr>
+<tr class="odd">
+<td><code>RegisterOnShutdown(f)</code></td>
+<td>регистрирует cleanup-функцию</td>
+<td>фоновые задачи, пулы</td>
+</tr>
+</tbody>
+</table>
+<p><code>Shutdown</code> не закрывает hijacked-соединения (WebSocket):
+их нужно отслеживать и закрывать самому. Если <code>Shutdown</code>
+вернул <code>context.DeadlineExceeded</code>, вызывайте
+<code>Close</code> и выходите с ошибкой.</p>
+<p><strong>Бюджет времени.</strong> Таймаут shutdown должен быть меньше,
+чем даёт оркестратор, иначе процесс убьют раньше, чем он доиграет
+запросы:</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Где</th>
+<th>Ограничение</th>
+<th>Что выбрать</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>HTTP-сервер</td>
+<td><code>shutdownCtx</code></td>
+<td>10–20 с</td>
+</tr>
+<tr class="even">
+<td>Compose</td>
+<td><code>stop_grace_period</code></td>
+<td>больше <code>shutdownCtx</code></td>
+</tr>
+<tr class="odd">
+<td>Kubernetes</td>
+<td><code>terminationGracePeriodSeconds</code> (по умолчанию 30 с)</td>
+<td>больше <code>shutdownCtx</code> + <code>preStop</code></td>
+</tr>
+</tbody>
+</table>
+<p>В реальном сервисе после <code>Shutdown</code> закройте
+<code>pgxpool</code>, сбросьте логи и трейсы. Не закрывайте БД до
+<code>Shutdown</code>: in-flight запросы ещё могут в неё ходить.
+Readiness должен стать <code>false</code> до остановки listener, иначе
+балансировщик продолжит слать запросы.</p>
+<p><strong>Тест.</strong> Поднимите сервер на <code>:0</code>, запустите
+handler, который ждёт канал, вызовите <code>Shutdown</code> и проверьте:
+текущий запрос завершился, новый не принимается, процесс вернул
+<code>nil</code>. Такой тест ловит <code>Close</code> вместо
+<code>Shutdown</code> и забытый <code>defer stop</code>.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li>Нет таймаутов — медленный клиент держит горутину и соединение.</li>
@@ -503,11 +870,24 @@ func main() {
 без порта.</li>
 <li>Middleware в неправильном порядке — auth обходится recover’ом или
 rate limit не видит пользователя.</li>
+<li>CORS после auth — preflight <code>OPTIONS</code> получает
+<code>401</code>, браузер не отправляет основной запрос.</li>
+<li>Обёртка <code>ResponseWriter</code> не сохраняет
+<code>Flusher</code>/<code>Hijacker</code> — SSE и WebSocket
+ломаются.</li>
+<li><code>Shutdown</code> без таймаута — деплой висит на зависшем
+запросе.</li>
+<li>БД закрыта до <code>Shutdown</code> — in-flight запросы падают на
+пуле.</li>
+<li>Readiness не снят до остановки listener — балансировщик шлёт запросы
+в умирающий процесс.</li>
 </ul>
 <p><strong>Проверь себя.</strong> Чем <code>ReadHeaderTimeout</code>
 отличается от <code>ReadTimeout</code>? Что вернуть при устаревшей
 версии ресурса? Почему <code>WriteTimeout</code> опасен для SSE? Что
-произойдёт, если убрать <code>defer stop()</code>?</p>
+произойдёт, если убрать <code>defer stop()</code>? Почему recovery
+ставится снаружи, а CORS — до auth? Чем <code>Shutdown</code> отличается
+от <code>Close</code>?</p>
 <h2 id="ошибки-и-их-http-маппинг">3.3. Ошибки и их HTTP-маппинг</h2>
 <p><strong>Зачем это знать.</strong> В Go ошибка — значение. Если не
 выстроить таксономию, внутренние детали (имена таблиц, SQL, пути)
@@ -1394,7 +1774,117 @@ href="https://go.dev/dl/">go.dev/dl</a> перед стартом.</li>
 <code>go test -race -count=1 ./...</code>, сборка образа. Кэшируйте
 модули и слои.</li>
 </ul>
-<p><strong>Compose и миграции при старте.</strong> Локальный запуск —
+<p><strong>Compose: структура файла.</strong>
+<code>docker-compose.yml</code> описывает проект: сервисы (контейнеры),
+сеть, тома и порядок запуска. Верхний уровень — <code>services</code>,
+<code>volumes</code>, <code>networks</code>; ключ <code>version</code> в
+Compose v2 устарел и не нужен. Минимальный сервис:</p>
+<pre class="yaml"><code class="language-yaml">services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: taskflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: taskflow
+    ports:
+      - &quot;127.0.0.1:5432:5432&quot;
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U taskflow -d taskflow&quot;]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:</code></pre>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ключ</th>
+<th>Зачем</th>
+<th>Пример</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>services</code></td>
+<td>контейнеры проекта</td>
+<td><code>postgres</code>, <code>api</code></td>
+</tr>
+<tr class="even">
+<td><code>image</code> / <code>build</code></td>
+<td>готовый образ или сборка из <code>Dockerfile</code></td>
+<td><code>postgres:19-alpine</code>, <code>context: .</code></td>
+</tr>
+<tr class="odd">
+<td><code>environment</code> / <code>env_file</code></td>
+<td>переменные окружения</td>
+<td><code>${POSTGRES_PASSWORD}</code>, <code>.env</code></td>
+</tr>
+<tr class="even">
+<td><code>ports</code> / <code>expose</code></td>
+<td>публикация на хост / только внутри сети</td>
+<td><code>"127.0.0.1:5432:5432"</code></td>
+</tr>
+<tr class="odd">
+<td><code>volumes</code></td>
+<td>named volume или bind mount</td>
+<td><code>pgdata:/var/lib/postgresql/data</code></td>
+</tr>
+<tr class="even">
+<td><code>depends_on</code></td>
+<td>порядок запуска; с <code>condition</code> ждёт готовности</td>
+<td><code>service_healthy</code></td>
+</tr>
+<tr class="odd">
+<td><code>healthcheck</code></td>
+<td>проверка готовности контейнера</td>
+<td><code>pg_isready</code></td>
+</tr>
+<tr class="even">
+<td><code>restart</code></td>
+<td>политика перезапуска</td>
+<td><code>unless-stopped</code></td>
+</tr>
+<tr class="odd">
+<td><code>stop_grace_period</code></td>
+<td>сколько ждать SIGTERM</td>
+<td><code>15s</code></td>
+</tr>
+<tr class="even">
+<td><code>profiles</code></td>
+<td>опциональные сервисы</td>
+<td><code>tools</code></td>
+</tr>
+<tr class="odd">
+<td><code>networks</code></td>
+<td>общая сеть; сервисы видны по имени</td>
+<td><code>postgres:5432</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>${VAR}</code> подставляет значение из <code>.env</code> или
+окружения хоста. <code>.env.example</code> коммитится, <code>.env</code>
+— нет:</p>
+<pre class="bash"><code class="language-bash"># .env.example
+POSTGRES_PASSWORD=change-me
+JWT_SECRET=change-me
+HTTP_ADDR=:8080</code></pre>
+<pre class="bash"><code class="language-bash">docker compose config          # проверить итоговый файл и подстановки
+docker compose up -d           # поднять всё в фоне
+docker compose ps              # статусы и health
+docker compose logs -f api     # логи сервиса
+docker compose exec postgres psql -U taskflow -d taskflow  # SQL в БД
+docker compose down            # остановить, volumes сохранить
+docker compose down -v         # остановить и удалить данные</code></pre>
+<p><strong>Полный compose TaskFlow.</strong> Локальный запуск —
 <code>docker compose up</code>. БД должна стать ready до
 <code>api</code>, а миграция — пройти один раз до подъёма реплик:</p>
 <pre class="yaml"><code class="language-yaml">services:
@@ -1402,10 +1892,10 @@ href="https://go.dev/dl/">go.dev/dl</a> перед стартом.</li>
     image: postgres:19-alpine
     environment:
       POSTGRES_USER: taskflow
-      POSTGRES_PASSWORD: taskflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: taskflow
     ports:
-      - &quot;5432:5432&quot;
+      - &quot;127.0.0.1:5432:5432&quot;
     healthcheck:
       test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U taskflow -d taskflow&quot;]
       interval: 5s
@@ -1418,7 +1908,7 @@ href="https://go.dev/dl/">go.dev/dl</a> перед стартом.</li>
     image: ghcr.io/pressly/goose:v3
     environment:
       GOOSE_DRIVER: postgres
-      GOOSE_DBSTRING: postgres://taskflow:taskflow@postgres:5432/taskflow?sslmode=disable
+      GOOSE_DBSTRING: postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable
     volumes:
       - ./migrations:/migrations
     command: [&quot;up&quot;]
@@ -1430,9 +1920,9 @@ href="https://go.dev/dl/">go.dev/dl</a> перед стартом.</li>
     build:
       context: .
     ports:
-      - &quot;8080:8080&quot;
+      - &quot;127.0.0.1:8080:8080&quot;
     environment:
-      DATABASE_URL: postgres://taskflow:taskflow@postgres:5432/taskflow?sslmode=disable
+      DATABASE_URL: postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable
       HTTP_ADDR: &quot;:8080&quot;
     depends_on:
       migrate:
@@ -1450,6 +1940,28 @@ volumes:
 compose подставляет переменные из хоста на этапе парсинга, а не из
 <code>environment</code> контейнера — получите пустую строку вместо
 DSN.</p>
+<p><strong>PostgreSQL: что нужно для запуска.</strong>
+<code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code> и
+<code>POSTGRES_DB</code> применяются только при первой инициализации
+пустого <code>PGDATA</code>. Если volume уже создан, смена
+<code>POSTGRES_PASSWORD</code> в compose не изменит пароль в БД: нужно
+либо <code>down -v</code> (потеря данных), либо <code>ALTER ROLE</code>.
+<code>pg_isready</code> в healthcheck проверяет, что сервер принимает
+соединения; <code>start_period</code> даёт время на первый старт. Внутри
+сети хост — имя сервиса <code>postgres</code>, а не
+<code>localhost</code>: <code>localhost</code> в контейнере
+<code>api</code> — это сам <code>api</code>. DSN для локального запуска:
+<code>postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable</code>;
+в проде — TLS и секрет из хранилища.</p>
+<pre class="bash"><code class="language-bash">docker compose up -d postgres
+docker compose ps
+docker compose exec postgres pg_isready -U taskflow -d taskflow
+docker compose logs -f postgres</code></pre>
+<p><code>/healthz</code> не должен зависеть от БД; <code>/readyz</code>
+пингует её с таймаутом. Миграции — one-shot <code>migrate</code>, а не
+из каждой реплики <code>api</code>: две копии <code>goose up</code>
+бьются за одну схему. Если <code>migrate</code> упал, <code>api</code>
+не стартует — это лучше, чем подняться на неполной схеме.</p>
 <p><strong>Makefile.</strong> Единые цели из
 <code>BOOK_CONTEXT.md</code> §2.2:</p>
 <pre class="makefile"><code class="language-makefile">.PHONY: run test lint migrate-up migrate-down
@@ -1469,14 +1981,88 @@ migrate-up:
 
 migrate-down:
     goose -dir migrations postgres &quot;$(DATABASE_URL)&quot; down</code></pre>
-<p><strong>CI.</strong> Тот же набор, что локально, плюс кэш модулей и
-сборка образа:</p>
+<p><strong>GitHub Actions: заготовка.</strong> Workflow — YAML в
+<code>.github/workflows/</code>; событие (<code>on</code>) запускает
+workflow, workflow состоит из jobs, job выполняется на runner и состоит
+из steps. Заготовка M0 — job <code>build</code> на <code>push</code> и
+<code>pull_request</code>, без шагов сборки: он даёт зелёный статус и
+место для следующих шагов.</p>
+<pre class="yaml"><code class="language-yaml">name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Ключ</th>
+<th>Что означает</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>name</code></td>
+<td>имя workflow в UI</td>
+</tr>
+<tr class="even">
+<td><code>on</code></td>
+<td>события: <code>push</code>, <code>pull_request</code>,
+<code>workflow_dispatch</code></td>
+</tr>
+<tr class="odd">
+<td><code>permissions</code></td>
+<td>права <code>GITHUB_TOKEN</code>; минимум —
+<code>contents: read</code></td>
+</tr>
+<tr class="even">
+<td><code>jobs</code></td>
+<td>набор jobs; каждый job — отдельный runner</td>
+</tr>
+<tr class="odd">
+<td><code>runs-on</code></td>
+<td>образ runner: <code>ubuntu-latest</code></td>
+</tr>
+<tr class="even">
+<td><code>steps</code></td>
+<td>шаги job; <code>uses</code> — готовый action, <code>run</code> —
+команда</td>
+</tr>
+<tr class="odd">
+<td><code>needs</code></td>
+<td>зависимость job от другого job</td>
+</tr>
+<tr class="even">
+<td><code>with</code></td>
+<td>параметры action</td>
+</tr>
+<tr class="odd">
+<td><code>concurrency</code></td>
+<td>отмена устаревших запусков на той же ветке</td>
+</tr>
+</tbody>
+</table>
+<p>Заготовка не содержит <code>setup-go</code>, <code>vet</code>,
+<code>test</code> и сборки образа: это следующие шаги. В полном CI job
+<code>build</code> уже собирает образ; в M0 это только зелёный
+placeholder.</p>
+<p><strong>Полный CI.</strong> Тот же набор, что локально, плюс кэш
+модулей и сборка образа:</p>
 <pre class="yaml"><code class="language-yaml">name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -1512,6 +2098,14 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max</code></pre>
+<p><code>actions/setup-go</code> с <code>cache: true</code> кэширует
+модули и build cache; <code>docker/build-push-action</code> кэширует
+слои через <code>type=gha</code>. Сторонние actions пиньте по SHA, а не
+по <code>@vN</code>; официальные <code>actions/*</code> можно оставить
+на мажорном теге. <code>permissions: contents: read</code> достаточно
+для тестов и сборки; секреты публикации — только в GitHub Secrets и
+environment protection. <code>pull_request_target</code> с недоверенным
+кодом не используйте: он даёт доступ к секретам.</p>
 <p><strong>Failure modes.</strong></p>
 <ul>
 <li><code>docker run</code> от root — лишние права.</li>
@@ -1533,10 +2127,30 @@ jobs:
 <li>Секрет в compose-файле — <code>POSTGRES_PASSWORD</code> уезжает в
 коммит; уносите в <code>${VAR}</code>/<code>.env</code> (не коммитится)
 или GitHub Secrets.</li>
+<li><code>version:</code> в compose — предупреждение в Compose v2; ключ
+устарел, удалите его.</li>
+<li>Порт <code>5432</code> занят локальным PostgreSQL — меняйте
+host-порт или биндите <code>127.0.0.1</code>.</li>
+<li>Старый volume с другим паролем — <code>POSTGRES_PASSWORD</code>
+применяется только при первой инициализации; <code>down -v</code>
+удаляет данные, <code>ALTER ROLE</code> меняет пароль без потери.</li>
+<li><code>localhost</code> в <code>DATABASE_URL</code> внутри
+<code>api</code> — это сам <code>api</code>, а не <code>postgres</code>;
+в контейнере нужен хост-сервис.</li>
+<li><code>down -v</code> на проде — удаляет named volume вместе с
+данными.</li>
+<li>Ошибка в отступах workflow — YAML не парсится, job не запускается;
+проверяйте <code>actionlint</code>.</li>
+<li>Нет <code>actions/checkout</code> — job не видит репозиторий и
+падает на первом шаге.</li>
+<li><code>on</code> переименован или вложен не туда — workflow не
+срабатывает.</li>
 </ul>
 <p><strong>Проверь себя.</strong> Зачем multi-stage? Что делает
 <code>CGO_ENABLED=0</code>? Почему non-root? Почему версию Go нужно
-фиксировать?</p>
+фиксировать? Чем <code>depends_on: service_started</code> отличается от
+<code>service_healthy</code>? Что делает
+<code>permissions: contents: read</code> в workflow?</p>
 <h2 id="trade-offs-и-частые-ошибки">3.8. Trade-offs и частые ошибки</h2>
 <table>
 <colgroup>
@@ -1672,21 +2286,314 @@ OWASP). Быстрый хеш (MD5/SHA) перебирается миллиар�
 по строке. Pepper (общий секрет поверх соли) добавляет слой, но
 усложняет ротацию; для проекта достаточно соли, которую bcrypt/argon2id
 генерируют сами.</p>
-<p><strong>JWT.</strong> Токен — три base64url-части:
-<code>header.claims.signature</code>. Header задаёт <code>alg</code>;
-claims — <code>sub</code> (кто), <code>exp</code> (когда протух),
-<code>iss</code>/<code>aud</code> (кто выпустил/кому), <code>kid</code>
-(какой ключ). Проверяйте все: <code>alg</code> из белого списка
-(никакого <code>none</code>; HS256 или RS256 — явно), <code>exp</code> в
-будущем, <code>iss</code>/<code>aud</code> свои. <code>kid</code> нужен
-для ротации: меняете ключ, старый держите до протухания выданных
-токенов. Отзыв до <code>exp</code> JWT не умеет — нужен stateful список
-(<code>sessions</code> с <code>revoked_at</code>); для TaskFlow
-достаточно короткого TTL (15–30 минут) + refresh. Секрет/приватный ключ
-— только env.</p>
-<p><strong>RBAC.</strong> Роли: <code>owner</code> (владелец команды),
-<code>admin</code> (управляет членами и задачами), <code>member</code>
-(работает с задачами). Матрица:</p>
+<p><strong>JWT: зачем и как устроен.</strong> JWT — подписанный, но не
+зашифрованный токен. Он состоит из трёх base64url-частей:
+<code>header.payload.signature</code>. Header задаёт <code>alg</code> и
+<code>kid</code>; payload — claims; signature — HMAC или асимметричная
+подпись. Клиент шлёт <code>Authorization: Bearer &lt;token&gt;</code>,
+сервер проверяет подпись и claims и не ходит в БД на каждый запрос.
+Плата — отзыв: до <code>exp</code> токен валиден, если не вести stateful
+denylist.</p>
+<p><strong>Claims.</strong> <code>sub</code> — кто, <code>exp</code> —
+когда протух, <code>iat</code> — когда выпущен,
+<code>iss</code>/<code>aud</code> — кто выпустил/кому, <code>jti</code>
+— id токена для отзыва, <code>kid</code> — какой ключ использован.
+Проверяйте все: <code>alg</code> из белого списка (никакого
+<code>none</code>), <code>exp</code> в будущем,
+<code>iss</code>/<code>aud</code> свои, <code>kid</code> из известного
+набора. <code>kid</code> нужен для ротации: старый ключ держите до
+протухания выданных токенов. Base64url — кодирование, а не шифрование:
+payload читается кем угодно, поэтому PII и секретов в claims нет.</p>
+<p><strong>Функции сервиса.</strong> В коде нужны не только
+«выпустить/проверить», а полный набор:</p>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Функция</th>
+<th>Вход</th>
+<th>Выход</th>
+<th>Ошибки</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>IssueAccess</code></td>
+<td>user, team, role, TTL</td>
+<td>подписанный JWT</td>
+<td>ошибка подписи</td>
+</tr>
+<tr class="even">
+<td><code>IssueRefresh</code></td>
+<td>user, session ID, TTL</td>
+<td>opaque-токен + хеш в БД</td>
+<td>ошибка записи</td>
+</tr>
+<tr class="odd">
+<td><code>ParseAccess</code></td>
+<td>token, ожидаемые <code>iss</code>/<code>aud</code></td>
+<td>claims</td>
+<td>expired/invalid/malformed</td>
+</tr>
+<tr class="even">
+<td><code>Refresh</code></td>
+<td>refresh, session ID</td>
+<td>новая пара</td>
+<td>revoked/expired/reuse</td>
+</tr>
+<tr class="odd">
+<td><code>Revoke</code></td>
+<td>session ID / <code>jti</code></td>
+<td>—</td>
+<td>not found</td>
+</tr>
+<tr class="even">
+<td><code>AuthMiddleware</code></td>
+<td><code>http.Handler</code></td>
+<td><code>http.Handler</code></td>
+<td><code>401</code></td>
+</tr>
+<tr class="odd">
+<td><code>RequireRole</code></td>
+<td>роль</td>
+<td>middleware</td>
+<td><code>403</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>IssueAccess</code> — чистая функция от user/team/role и ключа.
+<code>ParseAccess</code> не должна ходить в БД; <code>Refresh</code> и
+<code>Revoke</code> — stateful, поэтому им нужен store.
+<code>AuthMiddleware</code> разбирает <code>Authorization</code>, кладёт
+claims в context и вызывает следующий handler; <code>RequireRole</code>
+проверяет роль уже после аутентификации.</p>
+<p><strong>Библиотека.</strong> <code>golang-jwt/jwt/v5</code> даёт
+выпуск и разбор:</p>
+<table>
+<colgroup>
+<col class="col-50" />
+<col class="col-50" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Метод</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NewWithClaims(method, claims, opts...)</code></td>
+<td>создать токен с claims</td>
+</tr>
+<tr class="even">
+<td><code>Token.SignedString(key)</code></td>
+<td>подписать и получить строку</td>
+</tr>
+<tr class="odd">
+<td><code>ParseWithClaims(raw, claims, keyFunc, opts...)</code></td>
+<td>разобрать, проверить подпись и claims</td>
+</tr>
+<tr class="even">
+<td><code>Parse(raw, keyFunc, opts...)</code></td>
+<td>разобрать в <code>MapClaims</code></td>
+</tr>
+<tr class="odd">
+<td><code>WithValidMethods([]string{"HS256"})</code></td>
+<td>белый список алгоритмов</td>
+</tr>
+<tr class="even">
+<td><code>WithIssuer</code>, <code>WithAudience</code>,
+<code>WithExpirationRequired</code></td>
+<td>обязательные claims</td>
+</tr>
+<tr class="odd">
+<td><code>WithLeeway(30*time.Second)</code></td>
+<td>допуск на расхождение часов</td>
+</tr>
+<tr class="even">
+<td><code>WithTimeFunc(f)</code></td>
+<td>фиксированное время в тестах</td>
+</tr>
+</tbody>
+</table>
+<p><code>keyFunc</code> выбирает ключ по <code>kid</code> и типу
+алгоритма; не возвращайте ключ, не проверив <code>alg</code>.
+<code>errors.Is(err, jwt.ErrTokenExpired)</code> отличает протухший
+токен от подделки.</p>
+<p><strong>Пример: HS256 на stdlib.</strong> Чтобы понять механику,
+соберите токен руками. Это упрощение: нет <code>kid</code>, ротации и
+refresh.</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;crypto/hmac&quot;
+    &quot;crypto/sha256&quot;
+    &quot;encoding/base64&quot;
+    &quot;encoding/json&quot;
+    &quot;errors&quot;
+    &quot;fmt&quot;
+    &quot;strings&quot;
+    &quot;time&quot;
+)
+
+type header struct {
+    Alg string `json:&quot;alg&quot;`
+    Typ string `json:&quot;typ&quot;`
+}
+
+type claims struct {
+    Sub string `json:&quot;sub&quot;`
+    Iss string `json:&quot;iss&quot;`
+    Aud string `json:&quot;aud&quot;`
+    Exp int64  `json:&quot;exp&quot;`
+    Iat int64  `json:&quot;iat&quot;`
+}
+
+var errInvalid = errors.New(&quot;invalid token&quot;)
+
+func sign(secret []byte, c claims) (string, error) {
+    h, err := json.Marshal(header{Alg: &quot;HS256&quot;, Typ: &quot;JWT&quot;})
+    if err != nil {
+        return &quot;&quot;, err
+    }
+    p, err := json.Marshal(c)
+    if err != nil {
+        return &quot;&quot;, err
+    }
+    signing := base64.RawURLEncoding.EncodeToString(h) + &quot;.&quot; + base64.RawURLEncoding.EncodeToString(p)
+    mac := hmac.New(sha256.New, secret)
+    _, _ = mac.Write([]byte(signing))
+    return signing + &quot;.&quot; + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), nil
+}
+
+func parse(secret []byte, raw string, now time.Time) (claims, error) {
+    parts := strings.Split(raw, &quot;.&quot;)
+    if len(parts) != 3 {
+        return claims{}, errInvalid
+    }
+    hb, err := base64.RawURLEncoding.DecodeString(parts[0])
+    if err != nil {
+        return claims{}, errInvalid
+    }
+    var h header
+    if err := json.Unmarshal(hb, &amp;h); err != nil || h.Alg != &quot;HS256&quot; {
+        return claims{}, errInvalid
+    }
+    mac := hmac.New(sha256.New, secret)
+    _, _ = mac.Write([]byte(parts[0] + &quot;.&quot; + parts[1]))
+    sig, err := base64.RawURLEncoding.DecodeString(parts[2])
+    if err != nil || !hmac.Equal(sig, mac.Sum(nil)) {
+        return claims{}, errInvalid
+    }
+    pb, err := base64.RawURLEncoding.DecodeString(parts[1])
+    if err != nil {
+        return claims{}, errInvalid
+    }
+    var c claims
+    if err := json.Unmarshal(pb, &amp;c); err != nil {
+        return claims{}, errInvalid
+    }
+    if c.Exp == 0 || now.Unix() &gt;= c.Exp {
+        return claims{}, errInvalid
+    }
+    return c, nil
+}
+
+func main() {
+    secret := []byte(&quot;dev-secret&quot;)
+    raw, err := sign(secret, claims{Sub: &quot;42&quot;, Iss: &quot;taskflow&quot;, Aud: &quot;taskflow-api&quot;, Exp: time.Now().Add(15 * time.Minute).Unix(), Iat: time.Now().Unix()})
+    if err != nil {
+        panic(err)
+    }
+    c, err := parse(secret, raw, time.Now())
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println(c.Sub)
+}</code></pre>
+<p><strong>Пример: <code>golang-jwt</code>.</strong> В проекте —
+библиотека; фрагмент не компилируется в книге, потому что зависит от
+внешнего пакета:</p>
+<pre class="go"><code class="language-go">// без маркера: внешний пакет, не проверяется компилятором в книге
+claims := Claims{
+    UserID: userID,
+    TeamID: teamID,
+    Role:   role,
+    RegisteredClaims: jwt.RegisteredClaims{
+        Subject:   strconv.FormatInt(userID, 10),
+        Issuer:    &quot;taskflow&quot;,
+        Audience:  jwt.ClaimStrings{&quot;taskflow-api&quot;},
+        ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
+        IssuedAt:  jwt.NewNumericDate(time.Now()),
+        ID:        sessionID,
+    },
+}
+token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+raw, err := token.SignedString(secret)
+// ...
+parsed, err := jwt.ParseWithClaims(raw, &amp;Claims{}, func(t *jwt.Token) (any, error) {
+    if t.Method.Alg() != jwt.SigningMethodHS256.Alg() {
+        return nil, fmt.Errorf(&quot;unexpected alg %q&quot;, t.Method.Alg())
+    }
+    return secret, nil
+}, jwt.WithValidMethods([]string{&quot;HS256&quot;}), jwt.WithIssuer(&quot;taskflow&quot;),
+    jwt.WithAudience(&quot;taskflow-api&quot;), jwt.WithExpirationRequired())
+// дальше: if err != nil || !parsed.Valid { ... }</code></pre>
+<p><code>jwt.WithValidMethods</code> уже отсекает <code>none</code> и
+чужие алгоритмы; проверка в <code>keyFunc</code> — второй барьер.
+<code>token.Header["kid"]</code> выбирает ключ при ротации.</p>
+<p><strong>Middleware.</strong> Аутентификация — обычное middleware из
+§3.2. Оно разбирает ровно один <code>Authorization: Bearer</code>, при
+ошибке отдаёт <code>401</code> с <code>WWW-Authenticate: Bearer</code> и
+не логирует токен:</p>
+<pre class="go"><code class="language-go">// без маркера: использует пакет jwt и типы проекта
+func auth(secret []byte, next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        values := r.Header.Values(&quot;Authorization&quot;)
+        if len(values) != 1 {
+            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
+            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
+            return
+        }
+        raw, ok := strings.CutPrefix(values[0], &quot;Bearer &quot;)
+        if !ok || raw == &quot;&quot; {
+            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
+            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
+            return
+        }
+        claims, err := parseAccess(raw, secret)
+        if err != nil {
+            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
+            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
+            return
+        }
+        next.ServeHTTP(w, r.WithContext(withClaims(r.Context(), claims)))
+    })
+}</code></pre>
+<p><strong>Refresh и отзыв.</strong> Access живёт 15–30 минут. Refresh —
+opaque-токен в БД (хранится хеш), при каждом обновлении ротируется;
+повторное использование старого refresh — сигнал компрометации, сессия
+отзывается. JWT не умеет мгновенный отзыв без состояния: для logout
+храните <code>jti</code> в denylist до <code>exp</code> или держите
+<code>sessions.revoked_at</code>. Для TaskFlow достаточно короткого TTL
+и refresh; для банка — session в БД.</p>
+<p><strong>Хранение на клиенте.</strong> Bearer в памяти вкладки не
+переживает перезагрузку, зато не остаётся в <code>localStorage</code>;
+XSS всё равно может перехватить его во время запроса.
+<code>httpOnly</code> + <code>Secure</code> cookie защищает от чтения
+токена скриптом, но требует CSRF-защиты. В <code>localStorage</code>
+токен доступен любому скрипту на странице — для админки это плохой
+выбор.</p>
+<p><strong>RBAC.</strong> Токен отвечает на «кто вы», но не на «что
+можно». Роли: <code>owner</code> (владелец команды), <code>admin</code>
+(управляет членами и задачами), <code>member</code> (работает с
+задачами). Матрица:</p>
 <table>
 <thead>
 <tr class="header">
@@ -1738,6 +2645,17 @@ claims — <code>sub</code> (кто), <code>exp</code> (когда протух)
 <code>team_id</code> — горизонтальная утечка (IDOR).</li>
 <li>Пароль хеширован MD5/SHA — перебирается офлайн за минуты.</li>
 <li><code>kid</code> без белого списка — подмена ключа/алгоритма.</li>
+<li><code>alg</code> из токена выбирает ключ — key confusion: HMAC
+проверяется публичным RSA-ключом.</li>
+<li><code>iss</code>/<code>aud</code> не проверены — токен другого
+сервиса принимается как свой.</li>
+<li>Токен попал в лог или в URL — утечка через логи, историю и
+referer.</li>
+<li>Refresh без ротации — украденный токен живёт до истечения.</li>
+<li>Долгий access TTL — отзыв фактически невозможен.</li>
+<li><code>localStorage</code> — XSS читает токен; для админки лучше
+<code>httpOnly</code> cookie + CSRF.</li>
+<li>Payload считают зашифрованным — base64url читается без ключа.</li>
 </ul>
 <p><strong>Trade-offs.</strong></p>
 <table>
@@ -1769,6 +2687,30 @@ claims — <code>sub</code> (кто), <code>exp</code> (когда протух)
 <td>банкинг, админки</td>
 </tr>
 <tr class="odd">
+<td>HS256</td>
+<td>один секрет, просто</td>
+<td>секрет у всех проверяющих</td>
+<td>один сервис</td>
+</tr>
+<tr class="even">
+<td>RS256/EdDSA</td>
+<td>проверка публичным ключом, ротация</td>
+<td>управление ключами, медленнее</td>
+<td>несколько сервисов</td>
+</tr>
+<tr class="odd">
+<td>access + refresh</td>
+<td>короткий access, отзыв refresh</td>
+<td>нужен store и rotation</td>
+<td>этот проект</td>
+</tr>
+<tr class="even">
+<td>denylist <code>jti</code></td>
+<td>мгновенный отзыв</td>
+<td>состояние на каждый запрос</td>
+<td>logout, высокие требования</td>
+</tr>
+<tr class="odd">
 <td>bcrypt</td>
 <td>проверенный, встроен в Go-экосистему</td>
 <td>медленнее argon2id против GPU</td>
@@ -1785,11 +2727,16 @@ claims — <code>sub</code> (кто), <code>exp</code> (когда протух)
 <p><strong>Проверь себя.</strong> Чем аутентификация отличается от
 авторизации? Почему нельзя хранить пароль хешированным SHA-256? Что
 делать, если нужно отозвать JWT до <code>exp</code>? Где проверять
-<code>team_id</code>?</p>
+<code>team_id</code>? Почему payload JWT нельзя считать секретом? Чем
+access отличается от refresh и где хранить refresh?</p>
 <p><strong>Источники.</strong> <a
 href="https://www.rfc-editor.org/rfc/rfc7519.html">RFC 7519 JWT</a> · <a
+href="https://www.rfc-editor.org/rfc/rfc8725.html">RFC 8725 JWT BCP</a>
+· <a
 href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP
 Password Storage Cheat Sheet</a> · <a
+href="https://pkg.go.dev/github.com/golang-jwt/jwt/v5">golang-jwt/jwt/v5</a>
+· <a
 href="https://pkg.go.dev/golang.org/x/crypto/bcrypt">golang.org/x/crypto/bcrypt</a></p>
 <h2 id="конфиг-логи-наблюдаемость">3.10. Конфиг, логи,
 наблюдаемость</h2>
@@ -1854,14 +2801,231 @@ func main() {
 <p>Шаблон <code>.env.example</code> описывает переменные без реальных
 значений; <code>cp .env.example .env</code> — точка входа из
 <code>BOOK_CONTEXT.md</code> §2.2.</p>
-<p><strong>Логи.</strong> <code>log/slog</code> в JSON — режим по
-умолчанию для продакшена: поля машинно-читаемы, и по
-<code>request_id</code> собирается весь путь запроса. Request ID:
-сгенерируйте в middleware (или примите из <code>X-Request-Id</code>),
-положите в context и в каждую запись через
-<code>slog.With("request_id", id)</code>, верните клиенту тем же
-заголовком. Тогда «500 → grep по request_id» даёт весь трейс
-запроса.</p>
+<p><strong>Логи: <code>log/slog</code>.</strong> <code>slog</code> —
+структурированные логи из stdlib. Запись состоит из времени, уровня,
+сообщения и атрибутов <code>key=value</code>; handler решает, как её
+сериализовать. В проде — JSON:
+<code>NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{Level: slog.LevelInfo, AddSource: true})</code>;
+локально — <code>NewTextHandler</code>. <code>slog.New(handler)</code>
+создаёт logger, <code>slog.SetDefault</code> меняет глобальный. Request
+ID middleware — в §3.2; здесь — как настроить logger и handler.</p>
+<p><strong>Методы <code>Logger</code>.</strong></p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Метод</th>
+<th>Что делает</th>
+<th>Когда использовать</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Debug</code>, <code>Info</code>, <code>Warn</code>,
+<code>Error</code></td>
+<td>пишут запись с уровнем</td>
+<td>обычные события</td>
+</tr>
+<tr class="even">
+<td><code>DebugContext</code>, <code>InfoContext</code>,
+<code>WarnContext</code>, <code>ErrorContext</code></td>
+<td>то же, но передают <code>context</code> в handler</td>
+<td>request-scoped данные</td>
+</tr>
+<tr class="odd">
+<td><code>Log(ctx, level, msg, args...)</code></td>
+<td>уровень вычисляется в рантайме</td>
+<td>обёртки, динамический уровень</td>
+</tr>
+<tr class="even">
+<td><code>LogAttrs(ctx, level, msg, attrs...)</code></td>
+<td>типизированные <code>Attr</code> без <code>any</code></td>
+<td>горячий путь, меньше аллокаций</td>
+</tr>
+<tr class="odd">
+<td><code>With(args...)</code></td>
+<td>возвращает logger с постоянными атрибутами</td>
+<td><code>service</code>, <code>request_id</code></td>
+</tr>
+<tr class="even">
+<td><code>WithGroup(name)</code></td>
+<td>группирует последующие атрибуты</td>
+<td>вложенные объекты</td>
+</tr>
+<tr class="odd">
+<td><code>Enabled(ctx, level)</code></td>
+<td>проверяет, будет ли запись</td>
+<td>дорогие вычисления</td>
+</tr>
+<tr class="even">
+<td><code>Handler()</code></td>
+<td>возвращает текущий handler</td>
+<td>обёртки, тесты</td>
+</tr>
+</tbody>
+</table>
+<p>Уровни: <code>LevelDebug</code> (-4), <code>LevelInfo</code> (0),
+<code>LevelWarn</code> (4), <code>LevelError</code> (8).
+<code>LevelVar</code> позволяет менять уровень на лету без пересоздания
+handler. Если атрибут дорогой, сначала проверьте
+<code>logger.Enabled(ctx, slog.LevelDebug)</code>.</p>
+<p><strong>Handler.</strong> Handler — приёмник записей;
+<code>Logger</code> только готовит <code>Record</code> и вызывает
+его:</p>
+<pre class="go"><code class="language-go">type Handler interface {
+    Enabled(context.Context, Level) bool
+    Handle(context.Context, Record) error
+    WithAttrs(attrs []Attr) Handler
+    WithGroup(name string) Handler
+}</code></pre>
+<p><code>Record</code> содержит <code>Time</code>, <code>Message</code>,
+<code>Level</code>, <code>PC</code> и атрибуты; <code>PC</code> —
+program counter (счётчик команд) вызывающего.
+<code>HandlerOptions</code> задаёт <code>Level</code>,
+<code>AddSource</code> и <code>ReplaceAttr</code>;
+<code>AddSource</code> добавляет атрибут <code>source</code>,
+<code>ReplaceAttr</code> редактирует или удаляет поля (пароли, токены).
+Встроенные <code>JSONHandler</code> и <code>TextHandler</code> покрывают
+почти всё; свой handler нужен для нестандартного формата, фильтрации или
+redaction.</p>
+<p><strong>Что видит handler.</strong></p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Что</th>
+<th>Как</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>уровень</td>
+<td><code>r.Level == slog.LevelError</code>,
+<code>&gt;= slog.LevelWarn</code></td>
+<td>фильтр, маршрутизация</td>
+</tr>
+<tr class="even">
+<td>сообщение</td>
+<td><code>switch r.Message</code>, <code>strings.Contains</code></td>
+<td>особые события</td>
+</tr>
+<tr class="odd">
+<td>caller</td>
+<td><code>runtime.CallersFrames([]uintptr{r.PC})</code></td>
+<td>файл, функция, строка</td>
+</tr>
+<tr class="even">
+<td>атрибуты</td>
+<td><code>r.Attrs(func(a slog.Attr) bool { ... })</code></td>
+<td>redaction, формат</td>
+</tr>
+<tr class="odd">
+<td>имя метода</td>
+<td>нельзя</td>
+<td><code>Record</code> не хранит <code>Info</code> vs
+<code>InfoContext</code></td>
+</tr>
+</tbody>
+</table>
+<p>Если нужно понять, какой именно вызов сработал, сравнивайте уровень и
+восстанавливайте caller по <code>PC</code>; имени метода
+<code>Info</code>/<code>InfoContext</code> в <code>Record</code> нет —
+его можно добавить только обёрткой на стороне вызова.</p>
+<p><strong>Пример handler.</strong> Он фильтрует по уровню, скрывает
+<code>password</code>, пишет caller и поддерживает
+<code>With</code>/<code>WithGroup</code>:</p>
+<pre class="go"><code class="language-go">// verified: go build
+package main
+
+import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;log/slog&quot;
+    &quot;runtime&quot;
+    &quot;strings&quot;
+    &quot;sync&quot;
+)
+
+type handler struct {
+    mu       *sync.Mutex
+    w        io.Writer
+    minLevel slog.Level
+    attrs    []slog.Attr
+    groups   []string
+}
+
+func newHandler(w io.Writer, minLevel slog.Level) *handler {
+    return &amp;handler{mu: &amp;sync.Mutex{}, w: w, minLevel: minLevel}
+}
+
+func (h *handler) Enabled(_ context.Context, level slog.Level) bool {
+    return level &gt;= h.minLevel
+}
+
+func (h *handler) Handle(_ context.Context, r slog.Record) error {
+    var b strings.Builder
+    fmt.Fprintf(&amp;b, &quot;level=%s msg=%q&quot;, r.Level, r.Message)
+    if r.PC != 0 {
+        fs := runtime.CallersFrames([]uintptr{r.PC})
+        frame, _ := fs.Next()
+        fmt.Fprintf(&amp;b, &quot; caller=%s:%d&quot;, frame.File, frame.Line)
+    }
+    for _, a := range h.attrs {
+        writeAttr(&amp;b, h.groups, a)
+    }
+    r.Attrs(func(a slog.Attr) bool {
+        writeAttr(&amp;b, h.groups, a)
+        return true
+    })
+    b.WriteByte(&#39;\n&#39;)
+    h.mu.Lock()
+    defer h.mu.Unlock()
+    _, err := io.WriteString(h.w, b.String())
+    return err
+}
+
+func writeAttr(b *strings.Builder, groups []string, a slog.Attr) {
+    if a.Key == &quot;password&quot; {
+        a.Value = slog.StringValue(&quot;***&quot;)
+    }
+    key := a.Key
+    if len(groups) &gt; 0 {
+        key = strings.Join(groups, &quot;.&quot;) + &quot;.&quot; + key
+    }
+    fmt.Fprintf(b, &quot; %s=%v&quot;, key, a.Value)
+}
+
+func (h *handler) WithAttrs(attrs []slog.Attr) slog.Handler {
+    h2 := *h
+    h2.attrs = append(append([]slog.Attr(nil), h.attrs...), attrs...)
+    return &amp;h2
+}
+
+func (h *handler) WithGroup(name string) slog.Handler {
+    h2 := *h
+    h2.groups = append(append([]string(nil), h.groups...), name)
+    return &amp;h2
+}
+
+func main() {
+    logger := slog.New(newHandler(io.Discard, slog.LevelInfo)).With(&quot;service&quot;, &quot;taskflow&quot;)
+    logger.WithGroup(&quot;http&quot;).Info(&quot;request&quot;, &quot;method&quot;, &quot;GET&quot;, &quot;password&quot;, &quot;secret&quot;)
+}</code></pre>
+<p><code>WithAttrs</code> и <code>WithGroup</code> возвращают копию, а
+не мутируют общий handler; <code>mu</code> — указатель, чтобы копии
+делили один writer. <code>Record.Clone</code> нужен, только если запись
+сохраняется после <code>Handle</code>. Handler должен быть безопасен для
+конкурентных вызовов.</p>
 <p><strong>PII и уровни.</strong> В логи не попадают пароли, токены,
 тела запросов и полные email. Уровни: <code>Debug</code> (локально),
 <code>Info</code> (норма), <code>Warn</code> (повтор, деградация),
@@ -1877,6 +3041,18 @@ func main() {
 <li>PII в логах — пароль/токен утекает в сборщик.</li>
 <li><code>slog</code> в текстовом режиме на проде — нельзя фильтровать
 по полям.</li>
+<li>Непарные аргументы в <code>Info("msg", "key")</code> — в лог
+попадает <code>!BADKEY</code>, поле теряется.</li>
+<li><code>WithGroup</code> не реализован в своём handler — вложенные
+атрибуты теряют префикс.</li>
+<li>Handler мутирует общее состояние — data race под нагрузкой;
+<code>mu</code>/копии обязательны.</li>
+<li><code>Record</code> сохранён после <code>Handle</code> без
+<code>Clone</code> — атрибуты меняются под ногами.</li>
+<li><code>slog.SetDefault</code> в библиотеке — тесты и приложение
+зависят от глобального логгера.</li>
+<li><code>LogAttrs</code> и <code>Info</code> смешаны без причины —
+лишние аллокации на горячем пути.</li>
 </ul>
 <p><strong>Trade-offs.</strong></p>
 <table>
@@ -1931,14 +3107,48 @@ func main() {
 <td>нет полей для запросов</td>
 <td>только локально</td>
 </tr>
+<tr class="odd">
+<td>stdlib <code>slog</code></td>
+<td>без зависимостей, стабильный API</td>
+<td>меньше готовых интеграций</td>
+<td>этот проект</td>
+</tr>
+<tr class="even">
+<td>zap/zerolog</td>
+<td>быстрее, больше экосистемы</td>
+<td>зависимость и свой API</td>
+<td>высоконагруженный сервис</td>
+</tr>
+<tr class="odd">
+<td><code>ReplaceAttr</code></td>
+<td>redaction без handler</td>
+<td>только простые правила</td>
+<td>секреты по ключу</td>
+</tr>
+<tr class="even">
+<td>свой <code>Handler</code></td>
+<td>любой формат и маршрутизация</td>
+<td>нужно писать и тестировать</td>
+<td>нестандартный лог</td>
+</tr>
+<tr class="odd">
+<td><code>LogAttrs</code></td>
+<td>меньше аллокаций</td>
+<td>больше кода</td>
+<td>горячий путь</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Проверь себя.</strong> Зачем падать при старте, если
 <code>DATABASE_URL</code> пуст? Чем <code>Debug</code> отличается от
-<code>Info</code>? Почему request ID должен быть и в логе, и в
-ответе?</p>
+<code>Info</code>? Почему request ID должен быть и в логе, и в ответе?
+Что видит handler и почему он не знает имя метода
+<code>Info</code>/<code>InfoContext</code>? Зачем нужен
+<code>WithGroup</code>?</p>
 <p><strong>Источники.</strong> <a
 href="https://pkg.go.dev/log/slog">log/slog</a> · <a
+href="https://go.dev/blog/slog">Structured Logging with slog</a> · <a
+href="https://go.dev/doc/go1.21">Go 1.21 release notes</a> · <a
 href="https://pkg.go.dev/net/http#Request">net/http Request</a></p>
 
 

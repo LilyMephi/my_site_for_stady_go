@@ -26,7 +26,8 @@
 |---|---|---:|---|
 | `context`, отмена, дедлайны | 01 §3.2, 3.3 | 3 | базовая горутина |
 | `errors`, `%w`, `Is/As/Join` | 01 §3.3 | 3 | интерфейсы |
-| `net/http`, middleware, shutdown | 01 §3.2 | 3 | HTTP |
+| `net/http`, middleware, shutdown | 01 §3.2 | 4 | HTTP |
+| `log/slog`, `Handler`, `Record`, `LogValuer` | 01 §3.10 | 4 | интерфейсы |
 | GC, `GOGC`, `GOMEMLIMIT` | 05 §3.4, 3.10 | 3 | память, аллокации |
 | Escape analysis, аллокации | 05 §3.3 | 3 | указатели |
 | GMP, `GOMAXPROCS` | research 01 | 2 | горутины |
@@ -47,7 +48,10 @@
 | `ETag`/`If-Match` | 01 §3.2 | 3 | HTTP |
 | Идемпотентность, retry | 01 §3.6 | 3 | HTTP, БД |
 | Rate limit | 01 §3.6, 07 §3.5 | 3 | Redis/память |
-| Middleware, JSON limits | 01 §3.2 | 3 | `net/http` |
+| Middleware/recovery, request ID | 01 §3.2 | 4 | `net/http` |
+| Graceful shutdown, K8s/Compose budget | 01 §3.2 | 4 | `net/http`, сигналы |
+| JWT, refresh, RBAC, tenant isolation | 01 §3.9 | 4 | HTTP, crypto |
+| Docker Compose, GitHub Actions | 01 §3.7 | 3 | Docker, CI |
 | HTTP/2, flow control | research 02 | 2 | HTTP |
 | SSE/WebSocket | 07 §3.4 | 2 | streaming |
 | CORS/CSRF/security headers | research 02, 07 §3.5 | 2 | HTTP |

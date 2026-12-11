@@ -66,6 +66,21 @@
 - Ошибка — значение. `%w` создаёт цепочку, `errors.Is/As` проверяют её, `errors.Join` объединяет.
   Источник: [errors package](https://pkg.go.dev/errors), [Go blog: Working with Errors](https://go.dev/blog/error-handling-and-go).
 
+### `log/slog`
+
+- `slog` появился в Go 1.21 как структурированный логгер из stdlib: `Logger` + `Handler`.
+  Источник: [log/slog](https://pkg.go.dev/log/slog), [Go 1.21 release notes](https://go.dev/doc/go1.21).
+- `Logger` имеет `Debug/Info/Warn/Error`, `Log`, `LogAttrs`, `*Context`-варианты, `With`,
+  `WithGroup`, `Enabled`, `Handler`. Источник: [log/slog#Logger](https://pkg.go.dev/log/slog#Logger).
+- `Handler` — четыре метода: `Enabled`, `Handle`, `WithAttrs`, `WithGroup`. `Record` хранит
+  `Time`, `Message`, `Level`, `PC` и атрибуты; имени метода логирования в `Record` нет.
+  Источник: [log/slog#Handler](https://pkg.go.dev/log/slog#Handler), [log/slog#Record](https://pkg.go.dev/log/slog#Record).
+- `HandlerOptions` задаёт `Level`, `AddSource`, `ReplaceAttr`; `NewJSONHandler`/`NewTextHandler`
+  покрывают большинство случаев. `LogValuer` позволяет кастомно представить значение (redaction).
+  Источник: [log/slog#HandlerOptions](https://pkg.go.dev/log/slog#HandlerOptions), [log/slog#LogValuer](https://pkg.go.dev/log/slog#LogValuer).
+- `LevelDebug=-4`, `LevelInfo=0`, `LevelWarn=4`, `LevelError=8`; `LevelVar` меняет уровень на лету.
+  Источник: [log/slog#Level](https://pkg.go.dev/log/slog#Level), [log/slog#LevelVar](https://pkg.go.dev/log/slog#LevelVar).
+
 ### HTTP и SQL-пул
 
 - `http.Server` требует явных таймаутов: `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`,
@@ -96,6 +111,7 @@
 - Показать три уровня ошибок и таблицу HTTP-маппинга.
 - Добавить в §3.4 пул соединений: `MaxConns`, `MaxConnLifetime`, `MaxConnIdleTime`.
 - В §3.2 объяснить таймауты сервера и что `WriteTimeout` ломает долгий streaming.
+- В §3.10 объяснить `slog`: методы `Logger`, контракт `Handler`, `Record`, кастомный handler.
 - В §3.5 добавить `-race`, `t.Cleanup`, table-driven, `httptest`, testcontainers.
 
 ### 05 Beacon
@@ -128,6 +144,9 @@
 - [context package](https://pkg.go.dev/context)
 - [errors package](https://pkg.go.dev/errors)
 - [net/http package](https://pkg.go.dev/net/http)
+- [log/slog](https://pkg.go.dev/log/slog)
+- [Structured Logging with slog](https://go.dev/blog/slog)
+- [Go 1.21 release notes](https://go.dev/doc/go1.21)
 - [database/sql](https://pkg.go.dev/database/sql)
 - [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool)
 - [Go 1.27 release notes](https://go.dev/doc/go1.27)

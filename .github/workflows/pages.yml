@@ -35,8 +35,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp -R assets lessons projects reference _site/
-          cp index.html .nojekyll _site/
+          cp -R assets lessons projects reference postgresql _site/
+          cp index.html 404.html robots.txt sitemap.xml search-index.json .nojekyll _site/
           cp README.md MISSION.md RESOURCES.md GLOSSARY.md NOTES.md DEPLOY.md go_middle_market.md _site/
 
       - name: Upload site

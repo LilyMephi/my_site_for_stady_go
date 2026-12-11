@@ -2429,7 +2429,7 @@
    "u": "projects/01-taskflow/plan.html#m3.-аутентификация-и-crud-10-ч",
    "t": "TaskFlow — план и теория проекта 01 | Middle Go",
    "h": "M3. Аутентификация и CRUD — 10 ч",
-   "x": "Регистрация/логин, bcrypt/argon2id. JWT (access) + middleware; проверка exp , iss / aud , подписи и alg из белого списка. RBAC и tenant isolation: owner/admin/member, team_id только из JWT. CRUD команд и участников…"
+   "x": "Регистрация/логин, bcrypt/argon2id. JWT (access) + middleware; проверка exp , iss / aud , подписи и alg из белого списка. Refresh-токен в БД с rotation и logout/revoke; access TTL 15–30 минут. RBAC и tenant isolation…"
   },
   {
    "u": "projects/01-taskflow/plan.html#m4.-production-hardening-8-ч",
@@ -2477,13 +2477,13 @@
    "u": "projects/01-taskflow/steps.html",
    "t": "TaskFlow — пункты исполнения проекта 01 | Middle Go",
    "h": "TaskFlow: пункты исполнения",
-   "x": "Пошаговый чек-лист проекта 01: 7 milestone'ов, 42 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере."
+   "x": "Пошаговый чек-лист проекта 01: 7 milestone'ов, 44 задач и acceptance-критерий после каждого шага. Отмечайте прогресс — он сохраняется в браузере."
   },
   {
    "u": "projects/01-taskflow/steps.html#m0",
    "t": "TaskFlow — пункты исполнения проекта 01 | Middle Go",
    "h": "M0. Каркас и окружение — 4 ч",
-   "x": "Описание задания Теория Полный PROJECT.md Бриф урока Milestone'ов 7 Задач 42 Объём 50 ч Стек Go · SQL · YAML Создать репозиторий, go mod init github.com/<user>/taskflow , .gitignore , README.md . Структура cmd/api…"
+   "x": "Описание задания Теория Полный PROJECT.md Бриф урока Milestone'ов 7 Задач 44 Объём 50 ч Стек Go · SQL · YAML Создать репозиторий, go mod init github.com/<user>/taskflow , .gitignore , README.md . Структура cmd/api…"
   },
   {
    "u": "projects/01-taskflow/steps.html#m1",
@@ -2501,7 +2501,7 @@
    "u": "projects/01-taskflow/steps.html#m3",
    "t": "TaskFlow — пункты исполнения проекта 01 | Middle Go",
    "h": "M3. Аутентификация и CRUD — 10 ч",
-   "x": "Регистрация/логин, bcrypt/argon2id. JWT (access) + middleware; проверка exp , iss / aud , подписи и alg из белого списка. RBAC и tenant isolation: owner/admin/member, team_id только из JWT. CRUD команд и участников…"
+   "x": "Регистрация/логин, bcrypt/argon2id. JWT (access) + middleware; проверка exp , iss / aud , подписи и alg из белого списка. Refresh-токен в БД с rotation и logout/revoke; access TTL 15–30 минут. RBAC и tenant isolation…"
   },
   {
    "u": "projects/01-taskflow/steps.html#m4",
@@ -2555,7 +2555,7 @@
    "u": "projects/01-taskflow/task.html#deliverables",
    "t": "TaskFlow — задание проекта 01 | Middle Go",
    "h": "Что сдать",
-   "x": "Работа разбита на 7 milestone'ов и 42 задач — это примерно 50 часов. У каждого шага свой результат и acceptance-критерий: M0 · Каркас и окружение 4 ч M1 · HTTP-скелет 6 ч M2 · Схема и доступ к данным 8 ч M3 ·…"
+   "x": "Работа разбита на 7 milestone'ов и 44 задач — это примерно 50 часов. У каждого шага свой результат и acceptance-критерий: M0 · Каркас и окружение 4 ч M1 · HTTP-скелет 6 ч M2 · Схема и доступ к данным 8 ч M3 ·…"
   },
   {
    "u": "projects/01-taskflow/task.html#criteria",
@@ -4918,6 +4918,12 @@
   {
    "u": "reference/glossary.html",
    "t": "Словарь терминов | Middle Go",
+   "h": "Middleware HTTP",
+   "x": "Обёртка func(http.Handler) http.Handler , которая выполняет сквозную задачу до или после handler: recovery, request ID, logging, auth, rate limit. Не путать: с handler — handler пишет ответ, middleware оборачивает его."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
    "h": "Мьютекс mutex",
    "x": "sync.Mutex / sync.RWMutex защищает разделяемое состояние от одновременного доступа. Не путать: с каналом — мьютекс защищает данные, канал передаёт владение."
   },
@@ -5118,6 +5124,30 @@
    "t": "Словарь терминов | Middle Go",
    "h": "JWT JSON Web Token",
    "x": "Подписанный токен из трёх base64url-частей: header.claims.signature . Заменяет пароль при повторных запросах; проверяется подпись и claims ( exp , iss , aud , kid ). Не путать: с session — JWT проверяется без обращения к…"
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "Access token / Refresh token",
+   "x": "Access — короткоживущий JWT для запросов; refresh — долгоживущий opaque-токен для получения новой пары, хранится в БД хешем и ротируется при каждом обновлении. Не путать: с session — refresh stateful, access stateless."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "Claims",
+   "x": "Поля payload JWT: sub , exp , iss , aud , jti , kid и прикладные ( user_id , team_id , role ). Не путать: с подписью — claims читаются без ключа, подпись подтверждает целостность."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "kid key ID",
+   "x": "Идентификатор ключа в header JWT; по нему выбирают ключ при ротации. Не путать: с jti — kid про ключ, jti про конкретный токен."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "Graceful shutdown",
+   "x": "Контролируемое завершение: сервер перестаёт принимать новые соединения, доигрывает in-flight запросы, закрывает пулы и выходит с кодом 0. Не путать: с Close / SIGKILL — те рвут соединения сразу."
   },
   {
    "u": "reference/glossary.html",
@@ -5404,6 +5434,30 @@
   {
    "u": "reference/glossary.html",
    "t": "Словарь терминов | Middle Go",
+   "h": "Docker Compose",
+   "x": "Инструмент запуска многоконтейнерного проекта по docker-compose.yml : сервисы, сеть, тома, healthcheck и порядок запуска. Не путать: с Dockerfile — Dockerfile собирает один образ, compose запускает несколько сервисов."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "Healthcheck",
+   "x": "Команда или HTTP-проба, по которой Compose/Kubernetes понимает, готов ли контейнер принимать трафик. Не путать: с depends_on без condition — он ждёт только старта, а не готовности."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "GitHub Actions workflow",
+   "x": "YAML-файл в .github/workflows/ , который запускается по событию ( push , pull_request ) и состоит из jobs и steps. Не путать: с GitOps — workflow выполняет CI, GitOps доставляет состояние в кластер."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "Job / Runner / Step",
+   "x": "Job — набор шагов на одном runner; runner — машина, которая выполняет job; step — один uses или run . Не путать: с workflow — workflow объединяет несколько jobs."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
    "h": "GitOps",
    "x": "Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует кластер. Не путать: с CI — CI собирает и тестирует, GitOps доставляет состояние."
   },
@@ -5418,6 +5472,24 @@
    "t": "Словарь терминов | Middle Go",
    "h": "slog",
    "x": "Пакет структурированного логирования из stdlib (Go 1.21+). Логи — это поля ( key=value ), а не строки. Не путать: с log — slog даёт уровни, атрибуты и JSON/текстовые хендлеры."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "slog.Handler",
+   "x": "Интерфейс приёмника записей: Enabled , Handle , WithAttrs , WithGroup . Не путать: с http.Handler — это разные интерфейсы."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "slog.Record / slog.Attr",
+   "x": "Record — одна запись (время, уровень, сообщение, PC , атрибуты); Attr — типизированная пара ключ-значение. Не путать: с map — атрибуты упорядочены и сохраняют тип."
+  },
+  {
+   "u": "reference/glossary.html",
+   "t": "Словарь терминов | Middle Go",
+   "h": "LogValuer",
+   "x": "Интерфейс LogValue() slog.Value для кастомного представления значения в логе, например redaction. Не путать: с fmt.Stringer — slog вызывает LogValue , а не String ."
   },
   {
    "u": "reference/glossary.html",
