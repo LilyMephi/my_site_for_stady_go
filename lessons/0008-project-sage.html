@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 08</p>
-  <p class="kicker">Project 08 · capstone · 55–65 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 08</p>
+  <p class="kicker">Project 08 · capstone · 60 hours</p>
   <h1>Sage: measurable RAG</h1>
   <p class="lede">Course capstone: docs → chunking → embeddings → pgvector → hybrid retrieval → answer with
   citations. You will prove quality with recall@k and cost, not “by eye”.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/08-sage/task.html">Task</a>
-    <a class="button" href="../projects/08-sage/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/08-sage/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/08-sage/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/08-sage/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -125,16 +126,6 @@
     chunking, the model, or the prompt.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
-  the steps are 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/08-sage/task.html">Task description</a>
-    <a class="button" href="../projects/08-sage/steps.html">Steps · 7 milestones</a>
-    <a class="button ghost" href="../projects/08-sage/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/08-sage/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Test yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="If the relevant fragment doesn't make it into the context, generation cannot produce the right answer. That's why retrieval is the main quality lever.">
@@ -170,13 +161,23 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/08-sage/task.html">Task description</a>
+    <a class="button" href="../projects/08-sage/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/08-sage/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/08-sage/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M2</span>
-    <h3><a href="https://github.com/pgvector/pgvector">pgvector</a></h3>
+    <h3><a class="button ghost button-inline" href="https://github.com/pgvector/pgvector">pgvector</a></h3>
     <p>A README with distance operators, HNSW/IVFFlat, and parameter tuning. Then —
-    <a href="https://arxiv.org/abs/2312.10997">RAG Survey</a> for taxonomy and
-    <a href="https://cookbook.openai.com/">OpenAI Cookbook</a> for practical recipes.</p>
+    <a class="button ghost button-inline" href="https://arxiv.org/abs/2312.10997">RAG Survey</a> for taxonomy and
+    <a class="button ghost button-inline" href="https://cookbook.openai.com/">OpenAI Cookbook</a> for practical recipes.</p>
   </div>
 
   <div class="callout">
@@ -186,13 +187,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0007-project-gate.html">← Project 07 · Gate</a>
-    <a class="next" href="0000-course-map.html">Course roadmap →</a>
+    <a class="button" rel="prev" href="../projects/07-gate/steps.html">← Project 07 · Gate steps</a>
+    <a class="button next" rel="next" href="../projects/08-sage/task.html">Project 08 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/08-sage/theory.html">Extended theory</a>
+    <a class="button" href="../projects/08-sage/task.html">Task description</a>
+    <a class="button primary" href="../projects/08-sage/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 08. Full theory and plan: <a href="../projects/08-sage/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 08. Full theory and plan: <a class="button ghost button-inline" href="../projects/08-sage/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

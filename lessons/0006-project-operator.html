@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 06</p>
-  <p class="kicker">Project 06 · middle+ · 50–60 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 06</p>
+  <p class="kicker">Project 06 · middle+ · 54 hours</p>
   <h1>Operator: teach Kubernetes about your application</h1>
   <p class="lede">CRD, reconcile loop, webhooks, Helm, Terraform, and GitOps. You will write a controller that
   idempotently drives the cluster to the desired state and understand why it is not just a “Go script”.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/06-operator/task.html">Task</a>
-    <a class="button" href="../projects/06-operator/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/06-operator/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/06-operator/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/06-operator/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -116,16 +117,6 @@
     not an option.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
-  the steps are 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/06-operator/task.html">Task description</a>
-    <a class="button" href="../projects/06-operator/steps.html">Steps · 7 milestones</a>
-    <a class="button ghost" href="../projects/06-operator/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/06-operator/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Test yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="Reconcile is called many times and after restarts. It must decide based on the current state, not on the fact that an event occurred.">
@@ -161,12 +152,22 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/06-operator/task.html">Task description</a>
+    <a class="button" href="../projects/06-operator/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/06-operator/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/06-operator/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M1</span>
-    <h3><a href="https://book.kubebuilder.io/">Kubebuilder Book</a></h3>
+    <h3><a class="button ghost button-inline" href="https://book.kubebuilder.io/">Kubebuilder Book</a></h3>
     <p>A step-by-step primary source on operators: CRD, controller, webhooks, testing. After it —
-    <a href="https://developer.hashicorp.com/terraform/docs">Terraform Docs</a> on state and modules.</p>
+    <a class="button ghost button-inline" href="https://developer.hashicorp.com/terraform/docs">Terraform Docs</a> on state and modules.</p>
   </div>
 
   <div class="callout">
@@ -176,13 +177,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0005-project-beacon.html">← Project 05 · Beacon</a>
-    <a class="next" href="0007-project-gate.html">Project 07 · Gate →</a>
+    <a class="button" rel="prev" href="../projects/05-beacon/steps.html">← Project 05 · Beacon steps</a>
+    <a class="button next" rel="next" href="../projects/06-operator/task.html">Project 06 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/06-operator/theory.html">Extended theory</a>
+    <a class="button" href="../projects/06-operator/task.html">Task description</a>
+    <a class="button primary" href="../projects/06-operator/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 06. Full theory and plan: <a href="../projects/06-operator/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 06. Full theory and plan: <a class="button ghost button-inline" href="../projects/06-operator/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

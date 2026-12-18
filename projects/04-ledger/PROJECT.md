@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0004](../../lessons/0004-project-ledger.html).
-> **Level:** middle+ · **Time:** 50–60 h · **Prerequisites:** projects 01–02 (SQL, transactions, Kafka, tests).
+> **Level:** middle+ · **Time:** 56 h · **Prerequisites:** projects 01–02 (SQL, transactions, Kafka, tests).
 > **Stack:** Go 1.27 · PostgreSQL 19 · pgx v5.11 · Kafka · ClickHouse · Redis.
 
 ## Application Skeleton
@@ -253,8 +253,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **High-throughput ledger:** sharding, partitioning, ledger compaction, snapshot balances.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0002-project-pulse.html">Project 02</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0002-project-pulse.html">Project 02</a><span>/</span>Assignment</p>
   <p class="kicker">Project 02 · assignment</p>
   <h1>Pulse: assignment</h1>
   <p class="lede">Project 02 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0002-project-pulse.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0002-project-pulse.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -528,13 +523,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>ClickHouse: MergeTree, batches, <code>ORDER BY</code> for queries; lag and DLQ are the main metrics.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 45 tasks — about 48 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 32 tasks — about 48 hours.
+      The Definition of Done adds 6 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · Infrastructure <span class="button-meta">4 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · Ingest API + outbox <span class="button-meta">6 h</span></a>
@@ -548,24 +544,31 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] <code>make up</code> brings up the whole stack; <code>make demo</code> sends 100 events and shows aggregates.</li>
-<li>[ ] Losing a consumer loses no events; a repeat does not duplicate aggregates.</li>
-<li>[ ] DLQ and lag are visible in metrics, and an alert description exists.</li>
-<li>[ ] The Redis cache is invalidated, TTL has jitter, and singleflight is present.</li>
-<li>[ ] ClickHouse receives batches, not one row at a time.</li>
-<li>[ ] Tests with real dependencies pass in CI.</li>
+<li><code>make up</code> brings up the whole stack; <code>make demo</code> sends 100 events and shows aggregates.</li>
+<li>Losing a consumer loses no events; a repeat does not duplicate aggregates.</li>
+<li>DLQ and lag are visible in metrics, and an alert description exists.</li>
+<li>The Redis cache is invalidated, TTL has jitter, and singleflight is present.</li>
+<li>ClickHouse receives batches, not one row at a time.</li>
+<li>Tests with real dependencies pass in CI.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/01-taskflow/task.html">← 01 TaskFlow</a> <a class="button" rel="next" href="../../projects/03-mesh/task.html">03 Mesh →</a>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0002-project-pulse.html">← Project 02 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0002-project-pulse.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 02, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 02, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

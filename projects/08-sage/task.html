@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0008-project-sage.html">Project 08</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0008-project-sage.html">Project 08</a><span>/</span>Assignment</p>
   <p class="kicker">Project 08 · assignment</p>
   <h1>Sage: assignment</h1>
   <p class="lede">Project 08 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0008-project-sage.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0008-project-sage.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -537,13 +532,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>Generation: citations, refusal, injection; eval: golden set, faithfulness, cost.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 44 tasks — about 60 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 29 tasks — about 60 hours.
+      The Definition of Done adds 8 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · Skeleton <span class="button-meta">6 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · Ingestion and chunking <span class="button-meta">8 h</span></a>
@@ -557,26 +553,33 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] Ingestion is idempotent; documents are versioned.</li>
-<li>[ ] Chunking with overlap and metadata; the strategy is justified.</li>
-<li>[ ] Embeddings are cached, and the model is versioned.</li>
-<li>[ ] pgvector HNSW; filters do not break recall.</li>
-<li>[ ] Hybrid retrieval and (optionally) rerank with measurements.</li>
-<li>[ ] Answers with citations and refusal; injection protection.</li>
-<li>[ ] Golden set, recall@k, faithfulness, latency, and cost in CI/dashboard.</li>
-<li>[ ] Helm deployment, SLO, runbook.</li>
+<li>Ingestion is idempotent; documents are versioned.</li>
+<li>Chunking with overlap and metadata; the strategy is justified.</li>
+<li>Embeddings are cached, and the model is versioned.</li>
+<li>pgvector HNSW; filters do not break recall.</li>
+<li>Hybrid retrieval and (optionally) rerank with measurements.</li>
+<li>Answers with citations and refusal; injection protection.</li>
+<li>Golden set, recall@k, faithfulness, latency, and cost in CI/dashboard.</li>
+<li>Helm deployment, SLO, runbook.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/07-gate/task.html">← 07 Gate</a> <span class="button is-disabled" aria-hidden="true">→</span>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0008-project-sage.html">← Project 08 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0008-project-sage.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 08, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 08, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

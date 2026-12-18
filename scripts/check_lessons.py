@@ -63,7 +63,7 @@ def check_briefing(path: Path, issues: list[str]) -> None:
         issues.append(f"{path.name}: expected >=3 quizzes, got {quizzes}")
     if "lesson-nav" not in text:
         issues.append(f"{path.name}: missing lesson-nav")
-    if not re.search(r'id="source".*?<a href="https?://', text, re.S):
+    if not re.search(r'id="source".*?<a[^>]*href="https?://', text, re.S):
         issues.append(f"{path.name}: missing primary source link")
     match = re.match(r"(000[1-8])-project-([a-z]+)\.html$", path.name)
     if match:

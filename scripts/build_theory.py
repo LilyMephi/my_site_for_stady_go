@@ -397,6 +397,15 @@ def drop_first_h1(body: str) -> str:
     return re.sub(r"^\s*<h1[^>]*>.*?</h1>\s*", "", body, count=1, flags=re.S)
 
 
+def buttonize_local_links(rendered: str) -> str:
+    """Render local content links as button-style controls."""
+    return re.sub(
+        r'<a href="(?!https?://|mailto:|tel:|#)([^"]+)">',
+        r'<a class="button ghost button-inline" href="\1">',
+        rendered,
+    )
+
+
 def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
     md = strip_web_note(md_path.read_text(encoding="utf-8"))
@@ -407,7 +416,9 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
         body,
     )
     body = body.replace('href="../../MISSION.md"', 'href="../../reference/mission.html"')
+    body = buttonize_local_links(body)
     toc = toc_from_body(body)
+    section_count = len(re.findall(r'<h2 id="', body))
 
     page_title = f"{meta['name']} — project {meta['num']} plan and theory | Middle Go"
     meta_block = shell.head_meta(
@@ -429,15 +440,15 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 {header}
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Plan and theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Plan and theory</p>
   <p class="kicker">Project {meta['num']} · plan and theory</p>
   <h1>{meta['name']}: plan and theory</h1>
   <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
-  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
-  <a href="../../lessons/{meta['lesson']}">lesson {meta['num']}</a>.</p>
+  and sources. Use the buttons to switch between the briefing, assignment, extended theory, and execution steps.</p>
+  {project_actions(meta, "plan.html", "steps.html")}
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">{section_count}</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">{meta['code']}</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">{meta['level']}</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">{meta['artifact']}</span></div>
@@ -447,7 +458,6 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <aside class="theory-toc" aria-label="Plan contents">
       <span class="toc-title">On this page</span>
       {toc}
-{pg_related(project_dir)}
     </aside>
 
     <div class="theory-content">
@@ -455,15 +465,13 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/{meta['prev_lesson']}">← {meta['prev_label']}</a>
-    <a class="next" href="../../lessons/{meta['next_lesson']}">{meta['next_label']} →</a>
-  </nav>
+  {project_pager(project_dir, meta, "plan.html", "plan and theory")}
+  {project_actions(meta, "plan.html", bottom=True)}
 </main>
 
 <footer class="site-footer">
   <p>Middle Go · project {meta['num']}, plan and theory. Canonical source: <code>PROJECT.md</code>
-  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
+  in the repository.</p>
 </footer>
 {shell.highlight_scripts(body, 2)}
 <script src="../../assets/progress-data.js" defer></script>
@@ -557,45 +565,89 @@ def parse_milestones(plan_md: str) -> list[tuple[str, str, int]]:
     ]
 
 
-def project_actions(meta: dict, current: str, primary: str | None = None) -> str:
-    """Button row for the pages that belong to one project (current page omitted)."""
+def count_plan_tasks(plan_md: str) -> tuple[int, int]:
+    """Count milestone tasks (without Verification lines) and DoD criteria."""
+    dod_match = re.search(r"^### Definition of Done\s*$(.*)", plan_md, re.M | re.S)
+    if dod_match:
+        milestone_part = plan_md[: dod_match.start()]
+        dod_part = dod_match.group(1)
+    else:
+        milestone_part, dod_part = plan_md, ""
+    milestone_tasks = len(re.findall(r"^- \[ \] ", milestone_part, re.M))
+    verification = len(re.findall(r"^- \[ \] \*\*Verification:\*\*", milestone_part, re.M))
+    milestone_tasks -= verification
+    dod_items = len(re.findall(r"^- \[ \] ", dod_part, re.M))
+    return milestone_tasks, dod_items
+
+
+def project_actions(
+    meta: dict,
+    current: str,
+    primary: str | None = None,
+    bottom: bool = False,
+) -> str:
+    """Consistent button navigation for one project page."""
     items = [
-        ("task.html", "Task description"),
+        ("../../lessons/0000-course-map.html", "Home"),
+        ("theory.html", "Extended theory"),
+        ("task.html", "Task"),
         ("steps.html", "Execution steps"),
-        ("theory.html", "Theory"),
-        ("plan.html", "Full PROJECT.md"),
+        ("plan.html", "Full plan"),
+        (f'../../lessons/{meta["lesson"]}', "Lesson brief"),
     ]
+    if bottom:
+        items = [item for item in items if item[0] != "steps.html"] + [
+            item for item in items if item[0] == "steps.html"
+        ]
+    if bottom and current != "steps.html":
+        primary = "steps.html"
     links = []
     for slug, label in items:
-        if slug == current:
+        if slug == current and current != "theory.html":
             continue
-        classes = "button primary" if slug == primary else "button ghost"
-        links.append(f'<a class="{classes}" href="{slug}">{label}</a>')
-    links.append(
-        f'<a class="button ghost" href="../../lessons/{meta["lesson"]}">Lesson brief</a>'
-    )
+        classes = "button"
+        if slug == current or (primary and slug == primary and current != "theory.html"):
+            classes += " primary"
+        elif label in {"Home", "Extended theory", "Lesson brief"}:
+            classes += " ghost"
+        current_attr = ' aria-current="page"' if slug == current else ""
+        links.append(f'<a class="{classes}"{current_attr} href="{slug}">{label}</a>')
     return '<div class="button-row">\n    ' + "\n    ".join(links) + "\n  </div>"
 
 
-def aside_actions(meta: dict, current: str, primary: str | None = None) -> str:
-    items = [
-        ("task.html", "Task"),
-        ("steps.html", "Execution steps"),
-        ("theory.html", "Theory"),
-        ("plan.html", "PROJECT.md"),
-    ]
-    links = []
-    for slug, label in items:
-        if slug == current:
-            continue
-        classes = "button" + (" primary" if slug == primary else "")
-        links.append(f'<a class="{classes}" href="{slug}">{label}</a>')
-    return (
-        '<div class="aside-actions">\n      '
-        + "\n      ".join(links)
-        + f'\n      <a class="button ghost" href="../../lessons/{meta["lesson"]}">Lesson brief</a>'
-        + "\n      </div>"
-    )
+def project_chain(project_dir: str, meta: dict, current: str) -> tuple[tuple[str, str], tuple[str, str]]:
+    """Previous and next page in the sequential project route."""
+    keys = list(PROJECTS.keys())
+    idx = keys.index(project_dir)
+    lesson = f'../../lessons/{meta["lesson"]}'
+    if current == "task.html":
+        prev = (lesson, f'← Project {meta["num"]} · Lesson brief')
+        nxt = ("theory.html", "Extended theory →")
+    elif current == "theory.html":
+        prev = ("task.html", "← Task description")
+        nxt = ("steps.html", "Execution steps →")
+    elif current == "steps.html":
+        prev = ("theory.html", "← Extended theory")
+        if idx < len(keys) - 1:
+            next_meta = PROJECTS[keys[idx + 1]]
+            nxt = (
+                f'../../lessons/{next_meta["lesson"]}',
+                f'Project {next_meta["num"]} · {next_meta["name"]} →',
+            )
+        else:
+            nxt = ("../../lessons/0009-knowledge-check.html", "Knowledge check →")
+    else:
+        prev = ("theory.html", "← Extended theory")
+        nxt = ("steps.html", "Execution steps →")
+    return prev, nxt
+
+
+def project_pager(project_dir: str, meta: dict, current: str, label: str) -> str:
+    prev, nxt = project_chain(project_dir, meta, current)
+    return f"""<nav class="lesson-nav" aria-label="Navigation: {html.escape(label, quote=True)}">
+    <a class="button" rel="prev" href="{prev[0]}">{html.escape(prev[1])}</a>
+    <a class="button next" rel="next" href="{nxt[0]}">{html.escape(nxt[1])}</a>
+  </nav>"""
 
 
 def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
@@ -604,13 +656,17 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     sections = split_project_md(md_path)
     plan_md = sections["4"][1]
     milestones = parse_milestones(plan_md)
-    tasks = len(re.findall(r"^- \[ \] ", plan_md, re.M))
+    tasks, dod_items = count_plan_tasks(plan_md)
     hours = sum(duration for _, _, duration in milestones)
 
     goal = render_markdown(sections["1"][1], md_path)
     skills = render_markdown(sections["2"][1], md_path)
     dod_body = sections["5"][1] if "5" in sections else sections["4"][1]
     dod = render_markdown(extract_dod_section(dod_body), md_path)
+    dod = re.sub(r"<li>\[ \] ", "<li>", dod)
+    goal = buttonize_local_links(goal)
+    skills = buttonize_local_links(skills)
+    dod = buttonize_local_links(dod)
 
     deliverables = "\n      ".join(
         f'<a class="button" href="steps.html#{mid.lower()}">'
@@ -659,11 +715,11 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 {header}
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Assignment</p>
   <p class="kicker">Project {meta['num']} · assignment</p>
   <h1>{meta['name']}: assignment</h1>
   <p class="lede">{page_lede}</p>
-  {project_actions(meta, "task.html", "steps.html")}
+  {project_actions(meta, "task.html", "theory.html")}
 
   <div class="meta-grid">
     {fact_cards}
@@ -673,7 +729,6 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <aside class="theory-toc" aria-label="Assignment contents">
       <span class="toc-title">On this page</span>
       {toc}
-      {aside_actions(meta, "task.html", "steps.html")}
     </aside>
 
     <div class="theory-content">
@@ -689,13 +744,14 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
         {ideas}
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
       <p>The work is split into {len(milestones)} milestones and {tasks} tasks — about {hours} hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      The Definition of Done adds {dod_items} acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       {deliverables}
       </div>
@@ -706,12 +762,12 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     </div>
   </div>
 
-  {shell.project_pager(2, project_dir, "task.html", "project assignments")}
+  {project_pager(project_dir, meta, "task.html", "assignment")}
+  {project_actions(meta, "task.html", bottom=True)}
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project {meta['num']}, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project {meta['num']}, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 {shell.highlight_scripts(goal + skills + dod, 2)}
 </body>
@@ -738,7 +794,7 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     sections = split_project_md(md_path)
     plan_md = sections["4"][1]
     milestones = parse_milestones(plan_md)
-    tasks = len(re.findall(r"^- \[ \] ", plan_md, re.M))
+    tasks, dod_items = count_plan_tasks(plan_md)
     hours = sum(duration for _, _, duration in milestones)
 
     # §4 subsections become page sections; anchors stay short and stable (m0…m6).
@@ -771,14 +827,16 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
       <div class="button-row">
         <a class="button primary" href="task.html#criteria">Acceptance criteria</a>
         <a class="button" href="plan.html#acceptance-criteria">Definition of Done</a>
-        <a class="button ghost" href="theory.html">Project theory</a>
+        <a class="button ghost" href="theory.html">Extended theory</a>
       </div>"""
+    body = buttonize_local_links(body)
     toc = toc_from_body(body)
 
     page_title = f"{meta['name']} — project {meta['num']} execution steps | Middle Go"
     page_lede = (
-        f"Step-by-step checklist for project {meta['num']}: {len(milestones)} milestones, {tasks} tasks "
-        "and an acceptance criterion after each step. Mark your progress — it is saved in your browser."
+        f"Step-by-step checklist for project {meta['num']}: {len(milestones)} milestones, {tasks} tasks, "
+        f"an acceptance criterion after each milestone, and {dod_items} Definition of Done items. "
+        "Mark your progress — it is saved in your browser."
     )
     meta_block = shell.head_meta(
         page_title, page_lede, f"projects/{project_dir}/steps.html", 2
@@ -799,7 +857,7 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 {header}
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Execution steps</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Execution steps</p>
   <p class="kicker">Project {meta['num']} · execution steps</p>
   <h1>{meta['name']}: execution steps</h1>
   <p class="lede">{page_lede}</p>
@@ -816,7 +874,6 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     <aside class="theory-toc" aria-label="Plan contents">
       <span class="toc-title">On this page</span>
       {toc}
-      {aside_actions(meta, "steps.html")}
     </aside>
 
     <div class="theory-content">
@@ -824,12 +881,12 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     </div>
   </div>
 
-  {shell.project_pager(2, project_dir, "steps.html", "project execution steps")}
+  {project_pager(project_dir, meta, "steps.html", "execution steps")}
+  {project_actions(meta, "steps.html", bottom=True)}
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project {meta['num']}, execution steps. Canonical source: <code>PROJECT.md</code> §4–§5;
-  assignment description: <a href="task.html">task.html</a>.</p>
+  <p>Middle Go · project {meta['num']}, execution steps. Canonical source: <code>PROJECT.md</code> §4–§5.</p>
 </footer>
 {shell.highlight_scripts(body, 2)}
 <script src="../../assets/progress-data.js" defer></script>
@@ -990,13 +1047,14 @@ def build_mission_page(check: bool = False) -> bool:
 def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     md_path = PROJECTS_DIR / project_dir / "PROJECT.md"
     theory_md = extract_theory(md_path)
-    body = render_markdown(theory_md, md_path)
+    body = buttonize_local_links(render_markdown(theory_md, md_path))
     toc = toc_from_body(body)
+    section_count = len(re.findall(r'<h2 id="', body))
 
     summary_items = "".join(f"<li>{item}</li>" for item in meta["summary"])
     meta_grid = f"""
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">{meta['sections']}</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">{section_count}</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">{meta['code']}</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">{meta['level']}</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">{meta['artifact']}</span></div>
@@ -1007,7 +1065,6 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
         page_title, meta["lede"], f"projects/{project_dir}/theory.html", 2
     )
     header = shell.header(2, active_group="course")
-    pager = shell.theory_pager(2, project_dir)
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -1023,17 +1080,17 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 {header}
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/{meta['lesson']}">Project {meta['num']}</a><span>/</span>Theory</p>
   <p class="kicker">{meta['kicker']}</p>
   <h1>{meta['title']}</h1>
   <p class="lede">{meta['lede']}</p>
+  {project_actions(meta, "theory.html", "steps.html")}
 {meta_grid}
 
   <div class="theory-layout">
     <aside class="theory-toc" aria-label="Theory contents">
       <span class="toc-title">On this page</span>
       {toc}
-{pg_related(project_dir)}
       <a href="#summary">Summary</a>
       <a href="#next">What's next</a>
     </aside>
@@ -1053,16 +1110,18 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 
       <section id="next">
         <h2>What's next</h2>
-        <p>You have read the theory — move on to practice. Do not try to memorize everything: return to the relevant
-        section when a milestone requires that decision.</p>
-        <ul>
-          <li><a href="../../lessons/{meta['lesson']}">Project {meta['num']} briefing</a> — quiz and readiness criteria.</li>
-          <li><a href="plan.html#acceptance-criteria">plan.html — milestones and acceptance criteria</a>.</li>
-          <li><a href="../../reference/go-cheatsheet.html">Go cheatsheet</a> — syntax you need every day.</li>
-          <li><a href="../../lessons/0009-knowledge-check.html">Knowledge check</a> — 24 questions across all projects.</li>
-          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — short answers to common questions.</li>
-          <li><a href="../../reference/glossary.html">Glossary</a> — if you met an unfamiliar term.</li>
-        </ul>
+        <p>You have read the extended theory — move on to the execution steps. Do not try to memorize everything:
+        return to the relevant section when a milestone requires that decision.</p>
+        <div class="button-row">
+          <a class="button primary" href="steps.html">Execution steps →</a>
+          <a class="button" href="task.html">Task description</a>
+          <a class="button" href="plan.html#acceptance-criteria">Plan and milestones</a>
+          <a class="button ghost" href="../../lessons/{meta['lesson']}">Lesson brief</a>
+          <a class="button ghost" href="../../lessons/0009-knowledge-check.html">Knowledge check (24 questions)</a>
+          <a class="button ghost" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="button ghost" href="../../reference/go-cheatsheet.html">Go cheatsheet</a>
+          <a class="button ghost" href="../../reference/glossary.html">Glossary</a>
+        </div>
         <div class="callout">
           <span class="callout-title">Ask the teacher</span>
           <p>Did not understand a section or want to go through your code? Return to the chat and ask a question — we will work through
@@ -1072,17 +1131,12 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
     </div>
   </div>
 
-  {pager}
-
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/{meta['prev_lesson']}">← {meta['prev_label']}</a>
-    <a class="next" href="../../lessons/{meta['next_lesson']}">{meta['next_label']} →</a>
-  </nav>
+  {project_pager(project_dir, meta, "theory.html", "extended theory")}
+  {project_actions(meta, "theory.html", bottom=True)}
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project {meta['num']}, theory. Canonical source: <code>PROJECT.md</code> in the repository;
-  web version: <a href="plan.html">plan.html</a>.</p>
+  <p>Middle Go · project {meta['num']}, theory. Canonical source: <code>PROJECT.md</code> in the repository.</p>
 </footer>
 {shell.highlight_scripts(body, 2)}
 <script src="../../assets/progress-data.js" defer></script>

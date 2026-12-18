@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 01</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 01</p>
   <p class="kicker">Project 01 · foundation · 50 hours</p>
   <h1>TaskFlow: an API you're not ashamed to show</h1>
   <p class="lede">First portfolio artifact: a REST API with PostgreSQL, authentication, migrations, tests, Docker,
   and CI. Here you build the foundation without which the other seven projects turn into copy-paste.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/01-taskflow/task.html">Task</a>
-    <a class="button" href="../projects/01-taskflow/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/01-taskflow/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/01-taskflow/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/01-taskflow/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -126,16 +127,6 @@
     without losing in-flight requests.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and implementation steps are on separate pages: the description covers what to build and the
-  acceptance criteria; implementation steps cover 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/01-taskflow/task.html">Task description</a>
-    <a class="button" href="../projects/01-taskflow/steps.html">Implementation steps · 7 steps</a>
-    <a class="button ghost" href="../projects/01-taskflow/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/01-taskflow/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Check yourself</h2>
   <p>Answer without looking anything up. If you get one wrong, go back to the corresponding theory section.</p>
 
@@ -172,13 +163,23 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/01-taskflow/task.html">Task description</a>
+    <a class="button" href="../projects/01-taskflow/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/01-taskflow/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/01-taskflow/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M1</span>
-    <h3><a href="https://go.dev/doc/effective_go">Effective Go</a></h3>
+    <h3><a class="button ghost button-inline" href="https://go.dev/doc/effective_go">Effective Go</a></h3>
     <p>The official guide to idiomatic Go. Read the sections on interfaces, errors, concurrency, and defer — you'll
-    need them in every milestone. Also: <a href="https://pkg.go.dev/net/http">net/http</a> and
-    <a href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL EXPLAIN</a>.</p>
+    need them in every milestone. Also: <a class="button ghost button-inline" href="https://pkg.go.dev/net/http">net/http</a> and
+    <a class="button ghost button-inline" href="https://www.postgresql.org/docs/current/using-explain.html">PostgreSQL EXPLAIN</a>.</p>
   </div>
 
   <div class="callout">
@@ -188,13 +189,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0000-course-map.html">← Course roadmap</a>
-    <a class="next" href="0002-project-pulse.html">Project 02 · Pulse →</a>
+    <a class="button" rel="prev" href="0000-course-map.html">← Course roadmap</a>
+    <a class="button next" rel="next" href="../projects/01-taskflow/task.html">Project 01 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/01-taskflow/theory.html">Extended theory</a>
+    <a class="button" href="../projects/01-taskflow/task.html">Task description</a>
+    <a class="button primary" href="../projects/01-taskflow/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 01. Full theory and plan: <a href="../projects/01-taskflow/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 01. Full theory and plan: <a class="button ghost button-inline" href="../projects/01-taskflow/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

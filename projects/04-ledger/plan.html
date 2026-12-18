@@ -53,15 +53,21 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Project 04</a><span>/</span>Plan and theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0004-project-ledger.html">Project 04</a><span>/</span>Plan and theory</p>
   <p class="kicker">Project 04 · plan and theory</p>
   <h1>Ledger: plan and theory</h1>
   <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
-  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
-  <a href="../../lessons/0004-project-ledger.html">lesson 04</a>.</p>
+  and sources. Use the buttons to switch between the briefing, assignment, extended theory, and execution steps.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="../../lessons/0004-project-ledger.html">Lesson brief</a>
+  </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">3</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">Go · SQL · ClickHouse</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">middle+ · fintech</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
@@ -72,23 +78,14 @@
       <span class="toc-title">On this page</span>
       <a href="#application-skeleton">Application Skeleton</a>
       <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
-      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
       <a href="#acceptance-criteria">Acceptance Criteria</a>
-
-      <div class="pg-related">
-        <span class="toc-title">PostgreSQL deep dive</span>
-        <a href="../../postgresql/03-transactions-concurrency.html">Isolation and locks</a>
-        <a href="../../postgresql/04-idempotency-outbox.html">Idempotency and outbox</a>
-        <a href="../../postgresql/02-schema-design.html">Money and schema</a>
-        <a href="../../postgresql/practice.html">Practice</a>
-      </div>
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
-Briefing: <a href="../../lessons/0004-project-ledger.html">lesson 0004</a>.<br />
-<strong>Level:</strong> middle+ · <strong>Time:</strong> 50–60 h · <strong>Prerequisites:</strong> projects 01–02 (SQL, transactions, Kafka, tests).<br />
+<p>Part of the Middle Go course. Course mission: <a class="button ghost button-inline" href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a class="button ghost button-inline" href="../../lessons/0004-project-ledger.html">lesson 0004</a>.<br />
+<strong>Level:</strong> middle+ · <strong>Time:</strong> 56 h · <strong>Prerequisites:</strong> projects 01–02 (SQL, transactions, Kafka, tests).<br />
 <strong>Stack:</strong> Go 1.27 · PostgreSQL 19 · pgx v5.11 · Kafka · ClickHouse · Redis.</p>
 </blockquote>
 <h2 id="application-skeleton">Application Skeleton</h2>
@@ -425,7 +422,6 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
 </ul>
 <hr />
 <h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
-<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
 <h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
 <ul>
 <li><code>accounts</code> (id bigserial PK, owner_id bigint nullable, kind user|external|suspense, account_type asset|liability|equity|revenue|expense, currency char(3), balance_minor bigint default 0, version bigint default 1, status active|closed).</li>
@@ -620,15 +616,22 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/0003-project-mesh.html">← Project 03 · Mesh</a>
-    <a class="next" href="../../lessons/0005-project-beacon.html">Project 05 · Beacon →</a>
+  <nav class="lesson-nav" aria-label="Navigation: plan and theory">
+    <a class="button" rel="prev" href="theory.html">← Extended theory</a>
+    <a class="button next" rel="next" href="steps.html">Execution steps →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button ghost" href="../../lessons/0004-project-ledger.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
   <p>Middle Go · project 04, plan and theory. Canonical source: <code>PROJECT.md</code>
-  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
+  in the repository.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

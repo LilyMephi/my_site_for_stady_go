@@ -53,13 +53,21 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Project 01</a><span>/</span>Theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0001-project-taskflow.html">Project 01</a><span>/</span>Theory</p>
   <p class="kicker">Project 01 · theory · 25–30 minutes</p>
   <h1>TaskFlow: theory before code</h1>
   <p class="lede">Full theory for project 01: architecture, HTTP server, errors, PostgreSQL, tests, reliability, Docker, and CI. Read before M0–M2, then come back here during implementation.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" aria-current="page" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
+  </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">9</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">Go · SQL · YAML</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">Go basics · C++ friendly</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
@@ -77,15 +85,6 @@
       <a href="#7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</a>
       <a href="#8-additional-useful-material">8. Additional Useful Material</a>
       <a href="#9-deeper-study-topics">9. Deeper Study Topics</a>
-
-      <div class="pg-related">
-        <span class="toc-title">PostgreSQL deep dive</span>
-        <a href="../../postgresql/01-sql-basics.html">SQL and keyset pagination</a>
-        <a href="../../postgresql/02-schema-design.html">Schema and migrations</a>
-        <a href="../../postgresql/05-performance-mvcc.html">Indexes and EXPLAIN</a>
-        <a href="../../postgresql/06-go-ecosystem.html">pgx and sqlc</a>
-        <a href="../../postgresql/practice.html">Practice</a>
-      </div>
       <a href="#summary">Summary</a>
       <a href="#next">What's next</a>
     </aside>
@@ -464,16 +463,18 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
 
       <section id="next">
         <h2>What's next</h2>
-        <p>You have read the theory — move on to practice. Do not try to memorize everything: return to the relevant
-        section when a milestone requires that decision.</p>
-        <ul>
-          <li><a href="../../lessons/0001-project-taskflow.html">Project 01 briefing</a> — quiz and readiness criteria.</li>
-          <li><a href="plan.html#acceptance-criteria">plan.html — milestones and acceptance criteria</a>.</li>
-          <li><a href="../../reference/go-cheatsheet.html">Go cheatsheet</a> — syntax you need every day.</li>
-          <li><a href="../../lessons/0009-knowledge-check.html">Knowledge check</a> — 24 questions across all projects.</li>
-          <li><a href="../../lessons/0010-qa.html">Q&amp;A</a> — short answers to common questions.</li>
-          <li><a href="../../reference/glossary.html">Glossary</a> — if you met an unfamiliar term.</li>
-        </ul>
+        <p>You have read the extended theory — move on to the execution steps. Do not try to memorize everything:
+        return to the relevant section when a milestone requires that decision.</p>
+        <div class="button-row">
+          <a class="button primary" href="steps.html">Execution steps →</a>
+          <a class="button" href="task.html">Task description</a>
+          <a class="button" href="plan.html#acceptance-criteria">Plan and milestones</a>
+          <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
+          <a class="button ghost" href="../../lessons/0009-knowledge-check.html">Knowledge check (24 questions)</a>
+          <a class="button ghost" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="button ghost" href="../../reference/go-cheatsheet.html">Go cheatsheet</a>
+          <a class="button ghost" href="../../reference/glossary.html">Glossary</a>
+        </div>
         <div class="callout">
           <span class="callout-title">Ask the teacher</span>
           <p>Did not understand a section or want to go through your code? Return to the chat and ask a question — we will work through
@@ -483,19 +484,22 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
     </div>
   </div>
 
-  <nav class="theory-pager" aria-label="Theory navigation">
-    <span class="nav-btn is-disabled" aria-hidden="true">←</span> <a class="nav-btn" rel="next" href="../../projects/02-pulse/theory.html">02 Pulse →</a>
+  <nav class="lesson-nav" aria-label="Navigation: extended theory">
+    <a class="button" rel="prev" href="task.html">← Task description</a>
+    <a class="button next" rel="next" href="steps.html">Execution steps →</a>
   </nav>
-
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/0000-course-map.html">← Course route</a>
-    <a class="next" href="../../lessons/0002-project-pulse.html">Project 02 · Pulse →</a>
-  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" aria-current="page" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
+    <a class="button" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 01, theory. Canonical source: <code>PROJECT.md</code> in the repository;
-  web version: <a href="plan.html">plan.html</a>.</p>
+  <p>Middle Go · project 01, theory. Canonical source: <code>PROJECT.md</code> in the repository.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

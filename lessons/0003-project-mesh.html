@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 03</p>
-  <p class="kicker">Project 03 · middle · 50–60 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 03</p>
+  <p class="kicker">Project 03 · middle · 54 hours</p>
   <h1>Mesh: contracts that survive a deploy</h1>
   <p class="lede">Three gRPC services, a REST gateway, and Kubernetes. Here you learn to design compatible contracts,
   propagate deadlines, and trace a request path from Ingress to the database.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/03-mesh/task.html">Task</a>
-    <a class="button" href="../projects/03-mesh/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/03-mesh/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/03-mesh/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/03-mesh/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -116,16 +117,6 @@
     the milestone isn't closed.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and implementation steps are on separate pages: the description covers what to build and the
-  acceptance criteria; implementation steps cover 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/03-mesh/task.html">Task description</a>
-    <a class="button" href="../projects/03-mesh/steps.html">Implementation steps · 7 steps</a>
-    <a class="button ghost" href="../projects/03-mesh/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/03-mesh/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Check yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="The field number is the key in the wire format. If you reuse it for a new field, an old client will read someone else's data.">
@@ -161,13 +152,23 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/03-mesh/task.html">Task description</a>
+    <a class="button" href="../projects/03-mesh/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/03-mesh/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/03-mesh/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M0</span>
-    <h3><a href="https://protobuf.dev/programming-guides/proto3/">Protocol Buffers Language Guide (proto3)</a></h3>
+    <h3><a class="button ghost button-inline" href="https://protobuf.dev/programming-guides/proto3/">Protocol Buffers Language Guide (proto3)</a></h3>
     <p>Especially the sections on field numbers, reserved, and compatibility. Then —
-    <a href="https://grpc.io/docs/guides/interceptors/">gRPC Go: Interceptors</a> and
-    <a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Kubernetes probes</a>.</p>
+    <a class="button ghost button-inline" href="https://grpc.io/docs/guides/interceptors/">gRPC Go: Interceptors</a> and
+    <a class="button ghost button-inline" href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">Kubernetes probes</a>.</p>
   </div>
 
   <div class="callout">
@@ -177,13 +178,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0002-project-pulse.html">← Project 02 · Pulse</a>
-    <a class="next" href="0004-project-ledger.html">Project 04 · Ledger →</a>
+    <a class="button" rel="prev" href="../projects/02-pulse/steps.html">← Project 02 · Pulse steps</a>
+    <a class="button next" rel="next" href="../projects/03-mesh/task.html">Project 03 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/03-mesh/theory.html">Extended theory</a>
+    <a class="button" href="../projects/03-mesh/task.html">Task description</a>
+    <a class="button primary" href="../projects/03-mesh/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 03. Full theory and plan: <a href="../projects/03-mesh/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 03. Full theory and plan: <a class="button ghost button-inline" href="../projects/03-mesh/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

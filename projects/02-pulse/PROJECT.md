@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0002](../../lessons/0002-project-pulse.html).
-> **Level:** middle · **Time:** 45–55 h · **Prerequisites:** project 01 (HTTP, SQL, Docker, tests).
+> **Level:** middle · **Time:** 48 h · **Prerequisites:** project 01 (HTTP, SQL, Docker, tests).
 > **Stack:** Go 1.27 · PostgreSQL 19 (`pgx` v5.11) · Apache Kafka 4.x (KRaft, `franz-go` v1.x) · Redis 8.x · ClickHouse 26.11 LTS.
 
 ## Application Skeleton
@@ -243,8 +243,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **Rate limiting algorithms:** token bucket vs leaky bucket vs fixed window (Project 07 Gate covers rate limiting).
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

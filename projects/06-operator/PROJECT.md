@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0006](../../lessons/0006-project-operator.html).
-> **Level:** middle+ · **Time:** 50–60 h · **Prerequisites:** project 03 (K8s, Helm, Docker).
+> **Level:** middle+ · **Time:** 54 h · **Prerequisites:** project 03 (K8s, Helm, Docker).
 > **Stack:** Go 1.27 · controller-runtime · kind · Helm · Terraform · Argo CD · LocalStack.
 
 ## Application Skeleton
@@ -246,8 +246,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **Custom scheduler / admission plugins:** going beyond operators for workload placement.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

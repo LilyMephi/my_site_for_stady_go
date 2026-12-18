@@ -53,15 +53,21 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0006-project-operator.html">Project 06</a><span>/</span>Plan and theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0006-project-operator.html">Project 06</a><span>/</span>Plan and theory</p>
   <p class="kicker">Project 06 · plan and theory</p>
   <h1>Operator: plan and theory</h1>
   <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
-  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
-  <a href="../../lessons/0006-project-operator.html">lesson 06</a>.</p>
+  and sources. Use the buttons to switch between the briefing, assignment, extended theory, and execution steps.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="../../lessons/0006-project-operator.html">Lesson brief</a>
+  </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">3</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">Go · YAML · HCL</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">middle+ · platform</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
@@ -72,16 +78,14 @@
       <span class="toc-title">On this page</span>
       <a href="#application-skeleton">Application Skeleton</a>
       <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
-      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
       <a href="#acceptance-criteria">Acceptance Criteria</a>
-
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
-Briefing: <a href="../../lessons/0006-project-operator.html">lesson 0006</a>.<br />
-<strong>Level:</strong> middle+ · <strong>Time:</strong> 50–60 h · <strong>Prerequisites:</strong> project 03 (K8s, Helm, Docker).<br />
+<p>Part of the Middle Go course. Course mission: <a class="button ghost button-inline" href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a class="button ghost button-inline" href="../../lessons/0006-project-operator.html">lesson 0006</a>.<br />
+<strong>Level:</strong> middle+ · <strong>Time:</strong> 54 h · <strong>Prerequisites:</strong> project 03 (K8s, Helm, Docker).<br />
 <strong>Stack:</strong> Go 1.27 · controller-runtime · kind · Helm · Terraform · Argo CD · LocalStack.</p>
 </blockquote>
 <h2 id="application-skeleton">Application Skeleton</h2>
@@ -402,7 +406,6 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
 </ul>
 <hr />
 <h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
-<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
 <h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
 <p><strong>AppService CR spec:</strong><br />
 - <code>image</code> (string, required) — container image.<br />
@@ -548,15 +551,22 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/0005-project-beacon.html">← Project 05 · Beacon</a>
-    <a class="next" href="../../lessons/0007-project-gate.html">Project 07 · Gate →</a>
+  <nav class="lesson-nav" aria-label="Navigation: plan and theory">
+    <a class="button" rel="prev" href="theory.html">← Extended theory</a>
+    <a class="button next" rel="next" href="steps.html">Execution steps →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button ghost" href="../../lessons/0006-project-operator.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
   <p>Middle Go · project 06, plan and theory. Canonical source: <code>PROJECT.md</code>
-  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
+  in the repository.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

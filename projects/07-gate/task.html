@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0007-project-gate.html">Project 07</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0007-project-gate.html">Project 07</a><span>/</span>Assignment</p>
   <p class="kicker">Project 07 · assignment</p>
   <h1>Gate: assignment</h1>
   <p class="lede">Project 07 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0007-project-gate.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0007-project-gate.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -529,13 +524,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>Hot reload, Linux tools (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>), eBPF overview.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 47 tasks — about 57 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 32 tasks — about 57 hours.
+      The Definition of Done adds 8 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · HTTP proxy <span class="button-meta">6 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · TLS and PKI <span class="button-meta">8 h</span></a>
@@ -549,26 +545,33 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] TLS 1.2+ (preferably 1.3), a correct chain, SNI, HTTP/2.</li>
-<li>[ ] mTLS verifies the client chain and expiry.</li>
-<li>[ ] Rate limiting works in a cluster (Redis), <code>429</code> with <code>Retry-After</code>.</li>
-<li>[ ] The circuit breaker and timeouts prevent cascading failure.</li>
-<li>[ ] Hot reload of config and certificates without dropping connections.</li>
-<li>[ ] Metrics and traces cover the handshake and upstream.</li>
-<li>[ ] A load test at 5k RPS with p99 on your hardware and no leaks.</li>
-<li>[ ] The runbook describes rotation and three incidents.</li>
+<li>TLS 1.2+ (preferably 1.3), a correct chain, SNI, HTTP/2.</li>
+<li>mTLS verifies the client chain and expiry.</li>
+<li>Rate limiting works in a cluster (Redis), <code>429</code> with <code>Retry-After</code>.</li>
+<li>The circuit breaker and timeouts prevent cascading failure.</li>
+<li>Hot reload of config and certificates without dropping connections.</li>
+<li>Metrics and traces cover the handshake and upstream.</li>
+<li>A load test at 5k RPS with p99 on your hardware and no leaks.</li>
+<li>The runbook describes rotation and three incidents.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/06-operator/task.html">← 06 Operator</a> <a class="button" rel="next" href="../../projects/08-sage/task.html">08 Sage →</a>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0007-project-gate.html">← Project 07 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0007-project-gate.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 07, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 07, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

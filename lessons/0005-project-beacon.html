@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 05</p>
-  <p class="kicker">Project 05 · middle+ · 40–50 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 05</p>
+  <p class="kicker">Project 05 · middle+ · 50 hours</p>
   <h1>Beacon: numbers instead of gut feelings</h1>
   <p class="lede">Performance lab: baseline, pprof, benchmarks, metrics, traces, SLOs, and load tests. You will learn
   to find the bottleneck from a profile and prove improvement with a graph, not words.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/05-beacon/task.html">Task</a>
-    <a class="button" href="../projects/05-beacon/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/05-beacon/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/05-beacon/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -125,16 +126,6 @@
     p99 graph. No evidence — no optimization.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
-  the steps are 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/05-beacon/task.html">Task description</a>
-    <a class="button" href="../projects/05-beacon/steps.html">Steps · 7 milestones</a>
-    <a class="button ghost" href="../projects/05-beacon/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/05-beacon/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Test yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="heap shows live objects at the moment the profile is taken, while allocs shows all allocations over a period. To find GC pressure you need allocs.">
@@ -170,11 +161,21 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/05-beacon/task.html">Task description</a>
+    <a class="button" href="../projects/05-beacon/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/05-beacon/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/05-beacon/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M2</span>
-    <h3><a href="https://go.dev/blog/pprof">Profiling Go Programs</a></h3>
-    <p>Official walkthrough of pprof on a real example. After that — <a href="https://go.dev/doc/diagnostics">Go
+    <h3><a class="button ghost button-inline" href="https://go.dev/blog/pprof">Profiling Go Programs</a></h3>
+    <p>Official walkthrough of pprof on a real example. After that — <a class="button ghost button-inline" href="https://go.dev/doc/diagnostics">Go
     Diagnostics</a> and the Google SRE Book chapters on SLOs and error budgets.</p>
   </div>
 
@@ -185,13 +186,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0004-project-ledger.html">← Project 04 · Ledger</a>
-    <a class="next" href="0006-project-operator.html">Project 06 · Operator →</a>
+    <a class="button" rel="prev" href="../projects/04-ledger/steps.html">← Project 04 · Ledger steps</a>
+    <a class="button next" rel="next" href="../projects/05-beacon/task.html">Project 05 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Extended theory</a>
+    <a class="button" href="../projects/05-beacon/task.html">Task description</a>
+    <a class="button primary" href="../projects/05-beacon/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 05. Full theory and plan: <a href="../projects/05-beacon/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 05. Full theory and plan: <a class="button ghost button-inline" href="../projects/05-beacon/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

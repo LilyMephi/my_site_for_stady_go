@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0003](../../lessons/0003-project-mesh.html).
-> **Level:** middle · **Time:** 50–60 h · **Prerequisites:** project 01 (HTTP, SQL, Docker, basic tests).
+> **Level:** middle · **Time:** 54 h · **Prerequisites:** project 01 (HTTP, SQL, Docker, basic tests).
 > **Stack:** Go 1.27 · protobuf · gRPC · PostgreSQL 19 · Docker · kind · Helm.
 
 ## Application Skeleton
@@ -237,8 +237,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **gRPC load balancing advanced:** round_robin vs pick_first vs xDS.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

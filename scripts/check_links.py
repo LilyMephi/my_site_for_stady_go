@@ -83,7 +83,10 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(args.root).resolve()
 
-    files = [p for p in root.rglob("*") if p.is_file() and ".git" not in p.parts]
+    files = [
+        p for p in root.rglob("*")
+        if p.is_file() and not any(part.startswith(".") for part in p.relative_to(root).parts)
+    ]
     html = sorted(p for p in files if p.suffix.lower() == ".html")
     markdown = sorted(p for p in files if p.suffix.lower() == ".md")
 

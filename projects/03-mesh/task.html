@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0003-project-mesh.html">Project 03</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0003-project-mesh.html">Project 03</a><span>/</span>Assignment</p>
   <p class="kicker">Project 03 · assignment</p>
   <h1>Mesh: assignment</h1>
   <p class="lede">Project 03 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0003-project-mesh.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0003-project-mesh.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -526,13 +521,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>Helm: chart, values, lint/template; GitOps.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 46 tasks — about 54 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 32 tasks — about 54 hours.
+      The Definition of Done adds 7 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · Contracts <span class="button-meta">6 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · Auth service <span class="button-meta">8 h</span></a>
@@ -546,25 +542,32 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] <code>make kind-up &amp;&amp; make deploy</code> brings up all services.</li>
-<li>[ ] <code>buf breaking</code> and the linter in CI; contracts are versioned.</li>
-<li>[ ] Every RPC has a deadline; retries only for idempotent ones.</li>
-<li>[ ] Probes are separated: readiness ≠ liveness.</li>
-<li>[ ] Jaeger shows an end-to-end trace; Prometheus — per-service metrics.</li>
-<li>[ ] Secrets are not in git; the pod runs as non-root.</li>
-<li>[ ] The Helm chart passes <code>helm lint</code> and <code>helm template</code>.</li>
+<li><code>make kind-up &amp;&amp; make deploy</code> brings up all services.</li>
+<li><code>buf breaking</code> and the linter in CI; contracts are versioned.</li>
+<li>Every RPC has a deadline; retries only for idempotent ones.</li>
+<li>Probes are separated: readiness ≠ liveness.</li>
+<li>Jaeger shows an end-to-end trace; Prometheus — per-service metrics.</li>
+<li>Secrets are not in git; the pod runs as non-root.</li>
+<li>The Helm chart passes <code>helm lint</code> and <code>helm template</code>.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/02-pulse/task.html">← 02 Pulse</a> <a class="button" rel="next" href="../../projects/04-ledger/task.html">04 Ledger →</a>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0003-project-mesh.html">← Project 03 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0003-project-mesh.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 03, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 03, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

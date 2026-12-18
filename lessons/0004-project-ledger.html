@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 04</p>
-  <p class="kicker">Project 04 · middle+ · 50–60 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 04</p>
+  <p class="kicker">Project 04 · middle+ · 56 hours</p>
   <h1>Ledger: money that adds up</h1>
   <p class="lede">A payment core with double-entry accounting, idempotency, and antifraud. Here you learn to prove
   invariants under concurrent load — a skill that in interviews separates Middle from a CRUD developer.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/04-ledger/task.html">Task</a>
-    <a class="button" href="../projects/04-ledger/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/04-ledger/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/04-ledger/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/04-ledger/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -124,16 +125,6 @@
     not a silent <code>UPDATE</code> of the balance.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and implementation steps are on separate pages: the description covers what to build and the
-  acceptance criteria; implementation steps cover 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/04-ledger/task.html">Task description</a>
-    <a class="button" href="../projects/04-ledger/steps.html">Implementation steps · 7 steps</a>
-    <a class="button ghost" href="../projects/04-ledger/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/04-ledger/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Check yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="Minor currency units in int64: kopecks, cents, tiyins. Float loses precision and breaks auditing.">
@@ -169,12 +160,22 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/04-ledger/task.html">Task description</a>
+    <a class="button" href="../projects/04-ledger/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/04-ledger/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/04-ledger/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M2</span>
-    <h3><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL: Transaction Isolation</a></h3>
+    <h3><a class="button ghost button-inline" href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL: Transaction Isolation</a></h3>
     <p>The official anomaly table and an explanation of SSI. Be sure to read about write skew and serialization
-    failure — this is the core of the project. Also: <a href="https://www.postgresql.org/docs/current/explicit-locking.html">Explicit Locking</a>.</p>
+    failure — this is the core of the project. Also: <a class="button ghost button-inline" href="https://www.postgresql.org/docs/current/explicit-locking.html">Explicit Locking</a>.</p>
   </div>
 
   <div class="callout">
@@ -184,13 +185,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0003-project-mesh.html">← Project 03 · Mesh</a>
-    <a class="next" href="0005-project-beacon.html">Project 05 · Beacon →</a>
+    <a class="button" rel="prev" href="../projects/03-mesh/steps.html">← Project 03 · Mesh steps</a>
+    <a class="button next" rel="next" href="../projects/04-ledger/task.html">Project 04 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/04-ledger/theory.html">Extended theory</a>
+    <a class="button" href="../projects/04-ledger/task.html">Task description</a>
+    <a class="button primary" href="../projects/04-ledger/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 04. Full theory and plan: <a href="../projects/04-ledger/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 04. Full theory and plan: <a class="button ghost button-inline" href="../projects/04-ledger/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

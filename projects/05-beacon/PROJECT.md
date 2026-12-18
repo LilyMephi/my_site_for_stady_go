@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0005](../../lessons/0005-project-beacon.html).
-> **Level:** middle+ · **Time:** 40–50 h · **Prerequisites:** project 01 (working HTTP service with a DB).
+> **Level:** middle+ · **Time:** 50 h · **Prerequisites:** project 01 (working HTTP service with a DB).
 > **Stack:** Go 1.27 · PostgreSQL 19 · pgx · Prometheus · Grafana · k6 · OTel · Jaeger.
 
 ## Application Skeleton
@@ -227,8 +227,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **Observability at scale:** cardinality explosion in metrics, sampling strategies, metric vs log vs trace trade-offs.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

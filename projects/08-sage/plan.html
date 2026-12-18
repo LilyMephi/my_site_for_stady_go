@@ -53,15 +53,21 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0008-project-sage.html">Project 08</a><span>/</span>Plan and theory</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0008-project-sage.html">Project 08</a><span>/</span>Plan and theory</p>
   <p class="kicker">Project 08 · plan and theory</p>
   <h1>Sage: plan and theory</h1>
   <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
-  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
-  <a href="../../lessons/0008-project-sage.html">lesson 08</a>.</p>
+  and sources. Use the buttons to switch between the briefing, assignment, extended theory, and execution steps.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="../../lessons/0008-project-sage.html">Lesson brief</a>
+  </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">3</span></div>
     <div class="meta"><span class="label">Code</span><span class="value">Go · SQL · RAG</span></div>
     <div class="meta"><span class="label">Level</span><span class="value">capstone · AI</span></div>
     <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
@@ -72,22 +78,14 @@
       <span class="toc-title">On this page</span>
       <a href="#application-skeleton">Application Skeleton</a>
       <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
-      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
       <a href="#acceptance-criteria">Acceptance Criteria</a>
-
-      <div class="pg-related">
-        <span class="toc-title">PostgreSQL deep dive</span>
-        <a href="../../postgresql/05-performance-mvcc.html">GIN, JSONB, and plans</a>
-        <a href="../../postgresql/06-go-ecosystem.html">pgx and tests</a>
-        <a href="../../postgresql/practice.html">Practice</a>
-      </div>
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
-Briefing: <a href="../../lessons/0008-project-sage.html">lesson 0008</a>.<br />
-<strong>Level:</strong> capstone · <strong>Time:</strong> 55–65 h · <strong>Prerequisites:</strong> projects 01–07 (HTTP, SQL, Kafka, gRPC, K8s, observability).<br />
+<p>Part of the Middle Go course. Course mission: <a class="button ghost button-inline" href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a class="button ghost button-inline" href="../../lessons/0008-project-sage.html">lesson 0008</a>.<br />
+<strong>Level:</strong> capstone · <strong>Time:</strong> 60 h · <strong>Prerequisites:</strong> projects 01–07 (HTTP, SQL, Kafka, gRPC, K8s, observability).<br />
 <strong>Stack:</strong> Go 1.27 · PostgreSQL 19 + pgvector · Kafka · S3 · Python (optional sidecar) · OTel · Helm · kind.</p>
 </blockquote>
 <h2 id="application-skeleton">Application Skeleton</h2>
@@ -424,7 +422,6 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
 </ul>
 <hr />
 <h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
-<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
 <h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
 <ul>
 <li><code>documents</code> (id bigserial PK, tenant_id bigint, source text, title text, content_hash bytea, version int default 1, active boolean default true, created_at timestamptz, UNIQUE(tenant_id, source, content_hash)).</li>
@@ -599,15 +596,22 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="../../lessons/0007-project-gate.html">← Project 07 · Gate</a>
-    <a class="next" href="../../lessons/0000-course-map.html">Course route →</a>
+  <nav class="lesson-nav" aria-label="Navigation: plan and theory">
+    <a class="button" rel="prev" href="theory.html">← Extended theory</a>
+    <a class="button next" rel="next" href="steps.html">Execution steps →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="task.html">Task</a>
+    <a class="button ghost" href="../../lessons/0008-project-sage.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
   <p>Middle Go · project 08, plan and theory. Canonical source: <code>PROJECT.md</code>
-  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
+  in the repository.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

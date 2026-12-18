@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0008](../../lessons/0008-project-sage.html).
-> **Level:** capstone · **Time:** 55–65 h · **Prerequisites:** projects 01–07 (HTTP, SQL, Kafka, gRPC, K8s, observability).
+> **Level:** capstone · **Time:** 60 h · **Prerequisites:** projects 01–07 (HTTP, SQL, Kafka, gRPC, K8s, observability).
 > **Stack:** Go 1.27 · PostgreSQL 19 + pgvector · Kafka · S3 · Python (optional sidecar) · OTel · Helm · kind.
 
 ## Application Skeleton
@@ -243,8 +243,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **Multimodal RAG:** images, audio, video as document sources.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

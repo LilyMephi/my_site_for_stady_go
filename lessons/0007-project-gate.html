@@ -52,16 +52,17 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 07</p>
-  <p class="kicker">Project 07 · middle+ · 50–60 hours</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.html">Home</a><span>/</span>Project 07</p>
+  <p class="kicker">Project 07 · middle+ · 57 hours</p>
   <h1>Gate: HTTPS under the hood</h1>
   <p class="lede">TLS-terminating gateway with its own CA, mTLS, SNI, rate limiting, and hot reload. You will break down
   the handshake step by step and learn to operate the service, not just write it.</p>
 
   <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
     <a class="button primary" href="../projects/07-gate/task.html">Task</a>
-    <a class="button" href="../projects/07-gate/steps.html">Implementation steps</a>
-    <a class="button ghost" href="../projects/07-gate/theory.html">Theory</a>
+    <a class="button ghost" href="../projects/07-gate/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/07-gate/steps.html">Execution steps</a>
   </div>
 
   <div class="meta-grid">
@@ -116,16 +117,6 @@
     turns TLS into decoration.</p>
   </div>
 
-  <h2 id="task">Task</h2>
-  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
-  the steps are 7 milestones with tasks and acceptance criteria.</p>
-  <div class="button-row">
-    <a class="button primary" href="../projects/07-gate/task.html">Task description</a>
-    <a class="button" href="../projects/07-gate/steps.html">Steps · 7 milestones</a>
-    <a class="button ghost" href="../projects/07-gate/theory.html">Project theory</a>
-    <a class="button ghost" href="../projects/07-gate/plan.html">Full plan and theory</a>
-  </div>
-
   <h2 id="quiz">Test yourself</h2>
 
   <div class="quiz" data-quiz data-explanation="SNI sends the domain name in ClientHello, and the server selects a certificate. That's how one IP serves many domains.">
@@ -161,12 +152,22 @@
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
+  <h2 id="task">Task</h2>
+  <p>You have finished the theory brief and the test. Next open the task description, or read the extended theory
+  and move on to execution steps.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/07-gate/task.html">Task description</a>
+    <a class="button" href="../projects/07-gate/theory.html">Extended theory</a>
+    <a class="button ghost" href="../projects/07-gate/steps.html">Execution steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/07-gate/plan.html">Full plan</a>
+  </div>
+
   <h2 id="source">Primary source</h2>
   <div class="source-card">
     <span class="label">Read before M1</span>
-    <h3><a href="https://pkg.go.dev/crypto/tls">Package crypto/tls</a></h3>
-    <p>Official documentation with configuration examples. Then — <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 (TLS 1.3)</a>
-    and <a href="https://pkg.go.dev/net/http/httputil#ReverseProxy">httputil.ReverseProxy</a>.</p>
+    <h3><a class="button ghost button-inline" href="https://pkg.go.dev/crypto/tls">Package crypto/tls</a></h3>
+    <p>Official documentation with configuration examples. Then — <a class="button ghost button-inline" href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 (TLS 1.3)</a>
+    and <a class="button ghost button-inline" href="https://pkg.go.dev/net/http/httputil#ReverseProxy">httputil.ReverseProxy</a>.</p>
   </div>
 
   <div class="callout">
@@ -176,13 +177,19 @@
   </div>
 
   <nav class="lesson-nav" aria-label="Project navigation">
-    <a href="0006-project-operator.html">← Project 06 · Operator</a>
-    <a class="next" href="0008-project-sage.html">Project 08 · Sage →</a>
+    <a class="button" rel="prev" href="../projects/06-operator/steps.html">← Project 06 · Operator steps</a>
+    <a class="button next" rel="next" href="../projects/07-gate/task.html">Project 07 · Task description →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.html">Home</a>
+    <a class="button ghost" href="../projects/07-gate/theory.html">Extended theory</a>
+    <a class="button" href="../projects/07-gate/task.html">Task description</a>
+    <a class="button primary" href="../projects/07-gate/steps.html">Execution steps →</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 07. Full theory and plan: <a href="../projects/07-gate/plan.html">plan and theory</a>.</p>
+  <p>Middle Go · project 07. Full theory and plan: <a class="button ghost button-inline" href="../projects/07-gate/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

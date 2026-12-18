@@ -2,7 +2,7 @@
 
 > Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
 > Briefing: [lesson 0007](../../lessons/0007-project-gate.html).
-> **Level:** middle+ · **Time:** 50–60 h · **Prerequisites:** project 01 (HTTP), basic Linux, Docker.
+> **Level:** middle+ · **Time:** 57 h · **Prerequisites:** project 01 (HTTP), basic Linux, Docker.
 > **Stack:** Go 1.27 · crypto/tls · crypto/x509 · Redis · Linux.
 
 ## Application Skeleton
@@ -247,8 +247,6 @@ make cover             # go test -coverprofile=coverage.out ./... && go tool cov
 - **Load balancing algorithms:** round_robin, least_request, consistent hashing for upstream selection.
 
 ---
-
-## Business Logic, Rules, and Contracts
 
 ## Business Logic, Rules, and Contracts
 

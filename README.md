@@ -64,15 +64,15 @@ CONTENT-AUDIT.md         # theory and plans audit
 | № | Project | What it proves | Time |
 |---|---|---|---|
 | 01 | [TaskFlow](./lessons/0001-project-taskflow.html) | REST, PostgreSQL, tests, Docker, CI | 50 h |
-| 02 | [Pulse](./lessons/0002-project-pulse.html) | Kafka, outbox, Redis, ClickHouse | 45–55 h |
-| 03 | [Mesh](./lessons/0003-project-mesh.html) | gRPC, protobuf, Kubernetes, Helm | 50–60 h |
-| 04 | [Ledger](./lessons/0004-project-ledger.html) | double-entry, isolation, anti-fraud | 50–60 h |
-| 05 | [Beacon](./lessons/0005-project-beacon.html) | pprof, k6, Prometheus, SLO | 40–50 h |
-| 06 | [Operator](./lessons/0006-project-operator.html) | CRD, reconcile, Terraform, GitOps | 50–60 h |
-| 07 | [Gate](./lessons/0007-project-gate.html) | TLS/PKI, mTLS, proxy, Linux | 50–60 h |
-| 08 | [Sage](./lessons/0008-project-sage.html) | RAG, pgvector, hybrid search, eval | 55–65 h |
+| 02 | [Pulse](./lessons/0002-project-pulse.html) | Kafka, outbox, Redis, ClickHouse | 48 h |
+| 03 | [Mesh](./lessons/0003-project-mesh.html) | gRPC, protobuf, Kubernetes, Helm | 54 h |
+| 04 | [Ledger](./lessons/0004-project-ledger.html) | double-entry, isolation, anti-fraud | 56 h |
+| 05 | [Beacon](./lessons/0005-project-beacon.html) | pprof, k6, Prometheus, SLO | 50 h |
+| 06 | [Operator](./lessons/0006-project-operator.html) | CRD, reconcile, Terraform, GitOps | 54 h |
+| 07 | [Gate](./lessons/0007-project-gate.html) | TLS/PKI, mTLS, proxy, Linux | 57 h |
+| 08 | [Sage](./lessons/0008-project-sage.html) | RAG, pgvector, hybrid search, eval | 60 h |
 
-Total ~380–460 hours: **6–9 months at 2–3 hours a day** (14–21 h/week), with a parallel English
+Total 429 hours: **6–9 months at 2–3 hours a day** (14–21 h/week), with a parallel English
 track and mock interviews.
 
 ## Project theory

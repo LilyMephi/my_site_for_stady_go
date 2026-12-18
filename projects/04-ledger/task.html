@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0004-project-ledger.html">Project 04</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0004-project-ledger.html">Project 04</a><span>/</span>Assignment</p>
   <p class="kicker">Project 04 · assignment</p>
   <h1>Ledger: assignment</h1>
   <p class="lede">Project 04 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0004-project-ledger.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0004-project-ledger.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -549,13 +544,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>Reconciliation, audit, antifraud; ClickHouse is analytics, not the source of truth.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 52 tasks — about 56 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 35 tasks — about 56 hours.
+      The Definition of Done adds 10 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · Schema and infrastructure <span class="button-meta">6 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · Accounts and double-entry <span class="button-meta">8 h</span></a>
@@ -569,28 +565,35 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] Money only in <code>int64</code> minor units; currencies are not mixed without FX; the rate is fixed and rounded once.</li>
-<li>[ ] The invariant <code>sum(entries)=0</code> and <code>balance=sum(entries)</code> is checked by a deferred trigger, not only by a test.</li>
-<li>[ ] Entries are immutable: trigger/privileges against <code>UPDATE</code>/<code>DELETE</code>; corrections are compensations.</li>
-<li>[ ] <code>idempotency_keys</code> is separate from <code>transfers</code>; replay returns the stored <code>201</code>; <code>in_progress</code> → <code>409</code> + <code>Retry-After</code>.</li>
-<li>[ ] Chart of accounts (<code>account_type</code> + <code>kind</code>) and trial balance reconcile to zero.</li>
-<li>[ ] Idempotency works under concurrent load.</li>
-<li>[ ] <code>SERIALIZABLE</code> + retry; deadlocks are handled.</li>
-<li>[ ] Reconciliation with the provider produces a report, not a silent fix.</li>
-<li>[ ] Audit and logs contain <code>request_id</code> but not PII; critical operations use a hash chain.</li>
-<li>[ ] There are property-based and chaos tests.</li>
+<li>Money only in <code>int64</code> minor units; currencies are not mixed without FX; the rate is fixed and rounded once.</li>
+<li>The invariant <code>sum(entries)=0</code> and <code>balance=sum(entries)</code> is checked by a deferred trigger, not only by a test.</li>
+<li>Entries are immutable: trigger/privileges against <code>UPDATE</code>/<code>DELETE</code>; corrections are compensations.</li>
+<li><code>idempotency_keys</code> is separate from <code>transfers</code>; replay returns the stored <code>201</code>; <code>in_progress</code> → <code>409</code> + <code>Retry-After</code>.</li>
+<li>Chart of accounts (<code>account_type</code> + <code>kind</code>) and trial balance reconcile to zero.</li>
+<li>Idempotency works under concurrent load.</li>
+<li><code>SERIALIZABLE</code> + retry; deadlocks are handled.</li>
+<li>Reconciliation with the provider produces a report, not a silent fix.</li>
+<li>Audit and logs contain <code>request_id</code> but not PII; critical operations use a hash chain.</li>
+<li>There are property-based and chaos tests.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/03-mesh/task.html">← 03 Mesh</a> <a class="button" rel="next" href="../../projects/05-beacon/task.html">05 Beacon →</a>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0004-project-ledger.html">← Project 04 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0004-project-ledger.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 04, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 04, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>

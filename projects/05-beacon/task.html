@@ -53,14 +53,15 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0005-project-beacon.html">Project 05</a><span>/</span>Assignment</p>
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.html">Home</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0005-project-beacon.html">Project 05</a><span>/</span>Assignment</p>
   <p class="kicker">Project 05 · assignment</p>
   <h1>Beacon: assignment</h1>
   <p class="lede">Project 05 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Execution steps</a>
-    <a class="button ghost" href="theory.html">Theory</a>
-    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button primary" href="theory.html">Extended theory</a>
+    <a class="button" href="steps.html">Execution steps</a>
+    <a class="button" href="plan.html">Full plan</a>
     <a class="button ghost" href="../../lessons/0005-project-beacon.html">Lesson brief</a>
   </div>
 
@@ -79,12 +80,6 @@
       <a href="#ideas">Key ideas</a>
       <a href="#deliverables">What to deliver</a>
       <a href="#criteria">Acceptance criteria</a>
-      <div class="aside-actions">
-      <a class="button primary" href="steps.html">Execution steps</a>
-      <a class="button" href="theory.html">Theory</a>
-      <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0005-project-beacon.html">Lesson brief</a>
-      </div>
     </aside>
 
     <div class="theory-content">
@@ -500,13 +495,14 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
         <li>SLO/error budget/burn rate; RED/USE; OTel.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button primary" href="theory.html">Read extended theory</a>
         <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
       <h2 id="deliverables">What to deliver</h2>
-      <p>The work is split into 7 milestones and 46 tasks — about 50 hours.
-      Each step has its own deliverable and acceptance criterion:</p>
+      <p>The work is split into 7 milestones and 32 tasks — about 50 hours.
+      The Definition of Done adds 7 acceptance criteria. Each milestone has its own deliverable
+      and acceptance criterion:</p>
       <div class="button-list">
       <a class="button" href="steps.html#m0"><strong>M0</strong> · Baseline <span class="button-meta">5 h</span></a>
       <a class="button" href="steps.html#m1"><strong>M1</strong> · Metrics and SLO <span class="button-meta">6 h</span></a>
@@ -520,25 +516,32 @@ make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go 
       <h2 id="criteria">Acceptance criteria</h2>
       <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>[ ] There is a baseline and a repeatable k6 scenario.</li>
-<li>[ ] pprof is available securely; CPU/heap/goroutine profiles have been captured.</li>
-<li>[ ] At least one optimization is proven by <code>benchstat</code> and a p99 graph.</li>
-<li>[ ] SLO and error budget are calculated; there is a burn-rate alert.</li>
-<li>[ ] A trace links the HTTP request and the SQL query.</li>
-<li>[ ] The soak test shows no memory or goroutine leaks.</li>
-<li>[ ] The report includes "before/after" and an explanation of trade-offs.</li>
+<li>There is a baseline and a repeatable k6 scenario.</li>
+<li>pprof is available securely; CPU/heap/goroutine profiles have been captured.</li>
+<li>At least one optimization is proven by <code>benchstat</code> and a p99 graph.</li>
+<li>SLO and error budget are calculated; there is a burn-rate alert.</li>
+<li>A trace links the HTTP request and the SQL query.</li>
+<li>The soak test shows no memory or goroutine leaks.</li>
+<li>The report includes "before/after" and an explanation of trade-offs.</li>
 </ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Navigation: project assignments">
-    <a class="button" rel="prev" href="../../projects/04-ledger/task.html">← 04 Ledger</a> <a class="button" rel="next" href="../../projects/06-operator/task.html">06 Operator →</a>
+  <nav class="lesson-nav" aria-label="Navigation: assignment">
+    <a class="button" rel="prev" href="../../lessons/0005-project-beacon.html">← Project 05 · Lesson brief</a>
+    <a class="button next" rel="next" href="theory.html">Extended theory →</a>
   </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.html">Home</a>
+    <a class="button ghost" href="theory.html">Extended theory</a>
+    <a class="button" href="plan.html">Full plan</a>
+    <a class="button ghost" href="../../lessons/0005-project-beacon.html">Lesson brief</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+  </div>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · project 05, assignment. Canonical source: <code>PROJECT.md</code>;
-  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 05, assignment. Canonical source: <code>PROJECT.md</code>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>
