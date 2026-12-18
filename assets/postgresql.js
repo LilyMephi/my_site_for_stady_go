@@ -8,6 +8,10 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+  function localized(page) { return RU ? page.replace(/\.html$/, ".ru.html") : page; }
+
   var BLOCK_KEY = "middle-go-pg-progress-v1";
   var TASK_KEY = "middle-go-pg-practice-v1";
 
@@ -19,6 +23,8 @@
     { id: "05", slug: "05-performance-mvcc.html", label: "Performance" },
     { id: "06", slug: "06-go-ecosystem.html", label: "Go" }
   ];
+  var BLOCK_LABELS_RU = { "01": "SQL", "02": "Схема", "03": "Транзакции", "04": "Идемпотентность", "05": "Производительность", "06": "Go" };
+  function blockLabel(block) { return RU ? BLOCK_LABELS_RU[block.id] : block.label; }
 
   function ready(fn) {
     if (document.readyState === "loading") {
@@ -101,7 +107,7 @@
       var state = blockState();
       var done = doneCount(state);
       var percent = Math.round((done / BLOCKS.length) * 100);
-      title.textContent = done + " of " + BLOCKS.length + " blocks";
+      title.textContent = RU ? done + " из " + BLOCKS.length + " блоков" : done + " of " + BLOCKS.length + " blocks";
       percentEl.textContent = percent + "%";
       fillEl.style.width = percent + "%";
 
@@ -117,7 +123,7 @@
           parent.classList.toggle("is-next", !isDone && firstOpenBlock(state) && firstOpenBlock(state).id === id);
         }
         if (stateEl) {
-          stateEl.textContent = isDone ? "Done" : "Not started";
+          stateEl.textContent = isDone ? t("Done", "Готово") : t("Not started", "Не начат");
           stateEl.className = "progress-state " + (isDone ? "done" : "todo");
         }
         if (countEl) countEl.textContent = isDone ? "1 / 1" : "0 / 1";
@@ -126,18 +132,18 @@
 
       var next = firstOpenBlock(state);
       if (next) {
-        nextEl.innerHTML = "Next step: <strong>Block " + next.id + " · " + next.label + "</strong>.";
+        nextEl.innerHTML = t("Next step: <strong>Block ", "Следующий шаг: <strong>Блок ") + next.id + " · " + blockLabel(next) + "</strong>.";
         continueEl.hidden = false;
-        continueEl.href = next.slug;
-        continueEl.textContent = done === 0 ? "Start" : "Continue";
+        continueEl.href = localized(next.slug);
+        continueEl.textContent = done === 0 ? t("Start", "Начать") : t("Continue", "Продолжить");
       } else {
-        nextEl.textContent = "All 6 blocks complete. Test yourself or move on to practice.";
+        nextEl.textContent = t("All 6 blocks complete. Test yourself or move on to practice.", "Все 6 блоков пройдены. Проверьте себя тестом или переходите к практике.");
         continueEl.hidden = true;
       }
     }
 
     resetEl.addEventListener("click", function () {
-      if (!window.confirm("Reset PostgreSQL block progress?")) return;
+      if (!window.confirm(t("Reset PostgreSQL block progress?", "Сбросить прогресс по блокам PostgreSQL?"))) return;
       try {
         window.localStorage.removeItem(BLOCK_KEY);
       } catch (err) {
@@ -209,9 +215,9 @@
         if (match) visible += 1;
       });
       if (count) {
-        count.textContent = query
-          ? "Showing " + visible + " of " + sections.length + " sections"
-          : sections.length + " sections";
+        count.textContent = RU
+          ? (query ? "Показано " + visible + " из " + sections.length + " разделов" : sections.length + " разделов")
+          : (query ? "Showing " + visible + " of " + sections.length + " sections" : sections.length + " sections");
       }
       if (empty) empty.classList.toggle("is-visible", query !== "" && visible === 0);
     }
@@ -270,7 +276,7 @@
       var state = loadTasks();
       var done = tasks.filter(function (task) { return !!state[task.key]; }).length;
       var percent = Math.round((done / tasks.length) * 100);
-      if (title) title.textContent = done + " of " + tasks.length + " tasks";
+      if (title) title.textContent = RU ? done + " из " + tasks.length + " задач" : done + " of " + tasks.length + " tasks";
       if (percentEl) percentEl.textContent = percent + "%";
       if (fillEl) fillEl.style.width = percent + "%";
       tasks.forEach(function (task) {
@@ -290,7 +296,7 @@
 
     if (resetEl) {
       resetEl.addEventListener("click", function () {
-        if (!window.confirm("Reset practice checkmarks?")) return;
+        if (!window.confirm(t("Reset practice checkmarks?", "Сбросить отметки практики?"))) return;
         try {
           window.localStorage.removeItem(TASK_KEY);
         } catch (err) {

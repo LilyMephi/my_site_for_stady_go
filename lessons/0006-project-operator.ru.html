@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="CRD, reconcile loop, вебхуки, Helm, Terraform и GitOps. Вы напишете контроллер, который идемпотентно приводит кластер к желаемому состоянию, и поймёте, почему…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0006-project-operator.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0006-project-operator.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0006-project-operator.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0006-project-operator.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Проект 06 — Operator | Middle Go">
+<meta property="og:description" content="CRD, reconcile loop, вебхуки, Helm, Terraform и GitOps. Вы напишете контроллер, который идемпотентно приводит кластер к желаемому состоянию, и поймёте, почему…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0006-project-operator.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<title>Проект 06 — Operator | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../lessons/0006-project-operator.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.ru.html">Главная</a><span>/</span>Проект 06</p>
+  <p class="kicker">Проект 06 · middle+ · 54 часа</p>
+  <h1>Operator: научите Kubernetes понимать ваше приложение</h1>
+  <p class="lede">CRD, reconcile loop, вебхуки, Helm, Terraform и GitOps. Вы напишете контроллер, который
+  идемпотентно приводит кластер к желаемому состоянию, и поймёте, почему это не просто «Go-скрипт».</p>
+
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button primary" href="../projects/06-operator/task.ru.html">Задание</a>
+    <a class="button ghost" href="../projects/06-operator/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/06-operator/steps.ru.html">Пункты исполнения</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">Kubernetes-оператор</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">controller-runtime · Helm · Terraform</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">CRD · reconcile · GitOps</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Оператор + chart + инфраструктура</span></div>
+  </div>
+
+  <h2 id="why">Почему рынку это нужно</h2>
+  <p>Kubernetes требуется в 21% российских вакансий и <strong>56%</strong> международных, Terraform — в 15%, CI/CD — в 48%.
+  Platform engineering (Cloud.ru, Bazis, Ozon) — отдельный высокооплачиваемый сегмент. Оператор — лучший
+  способ понять K8s изнутри, а не просто <code>kubectl apply</code>.</p>
+  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.ru.html">анализ рынка</a>, §2.3, §4, §5.</p>
+
+  <h2 id="learn">Чему вы научитесь</h2>
+  <ul class="checklist">
+    <li>Control loop, level-triggered reconcile и идемпотентность.</li>
+    <li>CRD: OpenAPI-схема, версии, status subresource, printer columns.</li>
+    <li>controller-runtime: manager, cache, client, predicates.</li>
+    <li>Finalizers, ownerReferences, условия status, конфликты.</li>
+    <li>Validating/mutating-вебхуки и минимальный RBAC.</li>
+    <li>Helm, Terraform (state, модули, drift), Argo CD.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/06-operator/theory.ru.html">theory.html</a>. Пять идей:</p>
+
+  <h3>1. Reconcile — это сравнение, а не обработка событий</h3>
+  <p>Контроллер смотрит на текущее состояние кластера и делает один шаг к желаемому состоянию. Повторный вызов в
+  том же состоянии ничего не меняет. Не храните состояние в памяти — спрашивайте API-сервер.</p>
+
+  <h3>2. CRD — контракт кластера</h3>
+  <p>Без OpenAPI-схемы API-сервер не валидирует объект. <code>status</code> — отдельный subresource,
+  который пишет контроллер. Версионируйте его и добавляйте printer columns, иначе <code>kubectl get</code> бесполезен.</p>
+
+  <h3>3. Finalizer — это обещание</h3>
+  <p>Он не даёт удалить объект, пока контроллер не приберёт внешние ресурсы. Забытый finalizer — утечка;
+  удалённый слишком рано — потеря данных.</p>
+
+  <h3>4. Terraform state — это не git</h3>
+  <p>State сопоставляет ресурсы с реальностью. Храните его в S3 + блокировка, читайте plan, ловите drift. Git — история
+  конфигурации, state — карта мира.</p>
+
+  <h3>5. GitOps замыкает цикл</h3>
+  <p>Argo CD синхронизирует кластер с git. Коммит — единственный способ изменить продакшен; drift виден и
+  исправляется автоматически.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p>Выдать оператору <code>cluster-admin</code> «чтобы работало». Минимальный RBAC — часть Definition of Done,
+    а не опция.</p>
+  </div>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Reconcile вызывается многократно и после рестартов. Он должен принимать решение по текущему состоянию, а не по факту произошедшего события.">
+    <p class="quiz-q">1. Каким должен быть reconcile?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Асинхронным</button>
+      <button data-correct="false">Одноразовым</button>
+      <button data-correct="true">Идемпотентным</button>
+      <button data-correct="false">Рекурсивным</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="ownerReference связывает дочерний объект с родителем; когда родитель удаляется, Kubernetes собирает дочерний объект сборщиком мусора.">
+    <p class="quiz-q">2. Зачем нужен ownerReference?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Для сборки мусора</button>
+      <button data-correct="false">Для шифрования данных</button>
+      <button data-correct="false">Для балансировки трафика</button>
+      <button data-correct="false">Для логирования событий</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="State сопоставляет ресурсы Terraform с реальными объектами. Потеря state означает потерю контроля над инфраструктурой.">
+    <p class="quiz-q">3. Что хранит Terraform state?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Секреты приложения</button>
+      <button data-correct="false">Исходный код</button>
+      <button data-correct="false">Логи деплоя</button>
+      <button data-correct="true">Карту ресурсов</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="task">Задание</h2>
+  <p>Вы прошли бриф урока и тест. Далее откройте описание задания или прочитайте расширенную теорию
+  и переходите к пунктам исполнения.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/06-operator/task.ru.html">Описание задания</a>
+    <a class="button" href="../projects/06-operator/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/06-operator/steps.ru.html">Пункты исполнения · 7 вех</a>
+    <a class="button ghost" href="../projects/06-operator/plan.ru.html">Полный план</a>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Прочитать до M1</span>
+    <h3><a class="button ghost button-inline" href="https://book.kubebuilder.io/">Kubebuilder Book</a></h3>
+    <p>Пошаговый первоисточник об операторах: CRD, контроллер, вебхуки, тестирование. После него —
+    <a class="button ghost button-inline" href="https://developer.hashicorp.com/terraform/docs">Terraform Docs</a> о state и модулях.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросить преподавателя</span>
+    <p>Оператор в CrashLoop? CRD не обновляется? Приносите <code>kubectl describe</code> и логи контроллера —
+    разберём reconcile шаг за шагом.</p>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a class="button" rel="prev" href="../projects/05-beacon/steps.ru.html">← Проект 05 · Beacon: пункты исполнения</a>
+    <a class="button next" rel="next" href="../projects/06-operator/task.ru.html">Проект 06 · Описание задания →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="../projects/06-operator/theory.ru.html">Расширенная теория</a>
+    <a class="button" href="../projects/06-operator/task.ru.html">Описание задания</a>
+    <a class="button primary" href="../projects/06-operator/steps.ru.html">Пункты исполнения →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 06. Полная теория и план: <a class="button ghost button-inline" href="../projects/06-operator/plan.ru.html">план и теория</a>.</p>
+</footer>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.ru.js" defer></script>
+<script src="../assets/progress.js" defer></script>
+</body>
+</html>

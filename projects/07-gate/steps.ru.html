@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate — проект 07: пункты исполнения | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Пошаговый чек-лист проекта 07: 7 вех, 32 задач, критерий приёмки после каждой вехи и 8 пунктов Definition of Done. Отмечайте прогресс — он сохраняется в…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/steps.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/steps.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/steps.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/steps.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Gate — проект 07: пункты исполнения | Middle Go">
+<meta property="og:description" content="Пошаговый чек-лист проекта 07: 7 вех, 32 задач, критерий приёмки после каждой вехи и 8 пунктов Definition of Done. Отмечайте прогресс — он сохраняется в…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/steps.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/07-gate/steps.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.ru.html">Главная</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0007-project-gate.ru.html">Проект 07</a><span>/</span>Пункты исполнения</p>
+  <p class="kicker">Проект 07 · пункты исполнения</p>
+  <h1>Gate: пункты исполнения</h1>
+  <p class="lede">Пошаговый чек-лист проекта 07: 7 вех, 32 задач, критерий приёмки после каждой вехи и 8 пунктов Definition of Done. Отмечайте прогресс — он сохраняется в браузере.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0007-project-gate.ru.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Вехи</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Задачи</span><span class="value">32</span></div>
+    <div class="meta"><span class="label">Оценка</span><span class="value">57 ч</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · TLS · Linux</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#m0">M0. HTTP-прокси — 6 h</a>
+      <a href="#m1">M1. TLS и PKI — 8 h</a>
+      <a href="#m2">M2. Rate limit и устойчивость — 10 h</a>
+      <a href="#m3">M3. Плавная перезагрузка и Linux — 8 h</a>
+      <a href="#m4">M4. Наблюдаемость — 8 h</a>
+      <a href="#m5">M5. Безопасность и нагрузка — 10 h</a>
+      <a href="#m6">M6. Документация — 7 h</a>
+      <a href="#definition-of-done">Definition of Done</a>
+      <a href="#after">После последней вехи</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="m0">M0. HTTP-прокси — 6 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />Конфигурация из YAML/env, маршрутизация по host/path.</li>
+<li><input type="checkbox" disabled="" /><code>httputil.ReverseProxy</code>, таймауты, ограничение размера тела.</li>
+<li><input type="checkbox" disabled="" />WebSocket upgrade (hijack) + таймауты.</li>
+<li><input type="checkbox" disabled="" />Access-логи, request ID.</li>
+<li><input type="checkbox" disabled="" />Health/readiness.</li>
+<p class="acceptance"><strong>Приёмка:</strong> проксирует два upstream; при недоступном upstream → <code>502</code> после таймаута, а не зависание.</p>
+</ul>
+<h2 id="m1">M1. TLS и PKI — 8 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />Собственный CA (step-ca или скрипт на openssl), серверные и клиентские сертификаты.</li>
+<li><input type="checkbox" disabled="" />Терминация TLS, маршрутизация SNI, HTTP/2.</li>
+<li><input type="checkbox" disabled="" />mTLS на отдельном слушателе или по SNI через <code>GetConfigForClient</code>; на уровне маршрута через <code>RequestClientCert</code> + проверка <code>r.TLS.PeerCertificates</code>.</li>
+<li><input type="checkbox" disabled="" />Проверка цепочки и сроков действия; тест с истёкшим сертификатом.</li>
+<li><input type="checkbox" disabled="" />Проверка отзыва через <code>VerifyConnection</code> + CRL или короткоживущие сертификаты.</li>
+<p class="acceptance"><strong>Приёмка:</strong> <code>curl --cacert</code> работает; без клиентского сертификата handshake завершается TLS alert (код выхода <code>curl</code> 35/56). HTTP <code>400</code> возможен только при <code>RequestClientCert</code> + проверке в обработчике.</p>
+</ul>
+<h2 id="m2">M2. Rate limit и устойчивость — 10 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />Token bucket per route/IP.</li>
+<li><input type="checkbox" disabled="" />Redis Lua для кластера.</li>
+<li><input type="checkbox" disabled="" />Circuit breaker per upstream.</li>
+<li><input type="checkbox" disabled="" />Retry budget, load shedding.</li>
+<li><input type="checkbox" disabled="" /><code>429</code> с <code>Retry-After</code>.</li>
+<p class="acceptance"><strong>Приёмка:</strong> при 2× лимите → <code>429</code>; упавший upstream открывает breaker и восстанавливается после half-open.</p>
+</ul>
+<h2 id="m3">M3. Плавная перезагрузка и Linux — 8 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />SIGHUP: атомарная перезагрузка конфигурации и сертификатов.</li>
+<li><input type="checkbox" disabled="" />Ошибка конфигурации не роняет процесс.</li>
+<li><input type="checkbox" disabled="" />systemd unit, <code>ulimit</code>, <code>Restart=on-failure</code>.</li>
+<li><input type="checkbox" disabled="" />Runbook: <code>ss</code>, <code>tcpdump</code>, <code>strace</code>, файловые дескрипторы.</li>
+<p class="acceptance"><strong>Приёмка:</strong> перезагрузка без обрыва текущих запросов; некорректная конфигурация сохраняет старую.</p>
+</ul>
+<h2 id="m4">M4. Наблюдаемость — 8 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />Метрики: RPS, задержки, 4xx/5xx, ошибки upstream, ошибки handshake.</li>
+<li><input type="checkbox" disabled="" />Трейсы: спан для прокси и upstream.</li>
+<li><input type="checkbox" disabled="" />pprof за аутентификацией.</li>
+<li><input type="checkbox" disabled="" />Дашборд.</li>
+<p class="acceptance"><strong>Приёмка:</strong> метрики показывают, какой upstream деградирует; трейс показывает обе стороны.</p>
+</ul>
+<h2 id="m5">M5. Безопасность и нагрузка — 10 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />Security-заголовки, HSTS, лимиты заголовков.</li>
+<li><input type="checkbox" disabled="" />Проверки на request smuggling.</li>
+<li><input type="checkbox" disabled="" />k6: 5k RPS, p99; бенчмарк TLS handshake (зафиксирована базовая линия).</li>
+<li><input type="checkbox" disabled="" />Тест с 10k idle-соединений.</li>
+<li><input type="checkbox" disabled="" />Опционально: eBPF-трассировка <code>accept</code>/<code>read</code> или счётчик дропов.</li>
+<p class="acceptance"><strong>Приёмка:</strong> p99 стабилен при 5k RPS (цель &lt; 100 ms на вашем железе); нет роста памяти или файловых дескрипторов.</p>
+</ul>
+<h2 id="m6">M6. Документация — 7 h</h2>
+<ul>
+<li><input type="checkbox" disabled="" />PKI runbook: выпуск, ротация, отзыв.</li>
+<li><input type="checkbox" disabled="" />Runbook инцидентов: 502, сбой handshake, файловые дескрипторы.</li>
+<li><input type="checkbox" disabled="" />Архитектура и компромиссы.</li>
+<li><input type="checkbox" disabled="" />Mock interview.</li>
+<p class="acceptance"><strong>Приёмка:</strong> ротация сертификата по runbook занимает &lt; 15 минут без простоя.</p>
+</ul>
+<h2 id="definition-of-done">Definition of Done</h2>
+<ul>
+<li><input type="checkbox" disabled="" />TLS 1.2+ (желательно 1.3), корректная цепочка, SNI, HTTP/2.</li>
+<li><input type="checkbox" disabled="" />mTLS проверяет цепочку клиента и срок действия.</li>
+<li><input type="checkbox" disabled="" />Rate limiting работает в кластере (Redis), <code>429</code> с <code>Retry-After</code>.</li>
+<li><input type="checkbox" disabled="" />Circuit breaker и таймауты предотвращают каскадный сбой.</li>
+<li><input type="checkbox" disabled="" />Горячая перезагрузка конфигурации и сертификатов без разрыва соединений.</li>
+<li><input type="checkbox" disabled="" />Метрики и трейсы покрывают handshake и upstream.</li>
+<li><input type="checkbox" disabled="" />Нагрузочный тест на 5k RPS с p99 на вашем железе и без утечек.</li>
+<li><input type="checkbox" disabled="" />Runbook описывает ротацию и три инцидента.</li>
+</ul>
+      <h2 id="after">После последней вехи</h2>
+      <p>Когда все шаги закрыты, проверьте критерии приёмки, проведите самопроверку и представьте
+      проект на мок-интервью.</p>
+      <div class="button-row">
+        <a class="button primary" href="task.ru.html#criteria">Критерии приёмки</a>
+        <a class="button" href="plan.ru.html#критерии-приёмки">Definition of Done</a>
+        <a class="button ghost" href="theory.ru.html">Расширенная теория</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: пункты исполнения">
+    <a class="button" rel="prev" href="theory.ru.html">← Расширенная теория</a>
+    <a class="button next" rel="next" href="../../lessons/0008-project-sage.ru.html">Проект 08 · Sage →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0007-project-gate.ru.html">Бриф урока</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 07, пункты исполнения. Канонический исходник: <code>PROJECT.ru.md</code> §4–§5.</p>
+</footer>
+
+<script src="../../assets/progress-data.ru.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

@@ -176,7 +176,7 @@ def parse_page(rel: str) -> list[dict]:
 def search_index() -> str:
     items = []
     for rel in pages():
-        if rel == "index.html":
+        if rel in {"index.html", "index.ru.html"}:
             continue
         items.extend(parse_page(rel))
     data = {"generated": "scripts/build_site_meta.py", "items": items}
@@ -186,6 +186,8 @@ def search_index() -> str:
 def sitemap() -> str:
     urls = []
     for rel in pages():
+        if rel == "index.ru.html":
+            continue
         if rel == "index.html":
             loc = f"{shell.SITE_URL}/"
         else:

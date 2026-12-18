@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL для Go-бэкендов | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Шесть блоков: от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx. Материал сверен с документацией PostgreSQL 19.0; примеры совместимы с 18+. Раздел…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="PostgreSQL для Go-бэкендов | Middle Go">
+<meta property="og:description" content="Шесть блоков: от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx. Материал сверен с документацией PostgreSQL 19.0; примеры совместимы с 18+. Раздел…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/index.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../postgresql/index.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.ru.html">Курс</a><span>/</span>PostgreSQL</p>
+  <p class="kicker">PostgreSQL · отдельный раздел · 6 блоков</p>
+  <h1>PostgreSQL для Go-бэкендов</h1>
+  <p class="lede">Шесть блоков: от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx.
+  Материал сверен с документацией PostgreSQL 19.0; примеры совместимы с 18+. Раздел углубляет
+  темы проектов <a href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a>,
+  <a href="../lessons/0002-project-pulse.ru.html">02 Pulse</a>,
+  <a href="../lessons/0004-project-ledger.ru.html">04 Ledger</a>,
+  <a href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> и
+  <a href="../lessons/0008-project-sage.ru.html">08 Sage</a>.</p>
+
+  <div class="stat-grid">
+    <div class="stat"><span class="num">6</span><span class="desc">блоков: SQL → Go</span></div>
+    <div class="stat"><span class="num">44</span><span class="desc">практических задач</span></div>
+    <div class="stat"><span class="num">18</span><span class="desc">вопросов теста</span></div>
+    <div class="stat"><span class="num">18+</span><span class="desc">версия PostgreSQL</span></div>
+  </div>
+
+  <section class="progress-panel" id="pg-progress" data-pg-progress>
+    <div class="progress-panel-head">
+      <div><span class="kicker">Прогресс раздела</span><h2 data-pg-title>0 из 6 блоков</h2></div>
+      <span class="progress-percent" data-pg-percent>0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" data-pg-fill></div></div>
+    <p class="progress-next" data-pg-next>Начните с блока 1: SQL и пагинация.</p>
+    <div class="progress-actions">
+      <a class="button primary" data-pg-continue href="01-sql-basics.ru.html">Начать</a>
+      <a class="button ghost" href="test.ru.html">Пройти тест</a>
+      <button class="button ghost" type="button" data-pg-reset>Сбросить прогресс</button>
+    </div>
+    <p class="progress-hint">Отметки «блок завершён» хранятся в этом браузере. Экспорт не нужен: это дополнение к курсу.</p>
+  </section>
+
+  <h2 id="blocks">Шесть блоков</h2>
+  <div class="pg-toolbar">
+    <label class="pg-search-label">
+      <span class="sr-only">Найти блок</span>
+      <input class="qa-search" type="search" placeholder="Найти тему: keyset, outbox, EXPLAIN…" data-pg-search>
+    </label>
+    <div class="pg-filter" data-pg-filter>
+      <button type="button" class="is-active" data-filter="all">Все</button>
+      <button type="button" data-filter="01">01 TaskFlow</button>
+      <button type="button" data-filter="02">02 Pulse</button>
+      <button type="button" data-filter="04">04 Ledger</button>
+      <button type="button" data-filter="05">05 Beacon</button>
+      <button type="button" data-filter="08">08 Sage</button>
+    </div>
+  </div>
+  <div class="project-grid pg-chapter-grid" data-pg-cards>
+    <a class="project-card pg-card" href="01-sql-basics.ru.html" data-projects="01 04" data-block="01" data-search="SQL CRUD, NULL, keyset pagination, RETURNING, JOIN, CTE, aggregates, and windows. SELECT keyset RETURNING windows">
+        <span class="num">Блок 01 · SQL</span>
+        <h3>SQL</h3>
+        <p>CRUD, NULL, keyset-пагинация, RETURNING, JOIN, CTE, агрегаты и оконные функции.</p>
+        <div class="stack"><span class="tag">SELECT</span><span class="tag">keyset</span><span class="tag">RETURNING</span><span class="tag">windows</span></div>
+        <div class="card-progress" data-pg-card="01">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="02-schema-design.ru.html" data-projects="01 04" data-block="02" data-search="Schema Types, constraints, indexes derived from constraints, schema patterns, and safe migrations. DDL numeric timestamptz migrations">
+        <span class="num">Блок 02 · Схема</span>
+        <h3>Схема</h3>
+        <p>Типы, ограничения, индексы из ограничений, паттерны схем и безопасные миграции.</p>
+        <div class="stack"><span class="tag">DDL</span><span class="tag">numeric</span><span class="tag">timestamptz</span><span class="tag">migrations</span></div>
+        <div class="card-progress" data-pg-card="02">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="03-transactions-concurrency.ru.html" data-projects="01 02 04" data-block="03" data-search="Transactions ACID, isolation levels, FOR UPDATE, SKIP LOCKED, deadlocks, and advisory locks. ACID SERIALIZABLE deadlock SKIP LOCKED">
+        <span class="num">Блок 03 · Транзакции</span>
+        <h3>Транзакции</h3>
+        <p>ACID, уровни изоляции, FOR UPDATE, SKIP LOCKED, дедлоки и advisory-блокировки.</p>
+        <div class="stack"><span class="tag">ACID</span><span class="tag">SERIALIZABLE</span><span class="tag">deadlock</span><span class="tag">SKIP LOCKED</span></div>
+        <div class="card-progress" data-pg-card="03">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="04-idempotency-outbox.ru.html" data-projects="01 02 04" data-block="04" data-search="Idempotency Idempotency keys, ON CONFLICT, transactional outbox, relay, and cleanup. idempotency outbox ON CONFLICT relay">
+        <span class="num">Блок 04 · Идемпотентность</span>
+        <h3>Идемпотентность</h3>
+        <p>Ключи идемпотентности, ON CONFLICT, transactional outbox, relay и очистка.</p>
+        <div class="stack"><span class="tag">idempotency</span><span class="tag">outbox</span><span class="tag">ON CONFLICT</span><span class="tag">relay</span></div>
+        <div class="card-progress" data-pg-card="04">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="05-performance-mvcc.ru.html" data-projects="01 04 05 08" data-block="05" data-search="Performance B-tree and GIN, EXPLAIN, statistics, MVCC, VACUUM, bloat, and connection pooling. EXPLAIN GIN MVCC VACUUM pgxpool">
+        <span class="num">Блок 05 · Производительность</span>
+        <h3>Производительность</h3>
+        <p>B-tree и GIN, EXPLAIN, статистика, MVCC, VACUUM, раздувание таблиц и пулинг соединений.</p>
+        <div class="stack"><span class="tag">EXPLAIN</span><span class="tag">GIN</span><span class="tag">MVCC</span><span class="tag">VACUUM</span><span class="tag">pgxpool</span></div>
+        <div class="card-progress" data-pg-card="05">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a><a class="project-card pg-card" href="06-go-ecosystem.ru.html" data-projects="01 04 05" data-block="06" data-search="Go pgx/v5, pgxpool, pgtype, sqlc, migrations, SQLSTATE, and integration tests. pgx pgxpool sqlc goose testcontainers">
+        <span class="num">Блок 06 · Go</span>
+        <h3>Go</h3>
+        <p>pgx/v5, pgxpool, pgtype, sqlc, миграции, SQLSTATE и интеграционные тесты.</p>
+        <div class="stack"><span class="tag">pgx</span><span class="tag">pgxpool</span><span class="tag">sqlc</span><span class="tag">goose</span><span class="tag">testcontainers</span></div>
+        <div class="card-progress" data-pg-card="06">
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
+        </div>
+      </a>
+  </div>
+  <p class="qa-empty" data-pg-empty>Ничего не найдено. Сбросьте фильтр или измените запрос.</p>
+
+  <h2 id="how">Как устроен раздел</h2>
+  <div class="guide-grid">
+    <a class="guide-card" href="practice.ru.html">
+        <span class="label">Практика</span>
+        <strong>Практика: сквозной мини-леджер</strong>
+        <span>44 задачи по всем шести блокам: от CRUD и keyset до outbox, EXPLAIN и pgx.</span>
+      </a><a class="guide-card" href="cheatsheet.ru.html">
+        <span class="label">Шпаргалка</span>
+        <strong>PostgreSQL: шпаргалка для Go-разработчиков</strong>
+        <span>psql, типы, keyset, блокировки, индексы, EXPLAIN, SQLSTATE, pgx и PgBouncer.</span>
+      </a><a class="guide-card" href="resources.ru.html">
+        <span class="label">Ресурсы</span>
+        <strong>Ресурсы для изучения PostgreSQL</strong>
+        <span>Официальная документация, инструменты для практики, книги, блоги и инструменты из экосистемы Go.</span>
+      </a>
+    <a class="guide-card" href="test.ru.html">
+      <span class="label">Проверка</span>
+      <strong>Тест: 18 вопросов</strong>
+      <span>Три вопроса на блок, пояснения и общий результат.</span>
+    </a>
+  </div>
+
+  <h2 id="route">Маршрут: 6 недель по 4–6 часов</h2>
+  <div class="timeline">
+    <div class="step"><strong>Неделя 1 · SQL</strong> — CRUD, NULL, keyset-пагинация, JOIN, CTE и оконные функции.</div>
+    <div class="step"><strong>Неделя 2 · Схема</strong> — типы, ограничения, индексы и миграции без блокировок.</div>
+    <div class="step"><strong>Неделя 3 · Транзакции</strong> — изоляция, FOR UPDATE, SKIP LOCKED, дедлоки.</div>
+    <div class="step"><strong>Неделя 4 · Идемпотентность</strong> — ключи, ON CONFLICT, outbox и relay.</div>
+    <div class="step"><strong>Неделя 5 · Производительность</strong> — индексы, EXPLAIN, MVCC, VACUUM и пулинг.</div>
+    <div class="step"><strong>Неделя 6 · Go</strong> — pgxpool, sqlc, goose, SQLSTATE и testcontainers.</div>
+  </div>
+
+  <h2 id="start">Быстрый старт</h2>
+  <p>Запустите PostgreSQL 18 с учебной схемой из корня репозитория:</p>
+  <pre><code class="language-bash">cd reference/research/postgresql
+docker compose up -d
+docker compose exec db psql -U course -d course</code></pre>
+  <p>Если порт 5432 занят, укажите другой:</p>
+  <pre><code class="language-bash">POSTGRES_PORT=55432 docker compose up -d
+psql "postgres://course:course@localhost:55432/course?sslmode=disable"</code></pre>
+  <p class="small">Файлы <a href="compose.yaml">compose.yaml</a> и
+  <a href="init/01-schema.sql">init/01-schema.sql</a> скопированы в раздел для скачивания.
+  <code>sslmode=disable</code> допустим только для локального контейнера.</p>
+
+  <h2 id="projects">Связь с проектами курса</h2>
+  <table>
+    <thead><tr><th>Проект</th><th>Блоки</th><th>Что закрепляет</th></tr></thead>
+    <tbody>
+      <tr><td><a href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a></td><td>1, 2, 5, 6</td><td>CRUD, пагинация, миграции, индексы, pgx</td></tr>
+      <tr><td><a href="../lessons/0002-project-pulse.ru.html">02 Pulse</a></td><td>4</td><td>outbox, идемпотентные консьюмеры, Kafka</td></tr>
+      <tr><td><a href="../lessons/0004-project-ledger.ru.html">04 Ledger</a></td><td>3, 4</td><td>переводы, изоляция, FOR UPDATE, идемпотентность</td></tr>
+      <tr><td><a href="../lessons/0005-project-beacon.ru.html">05 Beacon</a></td><td>5</td><td>pg_stat_statements, планы, пулинг, задержка</td></tr>
+      <tr><td><a href="../lessons/0008-project-sage.ru.html">08 Sage</a></td><td>5</td><td>GIN, JSONB; pgvector — отдельная тема</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="limits">Границы охвата</h2>
+  <p>Раздел не охватывает репликацию, логическое декодирование, резервное копирование/PITR, настройку ОС и ядра,
+  шардирование, pgvector, PL/pgSQL в глубину и администрирование кластера. Это следующий трек;
+  здесь мы разбираем то, что нужно Go-разработчику каждый день.</p>
+
+  <div class="callout">
+    <span class="callout-title">Канонический источник</span>
+    <p>Markdown-файлы лежат в <code>reference/research/postgresql/</code>. HTML-страницы собираются
+    командой <code>python3 scripts/build_postgresql.py</code>; если документация и текст расходятся,
+    приоритет у официальной документации PostgreSQL.</p>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по разделу">
+    <a href="../lessons/0000-course-map.ru.html">← Карта курса</a>
+    <a class="next" href="01-sql-basics.ru.html">Блок 1 · SQL →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкендов · отдельный раздел курса. Проверенная версия: 09.12.2026.</p>
+</footer>
+<script src="../assets/highlight.min.js" defer></script>
+<script src="../assets/code.js" defer></script>
+
+<script src="../assets/postgresql.js" defer></script>
+</body>
+</html>

@@ -3,6 +3,9 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+
   function ready(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn);
@@ -68,23 +71,23 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "copy-code";
-    button.textContent = "Copy";
-    button.setAttribute("aria-label", "Copy code");
-    button.title = "Copy code";
+    button.textContent = t("Copy", "Копировать");
+    button.setAttribute("aria-label", t("Copy code", "Копировать код"));
+    button.title = t("Copy code", "Копировать код");
 
     button.addEventListener("click", function () {
       copyText(code.textContent)
         .then(function () {
-          button.textContent = "Copied";
+          button.textContent = t("Copied", "Скопировано");
           button.classList.add("is-copied");
         })
         .catch(function () {
-          button.textContent = "Error";
+          button.textContent = t("Error", "Ошибка");
           button.classList.remove("is-copied");
         })
         .finally(function () {
           window.setTimeout(function () {
-            button.textContent = "Copy";
+            button.textContent = t("Copy", "Копировать");
             button.classList.remove("is-copied");
           }, 1600);
         });

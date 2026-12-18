@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="Минимальный набор идиом для проектов курса. Не учебник: возвращайтесь сюда, когда нужно вспомнить точный синтаксис, а не понять концепцию.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Go-шпаргалка | Middle Go">
+<meta property="og:description" content="Минимальный набор идиом для проектов курса. Не учебник: возвращайтесь сюда, когда нужно вспомнить точный синтаксис, а не понять концепцию.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<title>Go-шпаргалка | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../reference/go-cheatsheet.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.ru.html">Курс</a><span>/</span>Шпаргалка</p>
+  <p class="kicker">Справочники · код, который нужен каждый день</p>
+  <h1>Go-шпаргалка</h1>
+  <p class="lede">Минимальный набор идиом для проектов курса. Не учебник: возвращайтесь сюда, когда нужно вспомнить
+  точный синтаксис, а не понять концепцию.</p>
+
+  <h2 id="commands">Команды и модули</h2>
+<pre><code>go mod init github.com/you/taskflow
+go mod tidy
+go test ./... -race -count=1
+go test ./internal/task -run TestCreate -v
+go test -bench=. -benchmem -cpuprofile=cpu.out
+go build -trimpath -ldflags="-s -w" -o bin/api ./cmd/api
+go vet ./...
+golangci-lint run
+go tool pprof -http=:8081 cpu.out
+go tool cover -html=coverage.out</code></pre>
+
+  <h2 id="layout">Структура проекта</h2>
+<pre><code>taskflow/
+├── cmd/api/main.go          # entry point, wiring, shutdown
+├── internal/                # cannot be imported from outside the module
+│   ├── task/
+│   │   ├── handler.go       # HTTP: decode, validate, map errors
+│   │   ├── service.go       # business rules
+│   │   ├── repo.go          # interface + SQL implementation
+│   │   └── service_test.go
+│   └── platform/
+│       ├── postgres.go      # pool, healthcheck
+│       └── logger.go        # slog
+├── migrations/
+├── api/openapi.yaml
+├── Dockerfile
+└── Makefile</code></pre>
+  <p class="small">Правило: интерфейс объявляет потребитель, а не поставщик. Не создавайте слой ради слоя.</p>
+
+  <h2 id="errors">Ошибки</h2>
+<pre><code>var ErrNotFound = errors.New("not found")
+
+func (r *Repo) Get(ctx context.Context, id int64) (*Task, error) {
+    var t Task
+    err := r.pool.QueryRow(ctx, `select id, title from tasks where id=$1`, id).
+        Scan(&amp;t.ID, &amp;t.Title)
+    if errors.Is(err, pgx.ErrNoRows) {
+        return nil, fmt.Errorf("get task %d: %w", id, ErrNotFound)
+    }
+    if err != nil {
+        return nil, fmt.Errorf("get task %d: %w", id, err)
+    }
+    return &amp;t, nil
+}
+
+type ValidationError struct{ Field string }
+
+func (e *ValidationError) Error() string { return "invalid field: " + e.Field }
+
+var ve *ValidationError
+if errors.As(err, &amp;ve) {
+    // 400 with the field name
+}</code></pre>
+  <p class="small"><code>%w</code> сохраняет цепочку; <code>errors.Is</code> сравнивает с sentinel-ошибкой, <code>errors.As</code>
+  извлекает типизированную ошибку. Не показывайте текст внутренней ошибки наружу.</p>
+
+  <h2 id="context">Context</h2>
+<pre><code>func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
+    ctx, cancel := context.WithTimeout(r.Context(), 3*time.Second)
+    defer cancel()
+
+    task, err := h.service.Get(ctx, taskID(r))
+    // ...
+}</code></pre>
+  <p class="small">Context — первый аргумент, а не поле структуры. Отмена должна доходить до БД и внешних вызовов.</p>
+
+  <h2 id="http">HTTP-сервер с таймаутами и плавной остановкой</h2>
+<pre><code>mux := http.NewServeMux()
+mux.HandleFunc("GET /tasks/{id}", h.Get)
+mux.HandleFunc("POST /tasks", h.Create)
+
+srv := &amp;http.Server{
+    Addr:              ":8080",
+    Handler:           mux,
+    ReadHeaderTimeout: 5 * time.Second,
+    ReadTimeout:       10 * time.Second,
+    WriteTimeout:      20 * time.Second,
+    IdleTimeout:       60 * time.Second,
+}
+
+ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+defer stop()
+
+go func() {
+    if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+        slog.Error("server", "err", err)
+    }
+}()
+
+&lt;-ctx.Done()
+shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+defer cancel()
+_ = srv.Shutdown(shutdownCtx)</code></pre>
+
+  <h2 id="json">JSON: строгое декодирование и ограничение размера тела</h2>
+<pre><code>r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MiB
+dec := json.NewDecoder(r.Body)
+dec.DisallowUnknownFields()
+
+var in CreateTaskRequest
+if err := dec.Decode(&amp;in); err != nil {
+    http.Error(w, "invalid json", http.StatusBadRequest)
+    return
+}
+if err := in.Validate(); err != nil {
+    http.Error(w, err.Error(), http.StatusUnprocessableEntity)
+    return
+}</code></pre>
+
+  <h2 id="concurrency">Конкурентность: worker pool и errgroup</h2>
+<pre><code>func worker(ctx context.Context, jobs &lt;-chan Job, out chan&lt;- Result) {
+    for {
+        select {
+        case &lt;-ctx.Done():
+            return
+        case job, ok := &lt;-jobs:
+            if !ok {
+                return
+            }
+            select {
+            case out &lt;- process(ctx, job):
+            case &lt;-ctx.Done():
+                return
+            }
+        }
+    }
+}
+
+g, ctx := errgroup.WithContext(ctx)
+g.SetLimit(8)
+for _, url := range urls {
+    url := url
+    g.Go(func() error { return fetch(ctx, url) })
+}
+if err := g.Wait(); err != nil { /* ... */ }</code></pre>
+  <p class="small">Ограниченный канал — это backpressure (обратное давление). Не запускайте горутину без владельца, который её остановит.</p>
+
+  <h2 id="testing">Тесты и бенчмарки</h2>
+<pre><code>func TestAdd(t *testing.T) {
+    t.Parallel()
+    tests := []struct {
+        name string
+        a, b int
+        want int
+    }{
+        {"positive", 1, 2, 3},
+        {"zero", 0, 0, 0},
+    }
+    for _, tt := range tests {
+        tt := tt
+        t.Run(tt.name, func(t *testing.T) {
+            t.Parallel()
+            if got := Add(tt.a, tt.b); got != tt.want {
+                t.Fatalf("Add() = %d, want %d", got, tt.want)
+            }
+        })
+    }
+}
+
+func BenchmarkParse(b *testing.B) {
+    b.ReportAllocs()
+    for i := 0; i &lt; b.N; i++ {
+        _ = parse(input)
+    }
+}</code></pre>
+<pre><code>req := httptest.NewRequest(http.MethodGet, "/tasks/42", nil)
+rec := httptest.NewRecorder()
+handler.ServeHTTP(rec, req)
+if rec.Code != http.StatusOK { /* ... */ }</code></pre>
+
+  <h2 id="sql">PostgreSQL: pgx и транзакции</h2>
+  <p class="small">Подробнее об SQL, схеме, изоляции и pgx — в <a href="../postgresql/index.ru.html">разделе PostgreSQL</a>:
+  <a href="../postgresql/03-transactions-concurrency.ru.html">транзакции</a> ·
+  <a href="../postgresql/06-go-ecosystem.ru.html">экосистема Go</a>.</p>
+<pre><code>pool, err := pgxpool.New(ctx, dsn)
+if err != nil { return err }
+defer pool.Close()
+
+tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.Serializable})
+if err != nil { return err }
+defer tx.Rollback(ctx) // after Commit returns ErrTxClosed — that's fine
+
+if _, err := tx.Exec(ctx, `update accounts set balance=balance-$1 where id=$2`, amount, from); err != nil {
+    return err
+}
+if _, err := tx.Exec(ctx, `update accounts set balance=balance+$1 where id=$2`, amount, to); err != nil {
+    return err
+}
+return tx.Commit(ctx)</code></pre>
+  <p class="small">При <code>40001</code> (ошибке сериализации) транзакцию нужно повторить целиком.</p>
+
+  <h2 id="profiling">Профилирование</h2>
+<pre><code>import _ "net/http/pprof"
+
+go func() { _ = http.ListenAndServe("localhost:6060", nil) }()
+
+// CPU for 30 seconds
+// go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
+
+// heap
+// go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
+
+// allocations in a test
+// go test -bench=. -benchmem -memprofile=mem.out
+
+// before/after comparison
+// benchstat old.txt new.txt</code></pre>
+
+  <h2 id="docker">Dockerfile: многоэтапная сборка</h2>
+<pre><code># Pin for reproducibility; check go.dev/dl for the current stable.
+FROM golang:1.27 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/api ./cmd/api
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/api /api
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/api"]</code></pre>
+
+  <h2 id="make">Makefile и CI</h2>
+<pre><code>.PHONY: test lint run
+test:
+	go test -race -count=1 ./...
+lint:
+	golangci-lint run
+run:
+	go run ./cmd/api</code></pre>
+<pre><code># .github/workflows/ci.yml (fragment)
+- uses: actions/setup-go@v5
+  with:
+    go-version: "1.27"
+- run: go vet ./...
+- run: golangci-lint run
+- run: go test -race -count=1 ./...</code></pre>
+
+  <p class="small">Вернитесь к <a href="../lessons/0000-course-map.ru.html">маршруту</a> или к
+  <a href="stack-map.ru.html">карте стека</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. Сверяйте синтаксис со <a href="https://go.dev/ref/spec">спецификацией Go</a>.</p>
+</footer>
+</body>
+</html>

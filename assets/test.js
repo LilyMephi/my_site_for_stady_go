@@ -16,6 +16,9 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+
   var DEFAULT_BEST_KEY = "middle-go-test-best-v1";
 
   function ready(fn) {
@@ -64,7 +67,7 @@
 
     function renderBest() {
       if (bestEl) {
-        bestEl.textContent = best > 0 ? "Best result: " + best + " of " + total : "Best result: —";
+        bestEl.textContent = best > 0 ? t("Best result: ", "Лучший результат: ") + best + t(" of ", " из ") + total : t("Best result: —", "Лучший результат: —");
       }
     }
 
@@ -93,13 +96,13 @@
         var message;
         if (correctPercent >= 80) {
           resultEl.classList.add("is-good");
-          message = "Excellent: " + correct + " of " + total + ". You can move on to mock interviews.";
+          message = t("Excellent: ", "Отлично: ") + correct + t(" of ", " из ") + total + t(". You can move on to mock interviews.", ". Можно переходить к мок-интервью.");
         } else if (correctPercent >= 60) {
           resultEl.classList.add("is-good");
-          message = "Good: " + correct + " of " + total + ". Review the topics where you made mistakes.";
+          message = t("Good: ", "Хорошо: ") + correct + t(" of ", " из ") + total + t(". Review the topics where you made mistakes.", ". Повторите темы, в которых были ошибки.");
         } else {
           resultEl.classList.add("is-bad");
-          message = "So far " + correct + " of " + total + ". Re-read the theory on weak topics and take the test again.";
+          message = t("So far ", "Пока ") + correct + t(" of ", " из ") + total + t(". Re-read the theory on weak topics and take the test again.", ". Перечитайте теорию по слабым темам и пройдите тест снова.");
         }
         resultEl.innerHTML = "<strong>" + message + "</strong>";
 
@@ -135,7 +138,7 @@
           if (!isCorrect) button.classList.add("is-wrong");
 
           if (feedback) {
-            feedback.textContent = (isCorrect ? "Correct. " : "Incorrect. ") + explanation;
+            feedback.textContent = (isCorrect ? t("Correct. ", "Верно. ") : t("Incorrect. ", "Неверно. ")) + explanation;
             feedback.className = "quiz-feedback " + (isCorrect ? "ok" : "bad");
           }
 

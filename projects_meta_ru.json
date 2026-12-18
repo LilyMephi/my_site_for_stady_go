@@ -1,0 +1,186 @@
+{
+  "01-taskflow": {
+    "kicker": "Проект 01 · теория · 25–30 минут",
+    "title": "TaskFlow: теория перед кодом",
+    "lede": "Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во время реализации.",
+    "level": "основы Go · после C++",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Маршрут курса",
+    "next_label": "Проект 02 · Pulse",
+    "summary": [
+      "Слои направлены внутрь, интерфейс у потребителя, ручной DI.",
+      "Таймауты сервера + контекст запроса + корректная остановка.",
+      "Ошибки — это значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-статус.",
+      "Индекс под запрос, keyset-пагинация, оптимистичная блокировка по <code>version</code>.",
+      "Тесты: юнит + <code>httptest</code> + testcontainers, всегда с <code>-race</code>.",
+      "Идемпотентность, rate limit и отдельные <code>/healthz</code> и <code>/readyz</code>."
+    ],
+    "facts": {
+      "Goal": "Готовый к продакшену CRUD API",
+      "Stack": "Go · PostgreSQL · pgx · Docker",
+      "Topics": "HTTP · SQL · ошибки · тесты",
+      "Artifact": "GitHub-репозиторий + OpenAPI"
+    }
+  },
+  "02-pulse": {
+    "kicker": "Проект 02 · теория · 30–35 минут",
+    "title": "Pulse: теория перед кодом",
+    "lede": "Полная теория проекта 02: Kafka, партиции, гарантии доставки, outbox, Redis, ClickHouse и наблюдаемость пайплайна. Прочитайте перед M0–M3.",
+    "level": "middle · события",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 01 · TaskFlow",
+    "next_label": "Проект 03 · Mesh",
+    "summary": [
+      "Kafka — это лог; порядок только внутри партиции, а партицию определяет ключ.",
+      "At-least-once + идемпотентный консьюмер; дедупликация в той же транзакции, что и эффект.",
+      "Outbox + relay со <code>SKIP LOCKED</code> убирает dual write.",
+      "Коммитьте offset после обработки; повтор с backoff, DLQ для poison-сообщений.",
+      "Redis: cache-aside, TTL+jitter, singleflight; in-memory rate limiting не работает в кластере.",
+      "ClickHouse: MergeTree, батчи, <code>ORDER BY</code> под запросы; lag и DLQ — главные метрики."
+    ],
+    "facts": {
+      "Goal": "Надёжный пайплайн событий",
+      "Stack": "Kafka · Postgres · Redis · ClickHouse",
+      "Topics": "Outbox · идемпотентность · lag",
+      "Artifact": "Пайплайн + дашборд + runbook"
+    }
+  },
+  "03-mesh": {
+    "kicker": "Проект 03 · теория · 35–40 минут",
+    "title": "Mesh: теория перед кодом",
+    "lede": "Полная теория проекта 03: protobuf, gRPC, дедлайны, service discovery, Kubernetes, Helm и устойчивость вызовов. Прочитайте перед M0–M2.",
+    "level": "middle · gRPC",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 02 · Pulse",
+    "next_label": "Проект 04 · Ledger",
+    "summary": [
+      "Proto: никогда не переиспользуйте номера, <code>reserved</code>, добавляйте поля; <code>buf breaking</code> в CI.",
+      "gRPC: unary/streaming, дедлайны, metadata, перехватчики.",
+      "gRPC + ClusterIP: HTTP/2 закрепляет поток; headless/клиентский LB или mesh.",
+      "Устойчивость: таймаут, повтор только идемпотентных вызовов, circuit breaker, load shedding.",
+      "K8s: readiness ≠ liveness, ресурсы, HPA, PDB, non-root.",
+      "Helm: chart, values, lint/template; GitOps."
+    ],
+    "facts": {
+      "Goal": "gRPC-микросервисы в K8s",
+      "Stack": "gRPC · protobuf · Helm · kind",
+      "Topics": "Контракты · дедлайны · пробы",
+      "Artifact": "3 сервиса + Helm-чарт"
+    }
+  },
+  "04-ledger": {
+    "kicker": "Проект 04 · теория · 35–40 минут",
+    "title": "Ledger: теория перед кодом",
+    "lede": "Полная теория проекта 04: деньги, двойная запись, изоляция транзакций, блокировки, идемпотентность, сверка и антифрод. Прочитайте перед M0–M2.",
+    "level": "middle+ · финтех",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 03 · Mesh",
+    "next_label": "Проект 05 · Beacon",
+    "summary": [
+      "Деньги — это <code>int64</code> в минимальных единицах, а не <code>float</code>.",
+      "Двойная запись: <code>sum(entries)=0</code>, <code>balance=sum(entries)</code>, компенсации.",
+      "Изоляция: RC/RR/Serializable; write skew; повтор при <code>40001</code>.",
+      "Блокировки: порядок, <code>FOR UPDATE</code>, advisory, дедлоки.",
+      "Идемпотентность: ключ + хеш + unique, в одной транзакции.",
+      "Сверка, аудит, антифрод; ClickHouse — это аналитика, а не источник истины."
+    ],
+    "facts": {
+      "Goal": "Платёжный леджер",
+      "Stack": "Postgres · Kafka · ClickHouse",
+      "Topics": "Изоляция · деньги · сверка",
+      "Artifact": "Леджер + антифрод + отчёт"
+    }
+  },
+  "05-beacon": {
+    "kicker": "Проект 05 · теория · 30–35 минут",
+    "title": "Beacon: теория перед кодом",
+    "lede": "Полная теория проекта 05: бенчмарки, pprof, аллокации, GC, утечки горутин, нагрузочные тесты, SLO и трейсы. Прочитайте перед M0–M2.",
+    "level": "middle+ · производительность",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 04 · Ledger",
+    "next_label": "Проект 06 · Operator",
+    "summary": [
+      "Базовая линия → гипотеза → профиль → изменение → измерение.",
+      "pprof: CPU/heap/allocs/goroutine/block/mutex.",
+      "Аллокации: анализ эскейпа, prealloc, Builder, Pool; GC и <code>GOMEMLIMIT</code>.",
+      "Утечки горутин: владелец, cancel, ticker, <code>goleak</code>.",
+      "k6: open model, p99, coordinated omission, soak.",
+      "SLO/бюджет ошибок/burn rate; RED/USE; OTel."
+    ],
+    "facts": {
+      "Goal": "Измеримая система",
+      "Stack": "pprof · k6 · Prometheus · OTel",
+      "Topics": "Аллокации · GC · SLO",
+      "Artifact": "Отчёт до/после + дашборд"
+    }
+  },
+  "06-operator": {
+    "kicker": "Проект 06 · теория · 35–40 минут",
+    "title": "Operator: теория перед кодом",
+    "lede": "Полная теория проекта 06: reconcile-цикл, CRD, controller-runtime, finalizers, webhooks, Helm, Terraform и GitOps. Прочитайте перед M0–M2.",
+    "level": "middle+ · платформа",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 05 · Beacon",
+    "next_label": "Проект 07 · Gate",
+    "summary": [
+      "Reconcile: level-triggered, идемпотентный, без состояния в памяти.",
+      "CRD: схема, <code>status</code>, версии, printer columns.",
+      "controller-runtime: manager, cache, client, predicates, leader election.",
+      "Finalizers, ownerRefs, conditions, конфликты.",
+      "Webhooks/RBAC: минимальные привилегии, non-root.",
+      "Helm/Terraform/GitOps: состояние, модули, drift, Argo CD."
+    ],
+    "facts": {
+      "Goal": "Kubernetes-оператор",
+      "Stack": "controller-runtime · Helm · Terraform",
+      "Topics": "CRD · reconcile · GitOps",
+      "Artifact": "Оператор + чарт + инфраструктура"
+    }
+  },
+  "07-gate": {
+    "kicker": "Проект 07 · теория · 35–40 минут",
+    "title": "Gate: теория перед кодом",
+    "lede": "Полная теория проекта 07: TLS, PKI, mTLS, crypto/tls, reverse proxy, ограничение частоты запросов, горячая перезагрузка и работа в Linux. Прочитайте перед M0–M2.",
+    "level": "middle+ · сети",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 06 · Operator",
+    "next_label": "Проект 08 · Sage",
+    "summary": [
+      "TLS handshake, цепочка, SAN, SNI, ALPN, 0-RTT.",
+      "PKI: CA/intermediate/leaf, CSR, ротация, отзыв.",
+      "<code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>; не читайте с диска на каждом handshake.",
+      "ReverseProxy: Rewrite, Transport, таймауты, лимиты на тело, XFF.",
+      "Rate limit/breaker/пулинг; in-memory vs Redis.",
+      "Горячая перезагрузка, инструменты Linux (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>), обзор eBPF."
+    ],
+    "facts": {
+      "Goal": "Шлюз TLS/PKI",
+      "Stack": "crypto/tls · ReverseProxy · Redis",
+      "Topics": "TLS · mTLS · rate limit · Linux",
+      "Artifact": "Шлюз + runbook по PKI"
+    }
+  },
+  "08-sage": {
+    "kicker": "Проект 08 · теория · 40–45 минут",
+    "title": "Sage: теория перед кодом",
+    "lede": "Полная теория проекта 08: RAG-пайплайн, чанкинг, эмбеддинги, pgvector, гибридный поиск, генерация с цитатами и eval. Прочитайте перед M0–M3.",
+    "level": "итоговый проект · ИИ",
+    "artifact": "теория → M0–M6",
+    "prev_label": "Проект 07 · Gate",
+    "next_label": "Маршрут курса",
+    "summary": [
+      "RAG — это пайплайн; качество определяется поиском (retrieval).",
+      "Загрузка данных: метаданные, идемпотентность, версии.",
+      "Чанкинг: рекурсивный, overlap, parent-child.",
+      "Эмбеддинги: батчи, кеш, нормализация, версия модели.",
+      "pgvector HNSW; фильтры, recall@k; гибридный поиск + RRF + rerank.",
+      "Генерация: цитаты, отказ, инъекции; eval: golden set, faithfulness, стоимость."
+    ],
+    "facts": {
+      "Goal": "RAG-сервис с eval",
+      "Stack": "Go · pgvector · Kafka · OTel",
+      "Topics": "Чанкинг · retrieval · eval",
+      "Artifact": "RAG + golden set + Helm"
+    }
+  }
+}

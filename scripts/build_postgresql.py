@@ -364,12 +364,12 @@ def sidebar(toc: list[tuple[str, str, int]], active: str | None) -> str:
     </aside>"""
 
 
-def header(active: str, prefix: str = "") -> str:
+def header(active: str, prefix: str = "", current_path: str | None = None) -> str:
     if active in {"index", ""}:
         key = "postgresql"
     else:
         key = f"pg-{active}"
-    return shell.header(1, key)
+    return shell.header(1, key, current_path=current_path)
 
 
 def footer(text: str) -> str:
@@ -387,7 +387,7 @@ def page_shell(
     rel_path: str = "",
 ) -> str:
     page_title = f"{title} | Middle Go"
-    meta_block = shell.head_meta(page_title, description or title, rel_path, 1)
+    meta_block = shell.head_meta(page_title, description or title, rel_path, 1, lang="en")
     if '<main id="main"' not in body:
         body = body.replace("<main", '<main id="main"', 1)
     return f"""<!doctype html>
@@ -401,7 +401,7 @@ def page_shell(
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
-{header(active)}
+{header(active, current_path=rel_path)}
 {body}
 {shell.highlight_scripts(body, 1)}
 {scripts}

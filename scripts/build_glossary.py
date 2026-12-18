@@ -184,7 +184,7 @@ def render() -> str:
     )
     return PAGE.format(
         groups="\n\n".join(blocks),
-        header=shell.header(1, "glossary"),
+        header=shell.header(1, "glossary", current_path="reference/glossary.html"),
         meta_block=meta_block,
     )
 

@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL: шпаргалка для Go-разработчика | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Это не замена конспектам. Если команда неясна, откройте соответствующий файл блока и раздел «Теория».">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/cheatsheet.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/cheatsheet.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/cheatsheet.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/cheatsheet.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="PostgreSQL: шпаргалка для Go-разработчика | Middle Go">
+<meta property="og:description" content="Это не замена конспектам. Если команда неясна, откройте соответствующий файл блока и раздел «Теория».">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/cheatsheet.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../postgresql/cheatsheet.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.ru.html">Курс</a><span>/</span><a href="index.ru.html">PostgreSQL</a><span>/</span>Шпаргалка</p>
+  <p class="kicker">PostgreSQL · Шпаргалка</p>
+  <h1>PostgreSQL: шпаргалка для Go-разработчика</h1>
+  <p class="lede">Это не замена конспектам. Если команда неясна, откройте соответствующий файл блока и раздел «Теория».</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Тип</span><span class="value">Шпаргалка</span></div>
+    <div class="meta"><span class="label">Блоки</span><span class="value">6</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Последняя проверка</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-toolbar">
+    <label class="pg-search-label">
+      <span class="sr-only">Поиск по разделу</span>
+      <input class="qa-search" type="search" placeholder="Найти команду, тип или источник…" data-pg-filter-page>
+    </label>
+    <span class="qa-count" data-pg-filter-count></span>
+  </div>
+  <p class="qa-empty" data-pg-empty>Ничего не найдено. Попробуйте другой запрос.</p>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#connection-and-psql">1. Подключение и psql</a>
+        <a href="#types-postgresql-go">2. Типы: PostgreSQL → Go</a>
+        <a href="#queries-you-need-every-day">3. Запросы на каждый день</a>
+        <a href="#transactions-and-locks">4. Транзакции и блокировки</a>
+        <a href="#indexes-what-to-choose">5. Индексы: что выбирать</a>
+        <a href="#explain-minimal-protocol">6. EXPLAIN: минимальный протокол</a>
+        <a href="#error-codes-handled-in-go">7. Коды ошибок, обрабатываемые в Go</a>
+        <a href="#diagnostics">8. Диагностика</a>
+        <a href="#go-pgxv5">9. Go: pgx/v5</a>
+        <a href="#tools">10. Инструменты</a>
+        <a href="#pgbouncer-what-breaks">11. PgBouncer: что ломается</a>
+        <a href="#checklist-before-committing-sql-code">12. Чек-лист перед коммитом SQL-кода</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.ru.html">Блок 01 · SQL</a> <a href="02-schema-design.ru.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.ru.html">Блок 06 · Go</a> <a href="practice.ru.html">Практика</a> <a href="cheatsheet.ru.html">Шпаргалка</a> <a href="resources.ru.html">Ресурсы</a> <a href="test.ru.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="connection-and-psql" class="level2">
+<h2>1. Подключение и <code>psql</code></h2>
+<pre class="bash"><code class="language-bash"># connection string for local compose.yaml
+psql &quot;postgres://course:course@localhost:5432/course?sslmode=disable&quot;
+
+# ~/.pgpass file: chmod 600, format host:port:db:user:password</code></pre>
+<table>
+<colgroup>
+<col class="col-50" />
+<col class="col-50" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Команда</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>\l</code></td>
+<td>список баз данных</td>
+</tr>
+<tr class="even">
+<td><code>\c dbname</code></td>
+<td>подключиться к базе данных</td>
+</tr>
+<tr class="odd">
+<td><code>\dt</code></td>
+<td>таблицы</td>
+</tr>
+<tr class="even">
+<td><code>\d table</code></td>
+<td>столбцы, типы, индексы, ограничения</td>
+</tr>
+<tr class="odd">
+<td><code>\d+ table</code></td>
+<td>то же + размеры и хранение</td>
+</tr>
+<tr class="even">
+<td><code>\di</code></td>
+<td>индексы</td>
+</tr>
+<tr class="odd">
+<td><code>\dn</code></td>
+<td>схемы</td>
+</tr>
+<tr class="even">
+<td><code>\df</code></td>
+<td>функции</td>
+</tr>
+<tr class="odd">
+<td><code>\x</code></td>
+<td>вертикальный вывод (удобно для широких строк)</td>
+</tr>
+<tr class="even">
+<td><code>\timing</code></td>
+<td>время выполнения запроса</td>
+</tr>
+<tr class="odd">
+<td><code>\e</code></td>
+<td>открыть редактор для запроса</td>
+</tr>
+<tr class="even">
+<td><code>\i file.sql</code></td>
+<td>выполнить файл</td>
+</tr>
+<tr class="odd">
+<td><code>\copy ...</code></td>
+<td>клиентский COPY (файл доступен клиенту, а не
+серверу)</td>
+</tr>
+<tr class="even">
+<td><code>\watch 2</code></td>
+<td>повторять последний запрос каждые 2 секунды</td>
+</tr>
+<tr class="odd">
+<td><code>\?</code></td>
+<td>все мета-команды</td>
+</tr>
+<tr class="even">
+<td><code>\q</code></td>
+<td>выйти</td>
+</tr>
+</tbody>
+</table>
+<pre class="sql"><code class="language-sql">-- CSV on the client
+\copy users (email, display_name) FROM &#39;users.csv&#39; WITH (FORMAT csv, HEADER true);</code></pre>
+</section>
+<section id="types-postgresql-go" class="level2">
+<h2>2. Типы: PostgreSQL → Go</h2>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>PostgreSQL</th>
+<th>Go (pgx/v5)</th>
+<th>Правило</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>smallint</code> / <code>integer</code> /
+<code>bigint</code></td>
+<td><code>int16</code> / <code>int32</code> / <code>int64</code></td>
+<td>Используйте <code>int64</code> в API и ID</td>
+</tr>
+<tr class="even">
+<td><code>numeric(20,2)</code></td>
+<td><code>pgtype.Numeric</code>, <code>string</code></td>
+<td><strong>Никогда не используйте <code>float64</code> для денег</strong></td>
+</tr>
+<tr class="odd">
+<td><code>uuid</code></td>
+<td><code>pgtype.UUID</code>, <code>[16]byte</code>,
+<code>string</code></td>
+<td><code>google/uuid</code> — через адаптер <code>pgx-google-uuid</code></td>
+</tr>
+<tr class="even">
+<td><code>timestamptz</code></td>
+<td><code>time.Time</code></td>
+<td>Всегда с часовым поясом; хранится в UTC</td>
+</tr>
+<tr class="odd">
+<td><code>date</code></td>
+<td><code>time.Time</code></td>
+<td>Время — полночь; пояс зависит от сессии</td>
+</tr>
+<tr class="even">
+<td><code>jsonb</code></td>
+<td><code>[]byte</code>, <code>json.RawMessage</code>, структура с
+тегами <code>json</code></td>
+<td>Проверяйте схему в приложении или через <code>CHECK</code></td>
+</tr>
+<tr class="odd">
+<td><code>text[]</code> / <code>int[]</code></td>
+<td><code>[]string</code> / <code>[]int32</code>,
+<code>[]int64</code></td>
+<td>Для GIN и <code>ANY($1)</code></td>
+</tr>
+<tr class="even">
+<td><code>bytea</code></td>
+<td><code>[]byte</code></td>
+<td>Бинарные данные</td>
+</tr>
+<tr class="odd">
+<td><code>boolean</code></td>
+<td><code>bool</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>NULL</code></td>
+<td><code>pgtype.Text</code>, <code>pgtype.Int8</code>,
+<code>*T</code></td>
+<td>Не путайте <code>NULL</code> с нулевым значением</td>
+</tr>
+</tbody>
+</table>
+<pre class="sql"><code class="language-sql">-- UUID: built-in functions, no extension needed
+SELECT gen_random_uuid();          -- v4, compatible with older versions
+SELECT uuidv4();                   -- v4, PG 18+
+SELECT uuidv7();                   -- v7, time-ordered, PG 18+</code></pre>
+<blockquote>
+<p><code>uuidv7()</code> даёт лучшую локальность вставок для B-tree, чем v4. Если
+вы генерируете ID в приложении, используйте UUIDv7 или ULID.</p>
+</blockquote>
+</section>
+<section id="queries-you-need-every-day" class="level2">
+<h2>3. Запросы на каждый день</h2>
+<pre class="sql"><code class="language-sql">-- Pagination: OFFSET is expensive on large tables
+SELECT id, created_at, amount
+FROM transfers
+ORDER BY created_at DESC, id DESC
+LIMIT 50 OFFSET 10000;             -- reads and discards 10000 rows
+
+-- Keyset (cursor) pagination: O(limit), requires an index on (created_at, id)
+SELECT id, created_at, amount
+FROM transfers
+WHERE (created_at, id) &lt; ($1, $2)  -- cursor of the previous page
+ORDER BY created_at DESC, id DESC
+LIMIT 50;</code></pre>
+<pre class="sql"><code class="language-sql">-- RETURNING: get generated values without a second SELECT
+INSERT INTO users (email, display_name)
+VALUES ($1, $2)
+RETURNING id, created_at;
+
+UPDATE accounts
+SET balance = balance - $1, version = version + 1
+WHERE id = $2 AND version = $3
+RETURNING balance, version;        -- 0 rows = version conflict</code></pre>
+<pre class="sql"><code class="language-sql">-- Upsert: atomically insert or update
+INSERT INTO idempotency_keys (key, user_id, request_hash, status)
+VALUES ($1, $2, $3, &#39;in_progress&#39;)
+ON CONFLICT (key) DO NOTHING
+RETURNING key;                     -- row returned = we claimed the key
+
+-- Claim an expired/failed key
+INSERT INTO idempotency_keys (key, user_id, request_hash, status)
+VALUES ($1, $2, $3, &#39;in_progress&#39;)
+ON CONFLICT (key) DO UPDATE
+SET status = &#39;in_progress&#39;,
+    request_hash = EXCLUDED.request_hash,
+    updated_at = now(),
+    expires_at = now() + interval &#39;24 hours&#39;
+WHERE idempotency_keys.status = &#39;failed&#39;
+   OR idempotency_keys.expires_at &lt; now()
+RETURNING key;</code></pre>
+<pre class="sql"><code class="language-sql">-- Job queue in PostgreSQL: multiple workers don&#39;t take the same row
+WITH next_job AS (
+    SELECT id
+    FROM jobs
+    WHERE status = &#39;queued&#39; AND run_at &lt;= now()
+    ORDER BY run_at, id
+    FOR UPDATE SKIP LOCKED
+    LIMIT 1
+)
+UPDATE jobs j
+SET status = &#39;running&#39;, locked_at = now(), locked_by = $1, attempts = attempts + 1
+FROM next_job
+WHERE j.id = next_job.id
+RETURNING j.*;</code></pre>
+<pre class="sql"><code class="language-sql">-- Window function: running total per account
+SELECT account_id,
+       created_at,
+       amount,
+       SUM(amount) OVER (
+           PARTITION BY account_id
+           ORDER BY created_at, id
+           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+       ) AS running_balance
+FROM ledger_entries
+WHERE account_id = $1
+ORDER BY created_at, id;</code></pre>
+</section>
+<section id="transactions-and-locks" class="level2">
+<h2>4. Транзакции и блокировки</h2>
+<pre class="sql"><code class="language-sql">BEGIN;
+SET LOCAL statement_timeout = &#39;3s&#39;;       -- only until COMMIT/ROLLBACK
+SET LOCAL lock_timeout = &#39;1s&#39;;
+
+SELECT id FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE;
+-- ... checks and UPDATE ...
+
+SAVEPOINT before_audit;
+-- ... risky part ...
+ROLLBACK TO SAVEPOINT before_audit;       -- roll back part of the transaction
+COMMIT;</code></pre>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Уровень</th>
+<th>Снимок</th>
+<th>Допускает</th>
+<th>Когда использовать</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>READ COMMITTED</code> (по умолчанию)</td>
+<td>на запрос</td>
+<td>неповторяющееся чтение, фантомы, аномалия сериализации</td>
+<td>Обычный CRUD</td>
+</tr>
+<tr class="even">
+<td><code>REPEATABLE READ</code></td>
+<td>на транзакцию</td>
+<td>аномалия сериализации</td>
+<td>Чтение согласованного среза, отчёты</td>
+</tr>
+<tr class="odd">
+<td><code>SERIALIZABLE</code></td>
+<td>SSI</td>
+<td>ничего; при конфликте — <code>40001</code></td>
+<td>Деньги, инварианты, сложные проверки</td>
+</tr>
+</tbody>
+</table>
+<pre class="sql"><code class="language-sql">BEGIN ISOLATION LEVEL SERIALIZABLE;
+-- on 40001, retry the ENTIRE transaction from the start
+COMMIT;</code></pre>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Техника</th>
+<th>Синтаксис</th>
+<th>Зачем</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Пессимистичная блокировка</td>
+<td><code>SELECT ... FOR UPDATE</code></td>
+<td>Не дать другим изменять строку</td>
+</tr>
+<tr class="even">
+<td>Слабее, не блокирует FK</td>
+<td><code>FOR NO KEY UPDATE</code></td>
+<td>Обновление неключевых полей</td>
+</tr>
+<tr class="odd">
+<td>Блокировка для читателей</td>
+<td><code>FOR SHARE</code></td>
+<td>Запретить изменение, разрешить чтение</td>
+</tr>
+<tr class="even">
+<td>Не ждать</td>
+<td><code>FOR UPDATE NOWAIT</code></td>
+<td>Сразу вернуть <code>55P03</code> вместо ожидания в очереди</td>
+</tr>
+<tr class="odd">
+<td>Очередь</td>
+<td><code>FOR UPDATE SKIP LOCKED</code></td>
+<td>Воркеры обрабатывают разные строки</td>
+</tr>
+<tr class="even">
+<td>Оптимистичная</td>
+<td><code>UPDATE ... WHERE version = $n</code></td>
+<td>Без блокировки; 0 строк = повтор</td>
+</tr>
+<tr class="odd">
+<td>Advisory</td>
+<td><code>pg_advisory_xact_lock(key)</code></td>
+<td>Заблокировать логический ресурс</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>SKIP LOCKED</code> — для очередей, <strong>не</strong> для
+денежных переводов: он может пропустить строку, которую прямо сейчас
+обрабатывает другой воркер.</p>
+</blockquote>
+</section>
+<section id="indexes-what-to-choose" class="level2">
+<h2>5. Индексы: что выбирать</h2>
+<table>
+<colgroup>
+<col class="col-50" />
+<col class="col-50" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Запрос</th>
+<th>Индекс</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>WHERE id = $1</code></td>
+<td>B-tree (PK уже существует)</td>
+</tr>
+<tr class="even">
+<td><code>WHERE user_id = $1 ORDER BY created_at DESC</code></td>
+<td>составной <code>(user_id, created_at DESC, id DESC)</code></td>
+</tr>
+<tr class="odd">
+<td><code>WHERE deleted_at IS NULL</code></td>
+<td>частичный <code>WHERE deleted_at IS NULL</code></td>
+</tr>
+<tr class="even">
+<td><code>WHERE lower(email) = $1</code></td>
+<td>по выражению <code>(lower(email))</code></td>
+</tr>
+<tr class="odd">
+<td><code>WHERE payload @&gt; '{"type":"paid"}'</code></td>
+<td>GIN <code>(payload jsonb_path_ops)</code></td>
+</tr>
+<tr class="even">
+<td><code>WHERE tags &amp;&amp; ARRAY['go','db']</code></td>
+<td>GIN <code>(tags)</code></td>
+</tr>
+<tr class="odd">
+<td><code>WHERE created_at &gt;= $1</code> на очень большой таблице</td>
+<td>BRIN <code>(created_at)</code></td>
+</tr>
+<tr class="even">
+<td>Только равенство</td>
+<td>hash (редко; B-tree обычно лучше)</td>
+</tr>
+</tbody>
+</table>
+<pre class="sql"><code class="language-sql">CREATE INDEX CONCURRENTLY transfers_user_created_idx
+    ON transfers (from_account_id, created_at DESC, id DESC);
+
+CREATE INDEX CONCURRENTLY users_email_lower_idx
+    ON users (lower(email));
+
+CREATE INDEX CONCURRENTLY outbox_unpublished_idx
+    ON outbox (created_at, id) WHERE published_at IS NULL;
+
+CREATE INDEX CONCURRENTLY outbox_payload_gin_idx
+    ON outbox USING gin (payload jsonb_path_ops);</code></pre>
+<p>Правила:</p>
+<ul>
+<li>Порядок столбцов в составном индексе: сначала равенство, затем
+диапазон/сортировка.</li>
+<li>Индекс на столбец FK нужно создавать вручную: PostgreSQL не
+создаёт его автоматически.</li>
+<li>Частичный индекс меньше и быстрее, если условие всегда
+присутствует в запросе.</li>
+<li><code>CREATE INDEX CONCURRENTLY</code> нельзя выполнить внутри
+транзакции. В goose: <code>-- +goose NO TRANSACTION</code> в начале
+файла миграции.</li>
+<li>Лишние индексы замедляют <code>INSERT/UPDATE</code> и занимают
+место. Проверяйте <code>idx_scan</code>.</li>
+</ul>
+</section>
+<section id="explain-minimal-protocol" class="level2">
+<h2>6. <code>EXPLAIN</code>: минимальный протокол</h2>
+<pre class="sql"><code class="language-sql">EXPLAIN (ANALYZE, BUFFERS, VERBOSE)
+SELECT ...;
+
+-- JSON for visualization at explain.dalibo.com
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)
+SELECT ...;</code></pre>
+<p>На что смотреть:</p>
+<ol type="1">
+<li><code>Seq Scan</code> на большой таблице с селективным фильтром —
+кандидат на индекс.</li>
+<li><code>rows=</code> (оценка) против <code>actual rows=</code> — большое
+расхождение означает устаревшую статистику (<code>ANALYZE</code>).</li>
+<li><code>Rows Removed by Filter</code> — индекс не покрывает
+условие.</li>
+<li><code>Buffers: shared read=</code> — данные не в кэше;
+<code>hit=</code> — из кэша.</li>
+<li><code>Nested Loop</code> с большим <code>loops</code> — возможный
+N+1 на уровне плана.</li>
+<li><code>Sort</code> с <code>external merge Disk</code> — не хватает
+<code>work_mem</code>.</li>
+</ol>
+<pre class="sql"><code class="language-sql">ANALYZE transfers;                          -- refresh statistics
+SET enable_seqscan = off;                   -- diagnostics only!
+EXPLAIN (ANALYZE, BUFFERS) SELECT ...;
+RESET enable_seqscan;</code></pre>
+</section>
+<section id="error-codes-handled-in-go" class="level2">
+<h2>7. Коды ошибок, обрабатываемые в Go</h2>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>SQLSTATE</th>
+<th>Название</th>
+<th>Типичная реакция</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>23505</code></td>
+<td><code>unique_violation</code></td>
+<td>Вернуть 409 или прочитать существующую строку</td>
+</tr>
+<tr class="even">
+<td><code>23503</code></td>
+<td><code>foreign_key_violation</code></td>
+<td>400/409: ссылка на несуществующую запись</td>
+</tr>
+<tr class="odd">
+<td><code>23514</code></td>
+<td><code>check_violation</code></td>
+<td>400: нарушен инвариант (например, отрицательный баланс)</td>
+</tr>
+<tr class="even">
+<td><code>23502</code></td>
+<td><code>not_null_violation</code></td>
+<td>400: не передано обязательное поле</td>
+</tr>
+<tr class="odd">
+<td><code>40001</code></td>
+<td><code>serialization_failure</code></td>
+<td>Повторить всю транзакцию с backoff</td>
+</tr>
+<tr class="even">
+<td><code>40P01</code></td>
+<td><code>deadlock_detected</code></td>
+<td>Повторить транзакцию; исправить порядок блокировок</td>
+</tr>
+<tr class="odd">
+<td><code>55P03</code></td>
+<td><code>lock_not_available</code></td>
+<td>409/503: занято, попробуйте позже</td>
+</tr>
+<tr class="even">
+<td><code>57014</code></td>
+<td><code>query_canceled</code></td>
+<td>Таймаут/отмена клиентом; проверьте <code>context</code></td>
+</tr>
+<tr class="odd">
+<td><code>25P02</code></td>
+<td><code>in_failed_sql_transaction</code></td>
+<td>Нельзя продолжить без <code>ROLLBACK</code></td>
+</tr>
+<tr class="even">
+<td><code>42P01</code></td>
+<td><code>undefined_table</code></td>
+<td>Ошибка миграции/схемы</td>
+</tr>
+<tr class="odd">
+<td><code>42703</code></td>
+<td><code>undefined_column</code></td>
+<td>Ошибка схемы или SQL</td>
+</tr>
+<tr class="even">
+<td><code>53300</code></td>
+<td><code>too_many_connections</code></td>
+<td>Пул/PgBouncer переполнен</td>
+</tr>
+<tr class="odd">
+<td><code>08006</code></td>
+<td><code>connection_failure</code></td>
+<td>Сеть/сервер; переподключиться</td>
+</tr>
+</tbody>
+</table>
+<pre class="go"><code class="language-go">var pgErr *pgconn.PgError
+if errors.As(err, &amp;pgErr) {
+    switch pgErr.Code {
+    case &quot;23505&quot;:
+        // pgErr.ConstraintName helps distinguish users_email_unique from transfers_idempotency_key_unique
+    case &quot;40001&quot;, &quot;40P01&quot;:
+        // retryable
+    }
+}</code></pre>
+</section>
+<section id="diagnostics" class="level2">
+<h2>8. Диагностика</h2>
+<pre class="sql"><code class="language-sql">-- Active queries and their age
+SELECT pid,
+       now() - xact_start AS xact_age,
+       state,
+       wait_event_type,
+       wait_event,
+       left(query, 100) AS query
+FROM pg_stat_activity
+WHERE state &lt;&gt; &#39;idle&#39;
+ORDER BY xact_start;
+
+-- Who blocks whom
+SELECT pid, pg_blocking_pids(pid) AS blockers, state, query
+FROM pg_stat_activity
+WHERE cardinality(pg_blocking_pids(pid)) &gt; 0;
+
+-- Pending locks
+SELECT * FROM pg_locks WHERE NOT granted;
+
+-- Dead rows and autovacuum
+SELECT relname, n_live_tup, n_dead_tup, last_autovacuum, last_vacuum
+FROM pg_stat_user_tables
+ORDER BY n_dead_tup DESC
+LIMIT 10;
+
+-- Unused indexes
+SELECT relname, indexrelname, idx_scan, pg_size_pretty(pg_relation_size(indexrelid)) AS size
+FROM pg_stat_user_indexes
+WHERE idx_scan = 0
+ORDER BY pg_relation_size(indexrelid) DESC;
+
+-- Table size including indexes
+SELECT pg_size_pretty(pg_total_relation_size(&#39;transfers&#39;));
+
+-- Cache hit ratio (normally &gt; 99% for OLTP)
+SELECT round(sum(blks_hit) * 100.0 / nullif(sum(blks_hit + blks_read), 0), 2) AS hit_pct
+FROM pg_stat_database;</code></pre>
+</section>
+<section id="go-pgxv5" class="level2">
+<h2>9. Go: pgx/v5</h2>
+<pre class="go"><code class="language-go">func NewPool(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
+    cfg, err := pgxpool.ParseConfig(dsn)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;parse dsn: %w&quot;, err)
+    }
+    cfg.MaxConns = 10
+    cfg.MinConns = 2
+    cfg.MaxConnLifetime = time.Hour
+    cfg.MaxConnIdleTime = 30 * time.Minute
+    cfg.HealthCheckPeriod = time.Minute
+    cfg.MaxConnLifetimeJitter = time.Minute
+
+    pool, err := pgxpool.NewWithConfig(ctx, cfg)
+    if err != nil {
+        return nil, fmt.Errorf(&quot;new pool: %w&quot;, err)
+    }
+    if err := pool.Ping(ctx); err != nil {
+        pool.Close()
+        return nil, fmt.Errorf(&quot;ping: %w&quot;, err)
+    }
+    return pool, nil
+}</code></pre>
+<pre class="go"><code class="language-go">// Transaction: Commit and Rollback are handled by BeginFunc.
+err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+    if _, err := tx.Exec(ctx, `SET LOCAL statement_timeout = &#39;3s&#39;`); err != nil {
+        return err
+    }
+    var balance pgtype.Numeric
+    err := tx.QueryRow(ctx,
+        `SELECT balance FROM accounts WHERE id = $1 FOR UPDATE`, fromID,
+    ).Scan(&amp;balance)
+    if err != nil {
+        return err
+    }
+    _, err = tx.Exec(ctx,
+        `UPDATE accounts SET balance = balance - $1, version = version + 1 WHERE id = $2`,
+        amount, fromID)
+    return err
+})</code></pre>
+<pre class="go"><code class="language-go">// Errors: use errors.As, not string comparison
+var pgErr *pgconn.PgError
+if errors.As(err, &amp;pgErr) &amp;&amp; pgErr.Code == &quot;23505&quot; {
+    return ErrDuplicate
+}
+
+// Read rows into structs
+rows, err := pool.Query(ctx, `SELECT id, email FROM users`)
+if err != nil {
+    return nil, err
+}
+defer rows.Close()
+users, err := pgx.CollectRows(rows, pgx.RowToStructByName[User])
+// after CollectRows, check rows.Err() via err</code></pre>
+<pre class="go"><code class="language-go">// Bulk insert
+rows := [][]any{
+    {transferID, accountID, &quot;-100.00&quot;},
+    {transferID, otherID, &quot;100.00&quot;},
+}
+n, err := pool.CopyFrom(ctx,
+    pgx.Identifier{&quot;ledger_entries&quot;},
+    []string{&quot;transfer_id&quot;, &quot;account_id&quot;, &quot;amount&quot;},
+    pgx.CopyFromRows(rows),
+)</code></pre>
+<p>Правила:</p>
+<ul>
+<li><code>context.Context</code> — первый аргумент каждого метода работы с БД.
+Не <code>context.Background()</code> в репозитории.</li>
+<li><code>rows.Close()</code> обязателен; <code>defer</code> сразу
+после успешного <code>Query</code>.</li>
+<li>Не держите соединение/транзакцию во время HTTP-вызова или
+<code>time.Sleep</code>.</li>
+<li><code>database/sql</code> + pgx stdlib добавляет второй пул; не смешивайте
+их без причины.</li>
+<li>Пул:
+<code>MaxConns × число экземпляров &lt; max_connections</code> с
+запасом для миграций и администраторов.</li>
+</ul>
+</section>
+<section id="tools" class="level2">
+<h2>10. Инструменты</h2>
+<pre class="bash"><code class="language-bash"># goose
+goose -dir ./migrations postgres &quot;$DATABASE_URL&quot; status
+goose -dir ./migrations postgres &quot;$DATABASE_URL&quot; up
+goose -dir ./migrations postgres &quot;$DATABASE_URL&quot; down
+goose -dir ./migrations create add_users sql
+
+# golang-migrate
+migrate -path ./migrations -database &quot;$DATABASE_URL&quot; up
+migrate -path ./migrations -database &quot;$DATABASE_URL&quot; down 1
+migrate create -ext sql -dir ./migrations -seq add_users
+
+# sqlc
+sqlc init
+sqlc generate
+sqlc vet
+sqlc compile
+
+# atlas (check the syntax for your version in the docs)
+atlas schema inspect -u &quot;$DATABASE_URL&quot;
+atlas migrate apply --url &quot;$DATABASE_URL&quot; --dir &quot;file://migrations&quot;</code></pre>
+<p><code>sqlc.yaml</code> (минимальный, версия 2):</p>
+<pre class="yaml"><code class="language-yaml">version: &quot;2&quot;
+sql:
+  - engine: &quot;postgresql&quot;
+    queries: &quot;internal/db/queries&quot;
+    schema: &quot;internal/db/migrations&quot;
+    gen:
+      go:
+        package: &quot;db&quot;
+        out: &quot;internal/db/gen&quot;
+        sql_package: &quot;pgx/v5&quot;
+        emit_json_tags: true
+        emit_pointers_for_null_types: true</code></pre>
+</section>
+<section id="pgbouncer-what-breaks" class="level2">
+<h2>11. PgBouncer: что ломается</h2>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Режим</th>
+<th>Когда освобождает соединение</th>
+<th>Ограничения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session</code></td>
+<td>после отключения клиента</td>
+<td>Максимальная совместимость, наименьшая экономия</td>
+</tr>
+<tr class="even">
+<td><code>transaction</code></td>
+<td>после <code>COMMIT/ROLLBACK</code></td>
+<td>Нет состояния сессии: <code>SET</code>, advisory-блокировки,
+<code>LISTEN</code>, временные таблицы</td>
+</tr>
+<tr class="odd">
+<td><code>statement</code></td>
+<td>после каждого запроса</td>
+<td>Нет многооператорных транзакций</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>default_pool_size = 20</code> — это <strong>серверные</strong>
+соединения на пару пользователь/база, а не клиентские.</li>
+<li><code>max_client_conn</code> — клиентские соединения.</li>
+<li>Prepared statements в transaction-режиме: включите
+<code>max_prepared_statements</code> в PgBouncer (1.21+)
+<strong>или</strong> переключите pgx на <code>QueryExecModeExec</code> /
+простой протокол.</li>
+<li><code>SET</code> внутри транзакции может «протечь» в другое
+соединение; используйте <code>SET LOCAL</code>.</li>
+</ul>
+</section>
+<section id="checklist-before-committing-sql-code" class="level2">
+<h2>12. Чек-лист перед коммитом SQL-кода</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Все параметры передаются через <code>$1, $2</code>; конкатенации нет.</li>
+<li><input type="checkbox" disabled="" />
+<code>context</code> доходит до <code>Query/Exec/QueryRow</code>.</li>
+<li><input type="checkbox" disabled="" />
+У запросов, которые могут вернуть много строк, есть <code>LIMIT</code>.</li>
+<li><input type="checkbox" disabled="" />
+Для списков — keyset-пагинация, а не <code>OFFSET</code> на большой глубине.</li>
+<li><input type="checkbox" disabled="" />
+<code>INSERT/UPDATE</code> с <code>RETURNING</code>, если нужны
+сгенерированные значения.</li>
+<li><input type="checkbox" disabled="" />
+<code>rows affected</code> проверяется для
+<code>UPDATE/DELETE</code>.</li>
+<li><input type="checkbox" disabled="" />
+<code>defer rows.Close()</code> и проверка <code>rows.Err()</code>.</li>
+<li><input type="checkbox" disabled="" />
+Ошибки разбираются по SQLSTATE, а не по тексту.</li>
+<li><input type="checkbox" disabled="" />
+Транзакция не удерживается во время сетевых вызовов.</li>
+<li><input type="checkbox" disabled="" />
+Для миграций с <code>CONCURRENTLY</code> транзакции отключены.</li>
+<li><input type="checkbox" disabled="" />
+Новый индекс обоснован запросом и проверен через
+<code>EXPLAIN</code>.</li>
+</ul>
+</section>
+
+
+      <nav class="lesson-nav" aria-label="Навигация по разделу">
+        <a href="index.ru.html">← Раздел PostgreSQL</a>
+        <a class="next" href="test.ru.html">Тест · 18 вопросов →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкендов · Шпаргалка. Канонический источник: <code>reference/research/postgresql/CHEATSHEET.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js" defer></script>
+<script src="../assets/highlight-languages/yaml.min.js" defer></script>
+<script src="../assets/code.js" defer></script>
+
+<script src="../assets/postgresql.js" defer></script>
+</body>
+</html>

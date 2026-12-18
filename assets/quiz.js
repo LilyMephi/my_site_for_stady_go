@@ -11,6 +11,9 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+
   function resetQuiz(quiz) {
     var buttons = quiz.querySelectorAll(".quiz-options button");
     buttons.forEach(function (button) {
@@ -50,7 +53,7 @@
         if (!isCorrect) button.classList.add("is-wrong");
 
         if (feedback) {
-          feedback.textContent = (isCorrect ? "Correct. " : "Incorrect. ") + explanation;
+          feedback.textContent = (isCorrect ? t("Correct. ", "Верно. ") : t("Incorrect. ", "Неверно. ")) + explanation;
           feedback.className = "quiz-feedback " + (isCorrect ? "ok" : "bad");
         }
       });
@@ -59,7 +62,7 @@
     var reset = document.createElement("button");
     reset.type = "button";
     reset.className = "quiz-reset";
-    reset.textContent = "Retake";
+    reset.textContent = t("Retake", "Повторить");
     reset.addEventListener("click", function () {
       resetQuiz(quiz);
       quiz.scrollIntoView({ block: "nearest", behavior: "smooth" });

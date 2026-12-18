@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Словарь терминов | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Один термин — одно значение. Этот словарь фиксирует язык курса, чтобы уроки, код и код-ревью говорили об одном и том же. Стартовый набор задаёт язык; термин…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Словарь терминов | Middle Go">
+<meta property="og:description" content="Один термин — одно значение. Этот словарь фиксирует язык курса, чтобы уроки, код и код-ревью говорили об одном и том же. Стартовый набор задаёт язык; термин…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/glossary.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../reference/glossary.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.ru.html">Курс</a><span>/</span>Словарь</p>
+  <p class="kicker">Справочники · язык курса</p>
+  <h1>Словарь терминов</h1>
+  <p class="lede">Один термин — одно значение. Этот словарь фиксирует язык курса, чтобы уроки, код и код-ревью
+  говорили об одном и том же. Стартовый набор задаёт язык; термин считается усвоенным после практики.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Как пользоваться</span>
+    <p>Не читайте словарь от корки до корки. Открывайте его, когда встречаете термин в проекте, и возвращайтесь к определению
+    после того, как применили его в коде. Канонический список для правок — <code>GLOSSARY.md</code> в корне репозитория.</p>
+  </div>
+
+  <h2 id="go">Go и конкурентность</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Goroutine</h3>
+      <p>Лёгкий поток выполнения, управляемый средой выполнения Go; стартует с небольшим стеком, который растёт по мере необходимости.</p>
+      <p class="avoid">Не путать с: потоком ОС — на один поток может приходиться тысячи горутин.</p>
+    </article>
+    <article class="term">
+      <h3>Модель GMP</h3>
+      <p>Схема планировщика Go: G (goroutine), M (machine/поток ОС), P (processor/локальная очередь выполнения).</p>
+      <p class="avoid">Не путать с: GOMAXPROCS — это лишь количество P, а не количество горутин.</p>
+    </article>
+    <article class="term">
+      <h3>Анализ эскейпа (Escape analysis)</h3>
+      <p>Решение компилятора о том, может ли значение жить в стеке или должно быть перенесено в кучу.</p>
+      <p class="avoid">Не путать с: ручным управлением памятью — в Go его нет.</p>
+    </article>
+    <article class="term">
+      <h3>Context</h3>
+      <p>Дерево отмены, дедлайнов и значений с областью запроса, передаваемое первым аргументом вниз по стеку вызовов.</p>
+      <p class="avoid">Не путать с: глобальным состоянием; значения в context — исключение, а не норма.</p>
+    </article>
+    <article class="term">
+      <h3>GOMEMLIMIT</h3>
+      <p>Мягкий лимит памяти процесса, подсказывающий GC, когда собирать её агрессивнее.</p>
+      <p class="avoid">Не путать с: жёстким лимитом cgroups; OOM killer всё ещё возможен.</p>
+    </article>
+    <article class="term">
+      <h3>Утечка горутин (Goroutine leak)</h3>
+      <p>Горутина, навсегда заблокированная на канале, мьютексе или сетевом вызове и не способная завершиться.
+Ловится с помощью <code>goleak</code> и профиля <code>goroutine</code>.</p>
+      <p class="avoid">Не путать с: утечкой памяти — причина может быть общей, но симптом другой.</p>
+    </article>
+    <article class="term">
+      <h3>Канал (Channel)</h3>
+      <p>Типизированный канал связи между горутинами. Буферизованный канал не блокирует отправителя, пока есть место;
+небуферизованный канал синхронизирует отправителя и получателя.</p>
+      <p class="avoid">Не путать с: очередью задач — канал не гарантирует доставку хотя бы раз и не переживает перезапуск.</p>
+    </article>
+    <article class="term">
+      <h3><code>select</code></h3>
+      <p>Оператор, выбирающий одну из нескольких операций с каналами. Если готовы несколько, выбор случаен;
+<code>default</code> делает операцию неблокирующей; канал <code>nil</code> блокируется навсегда.</p>
+      <p class="avoid">Не путать с: <code>switch</code> — <code>select</code> ждёт коммуникации, а не значения.</p>
+    </article>
+    <article class="term">
+      <h3><code>errgroup</code></h3>
+      <p>Пакет <code>golang.org/x/sync/errgroup</code>: группа горутин, которая передаёт первую ошибку и отменяет контекст
+через <code>WithContext</code>.</p>
+      <p class="avoid">Не путать с: <code>sync.WaitGroup</code> — в нём нет ошибок и отмены.</p>
+    </article>
+    <article class="term">
+      <h3><code>singleflight</code></h3>
+      <p>Пакет <code>golang.org/x/sync/singleflight</code>: объединяет одновременные вызовы с одним и тем же ключом в один.</p>
+      <p class="avoid">Не путать с: кэшем — после завершения вызова результат не сохраняется.</p>
+    </article>
+    <article class="term">
+      <h3>Middleware <span class="en">HTTP</span></h3>
+      <p>Обёртка <code>func(http.Handler) http.Handler</code>, выполняющая сквозную задачу до или после обработчика:
+восстановление после паник (recovery), request ID, логирование, аутентификацию, rate limit.</p>
+      <p class="avoid">Не путать с: обработчиком — обработчик пишет ответ, middleware оборачивает его.</p>
+    </article>
+    <article class="term">
+      <h3>Mutex</h3>
+      <p><code>sync.Mutex</code>/<code>sync.RWMutex</code> защищает общее состояние от конкурентного доступа.</p>
+      <p class="avoid">Не путать с: каналом — мьютекс защищает данные, канал передаёт владение.</p>
+    </article>
+    <article class="term">
+      <h3>Гонка данных (Data race)</h3>
+      <p>Конкурентный доступ к одной и той же памяти, где хотя бы одна операция — запись, без синхронизации.
+Ловится с помощью <code>go test -race</code>.</p>
+      <p class="avoid">Не путать с: логической гонкой — это может быть и не гонка данных, но она нарушает инвариант.</p>
+    </article>
+  </div>
+
+  <h2 id="data">Данные и SQL</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Запрос N+1 (N+1 query)</h3>
+      <p>Антипаттерн, при котором один запрос порождает N дополнительных запросов в цикле.</p>
+      <p class="avoid"><a href="../postgresql/01-sql-basics.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: N+1 в Kafka — там речь о партициях и консьюмерах.</p>
+    </article>
+    <article class="term">
+      <h3>Уровень изоляции (Isolation level)</h3>
+      <p>Компромисс между конкурентностью и строгостью видимости транзакций: Read Committed, Repeatable Read, Serializable.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: уровнем блокировки — изоляция описывает наблюдаемые аномалии, а не конкретные блокировки.</p>
+    </article>
+    <article class="term">
+      <h3>MVCC <span class="en">многоверсионное управление конкурентным доступом</span></h3>
+      <p>Механизм, при котором читатели видят снимок данных и не блокируют писателей; старые версии строк
+удаляются командой <code>VACUUM</code>.</p>
+      <p class="avoid"><a href="../postgresql/05-performance-mvcc.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: блокировками — MVCC снижает конкуренцию, но не устраняет конфликты записи.</p>
+    </article>
+    <article class="term">
+      <h3>WAL <span class="en">журнал предварительной записи</span></h3>
+      <p>Журнал предварительной записи: изменение сначала попадает в журнал, затем в файлы данных. Обеспечивает долговечность,
+репликацию и восстановление на момент времени (point-in-time recovery).</p>
+      <p class="avoid">Не путать с: binlog — это другой формат/уровень, хотя идея похожа.</p>
+    </article>
+    <article class="term">
+      <h3>SSI <span class="en">сериализуемая изоляция снимков</span></h3>
+      <p>Алгоритм, который PostgreSQL использует для реализации <code>SERIALIZABLE</code>: отслеживает опасные зависимости
+чтения/записи и прерывает транзакцию с кодом <code>40001</code>.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: блокировкой всех строк — SSI работает оптимистично.</p>
+    </article>
+    <article class="term">
+      <h3>Write skew</h3>
+      <p>Аномалия, при которой две транзакции читают пересекающиеся данные, пишут в разные строки и вместе нарушают инвариант.</p>
+      <p class="avoid"><a href="../postgresql/03-transactions-concurrency.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: потерянным обновлением — там две транзакции пишут в одну и ту же строку.</p>
+    </article>
+    <article class="term">
+      <h3>Идемпотентность (Idempotency)</h3>
+      <p>Свойство операции давать один и тот же результат при повторении с тем же ключом.</p>
+      <p class="avoid"><a href="../postgresql/04-idempotency-outbox.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: повтором — повтор без идемпотентности создаёт дубликаты.</p>
+    </article>
+    <article class="term">
+      <h3>Двойная запись (Double-entry ledger)</h3>
+      <p>Бухгалтерский учёт, при котором каждая транзакция порождает равные дебет и кредит, а сумма всех проводок по счёту равна нулю.</p>
+      <p class="avoid">Не путать с: простым журналом транзакций без парных проводок.</p>
+    </article>
+    <article class="term">
+      <h3>Outbox</h3>
+      <p>Паттерн, при котором событие записывается в той же транзакции БД, что и бизнес-изменение, а затем публикуется процессом relay.</p>
+      <p class="avoid"><a href="../postgresql/04-idempotency-outbox.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: dual write — там БД и брокер обновляются раздельно и могут разойтись.</p>
+    </article>
+    <article class="term">
+      <h3>EXPLAIN</h3>
+      <p>Команда PostgreSQL, показывающая план запроса. <code>EXPLAIN (ANALYZE, BUFFERS)</code> выполняет запрос и показывает
+фактические строки, время и чтение страниц.</p>
+      <p class="avoid"><a href="../postgresql/05-performance-mvcc.ru.html">Раздел PostgreSQL →</a></p>
+      <p class="avoid">Не путать с: оценкой стоимости — план без <code>ANALYZE</code> основан на статистике, а не на фактах.</p>
+    </article>
+    <article class="term">
+      <h3>pgx / pgxpool</h3>
+      <p>Драйвер PostgreSQL и пул соединений для Go. Основной путь в книге вместо <code>database/sql</code>; предоставляет типы,
+<code>CopyFrom</code>, batch и настраиваемый пул.</p>
+      <p class="avoid">Не путать с: <code>database/sql</code> — pgx привязан к PostgreSQL, но быстрее и ближе к протоколу.</p>
+    </article>
+    <article class="term">
+      <h3>SQLSTATE</h3>
+      <p>Пятисимвольный код ошибки PostgreSQL: <code>23505</code> — unique_violation, <code>40P01</code> — deadlock, <code>40001</code> — serialization.
+Перехватывают по коду, а не по тексту сообщения.</p>
+      <p class="avoid">Не путать с: текстом ошибки — текст локализуется, SQLSTATE стабилен.</p>
+    </article>
+  </div>
+
+  <h2 id="fintech">Финтех и деньги</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Минорные единицы (Minor units)</h3>
+      <p>Сумма в наименьшей неделимой единице валюты: центы, копейки; <code>10000</code> при экспоненте 2 — это 100.00 RUB.</p>
+      <p class="avoid">Не путать с: <code>float</code> — минорные единицы целочисленны и не теряют точность при сложении.</p>
+    </article>
+    <article class="term">
+      <h3>ISO 4217 / экспонента (exponent)</h3>
+      <p>Стандарт кодов валют и количества знаков после запятой: 2 для RUB/USD, 0 для JPY, 3 для KWD/BHD/TND.</p>
+    </article>
+    <article class="term">
+      <h3>FX <span class="en">обмен валют</span></h3>
+      <p>Конвертация между валютами по курсу; курс фиксируется в проводке, а округление выполняется один раз.</p>
+    </article>
+    <article class="term">
+      <h3>План счетов (Chart of accounts)</h3>
+      <p>Список счетов с типами asset/liability/equity/revenue/expense и нормальным сальдо; определяет, что считается
+дебетом, а что кредитом.</p>
+    </article>
+    <article class="term">
+      <h3>Нормальное сальдо (Normal balance)</h3>
+      <p>Сторона счёта, на которой увеличивается его сальдо: дебет для asset/expense, кредит для
+liability/equity/revenue.</p>
+    </article>
+    <article class="term">
+      <h3>Оборотно-сальдовая ведомость (Trial balance)</h3>
+      <p>Отчёт, в котором суммы дебетовых и кредитовых сальдо всех счетов совпадают; расхождение означает ошибку
+в проводках.</p>
+    </article>
+    <article class="term">
+      <h3>Счёт ожидания (Suspense account)</h3>
+      <p>Счёт для невыясненных сумм: расхождение не теряется, а остаётся в ожидании разбора и не заменяет решение.</p>
+    </article>
+    <article class="term">
+      <h3>Файл расчётов (Settlement file)</h3>
+      <p>Файл расчётов провайдера с операциями за период; источник для сверки по <code>provider_ref</code>, сумме и валюте.</p>
+    </article>
+    <article class="term">
+      <h3>Сверка (Reconciliation)</h3>
+      <p>Сравнение ledger с выпиской провайдера: missing/extra/mismatch; расхождение — инцидент, а не автоисправление.</p>
+    </article>
+    <article class="term">
+      <h3>Refund / chargeback / partial capture / hold</h3>
+      <p>Возврат, спорный возврат, инициированный плательщиком, частичное списание и временное удержание суммы;
+каждый из них — отдельная транзакция ledger со ссылкой на исходную, а не <code>UPDATE</code>.</p>
+    </article>
+    <article class="term">
+      <h3>Хеш-цепочка (Hash chain)</h3>
+      <p>Каждая запись аудита включает хеш предыдущей; изменение задним числом разрывает цепочку.</p>
+      <p class="avoid">Не путать с: обычным логом — там запись можно изменить без следа.</p>
+    </article>
+    <article class="term">
+      <h3>Tamper-evident (защита от незаметной подмены)</h3>
+      <p>Свойство журнала, при котором изменение задним числом обнаруживается: хеш-цепочка, подпись или WORM.</p>
+    </article>
+    <article class="term">
+      <h3>Fail-open / fail-closed</h3>
+      <p>Поведение при неудаче проверки: fail-open пропускает операцию, fail-closed блокирует её; для денег обычно
+fail-closed плюс очередь на ручную проверку.</p>
+    </article>
+    <article class="term">
+      <h3>AML / KYC</h3>
+      <p>Противодействие отмыванию денег и идентификация клиентов (customer due diligence); отдельный контур от антифрода,
+со своими правилами и отчётностью.</p>
+    </article>
+    <article class="term">
+      <h3>Проверка по санкционным спискам (Sanctions screening)</h3>
+      <p>Проверка контрагента по санкционным спискам перед операцией; совпадение означает блокировку и ручной разбор.</p>
+    </article>
+    <article class="term">
+      <h3>PCI DSS / PSD2</h3>
+      <p>Стандарт безопасности карточных данных и директива ЕС о платёжных услугах (включая SCA); они не заменяют
+внутренний антифрод.</p>
+    </article>
+    <article class="term">
+      <h3>Advisory lock (рекомендательная блокировка)</h3>
+      <p>Блокировка PostgreSQL по числовому ключу: <code>pg_advisory_xact_lock</code> освобождается при commit/rollback,
+session-level — только явно.</p>
+      <p class="avoid">Не путать с: <code>FOR UPDATE</code> — advisory lock не привязан к строке таблицы.</p>
+    </article>
+    <article class="term">
+      <h3><code>SKIP LOCKED</code></h3>
+      <p>Режим <code>SELECT ... FOR UPDATE</code>, который пропускает уже заблокированные строки; подходит для очередей,
+но не для денежных переводов.</p>
+    </article>
+    <article class="term">
+      <h3>Idempotency-Key</h3>
+      <p>HTTP-заголовок с ключом повтора; сервер хранит ключ, хеш тела и сохранённый ответ, чтобы повтор
+не создал второй перевод.</p>
+    </article>
+  </div>
+
+  <h2 id="http-and-security">HTTP и безопасность</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>JWT <span class="en">JSON Web Token</span></h3>
+      <p>Подписанный токен из трёх частей base64url: <code>header.claims.signature</code>. Заменяет пароль при повторных
+запросах; проверяются подпись и claims (<code>exp</code>, <code>iss</code>, <code>aud</code>, <code>kid</code>).</p>
+      <p class="avoid">Не путать с: сессией — JWT проверяется без запроса к БД, но отзывается только через <code>exp</code>.</p>
+    </article>
+    <article class="term">
+      <h3>Access token / Refresh token</h3>
+      <p>Access — короткоживущий JWT для запросов; refresh — долгоживущий непрозрачный токен для получения новой
+пары, хранится в БД как хеш и ротируется при каждом обновлении.</p>
+      <p class="avoid">Не путать с: сессией — refresh хранит состояние, access — нет.</p>
+    </article>
+    <article class="term">
+      <h3>Claims</h3>
+      <p>Поля полезной нагрузки JWT: <code>sub</code>, <code>exp</code>, <code>iss</code>, <code>aud</code>, <code>jti</code>, <code>kid</code> и зависящие от приложения (<code>user_id</code>, <code>team_id</code>, <code>role</code>).</p>
+      <p class="avoid">Не путать с: подписью — claims читаются без ключа, подпись подтверждает целостность.</p>
+    </article>
+    <article class="term">
+      <h3><code>kid</code> <span class="en">идентификатор ключа</span></h3>
+      <p>Идентификатор ключа в заголовке JWT; выбирает ключ при ротации.</p>
+      <p class="avoid">Не путать с: <code>jti</code> — <code>kid</code> относится к ключу, <code>jti</code> — к конкретному токену.</p>
+    </article>
+    <article class="term">
+      <h3>Корректная остановка (Graceful shutdown)</h3>
+      <p>Управляемое завершение: сервер перестаёт принимать новые соединения, дорабатывает текущие
+запросы, закрывает пулы и выходит с кодом 0.</p>
+      <p class="avoid">Не путать с: <code>Close</code>/<code>SIGKILL</code> — они обрывают соединения сразу.</p>
+    </article>
+    <article class="term">
+      <h3>RBAC <span class="en">управление доступом на основе ролей</span></h3>
+      <p>Выдача разрешений по ролям (owner/admin/member) и действиям над ресурсом.</p>
+      <p class="avoid">Не путать с: аутентификацией — RBAC отвечает «что разрешено», а не «кто вы».</p>
+    </article>
+    <article class="term">
+      <h3>Password KDF <span class="en">bcrypt / argon2id</span></h3>
+      <p>Медленный хеш пароля с солью: bcrypt cost 10–12, argon2id m/t/p. Медленность делает офлайн-брутфорс дорогим.</p>
+      <p class="avoid">Не путать с: SHA/MD5 — быстрый хеш перебирается миллиардами в секунду.</p>
+    </article>
+    <article class="term">
+      <h3>ETag / If-Match</h3>
+      <p>Механизм оптимистичной конкурентности HTTP: <code>ETag</code> — «отпечаток» ресурса, <code>If-Match</code> отправляет его обратно;
+сервер отвечает <code>412</code>, если отпечаток устарел.</p>
+      <p class="avoid">Не путать с: полем <code>version</code> — тот же эффект, но внутри доменной модели, а не транспорта.</p>
+    </article>
+    <article class="term">
+      <h3>SSE <span class="en">Server-Sent Events</span></h3>
+      <p>Однонаправленный поток событий от сервера клиенту по одному HTTP-соединению.</p>
+      <p class="avoid">Не путать с: WebSocket — там обмен двунаправленный.</p>
+    </article>
+    <article class="term">
+      <h3>Slowloris</h3>
+      <p>DoS-атака: клиент отправляет заголовки по байту и держит соединение открытым; лечится с помощью <code>ReadHeaderTimeout</code>.</p>
+      <p class="avoid">Не путать с: обычным таймаутом чтения тела — slowloris атакует фазу заголовков.</p>
+    </article>
+  </div>
+
+  <h2 id="distributed">Распределённые системы</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Партиция (Partition)</h3>
+      <p>Упорядоченный журнал внутри топика; порядок гарантируется только в пределах одной партиции.</p>
+      <p class="avoid">Не путать с: репликой — реплика — это копия партиции для отказоустойчивости.</p>
+    </article>
+    <article class="term">
+      <h3>Группа консьюмеров (Consumer group)</h3>
+      <p>Группа консьюмеров, разделяющих партиции топика; ребалансировка перераспределяет партиции при изменении состава.</p>
+      <p class="avoid">Не путать с: подпиской — подписка на топик не гарантирует, что каждый консьюмер получит каждое сообщение.</p>
+    </article>
+    <article class="term">
+      <h3>At-least-once (как минимум один раз)</h3>
+      <p>Гарантия, что сообщение будет доставлено хотя бы раз; дубликаты возможны.</p>
+      <p class="avoid">Не путать с: exactly-once — на практике чаще получают effectively-once за счёт идемпотентного консьюмера.</p>
+    </article>
+    <article class="term">
+      <h3>Exactly-once (ровно один раз)</h3>
+      <p>Гарантия «ровно одного эффекта» для всей цепочки: транзакция Kafka плюс идемпотентный sink.</p>
+      <p class="avoid">Не путать с: настройкой одного брокера — exactly-once не бесплатно и не покрывает внешние системы.</p>
+    </article>
+    <article class="term">
+      <h3>Идемпотентный консьюмер (Idempotent consumer)</h3>
+      <p>Консьюмер, не создающий повторного эффекта при повторной доставке сообщения: дедупликация по
+<code>event_id</code> в той же транзакции, что и бизнес-изменение.</p>
+      <p class="avoid">Не путать с: «просто уникальным индексом» без транзакции.</p>
+    </article>
+    <article class="term">
+      <h3>ISR <span class="en">синхронные реплики</span></h3>
+      <p>Реплики партиций, успевающие за лидером. При <code>acks=all</code> запись подтверждается, когда она принята
+всеми ISR (с учётом <code>min.insync.replicas</code>).</p>
+      <p class="avoid">Не путать с: количеством реплик — реплика может быть вне ISR и не участвовать в подтверждении.</p>
+    </article>
+    <article class="term">
+      <h3>Acks</h3>
+      <p>Режим подтверждения записи в Kafka: <code>0</code> — не ждать, <code>1</code> — ждать лидера, <code>all</code> — ждать ISR.</p>
+      <p class="avoid">Не путать с: гарантией обработки — ack относится к записи в журнал, а не к бизнес-эффекту.</p>
+    </article>
+    <article class="term">
+      <h3>Отставание консьюмера (Consumer lag)</h3>
+      <p>Разница между последним offset в партиции и зафиксированным offset консьюмера. Главный сигнал отставания.</p>
+      <p class="avoid">Не путать с: ошибкой консьюмера — lag растёт и при медленной обработке, и когда консьюмер остановился.</p>
+    </article>
+    <article class="term">
+      <h3>DLQ <span class="en">очередь необработанных сообщений</span></h3>
+      <p>Топик/очередь для сообщений, которые не удалось обработать после N попыток.</p>
+      <p class="avoid">Не путать с: основным потоком событий — DLQ требует алерта и процедуры replay.</p>
+    </article>
+    <article class="term">
+      <h3>Реестр схем (Schema registry)</h3>
+      <p>Хранилище контрактов сообщений (Avro/Protobuf/JSON Schema) с проверкой совместимости.</p>
+      <p class="avoid">Не путать с: документацией API — реестр валидирует схему на границе, а не описывает смысл.</p>
+    </article>
+    <article class="term">
+      <h3>Backpressure</h3>
+      <p>Механизм замедления производителя или отправителя, когда консьюмер не успевает обрабатывать поток.</p>
+      <p class="avoid">Не путать с: rate limiting — rate limiting ограничивает вход, backpressure сигнализирует о перегрузке.</p>
+    </article>
+    <article class="term">
+      <h3>Fencing token</h3>
+      <p>Монотонный номер версии аренды (lease): каждое перехватывание задачи увеличивает его, и устаревший исполнитель
+не может продлить чужую аренду или записать результат от имени прежнего владельца.</p>
+      <p class="avoid">Не путать с: блокировкой Redis — блокировка защищает короткий участок, fencing нужен, когда задача живёт дольше TTL.</p>
+    </article>
+    <article class="term">
+      <h3>DB-lease</h3>
+      <p>Захват фоновой задачи условным <code>UPDATE ... WHERE (locked_until IS NULL OR locked_until &lt; now())
+RETURNING version</code> с периодическим heartbeat; перехват фиксируется по версии.</p>
+      <p class="avoid">Не путать с: пессимистичной блокировкой на всю транзакцию — аренда переживает транзакцию и истекает сама.</p>
+    </article>
+    <article class="term">
+      <h3>Cache stampede / penetration / avalanche</h3>
+      <p>Три сбоя кэша: stampede — всплеск промахов по горячему ключу (лечится <code>singleflight</code>); penetration —
+запросы к несуществующим ключам (negative cache); avalanche — массовое истечение TTL (jitter).</p>
+      <p class="avoid">Не путать с: stampede и avalanche — это разные причины одновременной нагрузки: один ключ против всех сразу.</p>
+    </article>
+    <article class="term">
+      <h3>Circuit breaker</h3>
+      <p>Защита от каскадного отказа: после серии ошибок предохранитель открывается и быстро возвращает ошибку,
+затем пробует полуоткрытое состояние.</p>
+      <p class="avoid">Не путать с: повтором — повтор повторяет, предохранитель прекращает попытки.</p>
+    </article>
+    <article class="term">
+      <h3>Ограничение скорости (Rate limiting)</h3>
+      <p>Ограничение частоты запросов. Token bucket допускает всплески; fixed window считает в фиксированном окне;
+sliding window точнее, но дороже.</p>
+      <p class="avoid">Не путать с: backpressure — лимит стоит на входе, а не реагирует на перегрузку консьюмера.</p>
+    </article>
+    <article class="term">
+      <h3>Hedged request (дублирующий запрос)</h3>
+      <p>Дублирование запроса после p95 для покрытия хвоста. Только для идемпотентных операций.</p>
+      <p class="avoid">Не путать с: повтором — hedge отправляется параллельно, а не после ошибки.</p>
+    </article>
+    <article class="term">
+      <h3>Bulkhead (переборка)</h3>
+      <p>Изоляция ресурсов по зависимостям (отдельные пулы, семафоры): отказ одной зависимости не поглощает
+ресурсы остальных.</p>
+      <p class="avoid">Не путать с: rate limiting — переборка резервирует ресурсы, rate limit ограничивает вход.</p>
+    </article>
+    <article class="term">
+      <h3>Load shedding</h3>
+      <p>Быстрое отклонение части запросов при перегрузке (<code>429</code>/<code>ResourceExhausted</code>) вместо накопления очереди.</p>
+      <p class="avoid">Не путать с: backpressure — shedding отбрасывает запросы, backpressure замедляет производителя.</p>
+    </article>
+  </div>
+
+  <h2 id="grpc-protobuf-and-kubernetes">gRPC, protobuf и Kubernetes</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>buf</h3>
+      <p>Инструмент управления protobuf: <code>buf lint</code>, <code>buf breaking</code>, <code>buf generate</code> проверяют стиль,
+совместимость контрактов и генерируют код.</p>
+      <p class="avoid">Не путать с: protoc — buf оркестрирует protobuf, используя плагины protoc под капотом.</p>
+    </article>
+    <article class="term">
+      <h3>Wire format (бинарный формат)</h3>
+      <p>Бинарное кодирование protobuf: поле записывается как тег «номер поля + wire type», затем значение.</p>
+      <p class="avoid">Не путать с: JSON — wire format бинарный и компактнее, но не читается человеком.</p>
+    </article>
+    <article class="term">
+      <h3>Zigzag</h3>
+      <p>Кодирование знаковых целых перед varint: <code>0→0, -1→1, 1→2</code>; сохраняет varint коротким для отрицательных значений.</p>
+      <p class="avoid">Не путать с: varint — zigzag преобразует значение, varint кодирует уже беззнаковый результат.</p>
+    </article>
+    <article class="term">
+      <h3>grpc-gateway</h3>
+      <p>Генератор HTTP-сервера из аннотаций proto <code>google.api.http</code>: переводит REST-запрос в вызов gRPC.</p>
+      <p class="avoid">Не путать с: ручным HTTP-обработчиком — шлюз генерируется из контракта и не расходится с ним.</p>
+    </article>
+    <article class="term">
+      <h3>traceparent</h3>
+      <p>Заголовок W3C Trace Context в формате <code>version-trace_id-span_id-flags</code>; переносит идентификаторы трейса
+между сервисами.</p>
+      <p class="avoid">Не путать с: request ID — request ID живёт в одном сервисе, trace ID охватывает всю систему.</p>
+    </article>
+    <article class="term">
+      <h3>OpenTelemetry (OTel) / Collector</h3>
+      <p>SDK для инструментирования и экспорта сигналов; Collector — прокси, который принимает OTLP и
+маршрутизирует его в бэкенды (Tempo/Jaeger для трейсов, Prometheus для метрик).</p>
+      <p class="avoid">Не путать с: OTel — это не хранилище; это SDK и конвейер доставки сигналов.</p>
+    </article>
+    <article class="term">
+      <h3>QoS <span class="en">Pod</span></h3>
+      <p>Класс пода Guaranteed/Burstable/BestEffort, определяемый requests/limits; задаёт порядок вытеснения.</p>
+      <p class="avoid">Не путать с: сетевой QoS (приоритет трафика) — это другой механизм.</p>
+    </article>
+    <article class="term">
+      <h3>PDB <span class="en">PodDisruptionBudget</span></h3>
+      <p>Ограничение числа подов, которые могут быть вытеснены одновременно при обслуживании ноды.</p>
+      <p class="avoid">Не путать с: HPA — PDB ограничивает нарушения, HPA управляет числом реплик.</p>
+    </article>
+    <article class="term">
+      <h3>HPA <span class="en">HorizontalPodAutoscaler</span></h3>
+      <p>Масштабирует число реплик по метрикам (CPU из коробки, кастомные — через адаптер).</p>
+      <p class="avoid">Не путать с: VPA — VPA меняет requests/limits пода, HPA — число реплик.</p>
+    </article>
+    <article class="term">
+      <h3>metrics-server</h3>
+      <p>Компонент Kubernetes, собирающий метрики подов и отдающий их через API; нужен для HPA по CPU.</p>
+      <p class="avoid">Не путать с: Prometheus — metrics-server хранит только текущие метрики, без истории.</p>
+    </article>
+    <article class="term">
+      <h3>EndpointSlice</h3>
+      <p>Набор срезов адресов за Service; масштабируемая замена единому объекту Endpoints.</p>
+      <p class="avoid">Не путать с: Endpoints — один большой объект против набора срезов примерно по 100 адресов.</p>
+    </article>
+    <article class="term">
+      <h3>NetworkPolicy</h3>
+      <p>Изоляция подов на L3/L4: правила, какие поды могут общаться друг с другом.</p>
+      <p class="avoid">Не путать с: Service — Service открывает доступ, NetworkPolicy его ограничивает.</p>
+    </article>
+    <article class="term">
+      <h3>bufconn</h3>
+      <p>In-memory listener для тестов gRPC: ведёт себя как сетевое соединение, но не занимает порт.</p>
+      <p class="avoid">Не путать с: реальным портом — bufconn не проверяет сеть и TLS.</p>
+    </article>
+    <article class="term">
+      <h3>grpcurl</h3>
+      <p>CLI-клиент gRPC, как <code>curl</code> для REST.</p>
+      <p class="avoid">Не путать с: <code>curl</code> — curl не понимает фрейминг gRPC/HTTP/2.</p>
+    </article>
+  </div>
+
+  <h2 id="infra">Инфраструктура и эксплуатация</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>SLO / SLI / error budget</h3>
+      <p><strong>SLI</strong> — измерение (доля успешных запросов), <strong>SLO</strong> — цель для SLI (99.9% за 30 дней),
+<strong>error budget</strong> — допустимая доля ошибок; когда бюджет исчерпан, релизы замедляются.</p>
+      <p class="avoid">Не путать с: SLA — юридическим обещанием с пенями.</p>
+    </article>
+    <article class="term">
+      <h3>Reconcile loop (цикл согласования)</h3>
+      <p>Цикл контроллера Kubernetes: сравнить желаемое состояние с наблюдаемым и сделать шаг к их сближению.</p>
+      <p class="avoid">Не путать с: обработчиком событий — обработчик событий лишь запускает согласование, он не выполняет бизнес-логику.</p>
+    </article>
+    <article class="term">
+      <h3>CRD <span class="en">Custom Resource Definition</span></h3>
+      <p>Расширение API Kubernetes, добавляющее новый тип ресурса со схемой, версиями и status-субресурсом.</p>
+      <p class="avoid">Не путать с: ConfigMap — CRD описывает схему и поведение, а не просто данные.</p>
+    </article>
+    <article class="term">
+      <h3>Finalizer</h3>
+      <p>Маркер на объекте Kubernetes, предотвращающий его удаление, пока контроллер не выполнит очистку.</p>
+      <p class="avoid">Не путать с: ownerReference — ownerRef управляет сборкой мусора, finalizer блокирует удаление.</p>
+    </article>
+    <article class="term">
+      <h3>Webhook</h3>
+      <p>Хук допуска Kubernetes: validating отклоняет объект, mutating задаёт значения по умолчанию. Требует TLS.</p>
+      <p class="avoid">Не путать с: валидацией CRD — webhook нужен для логики, которую нельзя выразить схемой.</p>
+    </article>
+    <article class="term">
+      <h3>SSA <span class="en">server-side apply</span></h3>
+      <p>Механизм применения манифестов, при котором API-сервер хранит владение полями и обнаруживает конфликты.</p>
+      <p class="avoid">Не путать с: клиентским <code>kubectl apply</code> — SSA переносит слияние на сервер.</p>
+    </article>
+    <article class="term">
+      <h3>Выборы лидера (Leader election)</h3>
+      <p>Выбор одного активного экземпляра контроллера, чтобы избежать split-brain.</p>
+      <p class="avoid">Не путать с: балансировкой нагрузки — лидер один, остальные ждут.</p>
+    </article>
+    <article class="term">
+      <h3>mTLS <span class="en">взаимный TLS</span></h3>
+      <p>TLS, где обе стороны предъявляют и проверяют сертификаты.</p>
+      <p class="avoid">Не путать с: обычным TLS — там аутентифицируется сервер, а клиент обычно нет.</p>
+    </article>
+    <article class="term">
+      <h3>Наблюдаемость (Observability)</h3>
+      <p>Способность понимать внутреннее состояние системы по её внешним сигналам: метрикам, логам и трейсам.</p>
+      <p class="avoid">Не путать с: мониторингом — мониторинг отвечает на известные вопросы, наблюдаемость помогает задавать новые.</p>
+    </article>
+    <article class="term">
+      <h3>Docker Compose</h3>
+      <p>Инструмент для запуска многоконтейнерного проекта по <code>docker-compose.yml</code>: сервисы, сеть, тома,
+healthcheck и порядок запуска.</p>
+      <p class="avoid">Не путать с: Dockerfile — Dockerfile собирает один образ, Compose запускает несколько сервисов.</p>
+    </article>
+    <article class="term">
+      <h3>Healthcheck (проверка здоровья)</h3>
+      <p>Команда или HTTP-проба, по которой Compose/Kubernetes узнаёт, готов ли контейнер принимать трафик.</p>
+      <p class="avoid">Не путать с: <code>depends_on</code> без <code>condition</code> — он ждёт только старта, а не готовности.</p>
+    </article>
+    <article class="term">
+      <h3>GitHub Actions workflow</h3>
+      <p>YAML-файл в <code>.github/workflows/</code>, запускаемый событием (<code>push</code>, <code>pull_request</code>) и состоящий
+из jobs и steps.</p>
+      <p class="avoid">Не путать с: GitOps — workflow выполняет CI, GitOps доставляет состояние в кластер.</p>
+    </article>
+    <article class="term">
+      <h3>Job / Runner / Step</h3>
+      <p>Job — набор steps на одном runner; runner — машина, выполняющая job; step — один <code>uses</code> или
+<code>run</code>.</p>
+      <p class="avoid">Не путать с: workflow — workflow объединяет несколько jobs.</p>
+    </article>
+    <article class="term">
+      <h3>GitOps</h3>
+      <p>Модель, где Git — единственный источник желаемого состояния, а агент (Argo CD, Flux) синхронизирует кластер.</p>
+      <p class="avoid">Не путать с: CI — CI собирает и тестирует, GitOps доставляет состояние.</p>
+    </article>
+    <article class="term">
+      <h3>eBPF</h3>
+      <p>Технология запуска программ в ядре Linux на событиях (kprobe, tracepoint, XDP) без модулей ядра.</p>
+      <p class="avoid">Не путать с: обычным профилированием — eBPF может менять поведение и требует привилегий.</p>
+    </article>
+    <article class="term">
+      <h3>slog</h3>
+      <p>Пакет структурированного логирования из стандартной библиотеки (Go 1.21+). Логи — это поля (<code>key=value</code>), а не строки.</p>
+      <p class="avoid">Не путать с: <code>log</code> — <code>slog</code> предоставляет уровни, атрибуты и JSON/text-обработчики.</p>
+    </article>
+    <article class="term">
+      <h3><code>slog.Handler</code></h3>
+      <p>Интерфейс приёмника записей: <code>Enabled</code>, <code>Handle</code>, <code>WithAttrs</code>, <code>WithGroup</code>.</p>
+      <p class="avoid">Не путать с: <code>http.Handler</code> — это разные интерфейсы.</p>
+    </article>
+    <article class="term">
+      <h3><code>slog.Record</code> / <code>slog.Attr</code></h3>
+      <p><code>Record</code> — одна запись (время, уровень, сообщение, <code>PC</code>, атрибуты); <code>Attr</code> — типизированная пара ключ-значение.</p>
+      <p class="avoid">Не путать с: <code>map</code> — атрибуты упорядочены и сохраняют свой тип.</p>
+    </article>
+    <article class="term">
+      <h3><code>LogValuer</code></h3>
+      <p>Интерфейс <code>LogValue() slog.Value</code> для кастомного представления значения в логе, например для редактирования/скрытия данных.</p>
+      <p class="avoid">Не путать с: <code>fmt.Stringer</code> — <code>slog</code> вызывает <code>LogValue</code>, а не <code>String</code>.</p>
+    </article>
+    <article class="term">
+      <h3>Request ID (ID запроса)</h3>
+      <p>Идентификатор запроса, проходящий через все логи и возвращаемый клиенту; связывает записи одного запроса.</p>
+      <p class="avoid">Не путать с: trace ID — request ID живёт в одном сервисе, trace ID охватывает всю систему.</p>
+    </article>
+    <article class="term">
+      <h3>Testcontainers</h3>
+      <p>Библиотека, поднимающая реальные зависимости (PostgreSQL, Kafka, Redis) в контейнере для интеграционных тестов.</p>
+      <p class="avoid">Не путать с: моками — Testcontainers ловит ошибки SQL/протокола, которые не поймает фейковый репозиторий.</p>
+    </article>
+    <article class="term">
+      <h3>OpenAPI</h3>
+      <p>Машиночитаемая спецификация HTTP API: пути, схемы запросов/ответов, коды ошибок. Генерирует клиентов и документацию.</p>
+      <p class="avoid">Не путать с: реализацией — OpenAPI описывает контракт, а не диктует его исполнение.</p>
+    </article>
+  </div>
+
+  <h2 id="ai">ИИ / RAG</h2>
+  <div class="glossary-grid">
+    <article class="term">
+      <h3>Embedding</h3>
+      <p>Вектор фиксированной размерности, кодирующий семантику текста; близкие по смыслу тексты дают близкие векторы.</p>
+      <p class="avoid">Не путать с: токеном — токен — единица разбиения, а не вектор.</p>
+    </article>
+    <article class="term">
+      <h3>Chunking</h3>
+      <p>Разбиение документа на фрагменты, которые индексируются и помещаются в контекст модели.</p>
+      <p class="avoid">Не путать с: токенизацией — chunking делит документ, токенизация делит текст на токены.</p>
+    </article>
+    <article class="term">
+      <h3>RAG <span class="en">генерация с дополнением из поиска</span></h3>
+      <p>Подход, при котором модель генерирует ответ, опираясь на фрагменты знаний, найденные во внешнем индексе.</p>
+      <p class="avoid">Не путать с: файнтюнингом — там знания зашиты в веса модели, а не вставляются в контекст.</p>
+    </article>
+    <article class="term">
+      <h3>HNSW</h3>
+      <p>Графовый ANN-индекс: многослойный граф с параметрами <code>m</code>, <code>ef_construction</code>, <code>ef_search</code>.
+Быстрый поиск, но дорогое построение и память.</p>
+      <p class="avoid">Не путать с: точным поиском — HNSW обменивает полноту на скорость.</p>
+    </article>
+    <article class="term">
+      <h3>IVFFlat</h3>
+      <p>ANN-индекс, который делит векторы на списки и ищет по ближайшим. Строится быстрее и потребляет меньше памяти,
+но обычно проигрывает HNSW по скорости и полноте.</p>
+      <p class="avoid">Не путать с: HNSW — у IVFFlat есть обучение (<code>lists</code>), у HNSW нет.</p>
+    </article>
+    <article class="term">
+      <h3>BM25</h3>
+      <p>Лексическая функция ранжирования (частота термина + насыщение + длина документа). В PostgreSQL
+<code>ts_rank_cd</code> — это не BM25, а cover density.</p>
+      <p class="avoid">Не путать с: векторным поиском — BM25 ловит точные термины, но не синонимы.</p>
+    </article>
+    <article class="term">
+      <h3>RRF <span class="en">Reciprocal Rank Fusion</span></h3>
+      <p>Способ объединения нескольких ранжирований: <code>score = Σ 1/(k + rank_i)</code>, обычно <code>k ≈ 60</code>.</p>
+      <p class="avoid">Не путать с: нормализацией оценок — RRF работает с рангами, а не с абсолютными оценками.</p>
+    </article>
+    <article class="term">
+      <h3>Rerank</h3>
+      <p>Второй этап поиска: cross-encoder переупорядочивает top-N кандидатов. Точнее, но добавляет задержку и стоимость.</p>
+      <p class="avoid">Не путать с: поиском — rerank не находит новые документы, а переупорядочивает уже найденные.</p>
+    </article>
+    <article class="term">
+      <h3>Recall@k</h3>
+      <p>Доля релевантных документов, попавших в top-k. Если у вопроса один эталонный документ, это hit rate@k.</p>
+      <p class="avoid">Не путать с: точностью — recall отвечает «нашли ли всё», precision — «какая доля найденного релевантна».</p>
+    </article>
+    <article class="term">
+      <h3>Faithfulness (верность контексту)</h3>
+      <p>Насколько ответ подкреплён найденным контекстом. Измеряется LLM-as-judge или ручной разметкой.</p>
+      <p class="avoid">Не путать с: релевантностью ответа — ответ может быть по теме, но не подкреплён контекстом.</p>
+    </article>
+    <article class="term">
+      <h3>Golden set (эталонный набор)</h3>
+      <p>Размеченный набор вопросов с эталонными ответами и <code>document_id</code>/<code>chunk_id</code> для регрессионной оценки RAG.</p>
+      <p class="avoid">Не путать с: обучающим набором — golden set не обучает модель, а тестирует пайплайн.</p>
+    </article>
+    <article class="term">
+      <h3>Prompt injection (инъекция промпта)</h3>
+      <p>Атака, при которой документ или пользовательский ввод содержит инструкции, переопределяющие поведение модели.</p>
+      <p class="avoid">Не путать с: jailbreak — инъекция приходит через данные, а не через прямой промпт.</p>
+    </article>
+    <article class="term">
+      <h3>LLM-as-judge</h3>
+      <p>Оценка ответов другой моделью. Удобно и дёшево, но есть смещения; калибруется по ручной разметке.</p>
+      <p class="avoid">Не путать с: истиной — судья может ошибаться и отдавать предпочтение собственному стилю.</p>
+    </article>
+  </div>
+  <p class="small">Вернуться к <a href="../lessons/0000-course-map.ru.html">маршруту курса</a> или к
+  <a href="stack-map.ru.html">карте стека</a>.</p>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · практический курс. Эта страница сгенерирована из <code>GLOSSARY.md</code>;
+  пересборка: <code>python3 scripts/build_glossary.py</code>.</p>
+</footer>
+</body>
+</html>

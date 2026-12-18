@@ -6,6 +6,13 @@ in Russia is a bridge and a financial buffer; all 8 projects and topics are reta
 
 **Live site:** [lilymephi.github.io/my_site_for_stady_go](https://lilymephi.github.io/my_site_for_stady_go/)
 
+The course is available in **English** and **Russian**. English pages keep their canonical
+paths (`*.html`); Russian pages live next to them as `*.ru.html` (entry point: `index.ru.html`).
+Every page has an `EN` / `RU` switch in the header, and `hreflang` alternates link the pair.
+Russian sources: `projects/*/PROJECT.ru.md`; Russian project pages are built by
+`scripts/build_theory_ru.py`, direct page translations are normalized by `scripts/build_ru.py`,
+and the TaskFlow specification by `scripts/build_tz.py`.
+
 ## Quick start
 
 1. Open [`lessons/0000-course-map.html`](./lessons/0000-course-map.html) — route, diagnostics, pace.

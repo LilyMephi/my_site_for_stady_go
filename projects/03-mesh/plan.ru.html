@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesh — проект 03: план и теория | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Полная теория проекта 03: protobuf, gRPC, дедлайны, service discovery, Kubernetes, Helm и устойчивость вызовов. Прочитайте перед M0–M2.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/plan.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/plan.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/plan.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/plan.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Mesh — проект 03: план и теория | Middle Go">
+<meta property="og:description" content="Полная теория проекта 03: protobuf, gRPC, дедлайны, service discovery, Kubernetes, Helm и устойчивость вызовов. Прочитайте перед M0–M2.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/03-mesh/plan.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/03-mesh/plan.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.ru.html">Главная</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0003-project-mesh.ru.html">Проект 03</a><span>/</span>План и теория</p>
+  <p class="kicker">Проект 03 · план и теория</p>
+  <h1>Mesh: план и теория</h1>
+  <p class="lede">Полный PROJECT.ru.md: цель, теория, план M0–M6, Definition of Done, вопросы для интервью
+  и источники. Кнопки переключают между брифом, заданием, расширенной теорией и пунктами исполнения.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button primary" href="steps.ru.html">Пункты исполнения</a>
+    <a class="button ghost" href="../../lessons/0003-project-mesh.ru.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделы</span><span class="value">3</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · protobuf · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle · gRPC</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание плана">
+      <span class="toc-title">На этой странице</span>
+      <a href="#скелет-приложения">Скелет приложения</a>
+      <a href="#бизнес-логика-правила-и-контракты">Бизнес-логика, правила и контракты</a>
+      <a href="#критерии-приёмки">Критерии приёмки</a>
+    </aside>
+
+    <div class="theory-content">
+<blockquote>
+<p>Часть курса Middle Go. Миссия курса: <a class="button ghost button-inline" href="../../reference/mission.ru.html">MISSION.md</a>.<br />
+Бриф: <a class="button ghost button-inline" href="../../lessons/0003-project-mesh.ru.html">урок 0003</a>.<br />
+<strong>Уровень:</strong> middle · <strong>Время:</strong> 54 h · <strong>Предварительные требования:</strong> проект 01 (HTTP, SQL, Docker, базовые тесты).<br />
+<strong>Стек:</strong> Go 1.27 · protobuf · gRPC · PostgreSQL 19 · Docker · kind · Helm.</p>
+</blockquote>
+<h2 id="скелет-приложения">Скелет приложения</h2>
+<h3 id="1-обзор-и-границы">1. Обзор и границы</h3>
+<p>Mesh — это система микросервисов на gRPC с REST-шлюзом, работающая в Kubernetes. Три gRPC-сервиса (<code>auth</code>, <code>catalog</code>, <code>orders</code>) используют одну общую базу PostgreSQL (упрощение курса — границы сервисов обеспечиваются в коде, а не отдельными схемами). REST-шлюз на <code>grpc-gateway</code> предоставляет HTTP-эндпоинты. Клиенты аутентифицируются по JWT, выпущенному <code>auth</code>; чтение из <code>catalog</code> публичное, а заказы требуют валидного токена. Protobuf-контракты версионируются с помощью <code>buf</code>, а сервисы общаются по gRPC с дедлайнами, повторами (только для идемпотентных вызовов), circuit breaker и трейсами OpenTelemetry.</p>
+<p>Теория поддерживает вехи M0–M6:</p>
+<ul>
+<li><strong>M0 (контракты):</strong> <code>proto/</code>, <code>buf.yaml</code>, <code>buf.gen.yaml</code>, генерация кода, health-сервис, <code>buf lint</code>/<code>buf breaking</code> в CI.</li>
+<li><strong>M1 (сервис auth):</strong> регистрация/вход, bcrypt/argon2id, JWT, gRPC-сервер с перехватчиками, валидация, маппинг ошибок.</li>
+<li><strong>M2 (catalog + orders):</strong> CRUD товаров, создание заказа, межсервисные gRPC-вызовы с дедлайнами, серверный стриминг <code>WatchProducts</code>.</li>
+<li><strong>M3 (REST-шлюз):</strong> grpc-gateway с <code>google.api.http</code>, маппинг ошибок gRPC→HTTP, CORS, OpenAPI из proto.</li>
+<li><strong>M4 (Kubernetes + Helm):</strong> кластер kind, Deployment/Service, headless-сервис + клиентский LB, пробы, ресурсы, HPA, PDB, Helm-чарт.</li>
+<li><strong>M5 (наблюдаемость + устойчивость):</strong> перехватчики OTel → Jaeger, метрики Prometheus, retry/circuit breaker/bulkhead, корректная остановка.</li>
+<li><strong>M6 (тесты + документация):</strong> интеграционный тест gateway→auth→catalog→orders, нагрузочный тест, README, runbook.</li>
+</ul>
+<p>Ключевые термины и ментальная модель:</p>
+<ul>
+<li><strong>Сначала protobuf-контракты:</strong> сервисы договариваются о <code>.proto</code>-файле; Go-код генерируется с помощью <code>buf generate</code>; ломающие изменения ловятся <code>buf breaking</code> в CI.</li>
+<li><strong>Дедлайны gRPC:</strong> каждый RPC несёт <code>context.WithTimeout</code>; дедлайн дочернего вызова должен быть меньше бюджета родительского. <code>DeadlineExceeded</code> не повторяется.</li>
+<li><strong>Проброс метаданных:</strong> <code>authorization</code>, <code>x-request-id</code>, <code>traceparent</code> передаются между сервисами через метаданные gRPC / W3C Trace Context, чтобы один запрос можно было проследить по цепочке <code>gateway → auth → catalog → orders</code>.</li>
+<li><strong>Повторять только идемпотентные вызовы:</strong> <code>GetProduct</code> и <code>WatchProducts</code> безопасно повторять; <code>CreateOrder</code> — нет. Повторяемые коды — <code>Unavailable</code> и <code>Aborted</code>; <code>InvalidArgument</code>, <code>Unauthenticated</code>, <code>DeadlineExceeded</code> не повторяются никогда.</li>
+<li><strong>Headless-сервис + клиентский LB:</strong> catalog публикуется через headless Service; клиенты напрямую разрешают IP подов и распределяют вызовы round-robin (без service mesh Envoy/Linkerd в MVP).</li>
+</ul>
+<h3 id="2-текстовое-объяснение-того-как-это-работает">2. Текстовое объяснение того, как это работает</h3>
+<p><strong>Регистрация и вход.</strong> Клиент вызывает <code>auth.v1.AuthService/Login</code> (унарный gRPC) с <code>{email, password}</code>. Сервис auth хеширует пароль через bcrypt/argon2id, проверяет его, выпускает JWT с <code>exp</code>, <code>iss</code>, <code>aud</code>, <code>sub</code> и возвращает <code>{token}</code> в <code>LoginResponse</code>. Неверный пароль → <code>codes.Unauthenticated</code> (шлюз преобразует в HTTP <code>401</code>).</p>
+<p><strong>Поток с аутентификацией.</strong> Клиент передаёт JWT в <code>Authorization: Bearer &lt;token&gt;</code> (метаданные gRPC <code>authorization</code>). Перехватчик JWT каждого сервиса проверяет подпись, allowlist алгоритмов, <code>exp</code>, <code>iss</code>, <code>aud</code> и извлекает <code>sub</code>. Метаданные <code>authorization</code> и <code>x-request-id</code> пробрасываются в нижележащие сервисы через <code>metadata.AppendToOutgoingContext</code> / <code>metadata.FromIncomingContext</code>.</p>
+<p><strong>Catalog и orders.</strong> <code>catalog.v1.CatalogService/GetProduct</code> возвращает товар; <code>WatchProducts</code> — серверный стриминговый RPC, присылающий обновления товаров. <code>orders.v1.OrdersService/CreateOrder</code> вызывает Auth (проверить токен) и Catalog (проверить существование товара) по gRPC с дедлайнами, затем создаёт заказ. Заказ создаётся только с валидным токеном и при существующем товаре; если Catalog не уложился в таймаут, заказ не создаётся (<code>DeadlineExceeded</code> не повторяется).</p>
+<p><strong>Поток данных от начала до конца.</strong> Клиент → REST-шлюз (grpc-gateway) → gRPC-сервис → репозиторий (pgxpool) → PostgreSQL. Межсервисные вызовы: <code>orders → auth</code>, <code>orders → catalog</code>. Записи выполняются в транзакции в слое сервиса; чтения используют контекст только для чтения. Уровень изоляции по умолчанию — Read Committed.</p>
+<p><strong>Устойчивость.</strong> Клиентские повторы с экспоненциальной задержкой + jitter (только для идемпотентных методов), circuit breaker на каждый upstream (closed → open → half-open), bulkhead/load shedding (отклонение с <code>ResourceExhausted</code>/<code>429</code> при перегрузке) и дедлайны на каждый вызов меньше бюджета родителя.</p>
+<p><strong>Наблюдаемость.</strong> Перехватчики OTel создают спан на каждый RPC; <code>traceparent</code> (W3C Trace Context) устанавливается шлюзом и пробрасывается через метаданные gRPC. Спаны экспортируются по OTLP в Collector → Jaeger. Логи коррелируются по <code>trace_id</code> и <code>request_id</code>. Метрики Prometheus считают RPC, длительность и ошибки по сервисам.</p>
+<p><strong>Health и readiness.</strong> Каждый сервис поднимает <code>grpc.health.v1.Health</code>; <code>Check</code> → <code>SERVING</code>, когда сервис и БД готовы, и <code>NOT_SERVING</code> в противном случае. Пробы readiness/liveness в Kubernetes используют gRPC health probe. REST-шлюз <code>/healthz</code> → <code>200</code>.</p>
+<p><strong>Корректная остановка.</strong> По <code>SIGTERM</code>/<code>SIGINT</code>: <code>grpc.Server.GracefulStop()</code> обёрнут в таймаут 10 с; ожидание активных RPC; закрытие пулов; выход с кодом 0. <code>GracefulStop()</code> без таймаута — режим отказа (зависает на застрявших RPC).</p>
+<h3 id="3-руководство-по-реализации">3. Руководство по реализации</h3>
+<p>Реализуйте в таком порядке:</p>
+<ol>
+<li><strong>Контракты M0.</strong> <code>proto/auth/v1/auth.proto</code>, <code>proto/catalog/v1/catalog.proto</code>, <code>proto/orders/v1/orders.proto</code>; <code>buf.yaml</code>, <code>buf.gen.yaml</code>; <code>buf generate</code> в <code>gen/</code>; health-сервис в каждом proto; <code>buf lint</code> + <code>buf breaking</code> в CI (<code>fetch-depth: 0</code>).</li>
+<li><strong>Сервис auth M1.</strong> Register/Login с bcrypt/argon2id и JWT. gRPC-сервер с перехватчиками: recovery, request ID, логирование. Валидация и маппинг ошибок в коды gRPC. Интеграционные тесты с <code>bufconn</code>.</li>
+<li><strong>Catalog + orders M2.</strong> CRUD товаров, создание заказа. Orders вызывает Catalog и Auth по gRPC с дедлайнами. Проброс метаданных (<code>authorization</code>, <code>x-request-id</code>). Серверный стриминг <code>WatchProducts</code>.</li>
+<li><strong>REST-шлюз M3.</strong> grpc-gateway с аннотациями <code>google.api.http</code> (<code>GET /v1/products/{id}</code>, <code>POST /v1/orders</code>, <code>POST /v1/auth/login</code>). Единый формат ошибок, маппинг кодов gRPC→HTTP. CORS, лимит тела запроса, таймауты. OpenAPI, сгенерированный из proto.</li>
+<li><strong>Kubernetes + Helm M4.</strong> Кластер kind, ingress-nginx, metrics-server. Deployment/Service/ConfigMap/Secret для трёх сервисов. Headless Service для catalog + <code>round_robin</code>. Пробы, ресурсы (requests/limits), HPA, PDB. Helm-чарт с <code>values-local.yaml</code> и <code>values.schema.json</code>.</li>
+<li><strong>Наблюдаемость + устойчивость M5.</strong> Перехватчики OTel с экспортом в Collector → Jaeger. Метрики RPC в Prometheus. Клиентский retry с backoff, circuit breaker, bulkhead/load shedding на шлюзе. Health/readiness, корректная остановка.</li>
+<li><strong>Тесты + документация M6.</strong> Интеграционный тест «gateway → auth → catalog → orders». Нагрузочный тест 100 RPS, измерение p99. README: архитектура, деплой, примеры grpcurl. Runbook: CrashLoop пода, 503, OOM.</li>
+</ol>
+<p><strong>Минимальный рабочий пример (gRPC-сервер с перехватчиками):</strong></p>
+<pre><code class="language-go">func run() error {
+    lis, err := net.Listen(&quot;tcp&quot;, &quot;:50051&quot;)
+    if err != nil {
+        return err
+    }
+    srv := grpc.NewServer(
+        grpc.ChainUnaryInterceptor(recovery, requestID, logging, otel),
+        grpc.ChainStreamInterceptor(recovery, requestID, logging, otel),
+    )
+    auth.RegisterAuthServiceServer(srv, &amp;authServer{})
+    health.RegisterHealthServer(srv, &amp;healthServer{})
+    go func() {
+        _ = srv.Serve(lis)
+    }()
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
+    &lt;-ctx.Done()
+    stopCh := make(chan struct{})
+    go func() { srv.GracefulStop(); close(stopCh) }()
+    select {
+    case &lt;-stopCh:
+    case &lt;-time.After(10 * time.Second):
+        srv.Stop()
+    }
+    return nil
+}
+</code></pre>
+<p><em>Что делает:</em> поднимает gRPC-сервер с перехватчиками и корректно останавливается по сигналам.<br />
+<em>Где находится:</em> <code>cmd/auth/main.go</code>.<br />
+<em>Как проверить после реализации:</em> <code>grpcurl -plaintext localhost:50051 auth.v1.AuthService/Health</code> → <code>SERVING</code>.</p>
+<h3 id="4-правила-контракты-и-требования-к-корректности">4. Правила, контракты и требования к корректности</h3>
+<table>
+<thead>
+<tr>
+<th>Правило / контракт</th>
+<th>Что означает</th>
+<th>Зачем существует</th>
+<th>Кто обеспечивает</th>
+<th>Нарушение →</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protobuf-контракты</td>
+<td><code>.proto</code>-файлы — источник истины; код генерируется через <code>buf generate</code></td>
+<td>Совместимость сервисов</td>
+<td><code>buf</code> + CI</td>
+<td>Ломающее изменение → CI падает</td>
+<td><code>buf breaking</code> отклоняет удаление поля</td>
+</tr>
+<tr>
+<td>Дедлайны</td>
+<td>Каждый RPC несёт <code>context.WithTimeout</code>; дочерний &lt; родительского</td>
+<td>Ограничить медленные вызовы</td>
+<td>Вызывающая сторона + перехватчик</td>
+<td>Зависший RPC</td>
+<td>Возвращается <code>DeadlineExceeded</code>, повтор не выполняется</td>
+</tr>
+<tr>
+<td>Проброс метаданных</td>
+<td><code>authorization</code>, <code>x-request-id</code>, <code>traceparent</code> передаются между сервисами</td>
+<td>Трейсинг + аутентификация от начала до конца</td>
+<td>Перехватчики</td>
+<td>Потеря контекста → 401 / нет трейса</td>
+<td>Спаны трейса по 3 сервисам в Jaeger</td>
+</tr>
+<tr>
+<td>Повтор только идемпотентных</td>
+<td>Повторять <code>GetProduct</code>/<code>WatchProducts</code>; коды <code>Unavailable</code>/<code>Aborted</code>; никогда <code>DeadlineExceeded</code>/<code>InvalidArgument</code></td>
+<td>Избежать неидемпотентных побочных эффектов</td>
+<td>Клиентский перехватчик</td>
+<td>Повтор <code>CreateOrder</code> → дубликат заказа</td>
+<td>Тест повторов: идемпотентный OK, неидемпотентный — нет</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>closed → open → half-open; на каждый upstream</td>
+<td>Предотвратить каскадный отказ</td>
+<td>Клиент</td>
+<td>Отказ upstream → зависание</td>
+<td>Открытый breaker → быстрый <code>503</code>, без зависания</td>
+</tr>
+<tr>
+<td>Bulkhead / load shed</td>
+<td>Отдельные лимиты на каждую зависимость; отклонение при перегрузке</td>
+<td>Защитить сервис</td>
+<td>Шлюз</td>
+<td>Перегрузка зависимости → каскад</td>
+<td><code>ResourceExhausted</code>/<code>429</code> под нагрузкой</td>
+</tr>
+<tr>
+<td>Маппинг ошибок</td>
+<td>Код gRPC → HTTP: <code>InvalidArgument</code>→400, <code>Unauthenticated</code>→401, <code>PermissionDenied</code>→403, <code>NotFound</code>→404, <code>AlreadyExists</code>→409, <code>ResourceExhausted</code>→429, <code>Unavailable</code>→503, <code>DeadlineExceeded</code>→504</td>
+<td>Единый REST-контракт</td>
+<td>Шлюз</td>
+<td>Неверный статус → тест падает</td>
+<td>Проверка статусов через <code>grpcurl</code>/curl</td>
+</tr>
+<tr>
+<td>gRPC health</td>
+<td><code>Check</code> → <code>SERVING</code>/<code>NOT_SERVING</code>; пробы K8s используют его</td>
+<td>Liveness/readiness</td>
+<td>Каждый сервис</td>
+<td>Неготовый под получает трафик</td>
+<td>Проба падает → под перезапускается</td>
+</tr>
+<tr>
+<td>Общая граница БД</td>
+<td>Один PostgreSQL; границы сервисов в коде, не в схемах</td>
+<td>Упрощение курса</td>
+<td>Код</td>
+<td>Межсервисные записи → баг связности</td>
+<td>Каждый сервис владеет своими записями</td>
+</tr>
+<tr>
+<td>Деньги</td>
+<td><code>price_cents</code> int64 в минимальных единицах, не float</td>
+<td>Избежать округления float</td>
+<td>Сервис</td>
+<td>Цена <code>float64</code> → ошибки округления</td>
+<td>Цена хранится как int64 в центах</td>
+</tr>
+</tbody>
+</table>
+<h3 id="5-подводные-камни-крайние-случаи-и-режимы-отказа">5. Подводные камни, крайние случаи и режимы отказа</h3>
+<ul>
+<li><strong>Ломающие изменения proto.</strong> Удаление поля или смена типа ломает клиентов. <em>Предотвращение:</em> <code>buf breaking</code> в CI; никогда не переиспользуйте номера полей; используйте <code>reserved</code>. <em>Тест:</em> CI падает при удалении поля.</li>
+<li><strong>Повтор неидемпотентных вызовов.</strong> Повтор <code>CreateOrder</code> создаёт дубликаты заказов. <em>Предотвращение:</em> повторять только идемпотентные методы; никогда не повторять <code>DeadlineExceeded</code>. <em>Тест:</em> повтор неидемпотентного → проверить отсутствие дубликата.</li>
+<li><strong>Дедлайн больше родительского.</strong> Дочерний RPC переживает родительский контекст, впустую расходуя работу. <em>Предотвращение:</em> дедлайн дочернего &lt; бюджета родителя. <em>Тест:</em> родитель отменяется → дочерний останавливается.</li>
+<li><strong>Метаданные не проброшены.</strong> <code>authorization</code> теряется между сервисами → <code>401</code> ниже по цепочке или запрос без трейса. <em>Предотвращение:</em> <code>metadata.AppendToOutgoingContext</code> для каждого исходящего вызова. <em>Тест:</em> трейс <code>traceparent</code> по 3 сервисам.</li>
+<li><strong>Отмена серверного стриминга.</strong> Клиент отключается посреди <code>WatchProducts</code>; сервер продолжает стримить. <em>Предотвращение:</em> проверять <code>ctx.Done()</code> в цикле стрима. <em>Тест:</em> отмена клиента → серверный стрим завершается.</li>
+<li><strong>gRPC health NOT_SERVING.</strong> K8s убирает под из эндпоинтов; при неверной настройке здоровые поды не получают трафик. <em>Предотвращение:</em> корректно настроенные пробы; <code>SERVING</code> только когда БД готова. <em>Тест:</em> <code>grpcurl</code> → <code>SERVING</code>; БД недоступна → <code>NOT_SERVING</code>.</li>
+<li><strong>GracefulStop зависает.</strong> <code>GracefulStop()</code> в ожидании застрявших RPC никогда не возвращается. <em>Предотвращение:</em> обернуть в таймаут 10 с; запасной вариант <code>srv.Stop()</code>. <em>Тест:</em> <code>SIGTERM</code> во время активного RPC → выход до истечения дедлайна.</li>
+<li><strong>Дисбаланс headless LB.</strong> round_robin по IP подов может перекашиваться, если сессии липкие. <em>Предотвращение:</em> сравнить распределение с ClusterIP; помнить, что это best-effort. <em>Тест:</em> отправить N запросов → примерно равномерное распределение.</li>
+<li><strong>Деньги во float.</strong> Хранение цены как <code>float64</code> вызывает ошибки округления. <em>Предотвращение:</em> <code>price_cents</code> int64. <em>Тест:</em> проверить отсутствие <code>float64</code> на путях работы с деньгами.</li>
+<li><strong>Нет отдельной БД на сервис.</strong> Общая БД означает, что изменение схемы в одном сервисе затрагивает другие. <em>Предотвращение:</em> границы на уровне кода; задокументированное упрощение. <em>Тест:</em> каждый сервис запрашивает только свои таблицы.</li>
+</ul>
+<h3 id="6-сопоставление-проверок-и-критериев-приёмки">6. Сопоставление проверок и критериев приёмки</h3>
+<table>
+<thead>
+<tr>
+<th>Веха</th>
+<th>Раздел теории, который её поддерживает</th>
+<th>Конкретные проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Контракты</td>
+<td>§1 Обзор, §3 Реализация (M0), §4 Protobuf-контракты</td>
+<td><code>buf generate</code> воспроизводим; CI падает при удалении поля; health-сервис в каждом proto</td>
+</tr>
+<tr>
+<td>M1 Сервис auth</td>
+<td>§2 Регистрация/вход, §4 Повторы/маппинг ошибок</td>
+<td><code>grpcurl</code> логинит пользователя; неверный пароль → <code>Unauthenticated</code>; интеграционные тесты <code>bufconn</code> проходят</td>
+</tr>
+<tr>
+<td>M2 Catalog + Orders</td>
+<td>§2 Catalog/orders, §4 Дедлайны/метаданные</td>
+<td>Заказ только с валидным токеном + существующим товаром; таймаут Catalog → заказа нет; метаданные проброшены</td>
+</tr>
+<tr>
+<td>M3 REST-шлюз</td>
+<td>§2 Поток данных, §4 Маппинг ошибок</td>
+<td><code>curl</code> создаёт заказ; <code>404</code>/<code>401</code> соответствуют кодам gRPC; OpenAPI из proto</td>
+</tr>
+<tr>
+<td>M4 Kubernetes + Helm</td>
+<td>§2 Headless/LB/health, §4 gRPC health</td>
+<td>Поды проходят readiness; убийство пода не роняет сервис; HPA масштабируется под нагрузкой; <code>helm lint</code> проходит</td>
+</tr>
+<tr>
+<td>M5 Наблюдаемость + устойчивость</td>
+<td>§2 Устойчивость/наблюдаемость, §4 Circuit breaker/retry</td>
+<td>Трейс Jaeger по 3 сервисам; отказ Catalog → шлюз отдаёт <code>503</code>, а не зависает; метрики Prometheus по сервисам</td>
+</tr>
+<tr>
+<td>M6 Тесты + документация</td>
+<td>§6 Проверки, §8 Дополнительный материал</td>
+<td>Интеграционный тест проходит; нагрузочный тест 100 RPS p99; новый разработчик деплоит за 15 мин</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-покрытие-тестами-и-требования-к-переписыванию-тестов">7. Покрытие тестами и требования к переписыванию тестов</h3>
+<p><strong>Стратегия тестирования.</strong> У каждого компонента скелета и каждой вехи есть соответствующие тесты. Тесты — часть приёмки.</p>
+<p><strong>Что тестировать и зачем:</strong></p>
+<ul>
+<li><strong>Юнит-тесты:</strong> валидация, маппинг ошибок в коды gRPC, проброс метаданных, обработка дедлайнов. <em>Зачем:</em> быстро, детерминированно.</li>
+<li><strong>Тесты <code>bufconn</code>:</strong> gRPC-сервер в процессе для каждого сервиса без сети. <em>Зачем:</em> проверяет gRPC-контракт без реального кластера.</li>
+<li><strong>Тесты обработчиков/шлюза:</strong> <code>httptest</code> для grpc-gateway; коды статусов, маппинг gRPC→HTTP, OpenAPI. <em>Зачем:</em> доказывает HTTP-контракт.</li>
+<li><strong>Интеграционные тесты:</strong> <code>bufconn</code> + реальный PostgreSQL; полный поток gateway→auth→catalog→orders. <em>Зачем:</em> ловят межсервисные проблемы.</li>
+<li><strong>End-to-end тесты:</strong> кластер kind + smoke-тесты <code>grpcurl</code>/<code>curl</code>. <em>Зачем:</em> проверяет деплой.</li>
+<li><strong>Негативные тесты:</strong> неверный пароль (<code>401</code>), невалидный токен (<code>401</code>), несуществующий товар (<code>404</code>), админская запись без роли (<code>403</code>), таймаут Catalog (заказа нет).</li>
+<li><strong>Сценарии отказов:</strong> Catalog недоступен (circuit breaker → <code>503</code>), БД недоступна, корректная остановка под нагрузкой, застрявший RPC.</li>
+<li><strong>Тесты конкурентности:</strong> параллельные RPC, <code>-race</code>, retry при конкуренции.</li>
+<li><strong>Проверки наблюдаемости:</strong> спаны трейса Jaeger по сервисам; <code>trace_id</code>/<code>request_id</code> в логах; метрики Prometheus экспортируются.</li>
+</ul>
+<p><strong>Рабочие примеры тестов:</strong></p>
+<pre><code class="language-go">// CreateOrder requires valid token + existing product
+func TestCreateOrderRequiresTokenAndProduct(t *testing.T) {
+    // no token → Unauthenticated
+    _, err := ordersClient.CreateOrder(ctx, &amp;orderspb.CreateOrderRequest{})
+    if !status.Error(err, codes.Unauthenticated) {
+        t.Fatalf(&quot;want Unauthenticated, got %v&quot;, err)
+    }
+    // nonexistent product → InvalidArgument / NotFound
+    _, err = ordersClient.CreateOrder(ctx, &amp;orderspb.CreateOrderRequest{Token: validToken, ProductId: &quot;nope&quot;})
+    if got := status.Code(err); got != codes.InvalidArgument &amp;&amp; got != codes.NotFound {
+        t.Fatalf(&quot;want InvalidArgument/NotFound, got %v&quot;, got)
+    }
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/orders/...</code></p>
+<pre><code class="language-go">// Metadata propagation test via bufconn
+func TestMetadataPropagated(t *testing.T) {
+    // call orders with authorization metadata; assert auth+catalog received it
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/...</code></p>
+<p><strong>Тестовое окружение:</strong> bufconn для gRPC; testcontainers/kind для Kubernetes-тестов; PostgreSQL через testcontainers; переменные окружения <code>AUTH_ADDR</code>, <code>CATALOG_ADDR</code>, <code>ORDERS_ADDR</code>, <code>DATABASE_URL</code>; детерминированные проверки.</p>
+<p><strong>Команды запуска:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Минимальное покрытие:</strong> пакеты сервисов ≥ 70%. Покрытие доказывает, что строки выполнились, а не корректность — сочетайте его с проверками поведения.</p>
+<h3 id="8-дополнительный-полезный-материал">8. Дополнительный полезный материал</h3>
+<p><strong>Чек-лист перед закрытием вехи:</strong><br />
+- [ ] Все пункты критериев приёмки отмечены.<br />
+- [ ] <code>buf lint</code> и <code>buf breaking</code> проходят в CI.<br />
+- [ ] У каждого RPC есть дедлайн; повторы только для идемпотентных.<br />
+- [ ] Jaeger показывает сквозной трейс; метрики Prometheus экспортируются.<br />
+- [ ] Пробы разделены: readiness ≠ liveness; под работает не от root.</p>
+<p><strong>Советы и инструменты для отладки:</strong><br />
+- <code>grpcurl -plaintext localhost:50051 &lt;service&gt;/&lt;method&gt;</code> — вызвать gRPC из CLI.<br />
+- <code>grpcurl -plaintext localhost:50051 grpc.health.v1.Health/Check</code> — проверка health.<br />
+- <code>kubectl get pods -n mesh</code> / <code>kubectl logs</code> — статус и логи подов.<br />
+- <code>helm template mesh charts/mesh -f values-local.yaml</code> — проверить рендер чарта.<br />
+- <code>jaeger</code> UI — проследить запрос по сервисам.<br />
+- <code>go test -race -v</code> — обнаружение гонок.</p>
+<p><strong>Продакшн-соображения и компромиссы:</strong><br />
+- Общий PostgreSQL упрощает MVP, но связывает сервисы; отдельные БД на сервис — эволюция на будущее.<br />
+- Без service mesh (Envoy/Linkerd); headless + клиентский LB сохраняют простоту MVP.<br />
+- Ручной DI (без фреймворка) делает зависимости явными.<br />
+- <code>buf breaking</code> с <code>fetch-depth: 0</code> не даёт ломающим изменениям попасть в merge.</p>
+<p><strong>Вопросы для самопроверки:</strong><br />
+1. Что является источником истины для контрактов сервисов?<br />
+2. Какие коды gRPC повторяемые, а какие никогда не повторяются?<br />
+3. Как <code>traceparent</code> проходит от шлюза через три сервиса?<br />
+4. В чём разница между пробами readiness и liveness?<br />
+5. Почему <code>GracefulStop()</code> обёрнут в таймаут 10 с?</p>
+<p><strong>Опциональные расширения:</strong> mTLS (проект 07 Gate), отдельная база данных на сервис, service mesh (Envoy/Linkerd), CRD (проект 06 Operator), gRPC-web.</p>
+<p><strong>Авторитетные источники:</strong> документация gRPC, Protobuf language guide, документация <code>buf</code>, документация <code>grpc-gateway</code>, семантические конвенции OpenTelemetry, документация о пробах Kubernetes.</p>
+<h3 id="9-темы-для-углублённого-изучения">9. Темы для углублённого изучения</h3>
+<ul>
+<li><strong>mTLS и zero-trust networking:</strong> проект 07 (Gate) рассматривает TLS/PKI и mTLS для защиты взаимодействия сервисов.</li>
+<li><strong>Отдельная база данных на сервис + Saga:</strong> настоящие границы микросервисов с распределёнными транзакциями.</li>
+<li><strong>Service mesh (Envoy/Linkerd/istio):</strong> управление трафиком, mTLS, наблюдаемость на уровне инфраструктуры.</li>
+<li><strong>Операторы Kubernetes (CRD):</strong> проект 06 (Operator) рассматривает декларативное управление инфраструктурой.</li>
+<li><strong>Событийная интеграция (Kafka):</strong> проект 02 (Pulse) рассматривает асинхронные событийные пайплайны как альтернативу синхронному gRPC.</li>
+<li><strong>Распределённый трейсинг, продвинутый уровень:</strong> стратегии сэмплирования, проброс контекста через очереди сообщений.</li>
+<li><strong>Балансировка нагрузки gRPC, продвинутый уровень:</strong> round_robin vs pick_first vs xDS.</li>
+</ul>
+<hr />
+<h2 id="бизнес-логика-правила-и-контракты">Бизнес-логика, правила и контракты</h2>
+<h3 id="доменная-модель-сущности-поля-связи-инварианты">Доменная модель, сущности, поля, связи, инварианты</h3>
+<ul>
+<li><strong>auth:</strong> users (id, email, password_hash), sessions/tokens (JWT).</li>
+<li><strong>catalog:</strong> products (id, name, price_cents int64 в минимальных единицах, tags, description, created_at).</li>
+<li><strong>orders:</strong> orders (id, user_id, status pending|paid|failed|cancelled, total_cents, created_at), order_items.</li>
+<li>Инвариант: заказ создаётся только с валидным токеном и при существующем товаре; total = сумма позиций.</li>
+</ul>
+<h3 id="основные-сценарии-и-переходы-состояний">Основные сценарии и переходы состояний</h3>
+<ul>
+<li>Register/Login → JWT → просмотр каталога (<code>WatchProducts</code> серверный стриминг) → создание заказа (вызывает Auth + Catalog по gRPC с дедлайнами) → заказ <code>pending</code> → оплата → <code>paid</code> или <code>failed</code>.</li>
+</ul>
+<h3 id="правила-изоляции-арендаторов-аутентификации-авторизации-и-владения">Правила изоляции арендаторов, аутентификации, авторизации и владения</h3>
+<ul>
+<li><strong>Аутентификация:</strong> JWT (пароль bcrypt/argon2id), выпускается <code>auth</code>; метаданные <code>authorization</code> пробрасываются в <code>catalog</code>/<code>orders</code>.</li>
+<li><strong>Авторизация:</strong> заказы требуют валидного токена; чтение из catalog публичное; записи (админские) требуют роли.</li>
+<li><strong>Владение:</strong> пользователь видит только свои заказы.</li>
+<li>Метаданные: <code>authorization</code>, <code>x-request-id</code> передаются через <code>metadata.AppendToOutgoingContext</code>/<code>FromIncomingContext</code>.</li>
+</ul>
+<h3 id="правила-валидации-и-крайние-случаи">Правила валидации и крайние случаи</h3>
+<ul>
+<li><code>id</code> товара обязателен → <code>codes.InvalidArgument</code>; товар не найден → <code>codes.NotFound</code>.</li>
+<li>Создание заказа с невалидным токеном → <code>codes.Unauthenticated</code>; с несуществующим товаром → <code>codes.InvalidArgument</code>/<code>NotFound</code>.</li>
+<li>Когда Catalog не уложился в таймаут → заказ не создаётся (<code>codes.DeadlineExceeded</code> не повторяется).</li>
+</ul>
+<h3 id="контракты-api-базы-данных-событий-и-обмена-сообщениями">Контракты API, базы данных, событий и обмена сообщениями</h3>
+<p><strong>gRPC (proto3):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Сервис</th>
+<th>RPC</th>
+<th>Запрос</th>
+<th>Ответ</th>
+<th>Режим</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auth.v1.AuthService</code></td>
+<td><code>Login</code></td>
+<td><code>LoginRequest</code></td>
+<td><code>LoginResponse {token}</code></td>
+<td>унарный</td>
+</tr>
+<tr>
+<td><code>auth.v1.AuthService</code></td>
+<td><code>Register</code></td>
+<td><code>RegisterRequest</code></td>
+<td><code>RegisterResponse {user}</code></td>
+<td>унарный</td>
+</tr>
+<tr>
+<td><code>catalog.v1.CatalogService</code></td>
+<td><code>GetProduct</code></td>
+<td><code>GetProductRequest {id}</code></td>
+<td><code>Product</code></td>
+<td>унарный</td>
+</tr>
+<tr>
+<td><code>catalog.v1.CatalogService</code></td>
+<td><code>WatchProducts</code></td>
+<td><code>WatchProductsRequest</code></td>
+<td><code>stream Product</code></td>
+<td>серверный стриминг</td>
+</tr>
+<tr>
+<td><code>orders.v1.OrdersService</code></td>
+<td><code>CreateOrder</code></td>
+<td><code>CreateOrderRequest</code></td>
+<td><code>Order</code></td>
+<td>унарный</td>
+</tr>
+</tbody>
+</table>
+<p><strong>REST (grpc-gateway):</strong> <code>GET /v1/products/{id}</code>, <code>POST /v1/orders</code>, <code>POST /v1/auth/login</code>.</p>
+<p><strong>Маппинг кодов gRPC → HTTP:</strong> <code>InvalidArgument</code>→400, <code>Unauthenticated</code>→401, <code>PermissionDenied</code>→403, <code>NotFound</code>→404, <code>AlreadyExists</code>→409, <code>ResourceExhausted</code>→429, <code>Unavailable</code>→503, <code>DeadlineExceeded</code>→504, иначе→500.</p>
+<p><strong>Детали ошибок:</strong> <code>status.WithDetails</code> + <code>errdetails.BadRequest</code>/<code>RetryInfo</code>/<code>ErrorInfo</code> для машиночитаемых деталей.</p>
+<h3 id="контракты-дедлайнов-метаданных-и-перехватчиков">Контракты дедлайнов, метаданных и перехватчиков</h3>
+<ul>
+<li>Каждый RPC несёт дедлайн (<code>context.WithTimeout</code>); таймаут родителя &gt; таймаута ребёнка.</li>
+<li>Метаданные (<code>authorization</code>, <code>x-request-id</code>, <code>traceparent</code>) пробрасываются между сервисами.</li>
+<li>Перехватчики: recovery, request ID, логирование, OTel (трейсы). Объединяются через <code>ChainUnaryInterceptor</code>/<code>ChainStreamInterceptor</code>.</li>
+</ul>
+<h3 id="правила-идемпотентности-повторы-таймауты-лимиты">Правила идемпотентности, повторы, таймауты, лимиты</h3>
+<ul>
+<li><strong>Повторы:</strong> только идемпотентные методы (GetProduct, WatchProducts); повторяемые коды <code>Unavailable</code>, <code>Aborted</code>; <code>DeadlineExceeded</code> не повторяется; <code>InvalidArgument</code> не повторяется никогда. Экспоненциальная задержка + jitter в пределах бюджета ctx.</li>
+<li><strong>Circuit breaker:</strong> closed → open → half-open; на каждый upstream.</li>
+<li><strong>Bulkhead/load shedding:</strong> отдельные лимиты на каждую зависимость; при перегрузке отклонять (<code>ResourceExhausted</code>/<code>429</code>).</li>
+<li><strong>Hedged requests:</strong> обсуждаются, по умолчанию не включены (только для идемпотентных).</li>
+<li><strong>Таймауты:</strong> дедлайн на вызов меньше бюджета родителя; заголовок <code>grpc-timeout</code>.</li>
+</ul>
+<h3 id="границы-транзакций-блокировки-уровень-изоляции-согласованность">Границы транзакций, блокировки, уровень изоляции, согласованность</h3>
+<ul>
+<li>Общий PostgreSQL (упрощение курса): границы сервисов в коде, а не отдельные схемы.</li>
+<li>Уровень изоляции по умолчанию Read Committed; распределённых транзакций между сервисами нет (каждый сервис владеет своими записями).</li>
+</ul>
+<h3 id="контракты-наблюдаемости">Контракты наблюдаемости</h3>
+<ul>
+<li><strong>traceparent</strong> (W3C Trace Context): <code>version-trace_id-span_id-flags</code>; устанавливается первым сервисом, пробрасывается через метаданные gRPC <code>traceparent</code> / HTTP-заголовок.</li>
+<li>Перехватчики OTel создают спан на каждый RPC; экспорт по OTLP в Collector → Jaeger.</li>
+<li>Логи коррелируются по <code>trace_id</code> и <code>request_id</code> в каждой записи.</li>
+</ul>
+<h3 id="правила-работы-с-деньгами-временем-и-точностью">Правила работы с деньгами, временем и точностью</h3>
+<ul>
+<li>Деньги: <code>price_cents</code> в минимальных единицах (int64), не float. Валюта ISO 4217.</li>
+</ul>
+<h3 id="явно-вынесенное-за-рамки-и-нецели">Явно вынесенное за рамки и нецели</h3>
+<ul>
+<li>Никаких Kafka, Redis, ClickHouse (они относятся к Pulse/Ledger).</li>
+<li>В MVP нет отдельной БД на сервис (упрощение с общей БД).</li>
+<li>Нет service mesh (Envoy/Linkerd); вместо него headless + клиентский LB.</li>
+<li>Нет CRD (они относятся к проекту Operator).</li>
+<li>Нет mTLS (относится к Gate); только JWT.</li>
+</ul>
+<hr />
+<h2 id="критерии-приёмки">Критерии приёмки</h2>
+<h3 id="m0-контракты-6-h">M0. Контракты — 6 h</h3>
+<ul>
+<li>[ ] <code>buf.yaml</code>, <code>buf.gen.yaml</code>, структура <code>proto/</code> (<code>auth.v1</code>, <code>catalog.v1</code>, <code>orders.v1</code>).</li>
+<li>[ ] Генерация Go-кода; <code>buf lint</code>, <code>buf breaking</code> в CI (<code>fetch-depth: 0</code>).</li>
+<li>[ ] Health-сервис в каждом proto.</li>
+<li>[ ] <strong>Проверка:</strong> <code>buf generate</code> воспроизводим; CI падает при удалении поля.</li>
+</ul>
+<h3 id="m1-сервис-auth-8-h">M1. Сервис auth — 8 h</h3>
+<ul>
+<li>[ ] Register/Login, bcrypt/argon2id, JWT.</li>
+<li>[ ] gRPC-сервер с перехватчиками: recovery, request ID, логирование.</li>
+<li>[ ] Валидация, маппинг ошибок в коды gRPC.</li>
+<li>[ ] Интеграционные тесты с bufconn.</li>
+<li>[ ] <strong>Проверка:</strong> <code>grpcurl</code> логинит пользователя; неверный пароль → <code>Unauthenticated</code>.</li>
+</ul>
+<h3 id="m2-catalog-и-orders-10-h">M2. Catalog и Orders — 10 h</h3>
+<ul>
+<li>[ ] CRUD товаров, создание заказа.</li>
+<li>[ ] Orders вызывает Catalog и Auth по gRPC с дедлайнами.</li>
+<li>[ ] Метаданные: <code>authorization</code>, <code>x-request-id</code>.</li>
+<li>[ ] Серверный стриминг <code>WatchProducts</code>.</li>
+<li>[ ] <strong>Проверка:</strong> заказ создаётся только с валидным токеном и при существующем товаре; если Catalog не уложился в таймаут, заказ не создаётся.</li>
+</ul>
+<h3 id="m3-rest-шлюз-6-h">M3. REST-шлюз — 6 h</h3>
+<ul>
+<li>[ ] grpc-gateway с аннотациями <code>google.api.http</code>.</li>
+<li>[ ] Единый формат ошибок, маппинг gRPC → HTTP.</li>
+<li>[ ] CORS, лимит тела запроса, таймауты.</li>
+<li>[ ] OpenAPI из proto.</li>
+<li>[ ] <strong>Проверка:</strong> <code>curl</code> создаёт заказ; <code>404</code> и <code>401</code> соответствуют кодам gRPC.</li>
+</ul>
+<h3 id="m4-kubernetes-helm-10-h">M4. Kubernetes + Helm — 10 h</h3>
+<ul>
+<li>[ ] Кластер kind, ingress-nginx, metrics-server.</li>
+<li>[ ] Deployment/Service/ConfigMap/Secret для трёх сервисов.</li>
+<li>[ ] Headless Service для catalog + <code>round_robin</code>; сравнить распределение с ClusterIP.</li>
+<li>[ ] Пробы, ресурсы (requests/limits), HPA, PDB.</li>
+<li>[ ] Makefile: <code>kind-up</code>, <code>deploy</code>, <code>undeploy</code>.</li>
+<li>[ ] Helm-чарт с <code>values-local.yaml</code>; <code>values.schema.json</code>.</li>
+<li>[ ] <code>helm upgrade --install</code> и smoke-тест.</li>
+<li>[ ] <strong>Проверка:</strong> поды проходят readiness; убийство пода не роняет сервис; HPA масштабируется под нагрузкой.</li>
+</ul>
+<h3 id="m5-наблюдаемость-и-устойчивость-8-h">M5. Наблюдаемость и устойчивость — 8 h</h3>
+<ul>
+<li>[ ] Перехватчики OTel, экспорт в Collector/Jaeger.</li>
+<li>[ ] Метрики RPC в Prometheus.</li>
+<li>[ ] Retry с backoff, circuit breaker на клиенте.</li>
+<li>[ ] Bulkhead/load shedding на шлюзе; hedged requests — обсудить, не включать.</li>
+<li>[ ] Health/readiness, корректная остановка.</li>
+<li>[ ] <strong>Проверка:</strong> Jaeger показывает трейс от шлюза через три сервиса; при отказе Catalog шлюз возвращает <code>503</code>, а не зависает.</li>
+</ul>
+<h3 id="m6-тесты-и-документация-6-h">M6. Тесты и документация — 6 h</h3>
+<ul>
+<li>[ ] Интеграционный тест «gateway → auth → catalog → orders».</li>
+<li>[ ] Нагрузочный тест 100 RPS, измерение p99.</li>
+<li>[ ] README: архитектура, деплой, примеры grpcurl.</li>
+<li>[ ] Runbook: CrashLoop пода, 503, OOM.</li>
+<li>[ ] Пробное собеседование (mock interview).</li>
+<li>[ ] <strong>Проверка:</strong> новый разработчик деплоит по README за 15 минут.</li>
+</ul>
+<h3 id="definition-of-done">Definition of Done</h3>
+<ul>
+<li>[ ] <code>make kind-up &amp;&amp; make deploy</code> поднимает все сервисы.</li>
+<li>[ ] <code>buf breaking</code> и линтер в CI; контракты версионируются.</li>
+<li>[ ] У каждого RPC есть дедлайн; повторы только для идемпотентных.</li>
+<li>[ ] Пробы разделены: readiness ≠ liveness.</li>
+<li>[ ] Jaeger показывает сквозной трейс; Prometheus — метрики по сервисам.</li>
+<li>[ ] Секреты не в git; под работает не от root.</li>
+<li>[ ] Helm-чарт проходит <code>helm lint</code> и <code>helm template</code>.</li>
+</ul>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: план и теория">
+    <a class="button" rel="prev" href="theory.ru.html">← Расширенная теория</a>
+    <a class="button next" rel="next" href="steps.ru.html">Пункты исполнения →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button ghost" href="../../lessons/0003-project-mesh.ru.html">Бриф урока</a>
+    <a class="button primary" href="steps.ru.html">Пункты исполнения</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 03, план и теория. Канонический исходник: <code>PROJECT.ru.md</code>
+  в репозитории.</p>
+</footer>
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
+<script src="../../assets/progress-data.ru.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Идемпотентность: блок 04 | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Сделайте повторный HTTP-запрос и повторную доставку события безопасными. Изучите ключи идемпотентности в PostgreSQL, атомарный claim через ON CONFLICT , таблицу…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/04-idempotency-outbox.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/04-idempotency-outbox.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/04-idempotency-outbox.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/04-idempotency-outbox.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Идемпотентность: блок 04 | Middle Go">
+<meta property="og:description" content="Сделайте повторный HTTP-запрос и повторную доставку события безопасными. Изучите ключи идемпотентности в PostgreSQL, атомарный claim через ON CONFLICT , таблицу…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/04-idempotency-outbox.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../assets/course.css">
+<link rel="stylesheet" href="../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../postgresql/04-idempotency-outbox.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wide">
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.ru.html">Курс</a><span>/</span><a href="index.ru.html">PostgreSQL</a><span>/</span>Блок 04</p>
+  <p class="kicker">PostgreSQL · блок 04 · Идемпотентность</p>
+  <h1>Идемпотентность и транзакционный outbox</h1>
+  <p class="lede">Сделайте повторный HTTP-запрос и повторную доставку события безопасными. Изучите ключи идемпотентности в PostgreSQL, атомарный claim через <code>ON CONFLICT</code>, таблицу <code>outbox</code> и relay, который публикует события без потерь и без «фантомных» записей.</p>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Блок</span><span class="value">04 · Идемпотентность</span></div>
+    <div class="meta"><span class="label">Проекты</span><span class="value">01 TaskFlow, 02 Pulse, 04 Ledger</span></div>
+    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
+    <div class="meta"><span class="label">Последняя проверка</span><span class="value">09.12.2026</span></div>
+  </div>
+
+  <div class="pg-chapter-banner">
+    <div>
+      <span class="label">Ключевые идеи блока</span>
+      <ul class="summary-list">
+        <li>Ключ идемпотентности — это состояние, а не флаг.</li><li>ON CONFLICT атомарен; пустой RETURNING означает, что ключ уже занят.</li><li>Outbox пишется в той же транзакции, что и бизнес-изменение.</li><li>Relay использует SKIP LOCKED и повторяет публикацию.</li>
+      </ul>
+    </div>
+    <label class="pg-complete">
+      <input type="checkbox" data-pg-block="04">
+      <span>Блок завершён</span>
+    </label>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
+      <span class="toc-title">На этой странице</span>
+      <a href="#what-to-learn-topic-map">Что изучить (карта тем)</a>
+        <a href="#theory">Теория</a>
+        <a href="#why-retries-are-inevitable" class="is-sub">1. Почему повторы неизбежны</a>
+        <a href="#idempotency-key-design" class="is-sub">2. Ключ идемпотентности: проектирование</a>
+        <a href="#idempotency_keys-schema" class="is-sub">3. Схема idempotency_keys</a>
+        <a href="#key-claim-insert-...-on-conflict" class="is-sub">4. Claim ключа: INSERT ... ON CONFLICT</a>
+        <a href="#exactly-once-effect-within-one-transaction" class="is-sub">5. Эффект «ровно один раз» в одной транзакции</a>
+        <a href="#sqlstate-and-handling-in-go" class="is-sub">6. SQLSTATE и обработка в Go</a>
+        <a href="#transactional-outbox" class="is-sub">7. Транзакционный outbox</a>
+        <a href="#retention-and-cleanup" class="is-sub">8. Хранение и очистка</a>
+        <a href="#post-transfers-api-state-machine" class="is-sub">9. API POST /transfers: конечный автомат</a>
+        <a href="#sql-examples">Примеры SQL</a>
+        <a href="#go-example-pgxv5">Пример на Go (pgx/v5)</a>
+        <a href="#claiming-executing-and-storing-the-result" class="is-sub">Захват ключа, выполнение и сохранение результата</a>
+        <a href="#outbox-relay" class="is-sub">Relay для outbox</a>
+        <a href="#pitfalls">Подводные камни</a>
+        <a href="#practice-46-tasks">Практика (4–6 задач)</a>
+        <a href="#self-check-checklist">Чек-лист самопроверки</a>
+        <a href="#sources">Источники</a>
+      <div class="pg-related">
+        <span class="toc-title">Блоки PostgreSQL</span>
+        <a href="01-sql-basics.ru.html">Блок 01 · SQL</a> <a href="02-schema-design.ru.html">Блок 02 · Схема</a> <a href="03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.ru.html" class="is-active">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.ru.html">Блок 06 · Go</a> <a href="practice.ru.html">Практика</a> <a href="cheatsheet.ru.html">Шпаргалка</a> <a href="resources.ru.html">Ресурсы</a> <a href="test.ru.html">Тест · 18 вопросов</a>
+      </div>
+    </aside>
+    <div class="theory-content">
+<section id="what-to-learn-topic-map" class="level2">
+<h2>Что изучить (карта тем)</h2>
+<ul>
+<li><strong>Повторы</strong> — почему «неизвестный» ответ неизбежен,
+что дают at-most/at-least/exactly-once (§1).</li>
+<li><strong>Проектирование ключа</strong> — кто его генерирует, область действия, хеш payload,
+TTL, состояния (§2).</li>
+<li><strong>Схема</strong> <code>idempotency_keys</code> —
+<code>UNIQUE</code>, <code>CHECK</code>, сохранение ответа (§3).</li>
+<li><strong>Claim ключа</strong> — <code>INSERT ... ON CONFLICT</code>,
+<code>RETURNING</code>, takeover, без гонок (§4).</li>
+<li><strong>Одна транзакция</strong> — бизнес-запись, ключ и outbox
+коммитятся вместе (§5).</li>
+<li><strong>SQLSTATE</strong> — <code>23505</code>, <code>40001</code>,
+<code>40P01</code>, <code>pgconn.PgError</code> (§6).</li>
+<li><strong>Outbox</strong> — dual write, relay,
+<code>SKIP LOCKED</code>, CDC, упорядоченность (§7).</li>
+<li><strong>Хранение и очистка</strong> — батчи, партиции, autovacuum,
+<code>pg_cron</code> (§8).</li>
+</ul>
+</section>
+<section id="theory" class="level2">
+<h2>Теория</h2>
+<section id="why-retries-are-inevitable" class="level3">
+<h3>1. Почему повторы неизбежны</h3>
+<p>Любой сетевой вызов может завершиться так, что клиент не узнает
+результат: таймаут, обрыв соединения, падение процесса после записи в БД,
+но до ответа. Клиент видит «неизвестно» и обязан повторить запрос,
+иначе рискует не выполнить операцию вообще. Поэтому повтор должен быть
+безопасен на стороне сервера.</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Гарантия</th>
+<th>Что это значит</th>
+<th>Кто её даёт</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Не более одного раза (at most once)</td>
+<td>может потеряться, но не будет доставлено дважды</td>
+<td>RabbitMQ без ack [10]</td>
+</tr>
+<tr class="even">
+<td>Не менее одного раза (at least once)</td>
+<td>не теряется, но может доставляться повторно</td>
+<td>RabbitMQ с ack [10]; Kafka без идемпотентного продюсера
+[9]</td>
+</tr>
+<tr class="odd">
+<td>Ровно один раз (exactly once)</td>
+<td>обработано ровно один раз</td>
+<td>Kafka: идемпотентный продюсер + транзакции, но только внутри Kafka
+[9]</td>
+</tr>
+</tbody>
+</table>
+<p>Начиная с 0.11, Kafka дедуплицирует повторные отправки по id продюсера
++ sequence и поддерживает транзакции между несколькими партициями [9],
+но это не покрывает запись в вашу БД: атомарности между Kafka и
+PostgreSQL нет.</p>
+<p><strong>Правило:</strong> «доставка at-least-once + идемпотентная
+обработка»; «exactly once» — свойство <strong>эффекта</strong>,
+а не транспорта: дублирующая доставка допустима, дублирующий эффект — нет.</p>
+</section>
+<section id="idempotency-key-design" class="level3">
+<h3>2. Ключ идемпотентности: проектирование</h3>
+<p>Ключ — это значение, <strong>генерируемое клиентом</strong>; сервер
+хранит его и состояние обработки, а при повторе возвращает сохранённый
+результат вместо повторного выполнения [8].</p>
+<pre class="http"><code class="language-http">POST /transfers HTTP/1.1
+Idempotency-Key: 0ccb7813-e63d-4377-93c5-476cb93038f3</code></pre>
+<p><code>Idempotency-Key</code> сейчас является IETF
+<strong>черновиком</strong>
+(<code>draft-ietf-httpapi-idempotency-key-header-09</code>), а не RFC
+[12]; де-факто стандарт ввёл Stripe, а объяснил Brandur [8].</p>
+<ol type="1">
+<li><strong>Его генерирует клиент</strong>, не сервер: ключ,
+сгенерированный сервером на каждый запрос, бесполезен, потому что повтор
+придёт с новым. Формат — UUID или длинная случайная строка с
+<code>CHECK (char_length(key) &lt;= 255)</code>.</li>
+<li><strong>Область действия.</strong> <code>UNIQUE (user_id, key)</code> не позволяет
+захватить чужой ключ [8]; при глобальном PK всё равно проверяйте
+<code>user_id</code> при чтении.</li>
+<li><strong>Хеш payload.</strong> Тот же ключ с другим телом —
+ошибка клиента: <code>409 Conflict</code> [8][11]. Без хеша
+сервер молча вернул бы ответ на другой запрос.</li>
+<li><strong>TTL.</strong> Ключи нужны на горизонт повторов: ~24–72
+часа плюс процесс-«сборщик» [8]; <code>expires_at</code> позволяет
+повторно использовать ключ после истечения срока.</li>
+<li><strong>Состояния</strong> <code>in_progress</code> →
+<code>completed</code> | <code>failed</code>; <code>failed</code> и
+просроченные ключи можно захватить заново.</li>
+<li><strong>Полный ответ:</strong> код статуса, тело (JSONB) и
+заголовки — повтор должен вернуть то же самое, что получил первый клиент.</li>
+</ol>
+<p><code>409</code> означает конфликт состояния (ключ занят или тело
+не совпало) [11]; <code>Retry-After</code> говорит, сколько секунд
+подождать перед повтором [11].</p>
+</section>
+<section id="idempotency_keys-schema" class="level3">
+<h3>3. Схема <code>idempotency_keys</code></h3>
+<pre class="sql"><code class="language-sql">CREATE TABLE idempotency_keys (
+    key              text PRIMARY KEY,
+    user_id          uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    request_hash     text NOT NULL,
+    status           text NOT NULL DEFAULT &#39;in_progress&#39;
+                     CHECK (status IN (&#39;in_progress&#39;, &#39;completed&#39;, &#39;failed&#39;)),
+    response_code    integer,
+    response_body    jsonb,
+    response_headers jsonb NOT NULL DEFAULT &#39;{}&#39;::jsonb,
+    created_at       timestamptz NOT NULL DEFAULT now(),
+    updated_at       timestamptz NOT NULL DEFAULT now(),
+    expires_at       timestamptz NOT NULL DEFAULT now() + interval &#39;24 hours&#39;,
+    CONSTRAINT idempotency_keys_completed_has_response
+        CHECK (status &lt;&gt; &#39;completed&#39; OR response_code IS NOT NULL)
+);
+
+CREATE INDEX idempotency_keys_expires_idx ON idempotency_keys (expires_at);</code></pre>
+<ul>
+<li><code>PRIMARY KEY (key)</code> — это уникальный индекс, нужный
+<code>ON CONFLICT (key)</code> в качестве арбитра [2]; без него
+<code>ON CONFLICT</code> не скомпилируется.</li>
+<li><code>CHECK</code> на <code>status</code> отсекает
+неподдерживаемые состояния, <code>CHECK</code> «completed ⇒ код есть»
+ловит успех без ответа; <code>expires_at</code> используется для
+очистки и takeover.</li>
+<li>Альтернативная область действия: <code>UNIQUE (user_id, key)</code> и
+<code>ON CONFLICT (user_id, key)</code> [8].</li>
+</ul>
+</section>
+<section id="key-claim-insert-...-on-conflict" class="level3">
+<h3>4. Claim ключа: <code>INSERT ... ON CONFLICT</code></h3>
+<section id="atomic-claim" class="level4">
+<h4>4.1. Атомарный claim</h4>
+<pre class="sql"><code class="language-sql">INSERT INTO idempotency_keys (key, user_id, request_hash, status)
+VALUES ($1, $2, $3, &#39;in_progress&#39;)
+ON CONFLICT (key) DO NOTHING
+RETURNING key;</code></pre>
+<p>Вернулась строка — ключ наш, выполняем операцию. 0 строк —
+ключ существует, идём читать его состояние. Если конфликтующую строку
+вставила ещё не закоммиченная транзакция, <code>INSERT</code> ждёт её
+исхода [1][2], а <code>RETURNING</code> возвращает только реально
+вставленные строки [2].</p>
+</section>
+<section id="reading-state-under-a-lock" class="level4">
+<h4>4.2. Чтение состояния под блокировкой</h4>
+<pre class="sql"><code class="language-sql">SELECT status, request_hash, response_code, response_body,
+       expires_at &lt;= now() AS expired
+FROM idempotency_keys
+WHERE key = $1 AND user_id = $2
+FOR UPDATE;</code></pre>
+<p><code>FOR UPDATE</code> сериализует повтор с транзакцией владельца:
+второй запрос ждёт коммита и видит финальное состояние. Без блокировки
+два повтора могли бы решить, что ключ просрочен, и оба начать работу.</p>
+<table>
+<colgroup>
+<col class="col-50" />
+<col class="col-50" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Состояние</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>request_hash</code> не совпал</td>
+<td><code>409</code> «key was used with different parameters» [8]</td>
+</tr>
+<tr class="even">
+<td><code>completed</code></td>
+<td>сохранённые код, тело, заголовки</td>
+</tr>
+<tr class="odd">
+<td><code>in_progress</code>, не просрочен</td>
+<td><code>409</code> + <code>Retry-After</code> [11]</td>
+</tr>
+<tr class="even">
+<td><code>failed</code>/<code>expires_at &lt;= now()</code>/нет строки</td>
+<td>takeover или повторный <code>INSERT</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="takeover-via-do-update-...-where" class="level4">
+<h4>4.3. Takeover через <code>DO UPDATE ... WHERE</code></h4>
+<pre class="sql"><code class="language-sql">INSERT INTO idempotency_keys (key, user_id, request_hash, status, expires_at)
+VALUES ($1, $2, $3, &#39;in_progress&#39;, now() + interval &#39;24 hours&#39;)
+ON CONFLICT (key) DO UPDATE
+SET status = &#39;in_progress&#39;, request_hash = EXCLUDED.request_hash,
+    response_code = NULL, response_body = NULL,
+    updated_at = now(), expires_at = now() + interval &#39;24 hours&#39;
+WHERE idempotency_keys.status = &#39;failed&#39;
+   OR idempotency_keys.expires_at &lt;= now()
+RETURNING key;</code></pre>
+<ul>
+<li><code>ON CONFLICT DO UPDATE</code> гарантирует атомарный
+<code>INSERT</code> или <code>UPDATE</code> даже при высокой конкуренции —
+документированный upsert [2].</li>
+<li><code>WHERE</code> видит существующую строку и
+<code>excluded</code>; если условие ложно, строка <strong>не
+возвращается</strong>, но блокируется [2]: пустой <code>RETURNING</code>
+→ ключ занят → <code>409</code>.</li>
+<li>В Read Committed <code>DO UPDATE</code> обновляет строку, даже если она
+не видна снимку команды, пока есть конфликт по
+уникальному индексу [1].</li>
+</ul>
+</section>
+<section id="alternative-unique-on-the-target-table-23505"
+class="level4">
+<h4>4.4. Альтернатива: <code>UNIQUE</code> в целевой таблице +
+<code>23505</code></h4>
+<p>В учебной схеме курса
+<code>transfers.idempotency_key</code> объявлен <code>UNIQUE</code>:
+повтор даёт <code>23505</code> (<code>unique_violation</code>)
+[3], после чего мы читаем существующую запись. Это упрощение
+для одной операции — оно атомарно «бесплатно», но не хранит
+ответ, не различает
+<code>in_progress</code>/<code>failed</code> и не оставляет места для
+TTL: строки финансового журнала нельзя удалять.</p>
+<p>Канонический подход главы 04 — отдельная таблица
+<code>idempotency_keys</code>: она хранит ответ, состояние и
+<code>expires_at</code>, а <code>transfers</code> остаётся
+неизменяемым журналом. Колонка <code>transfers.idempotency_key</code>
+сохранена в мини-леджере, чтобы показать альтернативу и обсудить
+<code>NULL</code> в задаче 1.10; если объединить оба механизма,
+<code>idempotency_keys</code> всё равно нужна для ответа и
+состояния, а <code>transfers</code> не вычищается по TTL. Полное
+согласование схемы — в <a
+href="02-schema-design.ru.html#alignment-with-the-canonical-schema-of-chapter-04">02-schema-design.md</a>.</p>
+</section>
+</section>
+<section id="exactly-once-effect-within-one-transaction" class="level3">
+<h3>5. Эффект «ровно один раз» в одной транзакции</h3>
+<p>Ключ бесполезен, если он записан отдельно от бизнес-изменения:</p>
+<pre class="sql"><code class="language-sql">BEGIN;
+INSERT INTO transfers (...) VALUES (...) RETURNING id;   -- business record
+INSERT INTO outbox (aggregate_type, aggregate_id, event_type, payload)
+VALUES (&#39;transfer&#39;, $1, &#39;transfer.completed&#39;, $2);         -- event
+UPDATE idempotency_keys
+SET status = &#39;completed&#39;, response_code = 201, response_body = $3
+WHERE key = $4;                                        -- result
+COMMIT;</code></pre>
+<p>Возможны ровно два исхода: «есть платёж, событие и ответ» или
+«ничего нет»; состояния «платёж есть, ключа нет» существовать не может.
+Идемпотентный consumer работает так же:
+обработчик вставляет id сообщения в таблицу processed-messages
+<strong>внутри той же транзакции</strong>, а конфликт первичного ключа
+означает «уже обработано» [7].</p>
+<p>Нельзя <strong>коммитить</strong> бизнес-запись раньше вставки ключа:
+сбой между ними оставит платёж без ключа, и повтор создаст второй.</p>
+</section>
+<section id="sqlstate-and-handling-in-go" class="level3">
+<h3>6. SQLSTATE и обработка в Go</h3>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Код</th>
+<th>Имя</th>
+<th>Когда</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>23505</code></td>
+<td><code>unique_violation</code></td>
+<td>повтор ключа, дубликат в таблице [3]</td>
+</tr>
+<tr class="even">
+<td><code>40001</code></td>
+<td><code>serialization_failure</code></td>
+<td>SSI/конкурентное обновление: повторите транзакцию [3]</td>
+</tr>
+<tr class="odd">
+<td><code>40P01</code></td>
+<td><code>deadlock_detected</code></td>
+<td>дедлок: повторите транзакцию [3]</td>
+</tr>
+</tbody>
+</table>
+<pre class="go"><code class="language-go">func sqlState(err error) string {
+    var pgErr *pgconn.PgError
+    if errors.As(err, &amp;pgErr) {
+        return pgErr.Code
+    }
+    return &quot;&quot;
+}</code></pre>
+<p><code>pgconn.PgError</code> содержит <code>Code</code> (SQLSTATE) и
+метод <code>SQLState()</code> [15]; <code>errors.As</code> нужен,
+потому что pgx оборачивает ошибки. Сравнивать текст сообщения нельзя — он
+локализован.</p>
+</section>
+<section id="transactional-outbox" class="level3">
+<h3>7. Транзакционный outbox</h3>
+<section id="the-dual-write-problem" class="level4">
+<h4>7.1. Проблема dual write</h4>
+<p>Два независимых действия не атомарны: если событие отправлено, а
+транзакция откатилась, потребители видят состояние, которого не существует; если
+транзакция закоммичена, а процесс упал до отправки, событие теряется.
+2PC недоступен или нежелателен, а отправка «посередине транзакции»
+не гарантирует коммит [5].</p>
+</section>
+<section id="solution" class="level4">
+<h4>7.2. Решение</h4>
+<p>Событие записывается в ту же таблицу и ту же транзакцию, что и
+бизнес-изменение; отдельный процесс (relay) читает <code>outbox</code>
+и публикует [5].</p>
+<pre class="sql"><code class="language-sql">CREATE TABLE outbox (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    aggregate_type text NOT NULL,
+    aggregate_id   uuid NOT NULL,
+    event_type     text NOT NULL,
+    payload        jsonb NOT NULL,
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    published_at   timestamptz,
+    attempts       integer NOT NULL DEFAULT 0
+);
+
+CREATE INDEX outbox_unpublished_idx
+    ON outbox (created_at, id) WHERE published_at IS NULL;</code></pre>
+<p>Гарантии: сообщение отправляется тогда и только тогда, когда транзакция
+закоммичена; порядок событий для агрегата сохраняется; relay может
+опубликовать сообщение <strong>больше одного раза</strong> (он упал после публикации,
+но до пометки) — поэтому consumer должен быть идемпотентным [5].</p>
+</section>
+<section id="two-delivery-methods" class="level4">
+<h4>7.3. Два способа доставки</h4>
+<ul>
+<li><strong>Polling publisher</strong> — воркер опрашивает
+<code>outbox</code> и публикует: работает с любой SQL БД, но
+«tricky to publish events in order» [6].</li>
+<li><strong>CDC (Debezium)</strong> — коннектор читает WAL,
+SMT <code>outbox event router</code> превращает строку в событие: нет
+задержки опроса, но требуется Kafka Connect [13].</li>
+</ul>
+</section>
+<section id="relay-with-skip-locked" class="level4">
+<h4>7.4. Relay с <code>SKIP LOCKED</code></h4>
+<pre class="sql"><code class="language-sql">SELECT id, aggregate_type, aggregate_id, event_type, payload
+FROM outbox
+WHERE published_at IS NULL
+ORDER BY created_at, id
+FOR UPDATE SKIP LOCKED
+LIMIT $1;</code></pre>
+<p><code>ORDER BY created_at, id</code> соответствуют частичному индексу и
+порядку вставки; <code>SKIP LOCKED</code> позволяет запускать несколько
+relay, не блокируя друг друга [4].</p>
+<p>Стратегии пометки: <strong>пометить до публикации</strong> — падение
+после <code>UPDATE</code> теряет событие; <strong>опубликовать, затем пометить в
+той же транзакции</strong> — падение даёт дубликат, который терпит
+идемпотентный consumer [5][7]. Второй вариант
+предпочтительнее.</p>
+<p>Нельзя <strong>рассчитывать</strong> на <code>producer.Flush()</code>
+или на то, что транзакция Kafka станет частью транзакции PostgreSQL: это
+разные системы [5][9]. Упорядоченность: ключ партиции Kafka —
+<code>aggregate_id</code>, поэтому события агрегата идут в одну партицию.
+При нескольких relay они обгоняют друг друга, поэтому глобальный порядок не
+гарантирован — только внутри агрегата [5]; polling publisher предупреждает,
+что порядок достичь трудно [6].</p>
+</section>
+</section>
+<section id="retention-and-cleanup" class="level3">
+<h3>8. Хранение и очистка</h3>
+<p><code>outbox</code> и <code>idempotency_keys</code> растут
+монотонно. Массовый <code>DELETE</code> — плохая идея: обычный
+<code>VACUUM</code> (и autovacuum) не возвращает место ОС
+(кроме пустых страниц в конце таблицы), а
+<code>VACUUM FULL</code> переписывает таблицу, требуя времени и лишнего
+диска [17]. Варианты:</p>
+<ol type="1">
+<li><strong>Батчи</strong> по 1–10 тысяч строк: короткие транзакции,
+меньше WAL.</li>
+<li><strong>Партиции по дате</strong>
+(<code>PARTITION BY RANGE (created_at)</code>): отсоединить/удалить
+старую партицию дешевле, и это «also entirely avoids the VACUUM
+overhead caused by a bulk DELETE» [16].</li>
+<li><strong>Планировщик:</strong> <code>pg_cron</code> —
+<code>cron.schedule('nightly-cleanup', '30 3 * * *', $$...$$)</code>
+[18]; или собственный воркер.</li>
+</ol>
+<pre class="sql"><code class="language-sql">-- PK must include the partition key: PRIMARY KEY (id, created_at)
+CREATE TABLE outbox (...) PARTITION BY RANGE (created_at);
+CREATE TABLE outbox_2026_12 PARTITION OF outbox
+    FOR VALUES FROM (&#39;2026-12-01&#39;) TO (&#39;2027-01-01&#39;);</code></pre>
+<p>PK и уникальные ограничения на партиционированной таблице должны включать все
+колонки ключа партиционирования [16].</p>
+</section>
+<section id="post-transfers-api-state-machine" class="level3">
+<h3>9. API <code>POST /transfers</code>: конечный автомат</h3>
+<p>Жизненный цикл ключа: <code>in_progress</code> → <code>completed</code>
+(повтор = replay) или <code>failed</code> (повтор разрешён); просроченный
+ключ захватывается через takeover.</p>
+<table>
+<colgroup>
+<col class="col-33" />
+<col class="col-33" />
+<col class="col-33" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Вход</th>
+<th>Состояние ключа</th>
+<th>Ответ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>новый ключ</td>
+<td>—</td>
+<td>выполнить, <code>201</code></td>
+</tr>
+<tr class="even">
+<td>повтор после успеха</td>
+<td><code>completed</code>, хеш совпадает</td>
+<td>сохранённый <code>201</code></td>
+</tr>
+<tr class="odd">
+<td>повтор во время выполнения</td>
+<td><code>in_progress</code></td>
+<td><code>409</code> + <code>Retry-After</code></td>
+</tr>
+<tr class="even">
+<td>тот же ключ, другое тело</td>
+<td>любое</td>
+<td><code>409</code>, не выполнять</td>
+</tr>
+<tr class="odd">
+<td>повтор после <code>failed</code>/истечения</td>
+<td><code>failed</code>/<code>expired</code></td>
+<td>takeover, выполнить заново</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="sql-examples" class="level2">
+<h2>Примеры SQL</h2>
+<p><strong>Claim и повтор.</strong> Первый запрос:</p>
+<pre class="sql"><code class="language-sql">INSERT INTO idempotency_keys (key, user_id, request_hash, status)
+VALUES (&#39;0ccb7813-e63d-4377-93c5-476cb93038f3&#39;,
+        &#39;11111111-1111-4111-8111-111111111111&#39;, &#39;sha256:...&#39;, &#39;in_progress&#39;)
+ON CONFLICT (key) DO NOTHING
+RETURNING key;</code></pre>
+<p>Первый запрос возвращает строку; повтор того же запроса
+возвращает <code>INSERT 0 0</code>: строка не вставлена, ключ
+уже существует [2].</p>
+<p>Takeover — это <code>INSERT ... DO UPDATE ... WHERE</code> из
+§4.3: пустой <code>RETURNING</code> означает «ключ занят», поэтому мы
+отвечаем <code>409</code>.</p>
+<p><strong>Пакетная очистка:</strong></p>
+<pre class="sql"><code class="language-sql">DELETE FROM outbox
+WHERE id IN (
+    SELECT id FROM outbox
+    WHERE published_at &lt; now() - interval &#39;7 days&#39;
+    ORDER BY id
+    LIMIT 1000
+);</code></pre>
+</section>
+<section id="go-example-pgxv5" class="level2">
+<h2>Пример на Go (pgx/v5)</h2>
+<section id="claiming-executing-and-storing-the-result" class="level3">
+<h3>Захват ключа, выполнение и сохранение результата</h3>
+<pre class="go"><code class="language-go">type Result struct {
+    Code    int
+    Body    []byte
+    Headers map[string]string // store so replay is identical
+}
+
+func (s *Service) Pay(ctx context.Context, key string, req PayRequest, raw []byte) (Result, error) {
+    sum := sha256.Sum256(raw)
+    reqHash := hex.EncodeToString(sum[:])
+
+    tx, err := s.pool.Begin(ctx)
+    if err != nil {
+        return Result{}, err
+    }
+    defer func() { _ = tx.Rollback(ctx) }() // after Commit this returns pgx.ErrTxClosed [14]
+
+    tag, err := tx.Exec(ctx, `
+        INSERT INTO idempotency_keys (key, user_id, request_hash, status)
+        VALUES ($1, $2, $3, &#39;in_progress&#39;)
+        ON CONFLICT (key) DO NOTHING`,
+        key, req.UserID, reqHash)
+    if err != nil {
+        return Result{}, err
+    }
+
+    if tag.RowsAffected() == 1 { // key is ours: payment + outbox + completed in one tx
+        res, err := s.execute(ctx, tx, key, req)
+        if err != nil {
+            return Result{}, err
+        }
+        return res, tx.Commit(ctx)
+    }
+
+    // Key already exists: read under a row lock so we don&#39;t race the owner.
+    var (
+        status, storedHash string
+        code               *int
+        body               []byte
+        expired            bool
+    )
+    err = tx.QueryRow(ctx, `
+        SELECT status, request_hash, response_code, response_body, expires_at &lt;= now()
+        FROM idempotency_keys WHERE key = $1 AND user_id = $2
+        FOR UPDATE`, key, req.UserID).Scan(&amp;status, &amp;storedHash, &amp;code, &amp;body, &amp;expired)
+    if err != nil {
+        return Result{}, err
+    }
+    if storedHash != reqHash {
+        return Result{}, ErrKeyReuse // 409
+    }
+
+    switch {
+    case status == &quot;completed&quot;:
+        return Result{Code: *code, Body: body}, nil // replay
+    case status == &quot;in_progress&quot; &amp;&amp; !expired:
+        return Result{}, ErrInProgress // 409 + Retry-After
+    }
+    // failed or expired: claim the key; empty RETURNING = someone got there first.
+    tag, err = tx.Exec(ctx, `
+        UPDATE idempotency_keys
+        SET status = &#39;in_progress&#39;, request_hash = $2, response_code = NULL,
+            response_body = NULL, updated_at = now(), expires_at = now() + interval &#39;24 hours&#39;
+        WHERE key = $1 AND (status = &#39;failed&#39; OR expires_at &lt;= now())`, key, reqHash)
+    if err != nil {
+        return Result{}, err
+    }
+    if tag.RowsAffected() == 0 {
+        return Result{}, ErrInProgress
+    }
+
+    res, err := s.execute(ctx, tx, key, req)
+    if err != nil {
+        return Result{}, err
+    }
+    return res, tx.Commit(ctx)
+}</code></pre>
+<p><code>execute</code> создаёт бизнес-запись, кладёт событие в
+<code>outbox</code> и переводит ключ в <code>completed</code> — только
+через переданный <code>tx</code>, без собственного
+<code>Begin</code>.</p>
+</section>
+<section id="outbox-relay" class="level3">
+<h3>Relay для outbox</h3>
+<pre class="go"><code class="language-go">func (r *Relay) publishBatch(ctx context.Context) (int, error) {
+    var n int
+
+    err := pgx.BeginFunc(ctx, r.pool, func(tx pgx.Tx) error {
+        rows, err := tx.Query(ctx, `
+            SELECT id, aggregate_type, aggregate_id, event_type, payload
+            FROM outbox
+            WHERE published_at IS NULL
+            ORDER BY created_at, id
+            FOR UPDATE SKIP LOCKED
+            LIMIT $1`, r.batchSize)
+        if err != nil {
+            return err
+        }
+
+        var events []Event
+        for rows.Next() {
+            var e Event
+            if err := rows.Scan(&amp;e.ID, &amp;e.AggregateType, &amp;e.AggregateID, &amp;e.Type, &amp;e.Payload); err != nil {
+                rows.Close()
+                return err
+            }
+            events = append(events, e)
+        }
+        rows.Close()
+        if err := rows.Err(); err != nil {
+            return err
+        }
+
+        // Publish before marking: a failure gives a duplicate (at-least-once) [5].
+        for _, e := range events {
+            if err := r.publisher.Publish(ctx, e); err != nil {
+                return err
+            }
+        }
+        if len(events) == 0 {
+            return nil
+        }
+
+        ids := make([]int64, len(events))
+        for i, e := range events {
+            ids[i] = e.ID
+        }
+        n = len(ids)
+        _, err = tx.Exec(ctx, `
+            UPDATE outbox SET published_at = now(), attempts = attempts + 1
+            WHERE id = ANY($1)`, ids)
+        return err
+    })
+    return n, err
+}</code></pre>
+<p>Цикл relay: вызывать <code>publishBatch</code>, пока он возвращает
+<code>n &gt; 0</code>, иначе спать секунду:</p>
+<pre class="go"><code class="language-go">func (r *Relay) Run(ctx context.Context) error {
+    for ctx.Err() == nil {
+        n, err := r.publishBatch(ctx)
+        if err != nil {
+            return err
+        }
+        if n == 0 {
+            time.Sleep(time.Second) // check ctx on the next iteration
+        }
+    }
+    return ctx.Err()
+}</code></pre>
+<p><code>Publish</code> вызывается внутри транзакции: соединение
+занято, поэтому батч небольшой, а у продюсера свой
+таймаут. Пометка <code>published_at</code> и публикация не атомарны
+между системами — единственная защита — идемпотентный consumer [5][7].
+<code>pgx.BeginFunc</code> коммитит при <code>nil</code> и откатывает при
+ошибке [14].</p>
+</section>
+</section>
+<section id="pitfalls" class="level2">
+<h2>Подводные камни</h2>
+<ol type="1">
+<li><strong>Сервер генерирует ключ на каждый запрос.</strong> Повтор
+получает новый ключ, поэтому дедупликации нет: ключ всегда должен
+приходить от клиента [8].</li>
+<li><strong>Две отдельные транзакции.</strong> Ключ и бизнес-запись
+в разных транзакциях создают окно «платёж без ключа» —
+повтор создаёт дубликат [7].</li>
+<li><strong>Ключ пишется после бизнес-записи.</strong> То же окно
+с другой стороны: падение после <code>COMMIT</code>
+оставляет без ключа.</li>
+<li><strong><code>DO UPDATE</code> без <code>WHERE</code>.</strong>
+Он перезаписывает <code>completed</code> пустым ответом; клиент
+видит ошибку при успешной операции.</li>
+<li><strong>Неограниченно растущая таблица.</strong> Без TTL и очистки
+<code>idempotency_keys</code> и <code>outbox</code> растут вечно, а
+массовый <code>DELETE</code> раздувает таблицу, не возвращая место
+[17].</li>
+<li><strong>Публикация до коммита.</strong> Событие отправлено,
+транзакция откатилась — потребители увидели состояние, которого не существует
+[5].</li>
+<li><strong>Надежда на транзакции Kafka.</strong> Они покрывают записи в
+Kafka, а не в вашу БД [9].</li>
+<li><strong><code>SKIP LOCKED</code> без
+<code>ORDER BY</code>.</strong> Теряется упорядоченность по агрегату; сортируйте по
+<code>created_at, id</code> и ключуйте партицию по
+<code>aggregate_id</code> [4][5].</li>
+<li><strong>Игнорирование <code>RowsAffected()</code>.</strong> Пустой
+<code>RETURNING</code> — это не «успех», а «ключ занят»: иначе два
+воркера выполнят одну и ту же операцию.</li>
+</ol>
+</section>
+<section id="practice-46-tasks" class="level2">
+<h2>Практика (4–6 задач)</h2>
+<ol type="1">
+<li><strong>Схема и состояния.</strong> Создайте
+<code>idempotency_keys</code> с <code>CHECK</code> на status и
+«completed ⇒ код есть»; вставьте некорректную строку. <em>Проверка:</em>
+<code>23514</code> при <code>status='completed'</code> и без
+<code>response_code</code>.</li>
+<li><strong>Два конкурентных запроса.</strong> В двух сессиях выполните
+<code>INSERT ... ON CONFLICT (key) DO NOTHING</code>. <em>Проверка:</em>
+один <code>INSERT 0 1</code>, один <code>INSERT 0 0</code>.</li>
+<li><strong>Takeover.</strong> Переведите ключ в <code>failed</code>, захватите
+его через <code>DO UPDATE ... WHERE</code>, затем повторите с
+<code>status='in_progress'</code>. <em>Проверка:</em> takeover только для
+<code>failed</code>/<code>expired</code>, иначе пустой
+<code>RETURNING</code>.</li>
+<li><strong>Outbox без потерь.</strong> В одной транзакции вставьте
+перевод и событие; откат — события нет; коммит — relay
+его прочитал. <em>Проверка:</em> число событий равно числу
+закоммиченных переводов.</li>
+<li><strong>Два relay.</strong> Запустите два экземпляра на одном
+<code>outbox</code> с <code>SKIP LOCKED</code>. <em>Проверка:</em> нет
+пропусков; дубликаты возможны только при сбое, и consumer их
+отбрасывает.</li>
+</ol>
+</section>
+<section id="self-check-checklist" class="level2">
+<h2>Чек-лист самопроверки</h2>
+<ul class="task-list">
+<li><input type="checkbox" disabled="" />
+Я могу объяснить, почему at-least-once — норма, а exactly-once —
+свойство эффекта [9][10].</li>
+<li><input type="checkbox" disabled="" />
+Ключ генерирует клиент; серверный ключ на каждый запрос бесполезен
+[8].</li>
+<li><input type="checkbox" disabled="" />
+Я знаю, зачем нужен <code>request_hash</code> и какой код возвращать
+при несовпадении [8][11].</li>
+<li><input type="checkbox" disabled="" />
+В схеме есть <code>UNIQUE</code>/PK на ключе — иначе
+<code>ON CONFLICT</code> не сработает [2].</li>
+<li><input type="checkbox" disabled="" />
+Я различаю <code>INSERT 0 1</code> и <code>INSERT 0 0</code> и
+правильно ветвлю логику [2].</li>
+<li><input type="checkbox" disabled="" />
+Я знаю, зачем нужен <code>WHERE</code> в <code>DO UPDATE</code> и
+что означает пустой <code>RETURNING</code> [2].</li>
+<li><input type="checkbox" disabled="" />
+Ключ, бизнес-запись и <code>outbox</code> коммитятся в одной
+транзакции [7].</li>
+<li><input type="checkbox" disabled="" />
+Я различаю <code>23505</code>, <code>40001</code>, <code>40P01</code>
+и извлекаю код через <code>errors.As</code> [15].</li>
+<li><input type="checkbox" disabled="" />
+Я могу объяснить, почему публикация до <code>COMMIT</code> запрещена
+[5].</li>
+<li><input type="checkbox" disabled="" />
+Relay использует <code>SKIP LOCKED</code> +
+<code>ORDER BY created_at, id</code> [4].</li>
+<li><input type="checkbox" disabled="" />
+Consumer идемпотентен: он сохраняет id обработанных сообщений в той же
+транзакции [7].</li>
+<li><input type="checkbox" disabled="" />
+У <code>outbox</code> и <code>idempotency_keys</code> есть
+TTL/партиции и план очистки [16][17].</li>
+</ul>
+</section>
+<section id="sources" class="level2">
+<h2>Источники</h2>
+<ol type="1">
+<li>PostgreSQL 19, §13.2 «Transaction Isolation» —
+https://www.postgresql.org/docs/current/transaction-iso.html —
+поведение <code>ON CONFLICT</code> с невидимыми конфликтами в Read
+Committed.</li>
+<li>PostgreSQL 19, <code>INSERT</code>, «ON CONFLICT Clause» —
+https://www.postgresql.org/docs/current/sql-insert.html —
+индекс-арбитр, <code>DO NOTHING</code>/<code>DO UPDATE</code>,
+<code>RETURNING</code>, блокировка строк, когда <code>WHERE</code>
+ложно.</li>
+<li>PostgreSQL 19, приложение A «Error Codes» —
+https://www.postgresql.org/docs/current/errcodes-appendix.html —
+<code>23505</code>, <code>40001</code>, <code>40P01</code>.</li>
+<li>PostgreSQL 19, <code>SELECT</code>, «The Locking Clause» —
+https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE
+— <code>SKIP LOCKED</code> и предупреждение о несогласованных
+чтениях.</li>
+<li>microservices.io, «Pattern: Transactional outbox» —
+https://microservices.io/patterns/data/transactional-outbox.html — dual
+write, гарантии, повторная публикация, упорядоченность.</li>
+<li>microservices.io, «Pattern: Polling publisher» —
+https://microservices.io/patterns/data/polling-publisher.html — опрос
+таблицы outbox и сложность упорядочивания.</li>
+<li>microservices.io, «Pattern: Idempotent consumer» —
+https://microservices.io/patterns/communication-style/idempotent-consumer.html
+— таблица processed-messages в той же транзакции.</li>
+<li>Brandur Leach, «Implementing Stripe-like Idempotency Keys in
+Postgres» — https://brandur.org/idempotency-keys — клиентский ключ,
+область действия <code>(user_id, key)</code>, <code>409</code> при другом теле,
+TTL и reaper.</li>
+<li>Apache Kafka, «Message Delivery Semantics» —
+https://kafka.apache.org/documentation/#semantics ; source:
+https://github.com/apache/kafka/blob/trunk/docs/design/design.md —
+at-most/at-least/exactly-once, идемпотентный продюсер, транзакции.</li>
+<li>RabbitMQ, «Reliability Guide» —
+https://www.rabbitmq.com/docs/reliability — ack ⇒ at-least-once, без ack
+⇒ at-most-once, дубликаты и идемпотентные consumers.</li>
+<li>RFC 9110, §15.5.10 <code>409 Conflict</code> и §10.2.3
+<code>Retry-After</code> —
+https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10 ,
+https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3 — семантика
+кода и заголовка.</li>
+<li>IETF, <code>draft-ietf-httpapi-idempotency-key-header-09</code> —
+https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+— черновик, а не RFC.</li>
+<li>Debezium, «Outbox Event Router» —
+https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html
+— вариант CDC: перехват таблицы outbox + SMT.</li>
+<li>pgx v5.13.0, документация пакета и <code>tx.go</code> —
+https://pkg.go.dev/github.com/jackc/pgx/v5 ,
+https://github.com/jackc/pgx/blob/v5.13.0/tx.go —
+<code>BeginFunc</code>, <code>ErrTxClosed</code>, семантика
+<code>Commit</code>/<code>Rollback</code>.</li>
+<li>pgx v5.13.0, <code>pgconn.PgError</code> —
+https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn#PgError — поле
+<code>Code</code>; стандартная библиотека Go <code>errors.As</code> —
+https://pkg.go.dev/errors#As.</li>
+<li>PostgreSQL 19, §5.13 «Table Partitioning» —
+https://www.postgresql.org/docs/current/ddl-partitioning.html — удаление
+партиций вместо <code>DELETE</code>; PK должен включать
+ключ партиционирования.</li>
+<li>PostgreSQL 19, §24.1 «Routine Vacuuming» —
+https://www.postgresql.org/docs/current/routine-vacuuming.html —
+<code>VACUUM</code> не возвращает место ОС,
+<code>VACUUM FULL</code> переписывает таблицу.</li>
+<li>pg_cron, README — https://github.com/citusdata/pg_cron —
+<code>cron.schedule(name, schedule, command)</code>.</li>
+<li>PostgreSQL 19.0 Documentation (титульная страница, версия и дата релиза)
+— https://www.postgresql.org/docs/current/</li>
+</ol>
+</section>
+
+
+      <section id="quiz">
+        <h2>Проверь себя</h2>
+        <p class="small">Три вопроса о ключевых решениях блока. Пояснение появится после ответа.</p>
+        <div class="pg-quiz">
+      <div class="quiz" data-quiz data-explanation="ON CONFLICT DO NOTHING не возвращает конфликтующую строку. Пустой RETURNING сигнализирует, что &quot;ключ уже занят&quot;.">
+        <p class="quiz-q"><span class="test-num">01</span> <code>INSERT ... ON CONFLICT DO NOTHING RETURNING key</code> вернул 0 строк. Что это значит?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Транзакция была откатана</button>
+          <button type="button" data-correct="false">Таблица пуста</button>
+          <button type="button" data-correct="false">Ключ свободен</button>
+          <button type="button" data-correct="true">Ключ уже занят: нужно прочитать существующую запись</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="Outbox не делает доставку exactly-once. Он гарантирует, что событие не потеряется и не разойдётся с базой данных.">
+        <p class="quiz-q"><span class="test-num">02</span> Почему outbox пишется в той же транзакции, что и бизнес-изменение?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Он заменяет consumer</button>
+          <button type="button" data-correct="false">Он гарантирует exactly-once в Kafka</button>
+          <button type="button" data-correct="true">Он устраняет dual write: событие и изменение коммитятся вместе</button>
+          <button type="button" data-correct="false">Он ускоряет Kafka</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+      <div class="quiz" data-quiz data-explanation="At-least-once означает дубликаты. Идемпотентный consumer сохраняет обработанные id вместе с побочным эффектом.">
+        <p class="quiz-q"><span class="test-num">03</span> Что должен делать consumer при повторной доставке?</p>
+        <div class="quiz-options">
+          <button type="button" data-correct="false">Очищать DLQ</button>
+          <button type="button" data-correct="true">Проверять id обработанного сообщения в той же транзакции</button>
+          <button type="button" data-correct="false">Всегда падать</button>
+          <button type="button" data-correct="false">Удалять offset</button>
+        </div>
+        <p class="quiz-feedback" aria-live="polite"></p>
+      </div>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Закрепите блок практикой и проверьте себя тестом. Упражнения — в <a href="practice.ru.html">сквозном мини-леджере</a>;
+        повседневные команды — в <a href="cheatsheet.ru.html">шпаргалке</a>.</p>
+        <div class="project-grid">
+          <a class="project-card" href="practice.ru.html">
+            <span class="num">Практика</span>
+            <h3>Упражнения блока</h3>
+            <p>Сначала запрос, потом чтение. Чек-лист закрывается, когда вы его воспроизведёте.</p>
+          </a>
+          <a class="project-card" href="test.ru.html">
+            <span class="num">Тест</span>
+            <h3>18 вопросов</h3>
+            <p>Все шесть блоков, пояснения и общий результат.</p>
+          </a>
+        </div>
+      </section>
+
+      <nav class="lesson-nav" aria-label="Навигация по блокам">
+        <a href="03-transactions-concurrency.ru.html">← Блок 03 · Транзакции</a>
+        <a class="next" href="05-performance-mvcc.ru.html">Блок 05 · Производительность →</a>
+      </nav>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>PostgreSQL для Go-бэкендов · блок 04. Канонический источник: <code>reference/research/postgresql/04-idempotency-outbox.md</code>.</p>
+</footer>
+<script src="../assets/highlight.min.js" defer></script>
+<script src="../assets/code.js" defer></script>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/postgresql.js" defer></script>
+</body>
+</html>

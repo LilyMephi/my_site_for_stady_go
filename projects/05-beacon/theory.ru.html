@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beacon — проект 05: теория | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Полная теория проекта 05: бенчмарки, pprof, аллокации, GC, утечки горутин, нагрузочные тесты, SLO и трейсы. Прочитайте перед M0–M2.">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/05-beacon/theory.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/05-beacon/theory.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/05-beacon/theory.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/05-beacon/theory.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Beacon — проект 05: теория | Middle Go">
+<meta property="og:description" content="Полная теория проекта 05: бенчмарки, pprof, аллокации, GC, утечки горутин, нагрузочные тесты, SLO и трейсы. Прочитайте перед M0–M2.">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/05-beacon/theory.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/05-beacon/theory.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.ru.html">Главная</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0005-project-beacon.ru.html">Проект 05</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 05 · теория · 30–35 минут</p>
+  <h1>Beacon: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 05: бенчмарки, pprof, аллокации, GC, утечки горутин, нагрузочные тесты, SLO и трейсы. Прочитайте перед M0–M2.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button primary" aria-current="page" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="steps.ru.html">Пункты исполнения</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0005-project-beacon.ru.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделы</span><span class="value">9</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · pprof · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · производительность</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#1-обзор-и-границы">1. Обзор и границы</a>
+      <a href="#2-текстовое-объяснение-того-как-это-работает">2. Текстовое объяснение того, как это работает</a>
+      <a href="#3-руководство-по-реализации">3. Руководство по реализации</a>
+      <a href="#4-правила-контракты-и-требования-корректности">4. Правила, контракты и требования корректности</a>
+      <a href="#5-подводные-камни-граничные-случаи-и-режимы-отказа">5. Подводные камни, граничные случаи и режимы отказа</a>
+      <a href="#6-соответствие-верификации-и-критериев-приёмки">6. Соответствие верификации и критериев приёмки</a>
+      <a href="#7-требования-к-покрытию-тестами-и-переписыванию-тестов">7. Требования к покрытию тестами и переписыванию тестов</a>
+      <a href="#8-дополнительные-полезные-материалы">8. Дополнительные полезные материалы</a>
+      <a href="#9-углублённые-темы-для-изучения">9. Углублённые темы для изучения</a>
+      <a href="#summary">Итог</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="1-обзор-и-границы">1. Обзор и границы</h2>
+<p>Beacon — проект производительности и наблюдаемости. В его основе лежит сервис TaskFlow (проект 01): его инструментируют метриками RED, эндпоинтом pprof, связкой Prometheus + Grafana и нагрузочным тестированием на k6, снимают базовый уровень, а затем выполняют один цикл оптимизации с измерением через <code>benchstat</code> и графики p99. Beacon не создаёт новую бизнес-область — это проект дисциплины измерений: базовый уровень → гипотеза → профилирование → изменение → измерение.</p>
+<p>Теория поддерживает вехи M0–M6:</p>
+<ul>
+<li><strong>M0 (базовый уровень):</strong> выбрать сервис + 3 эндпоинта (список, получение, создание); сценарий k6; базовые p50/p95/p99, RPS, доля ошибок; Prometheus + Grafana в Compose; записать в <code>docs/baseline.md</code>.</li>
+<li><strong>M1 (метрики + SLO):</strong> метрики RED на обработчиках, гистограмма задержек, метрики БД (пул, время запросов), дашборд Grafana, SLO 99.9% / p99 &lt; 300 ms, recording rules + алерт по скорости расхода бюджета (burn rate), проверенные через <code>promtool</code>.</li>
+<li><strong>M2 (профилирование):</strong> эндпоинт pprof (localhost/auth), профили CPU/heap/allocs/goroutine под нагрузкой, топ-3 горячие точки, <code>go test -bench</code> для двух горячих функций.</li>
+<li><strong>M3 (оптимизация):</strong> убрать аллокации (prealloc/Builder/Pool), анализ эскейпа через <code>go build -gcflags=-m</code>, оптимизировать JSON или запрос к БД, добавить/исправить индекс через <code>EXPLAIN</code>, <code>benchstat</code> до и после, повторный прогон k6.</li>
+<li><strong>M4 (трейсы + логи):</strong> OTel SDK, спан на обработчик + SQL, экспорт в Jaeger/Tempo, <code>slog</code> с <code>trace_id</code>, экземпляры (exemplars) в гистограммах.</li>
+<li><strong>M5 (нагрузка + длительный прогон):</strong> k6 1k RPS в течение 5 минут, затем часовой soak; отслеживать память/GC/горутины; сравнить <code>GOGC=100</code> и <code>GOMEMLIMIT</code>; <code>goleak</code>; тест деградации (медленная БД).</li>
+<li><strong>M6 (отчёт + защита):</strong> <code>docs/perf-report.md</code> по схеме базовый уровень → изменение → результат, графики до/после, runbook (снятие профиля в production), mock interview.</li>
+</ul>
+<p>Ключевые термины и мысленная модель:</p>
+<ul>
+<li><strong>RED:</strong> Rate, Errors, Duration для каждого обработчика — минимальный полезный сигнал для HTTP-сервиса.</li>
+<li><strong>USE:</strong> Utilization, Saturation, Errors для пула БД и среды исполнения Go — насыщение (например, пул рядом с <code>MaxConns</code>) предсказывает проблемы раньше, чем начинают расти ошибки.</li>
+<li><strong>Квантили гистограммы:</strong> процентили (p50/p95/p99), но никогда не средние; границы корзин (buckets) должны охватывать SLO, иначе <code>histogram_quantile</code> врёт.</li>
+<li><strong>Открытая модель (open model):</strong> k6 <code>constant-arrival-rate</code>/<code>ramping-arrival-rate</code> позволяет избежать coordinated omission, который занижает хвостовую задержку под нагрузкой.</li>
+<li><strong>Базовый уровень → гипотеза → профилирование → изменение → измерение:</strong> одно изменение за раз, измеряемое через <code>benchstat</code>, и никогда «кажется, стало быстрее».</li>
+</ul>
+<h2 id="2-текстовое-объяснение-того-как-это-работает">2. Текстовое объяснение того, как это работает</h2>
+<p><strong>Базовый уровень.</strong> Запустите TaskFlow API + PostgreSQL + Prometheus + Grafana в Compose. Прогоните k6 <code>constant-arrival-rate</code> по 3 эндпоинтам (список, получение, создание). Снимите p50/p95/p99, RPS и долю ошибок; запишите в <code>docs/baseline.md</code>. Prometheus собирает метрики с <code>/metrics</code>; Grafana строит первый дашборд.</p>
+<p><strong>Инструментирование.</strong> Middleware добавляет метрики RED на каждый обработчик: <code>http_requests_total{method,path,status}</code> (counter), <code>http_request_duration_seconds</code> (histogram с корзинами, охватывающими SLO), <code>http_request_errors_total</code> (5xx). Метрики БД: <code>pg_pool_open_connections</code> (gauge), <code>pg_query_duration_seconds</code> (histogram). Среда исполнения Go: <code>go_goroutines</code>, <code>go_gc_duration_seconds</code>, <code>go_mem_stats_alloc_bytes</code>. pprof выставляется на отдельном mux, доступном только с localhost (<code>localhost:6060</code>), чтобы не раскрывать внутренности.</p>
+<p><strong>SLO.</strong> 99.9% успешных <code>GET /tasks</code> за 30 дней, p99 &lt; 300 ms. Бюджет ошибок = <code>1 − SLO</code>. Recording rules вычисляют SLO для каждого эндпоинта; многоконные (multiwindow) алерты по скорости расхода бюджета: 14.4× за 1 h и 6× за 6 h → page; 1× за 3 days → ticket. Проверяется через <code>promtool test rules</code>.</p>
+<p><strong>Профилирование.</strong> Под нагрузкой k6 снимите через pprof профили CPU (<code>profile</code>), heap (<code>heap</code>), allocs (<code>allocs</code>), goroutine (<code>goroutine</code>), block (<code>block</code>), mutex (<code>mutex</code>). Найдите топ-3 горячие точки и зафиксируйте гипотезы с процентами. Запустите <code>go test -bench</code> для двух горячих функций.</p>
+<p><strong>Оптимизация.</strong> Выберите главную гипотезу: уберите аллокации (prealloc, <code>strings.Builder</code>, <code>sync.Pool</code>), запустите <code>go build -gcflags=-m</code>, чтобы убрать эскейпы, оптимизируйте маршалинг JSON или запрос к БД, добавьте/исправьте индекс на основе <code>EXPLAIN (ANALYZE, BUFFERS)</code>. Измерьте до и после через <code>benchstat</code> для микробенчмарков, затем повторите k6 и сравните p99. Цель: p99 улучшен ≥ 20% или allocs/op снижены ≥ 30%, с доказательствами.</p>
+<p><strong>Трейсы и логи.</strong> OTel SDK создаёт спан на каждый обработчик + SQL с атрибутами <code>http.request.method</code>, <code>http.route</code>, <code>db.system</code>; экземпляры (exemplars) связывают корзины гистограммы с трейсами; сэмплирование head 1–10% / tail для ошибок. Структурированные логи <code>slog</code> с <code>trace_id</code>/<code>request_id</code>, без PII.</p>
+<p><strong>Нагрузка и soak.</strong> k6: 1k RPS в течение 5 минут, затем часовой soak. Отслеживайте память, GC, горутины. Сравните p99 и потребление памяти при <code>GOGC=100</code> и <code>GOMEMLIMIT=&lt;limit&gt;</code>. <code>goleak</code> в тестах для проверки отсутствия утечек горутин. Тест деградации: замедлите БД; сервис не должен падать.</p>
+<h2 id="3-руководство-по-реализации">3. Руководство по реализации</h2>
+<p>Реализуйте в таком порядке:</p>
+<ol>
+<li><strong>Базовый уровень M0.</strong> Возьмите исходники TaskFlow за основу (или синтетический API с 3 эндпоинтами). Добавьте обработчик метрик Prometheus на <code>/metrics</code>. <code>docker-compose.yml</code>: TaskFlow API + PostgreSQL + Prometheus + Grafana. Сценарий k6 <code>load/beacon.k6.js</code> (открытая модель, пороги p95/p99). <code>docs/baseline.md</code> с p50/p95/p99, RPS, долей ошибок.</li>
+<li><strong>M1 метрики + SLO.</strong> <code>internal/metrics/</code>: счётчики RED + гистограмма задержек на каждый обработчик; метрики пула/запросов БД. Дашборд Grafana: RPS, ошибки, p99, насыщение. Recording rules SLO + алерты по скорости расхода бюджета; <code>promtool test rules</code>.</li>
+<li><strong>M2 профилирование.</strong> <code>internal/pprof/</code>: pprof на <code>localhost:6060</code> (только localhost/auth). Снимите CPU/heap/allocs/goroutine под нагрузкой. Топ-3 горячие точки + гипотезы. <code>go test -bench</code> для двух горячих функций.</li>
+<li><strong>M3 оптимизация.</strong> Уберите аллокации (prealloc/Builder/Pool). <code>go build -gcflags=-m</code>, уберите 1–2 эскейпа. Оптимизируйте JSON/запрос к БД. Добавьте/исправьте индекс через <code>EXPLAIN</code>. <code>benchstat</code> до/после. Повторите k6; зафиксируйте p99.</li>
+<li><strong>M4 трейсы + логи.</strong> OTel SDK: спан на обработчик + SQL; экспорт в Jaeger/Tempo. <code>slog</code> с <code>trace_id</code>, уровнями, без PII. Экземпляры (exemplars) в гистограмме.</li>
+<li><strong>M5 нагрузка + soak.</strong> k6 1k RPS / часовой soak. Отслеживайте память/GC/горутины. Сравнение <code>GOGC</code>/<code>GOMEMLIMIT</code>. <code>goleak</code>. Тест деградации.</li>
+<li><strong>M6 отчёт + защита.</strong> <code>docs/perf-report.md</code> с цепочкой базовый уровень → гипотеза → изменение → результат и числами. Графики до/после. Runbook: как снять профиль в production. Mock interview.</li>
+</ol>
+<p><strong>Минимальный рабочий пример (middleware для RED):</strong></p>
+<pre><code class="language-go">func redMiddleware(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        start := time.Now()
+        wrapped := &amp;statusRecorder{ResponseWriter: w}
+        next.ServeHTTP(wrapped, r)
+        duration := time.Since(start)
+        httpRequestsTotal.WithLabelValues(r.Method, r.URL.Path, http.StatusText(wrapped.status)).Inc()
+        httpRequestDuration.WithLabelValues(r.Method, r.URL.Path).Observe(duration.Seconds())
+        if wrapped.status &gt;= 500 {
+            httpRequestsErrorsTotal.WithLabelValues(r.Method, r.URL.Path, http.StatusText(wrapped.status)).Inc()
+        }
+    })
+}
+</code></pre>
+<p><em>Что делает:</em> оборачивает обработчик и записывает rate, errors и duration для <code>{method, path, status}</code>.<br />
+<em>Где находится:</em> <code>internal/middleware/middleware.go</code>.<br />
+<em>Как проверить после реализации:</em> <code>curl /metrics</code> отдаёт <code>http_requests_total</code> и корзины <code>http_request_duration_seconds</code>; прогон k6 записывает p99 в <code>docs/baseline.md</code>.</p>
+<h2 id="4-правила-контракты-и-требования-корректности">4. Правила, контракты и требования корректности</h2>
+<table>
+<thead>
+<tr>
+<th>Правило / контракт</th>
+<th>Что означает</th>
+<th>Зачем нужно</th>
+<th>Кто обеспечивает</th>
+<th>Нарушение →</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Процентили, а не средние</td>
+<td>Отчитываются p50/p95/p99, но никогда не среднее</td>
+<td>Средние скрывают хвостовую задержку</td>
+<td>Отчётность</td>
+<td>Используется среднее → вводящий в заблуждение SLO</td>
+<td>Базовый уровень/отчёт показывают процентили</td>
+</tr>
+<tr>
+<td>Корзины гистограммы охватывают SLO</td>
+<td>корзины включают целевую задержку SLO (например, 300 ms)</td>
+<td><code>histogram_quantile</code> нужны данные рядом с SLO</td>
+<td>Настройка метрик</td>
+<td>Корзины не попадают в SLO → квантиль врёт</td>
+<td>Корзины сверены с SLO 300 ms</td>
+</tr>
+<tr>
+<td>Нагрузочный тест в открытой модели</td>
+<td>k6 <code>constant-arrival-rate</code>, не закрытая модель</td>
+<td>Избежать coordinated omission, занижающего хвост</td>
+<td>Скрипт k6</td>
+<td>Закрытая модель → ложно заниженный p99</td>
+<td>Сценарий k6 использует открытую модель</td>
+</tr>
+<tr>
+<td>pprof только на localhost</td>
+<td>pprof привязан к <code>localhost:6060</code></td>
+<td>Не раскрывать внутренности профилирования</td>
+<td>Конфигурация</td>
+<td>Публичный pprof → утечка информации</td>
+<td><code>curl</code> с удалённого хоста не проходит</td>
+</tr>
+<tr>
+<td>Никаких PII в логах</td>
+<td>Структурированный <code>slog</code> с request ID, без body/Authorization</td>
+<td>Приватность</td>
+<td>Логгер</td>
+<td>PII в логах → проблема соответствия</td>
+<td>Проверка логов</td>
+</tr>
+<tr>
+<td>SLO + бюджет ошибок</td>
+<td>99.9% / p99 &lt; 300 ms за 30 дней; бюджет ошибок = 1−SLO</td>
+<td>Задать цель по надёжности</td>
+<td>Конфигурация SLO</td>
+<td>Нет SLO → нельзя измерить надёжность</td>
+<td>Recording rules + promtool</td>
+</tr>
+<tr>
+<td>Алерт по скорости расхода бюджета</td>
+<td>14.4×/1h и 6×/6h → page; 1×/3d → ticket</td>
+<td>Быстро замечать исчерпание бюджета</td>
+<td>Правила Prometheus</td>
+<td>Нет алерта → медленная деградация пропущена</td>
+<td><code>promtool test rules</code> проходит</td>
+</tr>
+<tr>
+<td>Одно изменение за раз</td>
+<td>базовый уровень → гипотеза → профиль → одно изменение → измерение</td>
+<td>Изолировать причину улучшения</td>
+<td>Процесс</td>
+<td>Несколько изменений → причина неизвестна</td>
+<td>benchstat до/после одного изменения</td>
+</tr>
+<tr>
+<td>Детерминированный бенчмарк</td>
+<td><code>b.ResetTimer()</code> после подготовки; используется <code>sink</code>, чтобы компилятор не выбросил вычисление</td>
+<td>Воспроизводимые микробенчмарки</td>
+<td>Бенчмарки</td>
+<td>Оптимизировано компилятором → ложный результат</td>
+<td><code>go test -bench</code> стабилен</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-подводные-камни-граничные-случаи-и-режимы-отказа">5. Подводные камни, граничные случаи и режимы отказа</h2>
+<ul>
+<li><strong>Средние скрывают хвостовую задержку.</strong> Если отчитываться средним вместо p99, медленные запросы становятся незаметны. <em>Профилактика:</em> всегда использовать процентили; корзины гистограммы охватывают SLO. <em>Проверка:</em> базовый уровень показывает p99 ≫ p50.</li>
+<li><strong>Coordinated omission.</strong> Нагрузочные тесты в закрытой модели занижают хвостовую задержку при насыщении. <em>Профилактика:</em> открытая модель k6 (<code>constant-arrival-rate</code>). <em>Проверка:</em> p99 в открытой модели выше и честнее, чем в закрытой.</li>
+<li><strong>Гистограмма без корзин под SLO.</strong> <code>histogram_quantile(0.99, ...)</code> возвращает мусор, если рядом с 300 ms нет корзин. <em>Профилактика:</em> расположить корзины вокруг SLO. <em>Проверка:</em> квантиль возвращает осмысленное значение рядом с SLO.</li>
+<li><strong>Утечка информации через pprof.</strong> Публично открытый pprof раскрывает внутренности heap/CPU. <em>Профилактика:</em> привязать pprof только к <code>localhost:6060</code>, за авторизацией. <em>Проверка:</em> удалённый <code>curl :6060/debug/pprof/</code> не проходит.</li>
+<li><strong>Неправильная настройка GC.</strong> <code>GOGC=100</code> по умолчанию может быть слишком агрессивным или высоким для нагрузки; <code>GOMEMLIMIT</code> ограничивает память. <em>Профилактика:</em> сравнить оба варианта в soak-тесте. <em>Проверка:</em> soak показывает стабильное потребление памяти при выбранной настройке.</li>
+<li><strong>Утечка горутин.</strong> Фоновые горутины накапливаются за время soak. <em>Профилактика:</em> <code>goleak</code> в тестах; отмена контекстов при остановке. <em>Проверка:</em> <code>goleak</code> проходит; число горутин стабильно в течение 1 часа.</li>
+<li><strong>Медленная БД не роняет сервис.</strong> Неограниченное ожидание БД исчерпывает соединения. <em>Профилактика:</em> таймауты контекста, лимиты пула, тест деградации. <em>Проверка:</em> медленная БД → сервис отвечает (в режиме деградации), а не зависает.</li>
+<li><strong>Оптимизация без измерения.</strong> «Кажется, стало быстрее» — не доказательство. <em>Профилактика:</em> <code>benchstat</code> + p99 из k6 до/после с числами. <em>Проверка:</em> отчёт показывает измеренное улучшение ≥ порогов.</li>
+<li><strong>Отсутствуют exemplars.</strong> Корзины гистограммы без exemplars нельзя связать с медленным запросом. <em>Профилактика:</em> включить exemplars, связать с OTel-трейсами. <em>Проверка:</em> трейс показывает, какой SQL-запрос вызвал задержку.</li>
+<li><strong>Нет базового уровня.</strong> Без воспроизводимого базового уровня улучшения нельзя доказать. <em>Профилактика:</em> <code>docs/baseline.md</code> + воспроизводимый сценарий k6. <em>Проверка:</em> два запуска k6 дают близкий p99.</li>
+</ul>
+<h2 id="6-соответствие-верификации-и-критериев-приёмки">6. Соответствие верификации и критериев приёмки</h2>
+<table>
+<thead>
+<tr>
+<th>Веха</th>
+<th>Раздел теории, который её поддерживает</th>
+<th>Конкретные проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Базовый уровень</td>
+<td>§1 Обзор, §3 Реализация (M0), §4 Процентили/открытая модель</td>
+<td>Воспроизводимый базовый уровень + график; в <code>docs/baseline.md</code> есть p50/p95/p99, RPS, доля ошибок</td>
+</tr>
+<tr>
+<td>M1 Метрики + SLO</td>
+<td>§2 Инструментирование/SLO, §4 Корзины гистограммы/burn rate</td>
+<td>Дашборд показывает RPS/ошибки/p99/насыщение; SLO вычисляется для каждого эндпоинта; <code>promtool test rules</code> проходит</td>
+</tr>
+<tr>
+<td>M2 Профилирование</td>
+<td>§2 Профилирование, §4 pprof localhost</td>
+<td>Сняты профили CPU/heap/allocs/goroutine; перечислены топ-3 горячие точки; <code>go test -bench</code> для двух функций</td>
+</tr>
+<tr>
+<td>M3 Оптимизация</td>
+<td>§2 Оптимизация, §4 Одно изменение/benchstat</td>
+<td><code>benchstat</code> до/после; p99 по k6 улучшен ≥ 20% или allocs/op снижены ≥ 30% с доказательствами</td>
+</tr>
+<tr>
+<td>M4 Трейсы + логи</td>
+<td>§2 Трейсы/логи, §4 Без PII/exemplars</td>
+<td>Трейс связывает HTTP-запрос → SQL-запрос; в логах есть <code>trace_id</code>; exemplars присутствуют</td>
+</tr>
+<tr>
+<td>M5 Нагрузка + soak</td>
+<td>§2 Нагрузка/soak, §4 GC/утечка горутин</td>
+<td>Часовой soak: нет роста памяти/горутин; p99 стабилен; тест деградации проходит</td>
+</tr>
+<tr>
+<td>M6 Отчёт + защита</td>
+<td>§6 Верификация, §8 Дополнительный материал</td>
+<td>В <code>docs/perf-report.md</code> есть числа (не «быстрее»); runbook описывает снятие профиля</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-требования-к-покрытию-тестами-и-переписыванию-тестов">7. Требования к покрытию тестами и переписыванию тестов</h2>
+<p><strong>Стратегия тестирования.</strong> Для каждого компонента скелета и каждой вехи предусмотрены соответствующие тесты. Тесты — часть приёмки.</p>
+<p><strong>Что тестировать и зачем:</strong></p>
+<ul>
+<li><strong>Юнит-тесты:</strong> разметка метрик, корректность корзин гистограммы, вычисление SLO, фиксация статуса в <code>statusRecorder</code>. <em>Зачем:</em> метрики должны быть точными, иначе SLO врут.</li>
+<li><strong>Бенчмарк-тесты:</strong> <code>go test -bench</code> для двух горячих функций до и после оптимизации. <em>Зачем:</em> доказать изменения по аллокациям/CPU.</li>
+<li><strong>Интеграционные тесты:</strong> эндпоинт сбора метрик Prometheus возвращает метрики; Grafana доступна; pprof доступен на localhost. <em>Зачем:</em> доказать, что стек наблюдаемости собран и подключён.</li>
+<li><strong>Сквозные (end-to-end) тесты:</strong> прогон k6 по сервису фиксирует p99; базовый уровень воспроизводим. <em>Зачем:</em> проверяет цикл измерений.</li>
+<li><strong>Негативные тесты:</strong> pprof недоступен с удалённого хоста (только localhost); при отсутствии корзин под SLO квантиль защищён от некорректного результата.</li>
+<li><strong>Граничные случаи:</strong> p99 на пороге, <code>http_req_failed rate&lt;0.01</code>, максимальный RPS, граница OOM при <code>GOMEMLIMIT</code>.</li>
+<li><strong>Сценарии отказа:</strong> медленная БД (деградация), рост памяти при длительном soak, корректная остановка при активных соединениях k6.</li>
+<li><strong>Тесты на конкурентность:</strong> <code>-race</code>, параллельные VU k6, <code>goleak</code> после нагрузки.</li>
+<li><strong>Проверки наблюдаемости:</strong> метрики отдаются с корректными метками; логи содержат <code>trace_id</code>/<code>request_id</code>; трейсы связывают обработчик с SQL.</li>
+</ul>
+<p><strong>Запускаемые примеры тестов:</strong></p>
+<pre><code class="language-go">// RED middleware records status and duration
+func TestRedMiddlewareRecordsStatus(t *testing.T) {
+    rr := httptest.NewRecorder()
+    req := httptest.NewRequest(http.MethodGet, &quot;/tasks&quot;, nil)
+    redMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        w.WriteHeader(http.StatusOK)
+    })).ServeHTTP(rr, req)
+    if rr.Code != http.StatusOK {
+        t.Fatalf(&quot;got %d&quot;, rr.Code)
+    }
+    // assert metrics registry contains http_requests_total{method=GET,path=/tasks,status=200}
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/middleware/...</code></p>
+<pre><code class="language-go">// pprof bound to localhost only
+func TestPprofLocalhostOnly(t *testing.T) {
+    // pprof server listens on 127.0.0.1:6060; remote connect is refused
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/pprof/...</code></p>
+<p><strong>Тестовое окружение:</strong> testcontainers PostgreSQL; Prometheus/Grafana в Compose; k6 для нагрузочных тестов; переменные окружения <code>HTTP_ADDR</code>, <code>PPROF_ADDR</code>, <code>DATABASE_URL</code>, <code>PROMETHEUS_ADDR</code>; детерминированные проверки (фиксированные временные метки в тестах).</p>
+<p><strong>Команды запуска:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make bench             # go test -bench=. -benchmem ./internal/...
+make benchstat         # benchstat before.txt after.txt
+make k6                # k6 run load/beacon.k6.js
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Минимальное покрытие:</strong> пакеты метрик + middleware ≥ 70%. Покрытие доказывает выполнение строк, а не корректность — сочетайте его с проверками поведения (особенно корректности SLO и процентилей).</p>
+<h2 id="8-дополнительные-полезные-материалы">8. Дополнительные полезные материалы</h2>
+<p><strong>Чек-лист перед отметкой вехи как выполненной:</strong><br />
+- [ ] Все пункты критериев приёмки отмечены.<br />
+- [ ] Базовый уровень воспроизводим; p50/p95/p99 зафиксированы.<br />
+- [ ] pprof только на localhost; профили сняты под нагрузкой.<br />
+- [ ] Хотя бы одна оптимизация доказана через <code>benchstat</code> и график p99.<br />
+- [ ] SLO + бюджет ошибок рассчитаны; алерт по скорости расхода бюджета проверен через <code>promtool</code>.<br />
+- [ ] Трейс связывает HTTP-запрос → SQL-запрос.<br />
+- [ ] Часовой soak: нет утечек памяти/горутин.<br />
+- [ ] В отчёте есть числа, а не «стало быстрее».</p>
+<p><strong>Советы и инструменты для отладки:</strong><br />
+- <code>curl -s localhost:8080/metrics | head</code> — текстовый формат Prometheus.<br />
+- <code>go tool pprof -http=:8080 localhost:6060/debug/pprof/profile</code> — визуализация профиля CPU.<br />
+- <code>go build -gcflags=-m</code> — анализ эскейпа.<br />
+- <code>benchstat before.txt after.txt</code> — сравнение бенчмарков.<br />
+- <code>promtool test rules</code> — валидация правил SLO/алертов.<br />
+- <code>docker compose logs</code> — вывод контейнеров.<br />
+- <code>go test -race -v</code> — обнаружение гонок.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS)</code> — диагностика медленных запросов (материал TaskFlow).</p>
+<p><strong>Соображения для production и компромиссы:</strong><br />
+- Нагрузочные тесты в открытой модели дают честные хвосты, но требуют достаточно VU для поддержания интенсивности поступления запросов.<br />
+- <code>GOMEMLIMIT</code> ограничивает память, но может увеличить нагрузку на CPU от GC; настраивайте по результатам soak.<br />
+- pprof в production только на localhost; никогда не выставляйте эндпоинты профилирования публично.<br />
+- SLO относятся к уровню сервиса, а не инфраструктуры; выбирайте эндпоинты, важные для пользователя.<br />
+- Сэмплирование head 1–10% / tail для ошибок удерживает объём трейсов в разумных пределах.</p>
+<p><strong>Вопросы для самопроверки:</strong><br />
+1. Что такое RED и какие три сигнала он измеряет для каждого обработчика?<br />
+2. Почему для задержки используют процентили (p99), а не средние?<br />
+3. Что такое coordinated omission и как открытая модель k6 его избегает?<br />
+4. Почему pprof привязан только к localhost?<br />
+5. Каковы SLO и бюджет ошибок для <code>GET /tasks</code>?</p>
+<p><strong>Дополнительные расширения (опционально):</strong> tail-based сэмплирование OTel, алерты Grafana (не только recording rules), профилирование <code>pprof</code> по меткам, непрерывное профилирование, браузерные тесты k6, дашборды скорости расхода бюджета SLO.</p>
+<p><strong>Авторитетные источники:</strong> «Site Reliability Engineering» (SLO, бюджеты ошибок, RED/USE), документация Prometheus (гистограммы, recording rules), документация Go pprof, <code>benchstat</code> (x/perf), документация k6 (открытая/закрытая модели), семантические соглашения OTel.</p>
+<h2 id="9-углублённые-темы-для-изучения">9. Углублённые темы для изучения</h2>
+<ul>
+<li><strong>Непрерывное профилирование:</strong> профилирование в production с минимальными накладными расходами (проект 05 — основа для этого).</li>
+<li><strong>Продвинутая распределённая трассировка:</strong> tail-based сэмплирование, распространение контекста между сервисами (в проекте 03 Mesh рассмотрены базовые трейсы).</li>
+<li><strong>Дашборды скорости расхода бюджета SLO:</strong> многоконные алерты, политика бюджета ошибок (практика SRE).</li>
+<li><strong>Продвинутый k6:</strong> браузерные тесты, пороги, сценарии сборки мусора.</li>
+<li><strong>Внутренности среды исполнения Go:</strong> GC, анализ эскейпа, <code>sync.Pool</code>, <code>GOMEMLIMIT</code>.</li>
+<li><strong>Наблюдаемость в масштабе:</strong> взрыв кардинальности в метриках, стратегии сэмплирования, компромиссы между метрикой, логом и трейсом.</li>
+</ul>
+<hr />
+
+      <section id="summary">
+        <h2>Итог в шести строках</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Базовая линия → гипотеза → профиль → изменение → измерение.</li><li>pprof: CPU/heap/allocs/goroutine/block/mutex.</li><li>Аллокации: анализ эскейпа, prealloc, Builder, Pool; GC и <code>GOMEMLIMIT</code>.</li><li>Утечки горутин: владелец, cancel, ticker, <code>goleak</code>.</li><li>k6: open model, p99, coordinated omission, soak.</li><li>SLO/бюджет ошибок/burn rate; RED/USE; OTel.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Вы прочитали расширенную теорию — переходите к пунктам исполнения. Не пытайтесь запомнить всё:
+        возвращайтесь к нужному разделу, когда веха требует этого решения.</p>
+        <div class="button-row">
+          <a class="button primary" href="steps.ru.html">Пункты исполнения →</a>
+          <a class="button" href="task.ru.html">Описание задания</a>
+          <a class="button" href="plan.ru.html#критерии-приёмки">План и вехи</a>
+          <a class="button ghost" href="../../lessons/0005-project-beacon.ru.html">Бриф урока</a>
+          <a class="button ghost" href="../../lessons/0009-knowledge-check.ru.html">Проверка знаний (24 вопроса)</a>
+          <a class="button ghost" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+          <a class="button ghost" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a>
+          <a class="button ghost" href="../../reference/glossary.ru.html">Словарь терминов</a>
+        </div>
+        <div class="callout">
+          <span class="callout-title">Спросить преподавателя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          ваш пример, а не абстрактный.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: расширенная теория">
+    <a class="button" rel="prev" href="task.ru.html">← Описание задания</a>
+    <a class="button next" rel="next" href="steps.ru.html">Пункты исполнения →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button primary" aria-current="page" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0005-project-beacon.ru.html">Бриф урока</a>
+    <a class="button" href="steps.ru.html">Пункты исполнения</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 05, теория. Канонический исходник: <code>PROJECT.ru.md</code> в репозитории.</p>
+</footer>
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
+<script src="../../assets/progress-data.ru.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

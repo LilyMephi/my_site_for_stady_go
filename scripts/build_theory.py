@@ -422,9 +422,11 @@ def build_plan_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 
     page_title = f"{meta['name']} — project {meta['num']} plan and theory | Middle Go"
     meta_block = shell.head_meta(
-        page_title, meta["lede"], f"projects/{project_dir}/plan.html", 2
+        page_title, meta["lede"], f"projects/{project_dir}/plan.html", 2, lang="en"
     )
-    header = shell.header(2, active_group="course")
+    header = shell.header(
+        2, active_group="course", current_path=f"projects/{project_dir}/plan.html"
+    )
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -697,9 +699,11 @@ def build_task_page(project_dir: str, meta: dict, check: bool = False) -> bool:
         "\"Execution steps\" page."
     )
     meta_block = shell.head_meta(
-        page_title, page_lede, f"projects/{project_dir}/task.html", 2
+        page_title, page_lede, f"projects/{project_dir}/task.html", 2, lang="en"
     )
-    header = shell.header(2, active_group="course")
+    header = shell.header(
+        2, active_group="course", current_path=f"projects/{project_dir}/task.html"
+    )
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -839,9 +843,11 @@ def build_steps_page(project_dir: str, meta: dict, check: bool = False) -> bool:
         "Mark your progress — it is saved in your browser."
     )
     meta_block = shell.head_meta(
-        page_title, page_lede, f"projects/{project_dir}/steps.html", 2
+        page_title, page_lede, f"projects/{project_dir}/steps.html", 2, lang="en"
     )
-    header = shell.header(2, active_group="course")
+    header = shell.header(
+        2, active_group="course", current_path=f"projects/{project_dir}/steps.html"
+    )
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -919,8 +925,10 @@ def build_market_page(check: bool = False) -> bool:
         "Jobs, salary ranges, and requirements in the Russian and international markets. Snapshot as of 04.12.2026: "
         "the numbers are not updated automatically, and sampling limitations are described at the start of the document."
     )
-    meta_block = shell.head_meta(page_title, page_lede, "reference/market.html", 1)
-    header = shell.header(1, "market")
+    meta_block = shell.head_meta(
+        page_title, page_lede, "reference/market.html", 1, lang="en"
+    )
+    header = shell.header(1, "market", current_path="reference/market.html")
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -987,8 +995,10 @@ def build_mission_page(check: bool = False) -> bool:
         "The goal of the C++ → Go transition, success criteria, constraints, and course boundaries. "
         "All decisions about topics and project order are checked against this document."
     )
-    meta_block = shell.head_meta(page_title, page_lede, "reference/mission.html", 1)
-    header = shell.header(1, "mission")
+    meta_block = shell.head_meta(
+        page_title, page_lede, "reference/mission.html", 1, lang="en"
+    )
+    header = shell.header(1, "mission", current_path="reference/mission.html")
 
     page = f"""<!doctype html>
 <html lang="en">
@@ -1062,9 +1072,11 @@ def build_page(project_dir: str, meta: dict, check: bool = False) -> bool:
 
     page_title = f"{meta['name']} — project {meta['num']} theory | Middle Go"
     meta_block = shell.head_meta(
-        page_title, meta["lede"], f"projects/{project_dir}/theory.html", 2
+        page_title, meta["lede"], f"projects/{project_dir}/theory.html", 2, lang="en"
     )
-    header = shell.header(2, active_group="course")
+    header = shell.header(
+        2, active_group="course", current_path=f"projects/{project_dir}/theory.html"
+    )
 
     page = f"""<!doctype html>
 <html lang="en">

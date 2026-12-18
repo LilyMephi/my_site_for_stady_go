@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="TLS-терминирующий шлюз с собственным CA, mTLS, SNI, rate limiting и горячей перезагрузкой. Вы разберёте рукопожатие шаг за шагом и научитесь эксплуатировать…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0007-project-gate.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0007-project-gate.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0007-project-gate.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0007-project-gate.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Проект 07 — Gate | Middle Go">
+<meta property="og:description" content="TLS-терминирующий шлюз с собственным CA, mTLS, SNI, rate limiting и горячей перезагрузкой. Вы разберёте рукопожатие шаг за шагом и научитесь эксплуатировать…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0007-project-gate.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<title>Проект 07 — Gate | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../lessons/0007-project-gate.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.ru.html">Главная</a><span>/</span>Проект 07</p>
+  <p class="kicker">Проект 07 · middle+ · 57 часов</p>
+  <h1>Gate: HTTPS под капотом</h1>
+  <p class="lede">TLS-терминирующий шлюз с собственным CA, mTLS, SNI, rate limiting и горячей перезагрузкой. Вы разберёте
+  рукопожатие шаг за шагом и научитесь эксплуатировать сервис, а не только писать его.</p>
+
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button primary" href="../projects/07-gate/task.ru.html">Задание</a>
+    <a class="button ghost" href="../projects/07-gate/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/07-gate/steps.ru.html">Пункты исполнения</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">TLS/PKI-шлюз</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">crypto/tls · ReverseProxy · Redis</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">TLS · mTLS · rate limit · Linux</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Шлюз + runbook PKI</span></div>
+  </div>
+
+  <h2 id="why">Почему рынку это нужно</h2>
+  <p>Сетевое и системное направление Go — высокооплачиваемая ниша: Cloudflare, PKI, высоконагруженные прокси. В России есть отдельный
+  сегмент — TLS/GOST, Garda, инфраструктурные компании. Это ещё и лучший способ понять, что происходит
+  «под капотом» HTTPS и почему прокси — это не три строки <code>ReverseProxy</code>.</p>
+  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.ru.html">анализ рынка</a>, §4, §5.</p>
+
+  <h2 id="learn">Чему вы научитесь</h2>
+  <ul class="checklist">
+    <li>Рукопожатие TLS 1.2/1.3, цепочка, SAN, SNI, ALPN.</li>
+    <li>Собственный PKI: CA, intermediate, leaf, CSR, ротация, отзыв.</li>
+    <li>mTLS и проверка цепочки клиента.</li>
+    <li><code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>.</li>
+    <li>Обратный прокси: <code>Rewrite</code>, Transport, WebSocket, таймауты.</li>
+    <li>Rate limit, circuit breaker, плавная перезагрузка, <code>ss</code>/<code>tcpdump</code>.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/07-gate/theory.ru.html">theory.html</a>. Пять идей:</p>
+
+  <h3>1. TLS — это не просто «зелёный замочек»</h3>
+  <p>ClientHello → ServerHello → сертификат → проверка цепочки и SAN → ключи → трафик. Сервер отправляет leaf и
+  intermediate, но не root. SNI позволяет одному IP обслуживать много доменов.</p>
+
+  <h3>2. mTLS — это аутентификация, а не авторизация</h3>
+  <p>Сервер требует клиентский сертификат и проверяет цепочку. Но что клиенту разрешено, решает RBAC по
+  идентичности, а не сам сертификат. И проверяйте отзыв, иначе украденный сертификат остаётся действительным до истечения срока.</p>
+
+  <h3>3. Сертификаты не читаются с диска на каждом рукопожатии</h3>
+  <p><code>GetCertificate</code> вызывается часто. Держите сертификаты в памяти и обновляйте их атомарно;
+  watcher + <code>atomic.Pointer</code> — ваш друг.</p>
+
+  <h3>4. Таймауты Transport обязательны</h3>
+  <p><code>ResponseHeaderTimeout</code>, <code>IdleConnTimeout</code>, <code>MaxIdleConnsPerHost</code>. Без них
+  медленный upstream держит соединение и файловые дескрипторы, и шлюз «зависает».</p>
+
+  <h3>5. Перезагрузка без рестарта</h3>
+  <p>SIGHUP → разобрать и провалидировать новый конфиг → атомарно подменить указатель. При ошибке — оставить старый.
+  Рестарт процесса рвёт запросы в полёте.</p>
+
+  <div class="callout warn">
+    <span class="callout-title">Главная ловушка</span>
+    <p><code>InsecureSkipVerify: true</code> «чтобы заработало». В продакшене это отключает проверку сервера и
+    превращает TLS в декорацию.</p>
+  </div>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="SNI передаёт доменное имя в ClientHello, а сервер выбирает сертификат. Так один IP обслуживает много доменов.">
+    <p class="quiz-q">1. Что делает SNI?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Шифрует DNS</button>
+      <button data-correct="true">Выбирает сертификат</button>
+      <button data-correct="false">Ускоряет TCP</button>
+      <button data-correct="false">Меняет шифр</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="mTLS требует клиентский сертификат и проверяет его цепочку. Это аутентификация клиента, а не его права.">
+    <p class="quiz-q">2. Что проверяет mTLS?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Пароль клиента</button>
+      <button data-correct="false">Заголовок JWT</button>
+      <button data-correct="false">IP клиента</button>
+      <button data-correct="true">Сертификат клиента</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Circuit breaker перестаёт отправлять запросы к упавшему upstream и периодически пробует снова, предотвращая каскадный сбой.">
+    <p class="quiz-q">3. Что делает circuit breaker?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Отключает упавший upstream</button>
+      <button data-correct="false">Шифрует весь трафик</button>
+      <button data-correct="false">Балансирует все запросы</button>
+      <button data-correct="false">Хранит все сертификаты</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="task">Задание</h2>
+  <p>Вы прошли бриф урока и тест. Далее откройте описание задания или прочитайте расширенную теорию
+  и переходите к пунктам исполнения.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/07-gate/task.ru.html">Описание задания</a>
+    <a class="button" href="../projects/07-gate/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/07-gate/steps.ru.html">Пункты исполнения · 7 вех</a>
+    <a class="button ghost" href="../projects/07-gate/plan.ru.html">Полный план</a>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Прочитать до M1</span>
+    <h3><a class="button ghost button-inline" href="https://pkg.go.dev/crypto/tls">Пакет crypto/tls</a></h3>
+    <p>Официальная документация с примерами конфигурации. Затем — <a class="button ghost button-inline" href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 (TLS 1.3)</a>
+    и <a class="button ghost button-inline" href="https://pkg.go.dev/net/http/httputil#ReverseProxy">httputil.ReverseProxy</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросить преподавателя</span>
+    <p>Рукопожатие падает? Клиент не может построить цепочку? Приносите <code>openssl s_client -connect</code> и конфиг —
+    разберёмся.</p>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a class="button" rel="prev" href="../projects/06-operator/steps.ru.html">← Проект 06 · Operator: пункты исполнения</a>
+    <a class="button next" rel="next" href="../projects/07-gate/task.ru.html">Проект 07 · Описание задания →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="../projects/07-gate/theory.ru.html">Расширенная теория</a>
+    <a class="button" href="../projects/07-gate/task.ru.html">Описание задания</a>
+    <a class="button primary" href="../projects/07-gate/steps.ru.html">Пункты исполнения →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 07. Полная теория и план: <a class="button ghost button-inline" href="../projects/07-gate/plan.ru.html">план и теория</a>.</p>
+</footer>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.ru.js" defer></script>
+<script src="../assets/progress.js" defer></script>
+</body>
+</html>

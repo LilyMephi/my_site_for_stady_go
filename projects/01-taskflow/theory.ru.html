@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — проект 01: теория | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/theory.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/theory.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/theory.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/theory.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="TaskFlow — проект 01: теория | Middle Go">
+<meta property="og:description" content="Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/theory.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/01-taskflow/theory.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="../../lessons/0000-course-map.ru.html">Главная</a><span>/</span><a class="button ghost button-inline" href="../../lessons/0001-project-taskflow.ru.html">Проект 01</a><span>/</span>Теория</p>
+  <p class="kicker">Проект 01 · теория · 25–30 минут</p>
+  <h1>TaskFlow: теория перед кодом</h1>
+  <p class="lede">Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во время реализации.</p>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button primary" aria-current="page" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="steps.ru.html">Пункты исполнения</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.ru.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Разделы</span><span class="value">9</span></div>
+    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · YAML</span></div>
+    <div class="meta"><span class="label">Уровень</span><span class="value">основы Go · после C++</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание теории">
+      <span class="toc-title">На этой странице</span>
+      <a href="#1-обзор-и-рамки">1. Обзор и рамки</a>
+      <a href="#2-текстовое-объяснение-работы">2. Текстовое объяснение работы</a>
+      <a href="#3-руководство-по-реализации">3. Руководство по реализации</a>
+      <a href="#4-правила-контракты-и-требования-корректности">4. Правила, контракты и требования корректности</a>
+      <a href="#5-подводные-камни-граничные-случаи-и-сценарии-отказа">5. Подводные камни, граничные случаи и сценарии отказа</a>
+      <a href="#6-соответствие-проверок-критериям-приёмки">6. Соответствие проверок критериям приёмки</a>
+      <a href="#7-покрытие-тестами-и-требования-к-переписыванию-тестов">7. Покрытие тестами и требования к переписыванию тестов</a>
+      <a href="#8-дополнительные-полезные-материалы">8. Дополнительные полезные материалы</a>
+      <a href="#9-темы-для-углублённого-изучения">9. Темы для углублённого изучения</a>
+      <a href="#summary">Итог</a>
+      <a href="#next">Что дальше</a>
+    </aside>
+
+    <div class="theory-content">
+<h2 id="1-обзор-и-рамки">1. Обзор и рамки</h2>
+<p>TaskFlow — это REST API для командного трекера задач, готовый к продакшену. Сервис владеет пятью доменными сущностями: <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code> и <code>comments</code>. Пользователи регистрируются и входят в систему, создают команды или присоединяются к ним, создают задачи, назначают участников команды, добавляют комментарии и закрывают задачи. Каждый запрос после аутентификации ограничен <code>team_id</code> из JWT, поэтому команды изолированы по арендаторам (tenant): пользователь может видеть и изменять только данные, принадлежащие его командам.</p>
+<p>Теория поддерживает вехи M0–M6:</p>
+<ul>
+<li><strong>M0–M1 (скелет):</strong> HTTP-сервер на Go, <code>pgxpool</code>, миграции goose, <code>/healthz</code> и <code>/readyz</code>, структурированное логирование <code>slog</code>, корректная остановка, Docker Compose.</li>
+<li><strong>M2 (схема + доступ к данным):</strong> таблицы, FK, индексы, методы репозитория, интеграционные тесты на testcontainers.</li>
+<li><strong>M3 (аутентификация + CRUD):</strong> регистрация/вход, bcrypt/argon2id, JWT, RBAC, изоляция арендаторов, CRUD задач и комментариев, ошибки в формате <code>application/problem+json</code>.</li>
+<li><strong>M4 (усиление защиты):</strong> ключи идемпотентности, ограничение частоты запросов, keyset-пагинация, оптимистичная блокировка по <code>version</code>, повторные попытки с backoff.</li>
+<li><strong>M5 (тесты + CI):</strong> юнит-тесты, <code>httptest</code>, testcontainers, <code>go test -race</code>, покрытие ≥ 70%, <code>golangci-lint</code>, сборка Docker-образа.</li>
+<li><strong>M6 (документация + защита):</strong> OpenAPI 3.1, контрактные тесты, README, runbook.</li>
+</ul>
+<p>Ключевые термины и ментальная модель:</p>
+<ul>
+<li><strong>Изоляция арендаторов (tenant isolation):</strong> <code>team_id</code> берётся только из JWT; клиент никогда не может его передать. Чужой <code>team_id</code> или чужой <code>id</code> ресурса возвращает <code>404</code>, а не <code>403</code>, чтобы скрыть факт существования.</li>
+<li><strong>Оптимистичная блокировка:</strong> каждая строка <code>tasks</code> содержит столбец <code>version</code>; <code>PATCH /tasks/{id}</code> требует <code>If-Match</code>/<code>version</code>, а обновление выполняется как <code>UPDATE ... WHERE id = $1 AND version = $2 AND team_id = $3</code>. Ноль затронутых строк означает <code>409</code> (конфликт) или <code>412</code> (не выполнено предусловие).</li>
+<li><strong>Идемпотентность:</strong> <code>POST /tasks</code> принимает заголовок <code>Idempotency-Key</code>. Ключ вместе с хешем тела резервируется в таблице <code>idempotency_keys</code> до выполнения операции; повтор того же ключа с тем же телом воспроизводит сохранённый ответ.</li>
+<li><strong>Keyset-пагинация:</strong> <code>GET /api/v1/tasks?cursor&amp;limit</code> пагинирует по <code>(created_at DESC, id DESC)</code>, поэтому глубокие страницы остаются быстрыми.</li>
+</ul>
+<h2 id="2-текстовое-объяснение-работы">2. Текстовое объяснение работы</h2>
+<p><strong>Регистрация и вход.</strong> Новый пользователь отправляет <code>POST /api/v1/auth/register</code> с <code>{email, password}</code>. Обработчик валидирует email (уникальность через <code>citext</code>) и пароль, хеширует пароль с помощью bcrypt/argon2id, вставляет строку в <code>users</code> и возвращает <code>201</code>. Для входа отправляется <code>POST /api/v1/auth/login</code>; обработчик находит пользователя по email, проверяет хеш пароля, выпускает JWT с claims <code>exp</code>, <code>iss</code>, <code>aud</code> и <code>sub</code> (TTL доступа 15–30 мин) и возвращает <code>200 {token}</code>.</p>
+<p><strong>Аутентифицированный поток.</strong> Клиент передаёт JWT в <code>Authorization: Bearer &lt;token&gt;</code>. Middleware JWT проверяет подпись, allowlist алгоритмов, <code>exp</code>, <code>iss</code> и <code>aud</code>, извлекает <code>sub</code> (id пользователя) и устанавливает <code>team_id</code> в контексте запроса из JWT. Каждый последующий обработчик читает <code>team_id</code> из контекста, а не из тела или query-параметров.</p>
+<p><strong>Жизненный цикл команд и задач.</strong> После входа пользователь создаёт команду (<code>POST /api/v1/teams</code>), её создатель становится <code>owner</code>. Пользователь создаёт задачи (<code>POST /api/v1/tasks</code>) в рамках своей команды, опционально с <code>Idempotency-Key</code>. Задачи стартуют в статусе <code>todo</code>. Задача может переходить <code>todo → doing → done</code>; для <code>done</code> требуется <code>assignee_id</code>, являющийся участником команды задачи. Комментарии (<code>POST /api/v1/tasks/{id}/comments</code>) принадлежат задаче и автору (пользователю из JWT); читать и писать их могут только участники команды.</p>
+<p><strong>Поток данных от начала до конца.</strong> Клиент → HTTP-обработчик (валидация) → слой сервисов (бизнес-правила, транзакция) → репозиторий (SQL через <code>pgxpool</code>) → PostgreSQL. Записи открывают транзакцию в слое сервисов; чтения используют контекст только для чтения. Уровень изоляции по умолчанию — Read Committed; конкурентные обновления обрабатывает оптимистичная блокировка через <code>version</code>.</p>
+<p><strong>Здоровье и готовность.</strong> <code>/healthz</code> возвращает <code>200 {"status":"up"}</code>, когда процесс жив, и не обращается к БД. <code>/readyz</code> возвращает <code>200 {"status":"ready"}</code>, только когда <code>pool.Ping(ctx)</code> успешен и миграции применены; иначе <code>503</code>. При остановке готовность переключается на <code>false</code> до остановки слушателя.</p>
+<p><strong>Корректная остановка.</strong> По <code>SIGTERM</code>/<code>SIGINT</code>: пометить готовность как down, перестать принимать новые соединения, доработать активные запросы (до 10 с), закрыть <code>pgxpool</code>, выйти с кодом 0. <code>Close()</code> — только запасной вариант, если <code>Shutdown()</code> превысил дедлайн.</p>
+<h2 id="3-руководство-по-реализации">3. Руководство по реализации</h2>
+<p>Реализуйте в следующем порядке:</p>
+<ol>
+<li><strong>Скелет M0.</strong> <code>go mod init</code>, создайте <code>cmd/api/main.go</code>, <code>internal/</code>, <code>migrations/</code>, <code>Makefile</code>, <code>docker-compose.yml</code>, <code>.env.example</code>, <code>.gitignore</code>. Добавьте заглушку CI-воркфлоу.</li>
+<li><strong>HTTP-скелет M1.</strong> <code>internal/config/config.go</code> парсит env со значениями по умолчанию и валидацией. <code>internal/middleware/</code> добавляет recovery, request ID (<code>X-Request-Id</code>), структурированное JSON-логирование <code>slog</code>, ограничение размера тела. <code>internal/health/</code> реализует <code>/healthz</code> и <code>/readyz</code>. Свяжите пул → роутер → middleware → обработчики вручную в <code>main.go</code> (ручной DI). Добавьте таймауты сервера и корректную остановку.</li>
+<li><strong>Схема и доступ к данным M2.</strong> Напишите миграции goose, создающие <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, <code>comments</code> с FK и <code>ON DELETE CASCADE</code>. Добавьте индексы: <code>(team_id, created_at DESC, id DESC)</code>, <code>(team_id, status, created_at DESC, id DESC)</code>, частичный по <code>assignee_id</code>. Реализуйте методы репозитория для создания/чтения/списка/обновления/удаления задач на <code>pgxpool</code>. Выполните <code>EXPLAIN (ANALYZE, BUFFERS)</code> для двух ключевых запросов и запишите вывод в README.</li>
+<li><strong>Аутентификация и CRUD M3.</strong> Добавьте регистрацию/вход с bcrypt/argon2id и JWT. Добавьте middleware JWT. Реализуйте CRUD команд/участников, CRUD задач, переходы статусов, проверки назначенца, комментарии и тела ошибок <code>application/problem+json</code> (RFC 9457).</li>
+<li><strong>Усиление защиты M4.</strong> Добавьте обработку <code>Idempotency-Key</code> в <code>POST /tasks</code> (резервирование ключа в БД до операции). Добавьте ограничение частоты для входа и создания задач (<code>429</code> + <code>Retry-After</code>). Добавьте keyset-пагинацию и фильтры. Добавьте оптимистичную блокировку по <code>version</code> (<code>409</code>/<code>412</code>). Добавьте helper повторов с backoff (4xx не повторяются). Держите структурированные логи свободными от PII; ограничение тела 1 MiB через <code>MaxBytesReader</code>.</li>
+<li><strong>Тесты и CI M5.</strong> Напишите юнит-тесты сервисов (табличные), тесты обработчиков через <code>httptest</code>, интеграционные тесты с testcontainers. Запускайте <code>go test -race -count=1 ./...</code>; покрытие сервисов ≥ 70%. Добавьте <code>golangci-lint</code> + <code>go vet</code> и сборку Docker-образа в CI.</li>
+<li><strong>Документация и защита M6.</strong> Напишите OpenAPI 3.1 для всех эндпоинтов; добавьте 5 контрактных тестов curl в CI. Обновите README: запуск, <code>.env.example</code>, примеры curl и диаграмма архитектуры. Напишите runbook (500, недоступная БД, утечка секретов/PII).</li>
+</ol>
+<p><strong>Минимальный работающий пример (сервер M1):</strong></p>
+<pre><code class="language-go">package main
+
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;log/slog&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;os/signal&quot;
+    &quot;syscall&quot;
+    &quot;time&quot;
+)
+
+func run() error {
+    mux := http.NewServeMux()
+    mux.HandleFunc(&quot;/healthz&quot;, func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        w.WriteHeader(http.StatusOK)
+        _, _ = w.Write([]byte(`{&quot;status&quot;:&quot;up&quot;}`))
+    })
+    srv := &amp;http.Server{
+        Addr:              &quot;:8080&quot;,
+        Handler:           mux,
+        ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       10 * time.Second,
+        WriteTimeout:      20 * time.Second,
+        IdleTimeout:       60 * time.Second,
+    }
+
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
+
+    errCh := make(chan error, 1)
+    go func() {
+        if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+            errCh &lt;- err
+        }
+    }()
+
+    var runErr error
+    select {
+    case runErr = &lt;-errCh:
+        slog.Error(&quot;server&quot;, &quot;err&quot;, runErr)
+    case &lt;-ctx.Done():
+    }
+
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    _ = srv.Shutdown(shutdownCtx)
+    return runErr
+}
+
+func main() {
+    if err := run(); err != nil {
+        os.Exit(1)
+    }
+}
+</code></pre>
+<p><em>Что он делает:</em> запускает HTTP-сервер с таймаутами, обрабатывает <code>/healthz</code> и корректно завершается по сигналам.<br />
+<em>Где он лежит:</em> <code>cmd/api/main.go</code>.<br />
+<em>Проверка после реализации:</em> <code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl -i localhost:8080/healthz</code> → <code>200</code>.</p>
+<p>Усиление для продакшена (отдельно, после того как простая версия заработает): добавьте настройку <code>pgxpool</code> (<code>MaxConns=10</code>, <code>MinConns=2</code>, <code>MaxConnLifetime=1h</code>, <code>MaxConnIdleTime=30m</code>, <code>HealthCheckPeriod=1m</code>), проверку БД и миграций в <code>/readyz</code>, middleware recovery, request ID, JSON-логирование, ограничение размера тела.</p>
+<h2 id="4-правила-контракты-и-требования-корректности">4. Правила, контракты и требования корректности</h2>
+<table>
+<thead>
+<tr>
+<th>Правило / контракт</th>
+<th>Что означает</th>
+<th>Зачем нужно</th>
+<th>Кто обеспечивает</th>
+<th>Нарушение →</th>
+<th>Проверка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Изоляция арендаторов</td>
+<td><code>team_id</code> только из JWT; переданный клиентом <code>team_id</code> отклоняется; чужой <code>id</code> → <code>404</code></td>
+<td>Предотвратить утечку данных между командами</td>
+<td>Приложение (слой сервисов)</td>
+<td>Утечка данных / несанкционированный доступ</td>
+<td><code>GET /api/v1/tasks/{foreign-id}</code> → <code>404</code></td>
+</tr>
+<tr>
+<td>Роли</td>
+<td><code>owner</code> удаляет команду и управляет участниками; <code>admin</code> управляет участниками и задачами; <code>member</code> создаёт и редактирует задачи</td>
+<td>Минимальные привилегии</td>
+<td>Приложение (слой сервисов)</td>
+<td>Неавторизованное действие → <code>403</code></td>
+<td><code>PATCH /teams/{id}</code> от имени member → <code>403</code></td>
+</tr>
+<tr>
+<td>Членство назначенца</td>
+<td>Назначенец должен быть участником команды задачи</td>
+<td>Согласованность данных</td>
+<td>Приложение + FK в БД</td>
+<td>Некорректное назначение → <code>400</code>/<code>422</code></td>
+<td>Назначить не-участника → ошибка</td>
+</tr>
+<tr>
+<td>Жизненный цикл задачи</td>
+<td><code>todo → doing → done</code>; для <code>done</code> требуется <code>assignee_id</code>; нельзя создать в <code>done</code></td>
+<td>Корректная машина состояний</td>
+<td>Сервис</td>
+<td>Недопустимый переход → <code>409</code></td>
+<td>Закрыть задачу без назначенца → <code>409</code></td>
+</tr>
+<tr>
+<td>Оптимистичная блокировка</td>
+<td><code>UPDATE ... WHERE id=$1 AND version=$2 AND team_id=$3</code>; 0 строк → <code>409</code>; устаревший <code>If-Match</code> → <code>412</code>; успех увеличивает <code>version</code></td>
+<td>Защита от потерянных обновлений</td>
+<td>Репозиторий + сервис</td>
+<td>Конкурентная перезапись → <code>409</code>/<code>412</code></td>
+<td>Два конкурентных PATCH → один <code>409</code></td>
+</tr>
+<tr>
+<td>Идемпотентность</td>
+<td><code>Idempotency-Key</code> резервируется в <code>idempotency_keys</code> до операции; тот же ключ + то же тело воспроизводит ответ; тот же ключ + другое тело → <code>409</code></td>
+<td>Безопасные повторы</td>
+<td>Сервис + уникальное ограничение в БД</td>
+<td>Дублирование побочных эффектов → <code>409</code></td>
+<td>Повторить POST с тем же ключом → без дубля</td>
+</tr>
+<tr>
+<td>Валидация</td>
+<td><code>title</code> 1–200 символов; <code>status</code> ∈ {todo, doing, done}; email уникален (<code>citext</code>); тело ошибки RFC 9457 <code>application/problem+json</code></td>
+<td>Целостность входных данных</td>
+<td>Обработчик + CHECK в БД</td>
+<td>Некорректный ввод → <code>422</code></td>
+<td>Пустой title → <code>422</code> с Problem Details</td>
+</tr>
+<tr>
+<td>HTTP-коды</td>
+<td><code>401</code> токен отсутствует/истёк; <code>403</code> роль не допускает; <code>404</code> нет ресурса/чужой арендатор; <code>409</code> конфликт; <code>422</code> валидация; <code>429</code> лимит частоты</td>
+<td>Единый контракт API</td>
+<td>Middleware + обработчики</td>
+<td>Неверный статус → падение теста</td>
+<td>Проверки статус-кодов в <code>httptest</code></td>
+</tr>
+<tr>
+<td>Лимит частоты</td>
+<td>Вход — по IP; создание задач — по пользователю (JWT sub); превышение → <code>429</code> + <code>Retry-After</code></td>
+<td>Защита от злоупотреблений</td>
+<td>Middleware</td>
+<td>Превышение лимита → <code>429</code></td>
+<td>Серия попыток входа → <code>429</code></td>
+</tr>
+<tr>
+<td>Ограничение тела</td>
+<td>1 MiB через <code>MaxBytesReader</code> → <code>413</code></td>
+<td>Защита от DoS</td>
+<td>Обработчик</td>
+<td>Слишком большое тело → <code>413</code></td>
+<td>Тело POST &gt; 1 MiB → <code>413</code></td>
+</tr>
+<tr>
+<td>Таймауты</td>
+<td>Серверные <code>ReadHeaderTimeout</code>/<code>ReadTimeout</code>/<code>WriteTimeout</code>; таймауты контекста на эндпоинт</td>
+<td>Ограничение медленных клиентов</td>
+<td>Сервер + сервис</td>
+<td>Зависшие соединения</td>
+<td>Медленный клиент → ошибка таймаута</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-подводные-камни-граничные-случаи-и-сценарии-отказа">5. Подводные камни, граничные случаи и сценарии отказа</h2>
+<ul>
+<li><strong>Потерянные обновления.</strong> Два пользователя одновременно PATCH-ят одну задачу без <code>version</code> → одно обновление молча теряется. <em>Профилактика:</em> оптимистичная блокировка с <code>version</code>/<code>If-Match</code>; тест с конкурентными запросами и <code>-race</code>.</li>
+<li><strong><code>team_id</code> от клиента.</strong> Доверие к <code>team_id</code> из тела/query нарушает изоляцию арендаторов. <em>Профилактика:</em> отклонять <code>team_id</code> от клиента; брать только из JWT. <em>Тест:</em> отправить <code>team_id</code> в теле → <code>400</code>/<code>422</code>.</li>
+<li><strong>Чужой ID раскрывает существование.</strong> Возврат <code>403</code> для чужого ресурса сообщает атакующему, что ресурс существует. <em>Профилактика:</em> всегда <code>404</code> для чужого арендатора. <em>Тест:</em> <code>GET /api/v1/teams/{other-team-id}</code> → <code>404</code>.</li>
+<li><strong><code>done</code> без назначенца.</strong> Закрытие задачи без назначенца нарушает инвариант. <em>Профилактика:</em> сервис отклоняет переход → <code>409</code>. <em>Тест:</em> PATCH status=done без назначенца → <code>409</code>.</li>
+<li><strong>Дублирование задачи при повторе.</strong> Сетевой повтор <code>POST /tasks</code> без ключа идемпотентности создаёт дубли. <em>Профилактика:</em> <code>Idempotency-Key</code> резервируется в БД до операции. <em>Тест:</em> повторить POST с тем же ключом → одна задача, воспроизведённый <code>201</code>.</li>
+<li><strong>Повторное использование ключа идемпотентности с другим телом.</strong> Тот же ключ с другим payload не должен молча завершаться успехом. <em>Профилактика:</em> хранить хеш тела; несовпадение → <code>409</code>. <em>Тест:</em> тот же ключ, другое тело → <code>409</code>.</li>
+<li><strong>Ложные срабатывания лимита частоты.</strong> In-memory лимитеры не работают между экземплярами. <em>Профилактика:</em> в распределённом развёртывании использовать Redis; для одного экземпляра — token bucket по IP/пользователю. <em>Тест:</em> серия запросов → <code>429</code> + <code>Retry-After</code>.</li>
+<li><strong>Исчерпание пула соединений.</strong> <code>MaxConns=10</code> под нагрузкой; запросы встают в очередь и отваливаются по таймауту. <em>Профилактика:</em> тюнинг пула, таймауты, мониторинг метрик <code>pgxpool</code>. <em>Тест:</em> нагрузочный тест <code>k6</code>, следить за статистикой <code>pool</code>.</li>
+<li><strong>Зависание корректной остановки.</strong> <code>Shutdown()</code> дольше дедлайна оставляет соединения открытыми. <em>Профилактика:</em> дедлайн дренажа 10 с; запасной <code>Close()</code>. <em>Тест:</em> <code>SIGTERM</code> во время активных запросов → чистый выход в пределах дедлайна.</li>
+<li><strong>NULL <code>assignee_id</code>.</strong> FK-столбец, допускающий NULL; запросы должны обрабатывать NULL. <em>Профилактика:</em> явная обработка NULL в SQL и Go. <em>Тест:</em> список задач с назначенцем и без него.</li>
+<li><strong>Совпадения при пагинации.</strong> Keyset-пагинация по <code>(created_at DESC, id DESC)</code>; при равных <code>created_at</code> нужен <code>id</code> как тайбрейкер. <em>Профилактика:</em> всегда включать <code>id</code> в курсор. <em>Тест:</em> пролистать множество задач, созданных в одну секунду.</li>
+<li><strong>PII в логах.</strong> Логирование тел запросов или заголовков <code>Authorization</code> утекает секреты. <em>Профилактика:</em> логировать только method, path, status, duration, request ID; никогда тело и <code>Authorization</code>. <em>Тест:</em> проверить вывод логов на секреты.</li>
+</ul>
+<h2 id="6-соответствие-проверок-критериям-приёмки">6. Соответствие проверок критериям приёмки</h2>
+<table>
+<thead>
+<tr>
+<th>Веха</th>
+<th>Раздел теории, который её поддерживает</th>
+<th>Конкретные проверки</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Скелет</td>
+<td>§1 Обзор, §3 Реализация (M0), §4 Правила</td>
+<td><code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl /healthz</code> → <code>200</code>; <code>go vet ./...</code> проходит</td>
+</tr>
+<tr>
+<td>M1 HTTP-скелет</td>
+<td>§2 Здоровье/готовность/остановка, §3 Реализация (M1), §4 HTTP-коды</td>
+<td><code>curl /healthz</code> → <code>200</code>; <code>SIGTERM</code> дренирует ≤ 10 с; в логах есть request ID; recovery → <code>500</code></td>
+</tr>
+<tr>
+<td>M2 Схема + доступ к данным</td>
+<td>§2 Поток данных, §3 Реализация (M2), §4 Индексы</td>
+<td>Миграции применяются с нуля; тест репозитория на testcontainers проходит; <code>EXPLAIN (ANALYZE, BUFFERS)</code> в README</td>
+</tr>
+<tr>
+<td>M3 Аутентификация + CRUD</td>
+<td>§2 Поток аутентификации, §4 Роли/изоляция арендаторов/жизненный цикл</td>
+<td>e2e: регистрация → вход → команда → задача → назначение → комментарий → закрытие; <code>401</code> без токена; <code>404</code> на чужой id</td>
+</tr>
+<tr>
+<td>M4 Усиление защиты</td>
+<td>§4 Идемпотентность/лимит частоты/оптимистичная блокировка</td>
+<td>Повтор POST с тем же ключом → без дубля; конкурентный PATCH → <code>409</code>; серия запросов → <code>429</code> + <code>Retry-After</code></td>
+</tr>
+<tr>
+<td>M5 Тесты + CI</td>
+<td>§7 Покрытие тестами</td>
+<td><code>go test -race -count=1 ./...</code>; покрытие ≥ 70%; <code>golangci-lint</code> + <code>go vet</code> в CI; Docker-образ собирается</td>
+</tr>
+<tr>
+<td>M6 Документация + защита</td>
+<td>§6 Верификация, §8 Дополнительные материалы</td>
+<td>Свежий клон: <code>cp .env.example .env &amp;&amp; docker compose up -d</code>; <code>curl /healthz</code> → <code>200</code>; 5 контрактных тестов curl проходят</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-покрытие-тестами-и-требования-к-переписыванию-тестов">7. Покрытие тестами и требования к переписыванию тестов</h2>
+<p><strong>Стратегия тестирования.</strong> Каждому компоненту скелета и каждой вехе соответствуют свои тесты. Тесты привязаны к бизнес-правилам, контрактам, вехам и критериям приёмки — они часть приёмки, а не запоздалая мысль.</p>
+<p><strong>Что тестировать и зачем (а не просто какими инструментами):</strong></p>
+<ul>
+<li><strong>Юнит-тесты</strong> (слой сервисов): доменная логика, валидация, переходы состояний (<code>todo → doing → done</code>), маппинг ошибок в HTTP-статус, результаты оптимистичной блокировки. <em>Зачем:</em> быстро, детерминированно, покрывает все ветви бизнес-правил.</li>
+<li><strong>Тесты обработчиков/API</strong> с <code>httptest</code>: статус-коды, схемы ответов, формат ошибок (<code>application/problem+json</code>), заголовки <code>ETag</code>, <code>Location</code>. <em>Зачем:</em> доказывает HTTP-контракт без запущенного сервера.</li>
+<li><strong>Интеграционные тесты</strong> с testcontainers (реальный PostgreSQL): миграции с нуля, методы репозиториев, транзакции, ограничения FK, индексы. <em>Зачем:</em> ловят проблемы схемы/SQL, которые пропускают юнит-тесты.</li>
+<li><strong>End-to-end тесты:</strong> полные сценарии (регистрация → вход → команда → задача → назначение → комментарий → закрытие). <em>Зачем:</em> проверяют весь путь запроса от начала до конца.</li>
+<li><strong>Негативные тесты:</strong> некорректный ввод, несанкционированный доступ (<code>403</code>), запрещённые действия, нарушения изоляции арендаторов (<code>404</code> на чужой id), «не найдено», конфликты (<code>409</code>), дублирующиеся ключи идемпотентности, лимиты частоты (<code>429</code>), ограничения тела (<code>413</code>).</li>
+<li><strong>Граничные случаи:</strong> пустые значения, максимальные размеры, невалидные ID, некорректный JSON, NULL, граничные случаи времени/денег (timestamp), границы пагинации, совпадения при сортировке.</li>
+<li><strong>Сценарии отказов:</strong> недоступная БД, таймаут, отмена, повтор, дублирующая доставка, частичный отказ, откат, корректная остановка.</li>
+<li><strong>Тесты конкурентности:</strong> параллельные запросы, состояния гонки (<code>-race</code>), оптимистичная/пессимистичная блокировка, идемпотентность при конкурентности.</li>
+<li><strong>Проверки наблюдаемости:</strong> в логах есть request ID; нет PII; поведение health/readiness.</li>
+</ul>
+<p><strong>Работающие примеры тестов:</strong></p>
+<pre><code class="language-go">// Service unit test: task lifecycle
+func TestTaskStatusTransition(t *testing.T) {
+    tests := []struct {
+        name     string
+        from, to string
+        assignee *uuid.UUID
+        wantErr  bool
+    }{
+        {&quot;todo → doing&quot;, &quot;todo&quot;, &quot;doing&quot;, nil, false},
+        {&quot;doing → done with assignee&quot;, &quot;doing&quot;, &quot;done&quot;, uuidPtr(uuid.New()), false},
+        {&quot;done without assignee&quot;, &quot;todo&quot;, &quot;done&quot;, nil, true},
+    }
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            err := svc.Transition(ctx, taskID, tt.to, tt.assignee)
+            if (err != nil) != tt.wantErr {
+                t.Fatalf(&quot;unexpected error: %v&quot;, err)
+            }
+        })
+    }
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/service/...</code></p>
+<pre><code class="language-go">// Handler test: foreign team id → 404
+func TestGetForeignTeamReturns404(t *testing.T) {
+    rr := httptest.NewRecorder()
+    req := httptest.NewRequest(http.MethodGet, &quot;/api/v1/teams/foreign-id&quot;, nil)
+    req.Header.Set(&quot;Authorization&quot;, &quot;Bearer &quot;+validToken)
+    handler.ServeHTTP(rr, req)
+    if rr.Code != http.StatusNotFound {
+        t.Fatalf(&quot;got %d, want 404&quot;, rr.Code)
+    }
+}
+</code></pre>
+<p><em>Запуск:</em> <code>go test -race -count=1 ./internal/handler/...</code></p>
+<p><strong>Тестовое окружение:</strong> Docker/testcontainers для PostgreSQL; переменные окружения <code>DATABASE_URL</code>, <code>POSTGRES_PASSWORD</code>, <code>JWT_SECRET</code>; фикстуры загружаются в <code>TestMain</code>; очистка через <code>t.Cleanup</code>. Делайте проверки детерминированными (фиксированные timestamp, засеянные данные, без опоры на системные часы).</p>
+<p><strong>Команды запуска:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-unit         # go test -race -count=1 ./internal/...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Минимальное покрытие:</strong> пакеты сервисов ≥ 70%. Покрытие доказывает, что строки выполнены, а не корректность — сочетайте его с проверками поведения.</p>
+<h2 id="8-дополнительные-полезные-материалы">8. Дополнительные полезные материалы</h2>
+<p><strong>Чек-лист перед отметкой вехи выполненной:</strong><br />
+- [ ] Все пункты приёмки отмечены.<br />
+- [ ] Тесты запускаются с <code>-race</code> и проходят.<br />
+- [ ] В логах нет PII; в репозитории нет секретов.<br />
+- [ ] <code>go vet ./...</code> и <code>golangci-lint</code> чистые.<br />
+- [ ] Примеры контрактов <code>curl</code> проверены на свежем клоне.</p>
+<p><strong>Советы по отладке и инструменты:</strong><br />
+- <code>pg_isready -d "$DATABASE_URL"</code> — доступность БД.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS)</code> — диагностика медленных запросов.<br />
+- Структурированные логи <code>slog</code> с request ID — трассировка запроса от начала до конца.<br />
+- <code>docker compose logs</code> — вывод контейнеров.<br />
+- <code>go test -race -v</code> — детектор гонок и подробный вывод тестов.</p>
+<p><strong>Производственные соображения и компромиссы:</strong><br />
+- In-memory ограничение частоты работает для одного экземпляра; для кластера используйте Redis.<br />
+- Read Committed достаточно при оптимистичной блокировке; Serializable добавляет накладные расходы без большой выгоды здесь.<br />
+- <code>pgxpool</code> вместо <code>database/sql</code> ради PostgreSQL-специфичных возможностей и производительности.<br />
+- Ручной DI (без фреймворка) делает зависимости явными и легко тестируемыми.</p>
+<p><strong>Вопросы для самопроверки:</strong><br />
+1. Откуда берётся <code>team_id</code> в аутентифицированном запросе?<br />
+2. Какой HTTP-статус возвращает чужой <code>team_id</code> и почему?<br />
+3. Как оптимистичная блокировка использует <code>version</code> и <code>If-Match</code>?<br />
+4. Что происходит, когда тот же <code>Idempotency-Key</code> отправлен дважды с тем же телом?<br />
+5. В чём разница между <code>/healthz</code> и <code>/readyz</code>?</p>
+<p><strong>Опциональные расширения:</strong> вход через OAuth2/OIDC, уведомления в реальном времени (WebSockets), полнотекстовый поиск, вложения файлов, таблица audit log.</p>
+<p><strong>Авторитетные источники:</strong> RFC 9457 (Problem Details), RFC 7519 (JWT), документация PostgreSQL, документация <code>pgx</code>, документация Go по <code>net/http</code> и <code>context</code>.</p>
+<h2 id="9-темы-для-углублённого-изучения">9. Темы для углублённого изучения</h2>
+<ul>
+<li><strong>Распределённые транзакции / паттерн Saga:</strong> полезно, когда TaskFlow позже начнёт вызывать другие сервисы (например, уведомления) и потребуется согласованность между границами сервисов.</li>
+<li><strong>Event sourcing / outbox-паттерн:</strong> актуально для проекта 02 (Pulse); надёжная публикация событий рядом с записями в БД.</li>
+<li><strong>gRPC и service mesh:</strong> проект 03 (Mesh); межсервисная коммуникация с дедлайнами и повторами.</li>
+<li><strong>Двойная запись (double-entry bookkeeping) и изоляция Serializable:</strong> проект 04 (Ledger); финансовая корректность и предотвращение write skew.</li>
+<li><strong>Профилирование производительности Go (pprof, k6):</strong> проект 05 (Beacon); поиск горячих путей по аллокациям и CPU.</li>
+<li><strong>Kubernetes-операторы и CRD:</strong> проект 06 (Operator); декларативное управление инфраструктурой.</li>
+<li><strong>TLS/PKI и mTLS:</strong> проект 07 (Gate); безопасность транспорта и zero-trust сети.</li>
+<li><strong>RAG, эмбеддинги, pgvector:</strong> проект 08 (Sage); AI-поиск по собственным данным.</li>
+</ul>
+
+      <section id="summary">
+        <h2>Итог в шести строках</h2>
+        <div class="callout tip">
+          <span class="callout-title">Запомнить</span>
+          <ol class="summary-list">
+            <li>Слои направлены внутрь, интерфейс у потребителя, ручной DI.</li><li>Таймауты сервера + контекст запроса + корректная остановка.</li><li>Ошибки — это значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-статус.</li><li>Индекс под запрос, keyset-пагинация, оптимистичная блокировка по <code>version</code>.</li><li>Тесты: юнит + <code>httptest</code> + testcontainers, всегда с <code>-race</code>.</li><li>Идемпотентность, rate limit и отдельные <code>/healthz</code> и <code>/readyz</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Что дальше</h2>
+        <p>Вы прочитали расширенную теорию — переходите к пунктам исполнения. Не пытайтесь запомнить всё:
+        возвращайтесь к нужному разделу, когда веха требует этого решения.</p>
+        <div class="button-row">
+          <a class="button primary" href="steps.ru.html">Пункты исполнения →</a>
+          <a class="button" href="task.ru.html">Описание задания</a>
+          <a class="button" href="plan.ru.html#критерии-приёмки">План и вехи</a>
+          <a class="button ghost" href="../../lessons/0001-project-taskflow.ru.html">Бриф урока</a>
+          <a class="button ghost" href="../../lessons/0009-knowledge-check.ru.html">Проверка знаний (24 вопроса)</a>
+          <a class="button ghost" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+          <a class="button ghost" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a>
+          <a class="button ghost" href="../../reference/glossary.ru.html">Словарь терминов</a>
+        </div>
+        <div class="callout">
+          <span class="callout-title">Спросить преподавателя</span>
+          <p>Не поняли раздел или хотите разобрать свой код? Вернитесь в чат и задайте вопрос — разберём
+          ваш пример, а не абстрактный.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация: расширенная теория">
+    <a class="button" rel="prev" href="task.ru.html">← Описание задания</a>
+    <a class="button next" rel="next" href="steps.ru.html">Пункты исполнения →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="../../lessons/0000-course-map.ru.html">Главная</a>
+    <a class="button primary" aria-current="page" href="theory.ru.html">Расширенная теория</a>
+    <a class="button" href="task.ru.html">Задание</a>
+    <a class="button" href="plan.ru.html">Полный план</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.ru.html">Бриф урока</a>
+    <a class="button" href="steps.ru.html">Пункты исполнения</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01, теория. Канонический исходник: <code>PROJECT.ru.md</code> в репозитории.</p>
+</footer>
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
+<script src="../../assets/progress-data.ru.js" defer></script>
+<script src="../../assets/progress.js" defer></script>
+</body>
+</html>

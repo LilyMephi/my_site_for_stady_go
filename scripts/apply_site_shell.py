@@ -44,7 +44,7 @@ def is_generated(rel: str) -> bool:
     if rel in GENERATED:
         return True
     parts = Path(rel).parts
-    if parts[0] == "projects" and len(parts) == 3 and parts[2] in {"theory.html", "plan.html", "task.html", "steps.html"}:
+    if parts[0] == "projects" and len(parts) == 3 and parts[2] in {"theory.html", "plan.html", "task.html", "steps.html", "tz.html"}:
         return True
     if parts[0] == "postgresql" and rel.endswith(".html"):
         return True
@@ -58,6 +58,8 @@ def page_files() -> list[str]:
         if any(part.startswith(".") or part == "_site" for part in parts):
             continue
         rel = path.relative_to(ROOT).as_posix()
+        if rel.endswith(".ru.html") or rel == "index.ru.html":
+            continue
         if not is_generated(rel):
             files.append(rel)
     return files
@@ -105,7 +107,7 @@ def transform(rel: str, text: str) -> str:
 
     text = replace_meta(
         text,
-        shell.head_meta(title_of(text), description, rel, depth),
+        shell.head_meta(title_of(text), description, rel, depth, lang="en"),
     )
 
     text = re.sub(r'<a class="skip-link"[^>]*>.*?</a>\s*', "", text, count=1, flags=re.S)
@@ -114,7 +116,7 @@ def transform(rel: str, text: str) -> str:
     if header:
         text = (
             text[: header.start()]
-            + shell.header(depth, active, active_group)
+            + shell.header(depth, active, active_group, lang="en", current_path=rel)
             + text[header.end() :]
         )
 

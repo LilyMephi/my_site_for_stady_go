@@ -3,6 +3,9 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+
   var script = document.currentScript || document.querySelector("script[data-root]");
   var root = (script && script.dataset.root) || "";
   var button = document.querySelector("[data-search-open]");
@@ -37,6 +40,11 @@
       })
       .then(function (data) {
         items = Array.isArray(data.items) ? data.items : [];
+        items = items.filter(function (item) {
+          var href = String(item.u || "");
+          var isRu = href.indexOf(".ru.html") !== -1;
+          return RU ? isRu : !isRu;
+        });
         loading = false;
         return items;
       })
@@ -53,7 +61,7 @@
     overlay.hidden = true;
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Search the site");
+    overlay.setAttribute("aria-label", t("Search the site", "Поиск по сайту"));
 
     dialog = document.createElement("div");
     dialog.className = "search-dialog";
@@ -63,7 +71,7 @@
 
     var label = document.createElement("label");
     label.setAttribute("for", "site-search-input");
-    label.textContent = "Search";
+    label.textContent = t("Search", "Поиск");
 
     input = document.createElement("input");
     input.className = "search-input";
@@ -71,7 +79,7 @@
     input.type = "search";
     input.autocomplete = "off";
     input.spellcheck = false;
-    input.placeholder = "Topic, project, term…";
+    input.placeholder = t("Topic, project, term…", "Тема, проект, термин…");
     input.setAttribute("aria-controls", "site-search-results");
 
     var close = document.createElement("button");
@@ -93,7 +101,7 @@
 
     var hint = document.createElement("p");
     hint.className = "search-hint";
-    hint.textContent = "↑ ↓ — select · Enter — open";
+    hint.textContent = t("↑ ↓ — select · Enter — open", "↑ ↓ — выбрать · Enter — открыть");
 
     dialog.appendChild(field);
     dialog.appendChild(count);
@@ -130,11 +138,11 @@
     overlay.hidden = false;
     document.body.classList.add("search-open");
     input.value = "";
-    count.textContent = "Loading…";
+    count.textContent = t("Loading…", "Загрузка…");
     results.replaceChildren();
     input.focus();
     loadIndex().then(function () {
-      count.textContent = items.length ? "Start typing a query" : "Search index is unavailable";
+      count.textContent = items.length ? t("Start typing a query", "Начните вводить запрос") : t("Search index is unavailable", "Поисковый индекс недоступен");
     });
   }
 
@@ -170,7 +178,7 @@
     selected = -1;
     results.replaceChildren();
     if (!query) {
-      count.textContent = items.length ? "Start typing a query" : "Search index is unavailable";
+      count.textContent = items.length ? t("Start typing a query", "Начните вводить запрос") : t("Search index is unavailable", "Поисковый индекс недоступен");
       return;
     }
     var tokens = query.split(" ").filter(Boolean);
@@ -183,7 +191,7 @@
       return b.score - a.score || a.item.u.localeCompare(b.item.u);
     });
     matches = matches.slice(0, 25);
-    count.textContent = matches.length ? "Found: " + matches.length : "Nothing found";
+    count.textContent = matches.length ? t("Found: ", "Найдено: ") + matches.length : t("Nothing found", "Ничего не найдено");
 
     for (var j = 0; j < matches.length; j += 1) {
       results.appendChild(renderItem(matches[j].item));

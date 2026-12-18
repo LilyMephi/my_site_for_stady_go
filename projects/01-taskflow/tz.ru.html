@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — уточнённое техническое задание | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="Уточнённое техническое задание TaskFlow: HTTP-сервер на Go, PostgreSQL и миграции, JWT-аутентификация, middleware, сайт и JSON API задач, идемпотентность…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="TaskFlow — уточнённое техническое задание | Middle Go">
+<meta property="og:description" content="Уточнённое техническое задание TaskFlow: HTTP-сервер на Go, PostgreSQL и миграции, JWT-аутентификация, middleware, сайт и JSON API задач, идемпотентность…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/01-taskflow/tz.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.ru.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.ru.html">Проект 01</a><span>/</span>Техническое задание</p>
+  <p class="kicker">Проект 01 · техническое задание</p>
+  <h1>TaskFlow: уточнённое техническое задание</h1>
+  <p class="lede">Уточнённое техническое задание TaskFlow: HTTP-сервер на Go, PostgreSQL и миграции, JWT-аутентификация, middleware, сайт и JSON API задач, идемпотентность, конфигурация, Docker Compose и CI.</p>
+  <div class="button-row">
+    <a class="button primary" href="task.ru.html">Описание задания</a>
+    <a class="button ghost" href="steps.ru.html">Пункты исполнения</a>
+    <a class="button ghost" href="theory.ru.html">Теория</a>
+    <a class="button ghost" href="plan.ru.html">Полный PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.ru.html">Бриф урока</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Пунктов ТЗ</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Сценариев</span><span class="value">15</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">Go · PostgreSQL · HTML</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">Сайт + JSON API</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Содержание технического задания">
+      <span class="toc-title">На этой странице</span>
+      <a href="#расширенные-исходные-пункты">1. Расширенные исходные пункты</a>
+      <a class="toc-sub" href="#http-сервер-на-go-служебные-эндпоинты-и-плавная-остановка">1.1. HTTP-сервер на Go, служебные эндпоинты и плавная остановка</a>
+      <a class="toc-sub" href="#postgresql-миграции-и-слой-хранения">1.2. PostgreSQL, миграции и слой хранения</a>
+      <a class="toc-sub" href="#пользователи-регистрация-вход-и-jwt-аутентификация">1.3. Пользователи, регистрация, вход и JWT-аутентификация</a>
+      <a class="toc-sub" href="#middleware-request-id-логирование-восстановление-после-паники-аутентификация">1.4. Middleware: request ID, логирование, восстановление после паники, аутентификация</a>
+      <a class="toc-sub" href="#веб-сайт-и-crud-задач-пользователя">1.5. Веб-сайт и CRUD задач пользователя</a>
+      <a class="toc-sub" href="#идемпотентность-изменяющих-запросов">1.6. Идемпотентность изменяющих запросов</a>
+      <a class="toc-sub" href="#конфигурация-секреты-docker-compose-и-документация-запуска">1.7. Конфигурация, секреты, Docker Compose и документация запуска</a>
+      <a class="toc-sub" href="#сборка-тесты-линтер-и-ci">1.8. Сборка, тесты, линтер и CI</a>
+      <a href="#бизнес-логика-таблица-сценариев">2. Бизнес-логика (таблица сценариев)</a>
+      <a href="#основные-методы-и-взаимодействие-компонентов">3. Основные методы и взаимодействие компонентов</a>
+      <a class="toc-sub" href="#из-каких-частей-состоит-система">3.1. Из каких частей состоит система</a>
+      <a class="toc-sub" href="#ключевые-методы-и-эндпоинты">3.2. Ключевые методы и эндпоинты</a>
+      <a class="toc-sub" href="#концепции-и-механизмы-работы">3.3. Концепции и механизмы работы</a>
+      <a href="#вопросы-и-уточнения">4. Вопросы и уточнения</a>
+      <div class="aside-actions">
+      <a class="button primary" href="task.ru.html">Задание</a>
+      <a class="button" href="steps.ru.html">Пункты исполнения</a>
+      <a class="button" href="theory.ru.html">Теория</a>
+      <a class="button" href="plan.ru.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0001-project-taskflow.ru.html">Бриф урока</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+<p>TaskFlow — веб-приложение для ведения личных задач: пользователь
+регистрируется, входит в аккаунт и управляет своими задачами через
+страницы сайта или JSON API. Серверная часть пишется на Go и работает с
+PostgreSQL.</p>
+<p>Ниже исходные пункты текущего черновика TaskFlow сохранены и
+расширены: для каждого описано, что именно нужно сделать, как разделены
+обязанности сайта и Go-бэкенда, и по какому признаку считать пункт
+выполненным.</p>
+<hr />
+<h2 id="расширенные-исходные-пункты">1. Расширенные исходные пункты</h2>
+<h3 id="http-сервер-на-go-служебные-эндпоинты-и-плавная-остановка">1.1.
+HTTP-сервер на Go, служебные эндпоинты и плавная остановка</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: поднять HTTP-сервер на Go с
+эндпоинтами <code>/healthz</code> и <code>/readyz</code> и корректной
+остановкой по сигналу.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Сервер на стандартном <code>net/http</code>
+(<code>http.ServeMux</code>), адрес берётся из переменной окружения
+<code>HTTP_ADDR</code> (по умолчанию <code>:8080</code>).</li>
+<li>Таймауты сервера: <code>ReadHeaderTimeout</code> 5 секунд,
+<code>ReadTimeout</code> 10 секунд, <code>WriteTimeout</code> 10 секунд,
+<code>IdleTimeout</code> 60 секунд, <code>MaxHeaderBytes</code> 1
+МиБ.</li>
+<li><code>GET /healthz</code> — проверка, что процесс жив. Всегда
+отвечает <code>200 OK</code> с телом <code>OK</code> и не обращается к
+базе данных.</li>
+<li><code>GET /readyz</code> — проверка, что приложение готово принимать
+трафик. Делает <code>Ping</code> к PostgreSQL с таймаутом 2 секунды
+через переданный <code>context.Context</code>. Если база доступна —
+<code>200 OK</code> и <code>OK</code>, если нет —
+<code>503 Service Unavailable</code> и <code>NOT READY</code>. Сейчас
+эндпоинт всегда возвращает <code>200</code>, это нужно исправить.</li>
+<li>Остановка по <code>SIGINT</code>/<code>SIGTERM</code>: сервер
+перестаёт принимать новые соединения и даёт активным запросам до 10
+секунд завершиться через <code>srv.Shutdown(ctx)</code>. Если не успели
+— процесс завершается с ошибкой.</li>
+<li>Уровневое логирование через <code>log/slog</code> в JSON-формате в
+продакшене и текстовом в разработке. Логи пишутся в <code>stdout</code>,
+без паролей, токенов и тел запросов с персональными данными.</li>
+<li>Все запросы к БД и внешним операциям получают
+<code>context.Context</code> от HTTP-запроса, чтобы отмена запроса
+клиентом прерывала работу.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li><code>make run</code> поднимает сервер,
+<code>curl -i localhost:8080/healthz</code> возвращает
+<code>200 OK</code>, <code>curl -i localhost:8080/readyz</code>
+возвращает <code>200 OK</code> при запущенной БД и <code>503</code> при
+остановленной БД.</li>
+<li>Отправка <code>SIGTERM</code> во время активного запроса не обрывает
+его мгновенно, а завершает в пределах 10 секунд; в логах есть сообщение
+об остановке.</li>
+<li>В коде нет <code>log.Fatal</code> внутри горутин обработки запросов;
+паника в обработчике не роняет процесс (см. пункт 1.4).</li>
+</ul></li>
+</ul>
+<h3 id="postgresql-миграции-и-слой-хранения">1.2. PostgreSQL, миграции и
+слой хранения</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: подключить PostgreSQL, описать
+таблицы пользователей, задач и ключей идемпотентности, сделать
+репозиторий.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Подключение через <code>pgxpool</code> по <code>DATABASE_URL</code>.
+Строка подключения обязательна; без неё приложение завершается на старте
+с понятной ошибкой. Пул настраивается разумными значениями по умолчанию
+(например, <code>MaxConns = 10</code>) и закрывается при остановке.</li>
+<li>Единый слой доступа к данным <code>Repository</code> с конструктором
+<code>New(ctx, dsn) (*Repository, error)</code>, методами
+<code>Ping(ctx)</code>, <code>Close()</code> и методами работы с
+пользователями, задачами и идемпотентностью. Сейчас в
+<code>repository.go</code> есть только неэкспортируемое поле
+<code>pool</code>, конструктора и методов нет.</li>
+<li>Все SQL-запросы параметризованы, без склейки пользовательских строк;
+все методы принимают <code>context.Context</code>.</li>
+<li>Схема БД:
+<ul>
+<li><code>users</code>:
+<code>id UUID PRIMARY KEY DEFAULT gen_random_uuid()</code>,
+<code>name TEXT NOT NULL</code>,
+<code>email VARCHAR(255) UNIQUE NOT NULL</code> (хранить в нижнем
+регистре), <code>password_hash TEXT NOT NULL</code>,
+<code>created_at TIMESTAMPTZ NOT NULL DEFAULT now()</code>.</li>
+<li><code>tasks</code>:
+<code>id UUID PRIMARY KEY DEFAULT gen_random_uuid()</code>,
+<code>user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE</code>,
+<code>title TEXT NOT NULL</code>,
+<code>description TEXT NOT NULL DEFAULT ''</code>,
+<code>status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo','in_progress','done'))</code>,
+<code>created_at</code>, <code>updated_at</code>. Индекс
+<code>(user_id, created_at DESC)</code> для списка задач.</li>
+<li><code>idempotency_keys</code>:
+<code>user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE</code>,
+<code>idempotency_key TEXT NOT NULL</code>,
+<code>request_hash BYTEA NOT NULL</code>,
+<code>status TEXT NOT NULL CHECK (status IN ('in_progress','completed','failed'))</code>,
+<code>response_code INT</code>, <code>response_body JSONB</code>,
+<code>created_at TIMESTAMPTZ NOT NULL DEFAULT now()</code>,
+<code>expires_at TIMESTAMPTZ NOT NULL DEFAULT now() + interval '24 hours'</code>,
+первичный ключ <code>(user_id, idempotency_key)</code>. Индекс по
+<code>expires_at</code> для очистки.</li>
+</ul></li>
+<li>Миграции лежат в <code>migrations/</code> в виде пронумерованных пар
+<code>*.up.sql</code>/<code>*.down.sql</code> и применяются отдельной
+командой <code>make migrate</code> (например, через
+<code>golang-migrate/migrate</code> и <code>cmd/migrate</code>). Сейчас
+SQL-файлы лежат в <code>cmd/api/postgresql/tables/</code>, а
+<code>tasks.sql</code> фактически создаёт таблицу <code>users</code>;
+это нужно исправить и разнести по нормальным миграциям.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li>На пустой базе <code>make migrate</code> создаёт все три таблицы и
+индексы, повторный запуск не ломает схему.</li>
+<li>Регистрация, создание и чтение задачи сохраняются после перезапуска
+приложения.</li>
+<li>При недоступной БД <code>readyz</code> возвращает <code>503</code>;
+при неверном <code>DATABASE_URL</code> приложение не стартует и пишет
+причину в лог.</li>
+<li>Проверка интеграционными тестами на тестовой базе из CI.</li>
+</ul></li>
+</ul>
+<h3 id="пользователи-регистрация-вход-и-jwt-аутентификация">1.3.
+Пользователи, регистрация, вход и JWT-аутентификация</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: сделать пользователей и JWT-токены
+для входа.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li><code>POST /api/v1/auth/register</code>: принимает JSON
+<code>{ "name": "...", "email": "...", "password": "..." }</code>.
+Проверяет: имя 1–100 символов после <code>TrimSpace</code>, email
+корректного формата и не длиннее 255, пароль 8–72 байта. Email
+нормализуется в нижний регистр. Пароль хранится только как bcrypt-хеш
+(<code>golang.org/x/crypto/bcrypt</code>, cost 12). Ответ
+<code>201 Created</code>:
+<code>{ "id": "...", "name": "...", "email": "..." }</code>, хеш пароля
+никогда не возвращается.</li>
+<li><code>POST /api/v1/auth/login</code>: принимает
+<code>{ "email": "...", "password": "..." }</code>. При совпадении
+возвращает <code>200</code> с JWT и данными пользователя. При неверном
+email или пароле — одинаковый ответ <code>401 Unauthorized</code> без
+подсказки, существует ли пользователь. Пароли в лог не пишутся.</li>
+<li>JWT: алгоритм строго HS256, секрет берётся из
+<code>JWT_SECRET</code> (обязательная переменная окружения, минимум 32
+байта; сейчас в <code>jws.go</code> захардкожен
+<code>my_secret_key</code> — это нужно убрать). Claims:
+<code>user_id</code> (UUID строкой), <code>iat</code>, <code>exp</code>
+(24 часа). Валидация проверяет подпись, срок действия и что алгоритм
+именно HS256; токены с <code>alg: none</code> и другими алгоритмами
+отклоняются. Сейчас <code>CreateToken</code> принимает <code>int</code>,
+<code>ParseToken</code> не проверяет алгоритм — привести к UUID и единой
+проверке.</li>
+<li>На сайте регистрация и вход идут через HTML-формы
+<code>/register</code> и <code>/login</code>. После успешного входа JWT
+кладётся в cookie <code>taskflow_token</code> с флагами
+<code>HttpOnly</code>, <code>SameSite=Lax</code>, <code>Secure</code> в
+продакшене, <code>Path=/</code>, срок жизни 24 часа.
+<code>/logout</code> удаляет cookie. Для программных клиентов API токен
+передаётся заголовком
+<code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li><code>GET /api/v1/me</code> возвращает текущего пользователя по
+токену; без валидного токена — <code>401</code>.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li>Нельзя зарегистрировать два аккаунта с одинаковым email (с учётом
+разного регистра) — второй запрос получает <code>409</code>.</li>
+<li>Вход с неверным паролем возвращает <code>401</code>; с истёкшим или
+поддельным токеном защищённые маршруты возвращают <code>401</code>.</li>
+<li>В базе лежит bcrypt-хеш, а не пароль; в репозитории нет
+захардкоженного секрета.</li>
+<li>Есть тесты на регистрацию, вход, истёкший токен и токен с
+неподходящим алгоритмом.</li>
+</ul></li>
+</ul>
+<h3
+id="middleware-request-id-логирование-восстановление-после-паники-аутентификация">1.4.
+Middleware: request ID, логирование, восстановление после паники,
+аутентификация</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: сделать middleware для request ID,
+логирования, recover и контекста пользователя.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Единый набор middleware и порядок применения:
+<code>RequestID → Logging → Recover → (Auth для защищённых маршрутов) → обработчик</code>.
+<code>Chain</code> применяет их в этом порядке.</li>
+<li><code>RequestID</code>: берёт <code>X-Request-ID</code> из входящего
+запроса, а если его нет — генерирует UUID v4; кладёт строку в
+<code>context.Context</code> под одним приватным ключом, возвращает
+заголовок <code>X-Request-ID</code> в ответе. Сейчас в коде два
+дублирующих middleware (<code>RequestIDnext</code> и
+<code>RequestIDMiddleware</code>) и разные типы значения в контексте
+(<code>string</code> и <code>uuid.UUID</code>) — оставить одну
+реализацию и один тип.</li>
+<li><code>Logging</code>: пишет одну структурированную запись на запрос:
+<code>request_id</code>, метод, путь, статус ответа, число байт,
+длительность. Статус нужно фиксировать после выполнения обработчика
+(сейчас длительность считается до вызова <code>next</code>, а статус
+закомментирован). Обёртка над <code>ResponseWriter</code> должна
+корректно запоминать код и поддерживать стандартные интерфейсы
+(<code>http.Flusher</code>), если понадобятся.</li>
+<li><code>Recover</code>: перехватывает панику в обработчике, логирует
+её со стеком и <code>request_id</code>, возвращает <code>500</code> в
+формате выбранного типа ответа (JSON для <code>/api/*</code>,
+HTML-страница для сайта), не роняя процесс и не пытаясь повторно
+записать заголовки.</li>
+<li><code>Auth</code>: читает токен из
+<code>Authorization: Bearer</code> или cookie
+<code>taskflow_token</code>, валидирует его и сохраняет
+<code>user_id</code> (<code>uuid.UUID</code>) в контекст через
+<code>WithUserID</code>. Если токена нет или он невалиден: для
+<code>/api/*</code> — <code>401</code> JSON, для HTML-страниц — редирект
+на <code>/login</code> с сохранением адреса возврата. Доступ к
+<code>GetUserID(ctx)</code>.</li>
+<li><code>CSRF</code> для HTML-форм: для изменяющих запросов форм
+(создание, редактирование, удаление, выход) проверяется CSRF-токен
+(double-submit cookie + скрытое поле формы). Для API с
+<code>Authorization: Bearer</code> проверка не требуется.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li>Каждый ответ содержит <code>X-Request-ID</code>; если клиент передал
+свой ID, он сохраняется в ответе и логах.</li>
+<li>В логах есть статус и длительность запроса; паника в тестовом
+обработчике даёт <code>500</code> и запись в логе, следующий запрос
+обслуживается нормально.</li>
+<li>Защищённые маршруты без токена возвращают <code>401</code>/редирект,
+с токеном — <code>200</code>; чужой пользователь не получает доступ к
+данным владельца.</li>
+<li>Форма без CSRF-токена отклоняется с <code>403</code>.</li>
+</ul></li>
+</ul>
+<h3 id="веб-сайт-и-crud-задач-пользователя">1.5. Веб-сайт и CRUD задач
+пользователя</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: сделать сайт и возможность
+создавать, просматривать, редактировать и удалять задачи.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Задачи принадлежат пользователю. Любая операция выполняется только
+над задачами текущего пользователя; попытка открыть/изменить/удалить
+чужую задачу возвращает <code>404</code> (не раскрываем существование
+чужой записи).</li>
+<li>Поля задачи: <code>id</code>, <code>title</code> (обязательное,
+после <code>TrimSpace</code> 1–200 символов), <code>description</code>
+(0–5000 символов, по умолчанию пусто), <code>status</code>
+(<code>todo</code> — по умолчанию, <code>in_progress</code>,
+<code>done</code>), <code>created_at</code>, <code>updated_at</code>.
+Время в UTC, формат RFC3339 в JSON.</li>
+<li>Страницы сайта (рендеринг на сервере через
+<code>html/template</code>, шаблоны в <code>web/templates</code>,
+статика в <code>web/static</code>):
+<ul>
+<li><code>/register</code>, <code>/login</code> — формы регистрации и
+входа с выводом ошибок валидации рядом с полями.</li>
+<li><code>/tasks</code> — список задач текущего пользователя с фильтром
+по статусу и постраничной навигацией; пустой список сопровождается
+понятным текстом. Ссылки «Создать», «Редактировать», «Удалить».</li>
+<li><code>/tasks/new</code> — форма создания задачи.</li>
+<li><code>/tasks/{id}</code> — карточка задачи и форма редактирования,
+кнопка удаления (удаление через POST-форму с CSRF-токеном).</li>
+<li>Пользовательский ввод в шаблонах экранируется автоматически; нельзя
+использовать <code>template.HTML</code> для пользовательских
+данных.</li>
+</ul></li>
+<li>JSON API под <code>/api/v1</code>:
+<ul>
+<li><code>GET /api/v1/tasks?status=&amp;limit=&amp;offset=</code> —
+список задач пользователя. <code>limit</code> по умолчанию 20, максимум
+100; <code>offset</code> ≥ 0; неизвестный <code>status</code> или
+неверные числа — <code>400</code>. Ответ
+<code>{ "items": [...], "total": 42, "limit": 20, "offset": 0 }</code>;
+пустой список — <code>"items": []</code>, не <code>null</code>.</li>
+<li><code>POST /api/v1/tasks</code> — создание; тело
+<code>{ "title": "...", "description": "...", "status": "todo" }</code>.
+Ответ <code>201</code> с задачей и заголовком
+<code>Location: /api/v1/tasks/{id}</code>.</li>
+<li><code>GET /api/v1/tasks/{id}</code> — <code>200</code> или
+<code>404</code>.</li>
+<li><code>PATCH /api/v1/tasks/{id}</code> — частичное обновление
+переданных полей; обновляет <code>updated_at</code>; невалидное значение
+статуса или пустой заголовок — <code>400</code>.</li>
+<li><code>DELETE /api/v1/tasks/{id}</code> — <code>204 No Content</code>
+или <code>404</code>.</li>
+</ul></li>
+<li>Формат ошибок API единый:
+<code>{ "error": { "code": "VALIDATION_ERROR", "message": "человекочитаемое описание", "fields": { "title": "..." } } }</code>.
+Коды ошибок: <code>VALIDATION_ERROR</code> (400),
+<code>UNAUTHORIZED</code> (401), <code>FORBIDDEN</code> (403, CSRF),
+<code>NOT_FOUND</code> (404), <code>CONFLICT</code> (409),
+<code>IDEMPOTENCY_IN_PROGRESS</code> (409),
+<code>IDEMPOTENCY_KEY_CONFLICT</code> (422), <code>INTERNAL_ERROR</code>
+(500).</li>
+<li>Для HTML-страниц ошибки показываются в интерфейсе, а не отдаются как
+сырой JSON. Все формы работают без обязательного JavaScript; JS может
+быть только прогрессивным улучшением.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li>Два пользователя не видят и не могут изменить/удалить задачи друг
+друга (проверяется тестами).</li>
+<li>Через браузер можно зарегистрироваться, войти, создать,
+отредактировать, отфильтровать и удалить задачу; после перезагрузки
+страницы данные сохраняются.</li>
+<li>Ввод вида <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>
+отображается как текст; API возвращает корректные статусы и формат
+ошибок для всех перечисленных граничных случаев.</li>
+<li>Значение <code>limit=1000</code> отклоняется, <code>offset=-1</code>
+отклоняется, пустой список возвращает <code>[]</code>.</li>
+</ul></li>
+</ul>
+<h3 id="идемпотентность-изменяющих-запросов">1.6. Идемпотентность
+изменяющих запросов</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: добавить ключи идемпотентности,
+чтобы повторный запрос не создавал дубли.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Клиент может передать заголовок <code>Idempotency-Key</code> (строка
+8–128 символов, допустимы буквы, цифры, <code>-</code>, <code>_</code>).
+Для <code>POST /api/v1/tasks</code> ключ обязателен; для
+<code>PATCH</code>/<code>DELETE</code> поддерживается, если передан.
+HTML-форма создания задачи содержит сгенерированный сервером скрытый
+ключ, чтобы двойная отправка формы не создала две задачи.</li>
+<li>Ключ уникален в пределах пользователя:
+<code>(user_id, idempotency_key)</code>. Хеш запроса
+<code>request_hash</code> — SHA-256 от канонического представления
+метода, пути и тела запроса, чтобы отличить повтор того же запроса от
+другого запроса с тем же ключом.</li>
+<li>Алгоритм в транзакции:
+<ol type="1">
+<li>Если записи с ключом пользователя нет — вставить запись со статусом
+<code>in_progress</code>, выполнить бизнес-операцию, сохранить код и
+тело ответа, поставить статус <code>completed</code>.</li>
+<li>Если запись есть и статус <code>completed</code>: при совпадении
+хеша вернуть сохранённые код и тело ответа с заголовком
+<code>Idempotent-Replayed: true</code>; при другом хеше —
+<code>422 IDEMPOTENCY_KEY_CONFLICT</code>.</li>
+<li>Если запись есть и статус <code>in_progress</code>: вернуть
+<code>409 IDEMPOTENCY_IN_PROGRESS</code> (параллельный запрос с тем же
+ключом ещё выполняется).</li>
+<li>Если обработка завершилась ошибкой <code>5xx</code>, поставить
+статус <code>failed</code> и освободить ключ для повторной попытки;
+ответы <code>2xx</code> и <code>4xx</code> кэшируются как
+<code>completed</code>, чтобы повтор давал тот же результат.</li>
+<li>Записи старше <code>expires_at</code> (24 часа) считаются
+отсутствующими и могут быть переиспользованы; фоновый сборщик раз в час
+удаляет истёкшие записи.</li>
+</ol></li>
+<li>Сейчас <code>AcquireKey</code> использует несуществующий импорт
+<code>uuid</code>, не сходится с SQL по именам колонок
+(<code>idempotency_key</code> против <code>key</code>,
+<code>user_id bigint</code> против UUID), нет методов
+завершения/освобождения ключа и очистки. Всё это нужно привести к
+описанной схеме; получение ключа должно быть атомарным при конкурентных
+запросах.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li>Два одинаковых <code>POST /api/v1/tasks</code> с одним
+<code>Idempotency-Key</code> создают одну задачу; второй возвращает тот
+же <code>id</code> и <code>201</code> с
+<code>Idempotent-Replayed: true</code>.</li>
+<li>Тот же ключ с другим телом возвращает <code>422</code>; параллельные
+запросы с одним ключом не создают дублей (проверка под
+<code>go test -race</code>).</li>
+<li>Два разных пользователя могут использовать одинаковый ключ
+независимо.</li>
+<li>Запись со статусом <code>failed</code> не блокирует повтор; истёкшие
+ключи удаляются фоновой задачей, которая корректно останавливается при
+завершении приложения.</li>
+</ul></li>
+</ul>
+<h3 id="конфигурация-секреты-docker-compose-и-документация-запуска">1.7.
+Конфигурация, секреты, Docker Compose и документация запуска</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: настроить окружение, Docker Compose
+для PostgreSQL и инструкции запуска.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li>Конфигурация только из переменных окружения: обязательные
+<code>DATABASE_URL</code> и <code>JWT_SECRET</code>; необязательные
+<code>HTTP_ADDR</code> (по умолчанию <code>:8080</code>),
+<code>APP_ENV</code> (<code>development</code>/<code>production</code>,
+по умолчанию <code>development</code>), <code>COOKIE_SECURE</code> (по
+умолчанию <code>false</code> в development и <code>true</code> в
+production). При отсутствии обязательных переменных или коротком
+<code>JWT_SECRET</code> приложение падает на старте с понятным
+сообщением.</li>
+<li>Файл <code>.env</code> с реальными секретами не должен находиться в
+git (сейчас он закоммичен с <code>JWT_SECRET</code>). Добавить
+<code>.env</code> в <code>.gitignore</code>, создать
+<code>.env.example</code> с пустыми/тестовыми значениями, убрать
+<code>.env</code> из индекса и заменить скомпрометированный секрет.</li>
+<li><code>docker-compose.yml</code>: сервис <code>postgres</code> на
+<code>postgres:16-alpine</code>, healthcheck <code>pg_isready</code>,
+именованный volume для данных, проброс порта из
+<code>POSTGRES_PORT</code> (по умолчанию 5432), параметры БД из
+переменных окружения. Пароли по умолчанию допустимы только для локальной
+разработки.</li>
+<li>README содержит актуальные шаги: скопировать
+<code>.env.example</code> в <code>.env</code>, поднять БД, применить
+миграции, запустить приложение, проверить
+<code>healthz</code>/<code>readyz</code>; отдельно — как запустить тесты
+и сборку.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li><code>git grep "my_secret_key"</code> и поиск секретов в
+отслеживаемых файлах ничего не находят; <code>.env</code> отсутствует в
+индексе git.</li>
+<li>На чистой машине по инструкции из README приложение запускается и
+отвечает на <code>/healthz</code>.</li>
+<li>Без <code>DATABASE_URL</code> или <code>JWT_SECRET</code> приложение
+завершается с ненулевым кодом и сообщением, какой параметр
+отсутствует.</li>
+</ul></li>
+</ul>
+<h3 id="сборка-тесты-линтер-и-ci">1.8. Сборка, тесты, линтер и CI</h3>
+<ul>
+<li><strong>Исходный пункт</strong>: настроить Makefile и CI для сборки,
+тестов и линта.</li>
+<li><strong>Что требуется реализовать</strong>:
+<ul>
+<li><code>Makefile</code>: цели <code>build</code> (статический бинарник
+<code>CGO_ENABLED=0</code> в <code>bin/taskflow</code> с версией через
+<code>-ldflags</code>), <code>run</code>, <code>test</code>
+(<code>go test -race -v ./...</code>), <code>lint</code>
+(<code>go vet ./...</code> и <code>golangci-lint run</code>, если
+установлен), <code>migrate</code>, <code>clean</code>,
+<code>help</code>, а также <code>all = lint test build</code>.</li>
+<li>Тесты: юнит-тесты для валидации, JWT, middleware, идемпотентности;
+интеграционные тесты репозитория и HTTP-обработчиков на PostgreSQL из
+<code>DATABASE_URL</code>. Внешняя БД в тестах обязательна — CI её
+поднимает; при отсутствии <code>DATABASE_URL</code> интеграционные тесты
+явно пропускаются, а не молча падают.</li>
+<li>GitHub Actions (<code>.github/workflows/ci.yml</code>): на
+<code>push</code>/<code>pull_request</code> в
+<code>main</code>/<code>master</code> два задания — <code>lint</code> с
+<code>golangci-lint</code> и <code>test-and-build</code> с сервисом
+PostgreSQL 16, переменными
+<code>DATABASE_URL=postgres://postgres:postgres@localhost:5432/app_db_test?sslmode=disable</code>
+и тестовым <code>JWT_SECRET</code>, применением миграций,
+<code>make test</code> и <code>make build</code>.</li>
+<li>Модуль Go переименовать с <code>module example.com/m</code> на
+осмысленный путь проекта (например, <code>taskflow</code> или путь
+репозитория), чтобы импорты не были временными. Версия Go в
+<code>go.mod</code> должна поддерживаться в CI и локальном
+окружении.</li>
+</ul></li>
+<li><strong>Критерий готовности</strong>:
+<ul>
+<li><code>make all</code> локально проходит без ошибок;
+<code>make test</code> реально запускает тесты с <code>-race</code> (а
+не сообщает <code>no test files</code>).</li>
+<li>В CI оба задания зелёные; при падении линта или теста сборка
+помечается упавшей.</li>
+<li>Собранный бинарник запускается и отвечает на <code>/healthz</code>;
+<code>make clean</code> удаляет <code>bin/</code>.</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="бизнес-логика-таблица-сценариев">2. Бизнес-логика (таблица
+сценариев)</h2>
+<table>
+<colgroup>
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>№</th>
+<th>Сценарий / Действие пользователя</th>
+<th>Что делает система (Go-бэкенд и сайт)</th>
+<th>Результат / Ответ</th>
+<th>Что делать при ошибке (граничные случаи)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Открывает <code>/register</code> и отправляет форму регистрации</td>
+<td>Сайт показывает форму; Go-обработчик валидирует имя, email, пароль,
+нормализует email, хеширует пароль bcrypt и сохраняет пользователя через
+репозиторий</td>
+<td><code>201</code> в API / редирект на <code>/login</code> или
+<code>/tasks</code> на сайте</td>
+<td>Пустое имя, плохой email, пароль &lt; 8 символов — <code>400</code>
+и ошибки у полей; email уже занят — <code>409</code>, форма показывает
+сообщение, данные не теряются</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Входит через <code>/login</code> или
+<code>POST /api/v1/auth/login</code></td>
+<td>Ищет пользователя по нормализованному email, сравнивает bcrypt-хеш,
+выпускает JWT HS256 на 24 часа</td>
+<td>Сайт: ставит HttpOnly-cookie и редирект на <code>/tasks</code>; API:
+<code>200</code> с токеном и данными пользователя</td>
+<td>Неверный email или пароль — одинаковый <code>401</code> без
+раскрытия причины; пустые поля — <code>400</code>; нет
+<code>JWT_SECRET</code> — приложение не стартует</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Нажимает «Выйти»</td>
+<td>Go-обработчик удаляет cookie <code>taskflow_token</code> (с
+проверкой CSRF)</td>
+<td>Редирект на <code>/login</code>, cookie очищена</td>
+<td>Нет токена — всё равно редирект на <code>/login</code>
+(идемпотентный выход)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Открывает <code>/tasks</code> или
+<code>GET /api/v1/tasks</code></td>
+<td>Проверяет JWT, берёт <code>user_id</code> из контекста, запрашивает
+задачи только этого пользователя с фильтром и пагинацией</td>
+<td>HTML-список задач или JSON
+<code>{items, total, limit, offset}</code></td>
+<td>Нет/просрочен токен — <code>401</code> для API или редирект на
+<code>/login</code> для сайта; неверные
+<code>status</code>/<code>limit</code>/<code>offset</code> —
+<code>400</code>; задач нет — пустой список <code>[]</code> и подсказка
+на сайте</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Создаёт задачу с сайта или <code>POST /api/v1/tasks</code></td>
+<td>Проверяет CSRF (для формы), поля и ключ идемпотентности, захватывает
+ключ в БД, создаёт задачу для <code>user_id</code>, сохраняет ответ под
+ключом</td>
+<td><code>201</code>, задача с <code>id</code> и <code>Location</code>;
+форма редиректит на список/карточку; повтор с тем же ключом возвращает
+сохранённый ответ</td>
+<td>Пустой/длинный заголовок, описание &gt; 5000, неверный статус —
+<code>400</code>; нет ключа идемпотентности в API — <code>400</code>;
+тот же ключ с другим телом — <code>422</code>; ключ ещё выполняется —
+<code>409</code>; ошибка БД — <code>500</code>, ключ освобождается для
+повтора</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Открывает <code>/tasks/{id}</code> или
+<code>GET /api/v1/tasks/{id}</code></td>
+<td>Ищет задачу по <code>id</code> и <code>user_id</code> текущего
+пользователя</td>
+<td><code>200</code>, карточка/JSON задачи</td>
+<td>Задача не найдена или принадлежит другому — <code>404</code>;
+невалидный UUID — <code>400</code>; нет токена — <code>401</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Редактирует задачу через форму или
+<code>PATCH /api/v1/tasks/{id}</code></td>
+<td>Проверяет CSRF/токен, принадлежность задачи, валидирует переданные
+поля, обновляет запись и <code>updated_at</code>; при наличии
+<code>Idempotency-Key</code> повторяет логику из сценария 5</td>
+<td><code>200</code> с обновлённой задачей / редирект на карточку</td>
+<td>Чужая или несуществующая задача — <code>404</code>; невалидные поля
+— <code>400</code>; конфликт ключа идемпотентности —
+<code>422</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Удаляет задачу кнопкой или
+<code>DELETE /api/v1/tasks/{id}</code></td>
+<td>Проверяет CSRF/токен и владельца, удаляет задачу; при переданном
+ключе идемпотентности кэширует ответ</td>
+<td><code>204</code> в API / редирект на <code>/tasks</code> на
+сайте</td>
+<td>Чужая или уже удалённая задача — <code>404</code>; повтор с тем же
+ключом идемпотентности возвращает сохранённый результат</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Обращается к защищённому адресу без токена / с истёкшим или
+поддельным токеном</td>
+<td><code>Auth</code>-middleware не находит валидный JWT или отклоняет
+подпись/срок/алгоритм</td>
+<td><code>/api/*</code> — <code>401 UNAUTHORIZED</code>; HTML — редирект
+на <code>/login</code></td>
+<td>Заголовок <code>alg: none</code>, другая схема подписи, просроченный
+<code>exp</code>, мусорная строка — всё трактуется как невалидный
+токен</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Отправляет форму без CSRF-токена или с чужим токеном</td>
+<td>CSRF-middleware сравнивает cookie и скрытое поле формы</td>
+<td><code>403 FORBIDDEN</code></td>
+<td>Токен отсутствует/не совпадает — операция не выполняется,
+показывается понятная ошибка</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Отправляет некорректный JSON или неизвестные поля в API</td>
+<td>Обработчик ограничивает размер тела (например, 1 МиБ), декодирует
+JSON, проверяет поля</td>
+<td><code>400 VALIDATION_ERROR</code> с описанием</td>
+<td>Битый JSON, лишние/неизвестные поля, тело больше лимита —
+<code>400</code>; неподдерживаемый <code>Content-Type</code> —
+<code>415</code></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>В обработчике возникает паника или ошибка БД</td>
+<td><code>Recover</code> ловит панику, логирует стек с
+<code>request_id</code>; ошибки БД логируются без утечки деталей
+клиенту</td>
+<td><code>500 INTERNAL_ERROR</code> (или HTML-страница ошибки)</td>
+<td>Сервер продолжает работать; заголовки не пишутся повторно; ключ
+идемпотентности при <code>5xx</code> переводится в
+<code>failed</code></td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Проверка готовности при недоступной БД</td>
+<td><code>/readyz</code> делает <code>Ping</code> к PostgreSQL с
+таймаутом 2 секунды</td>
+<td><code>503 NOT READY</code></td>
+<td>При восстановлении БД следующий запрос снова получает
+<code>200 OK</code>; <code>/healthz</code> при этом всегда
+<code>200</code>, пока жив процесс</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>Получает запрос с <code>X-Request-ID</code> или без него</td>
+<td><code>RequestID</code>-middleware сохраняет входящий ID или
+генерирует UUID, кладёт в контекст и возвращает в ответе; лог содержит
+тот же ID</td>
+<td>Ответ с заголовком <code>X-Request-ID</code></td>
+<td>Пустой или слишком длинный заголовок заменяется сгенерированным
+UUID</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>Завершает работу сервиса (деплой, <code>SIGTERM</code>)</td>
+<td>Сервер перестаёт принимать соединения, ждёт активные запросы до 10
+секунд, останавливает фоновую очистку ключей и закрывает пул БД</td>
+<td>Корректное завершение процесса с кодом 0</td>
+<td>Если запросы не завершились за 10 секунд — принудительное завершение
+с ошибкой в логе</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="основные-методы-и-взаимодействие-компонентов">3. Основные методы
+и взаимодействие компонентов</h2>
+<h3 id="из-каких-частей-состоит-система">3.1. Из каких частей состоит
+система</h3>
+<p>Система делится на четыре основные части:</p>
+<ol type="1">
+<li><strong>Браузер пользователя (сайт)</strong>. Показывает
+HTML-страницы, которые отдаёт Go-сервер: формы регистрации/входа и
+страницы задач. Пользователь заполняет формы и отправляет их на сервер.
+JavaScript не обязателен; браузер хранит только HttpOnly-cookie с
+токеном, которую сам код страницы прочитать не может.</li>
+<li><strong>HTTP-сервер на Go</strong>. Принимает все запросы. Сначала
+их проходит цепочка middleware: выдаёт <code>request_id</code>, пишет
+лог, ловит панику, при необходимости проверяет токен и CSRF. Затем
+маршрутизатор выбирает обработчик: для страниц сайта он рендерит
+HTML-шаблон, для <code>/api/*</code> — читает и отдаёт JSON.</li>
+<li><strong>Слой бизнес-логики (сервисы)</strong>. Проверяет правила:
+корректность полей, права пользователя на задачу, хеширование и проверка
+пароля, выпуск и проверка JWT, идемпотентность операций. Не знает про
+HTTP-коды и HTML — принимает обычные Go-значения и
+<code>context.Context</code>, возвращает результат или типизированную
+ошибку.</li>
+<li><strong>Слой хранения и PostgreSQL</strong>. Репозиторий выполняет
+параметризованные SQL-запросы через <code>pgxpool</code>. База хранит
+пользователей, задачи и ключи идемпотентности. Отдельная фоновая
+горутина периодически удаляет просроченные ключи идемпотентности.</li>
+</ol>
+<p>Поток запроса на примере создания задачи через API:</p>
+<p><code>браузер/клиент → HTTP-сервер → RequestID → Logging → Recover → Auth → обработчик CreateTask → сервис задач → репозиторий → PostgreSQL → ответ JSON → запись в лог</code></p>
+<p>Сайт использует те же сервисы и репозиторий: HTML-обработчик формы
+вызывает тот же метод создания задачи, но вместо JSON рендерит страницу
+и делает редирект. Благодаря этому бизнес-правила не дублируются между
+сайтом и API.</p>
+<h3 id="ключевые-методы-и-эндпоинты">3.2. Ключевые методы и
+эндпоинты</h3>
+<h4 id="http-эндпоинты">HTTP-эндпоинты</h4>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Метод и путь</th>
+<th>Назначение</th>
+<th>Вход</th>
+<th>Выход</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /healthz</code></td>
+<td>Проверка, что процесс жив</td>
+<td>—</td>
+<td><code>200 OK</code>, тело <code>OK</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /readyz</code></td>
+<td>Проверка доступности БД</td>
+<td>—</td>
+<td><code>200 OK</code> или <code>503 Service Unavailable</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/v1/auth/register</code></td>
+<td>Регистрация пользователя</td>
+<td>JSON: <code>name</code>, <code>email</code>,
+<code>password</code></td>
+<td><code>201</code> с <code>id</code>, <code>name</code>,
+<code>email</code>; ошибки <code>400</code>/<code>409</code></td>
+</tr>
+<tr class="even">
+<td><code>POST /api/v1/auth/login</code></td>
+<td>Вход и выдача JWT</td>
+<td>JSON: <code>email</code>, <code>password</code></td>
+<td><code>200</code> с <code>token</code> и пользователем;
+<code>401</code> при неверных данных</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/v1/me</code></td>
+<td>Текущий пользователь</td>
+<td>Bearer-токен</td>
+<td><code>200</code> с данными пользователя; <code>401</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /api/v1/tasks</code></td>
+<td>Список задач пользователя</td>
+<td>Токен, query <code>status</code>, <code>limit</code>,
+<code>offset</code></td>
+<td><code>200</code> со списком, <code>total</code>, <code>limit</code>,
+<code>offset</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/v1/tasks</code></td>
+<td>Создать задачу</td>
+<td>Токен, <code>Idempotency-Key</code>, JSON задачи</td>
+<td><code>201</code>, заголовок <code>Location</code>, тело задачи</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/v1/tasks/{id}</code></td>
+<td>Получить задачу</td>
+<td>Токен, UUID задачи</td>
+<td><code>200</code> с задачей; <code>404</code></td>
+</tr>
+<tr class="odd">
+<td><code>PATCH /api/v1/tasks/{id}</code></td>
+<td>Частично обновить задачу</td>
+<td>Токен, UUID, JSON с изменяемыми полями</td>
+<td><code>200</code> с задачей; ошибки
+<code>400</code>/<code>404</code>/<code>422</code></td>
+</tr>
+<tr class="even">
+<td><code>DELETE /api/v1/tasks/{id}</code></td>
+<td>Удалить задачу</td>
+<td>Токен, UUID задачи</td>
+<td><code>204</code>; <code>404</code></td>
+</tr>
+<tr class="odd">
+<td><code>GET /register</code>, <code>POST /register</code></td>
+<td>Страница и обработка регистрации на сайте</td>
+<td>HTML-форма</td>
+<td>HTML с ошибками или редирект</td>
+</tr>
+<tr class="even">
+<td><code>GET /login</code>, <code>POST /login</code></td>
+<td>Страница и обработка входа на сайте</td>
+<td>HTML-форма</td>
+<td>Cookie + редирект на <code>/tasks</code> или HTML с ошибкой</td>
+</tr>
+<tr class="odd">
+<td><code>POST /logout</code></td>
+<td>Выход</td>
+<td>Cookie и CSRF-токен</td>
+<td>Очистка cookie, редирект на <code>/login</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /tasks</code>, <code>GET /tasks/new</code>,
+<code>POST /tasks</code>, <code>GET /tasks/{id}</code>,
+<code>POST /tasks/{id}</code>, <code>POST /tasks/{id}/delete</code></td>
+<td>Страницы списка, создания, просмотра, изменения и удаления
+задач</td>
+<td>Cookie, HTML-формы, CSRF-токен</td>
+<td>HTML-страницы и редиректы</td>
+</tr>
+</tbody>
+</table>
+<h4 id="внутренние-методы">Внутренние методы</h4>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Компонент</th>
+<th>Метод</th>
+<th>Зачем нужен</th>
+<th>Вход → выход</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>connection</code> (HTTP)</td>
+<td><code>Chain(h http.Handler, mw ...Middleware) http.Handler</code></td>
+<td>Собирает middleware в правильном порядке вокруг маршрутизатора</td>
+<td>Маршрутизатор и список middleware → обёрнутый обработчик</td>
+</tr>
+<tr class="even">
+<td><code>connection</code></td>
+<td><code>RequestIDMiddleware</code>, <code>LoggingMiddleware</code>,
+<code>Recover</code>, <code>AuthMiddleware</code></td>
+<td>Служебная обработка каждого запроса: ID, лог, защита от паники,
+проверка токена</td>
+<td><code>http.Handler</code> → <code>http.Handler</code></td>
+</tr>
+<tr class="odd">
+<td><code>connection</code></td>
+<td><code>WithUserID(ctx, id)</code>, <code>GetUserID(ctx)</code></td>
+<td>Передаёт ID пользователя из middleware в обработчик и
+репозиторий</td>
+<td>Контекст и <code>uuid.UUID</code> → контекст /
+<code>uuid.UUID</code> и признак наличия</td>
+</tr>
+<tr class="even">
+<td><code>connection</code> (JWT)</td>
+<td><code>CreateToken(userID uuid.UUID) (string, error)</code></td>
+<td>Выпускает подписанный токен на 24 часа</td>
+<td>UUID пользователя → строка JWT</td>
+</tr>
+<tr class="odd">
+<td><code>connection</code> (JWT)</td>
+<td><code>ValidateToken(tokenString string) (Claims, error)</code></td>
+<td>Проверяет подпись HS256, срок и достаёт <code>user_id</code></td>
+<td>Строка JWT → claims с <code>user_id</code> или ошибка</td>
+</tr>
+<tr class="even">
+<td>Сервис пользователей</td>
+<td><code>Register(ctx, name, email, password)</code></td>
+<td>Валидирует данные, проверяет уникальность email, хеширует пароль и
+создаёт пользователя</td>
+<td>Данные формы → созданный пользователь</td>
+</tr>
+<tr class="odd">
+<td>Сервис пользователей</td>
+<td><code>Authenticate(ctx, email, password)</code></td>
+<td>Находит пользователя и сравнивает bcrypt-хеш</td>
+<td>Email и пароль → пользователь или ошибка
+<code>неверные данные</code></td>
+</tr>
+<tr class="even">
+<td>Сервис задач</td>
+<td><code>ListTasks(ctx, userID, filter)</code></td>
+<td>Возвращает страницу задач только этого пользователя</td>
+<td><code>userID</code>, фильтр → список задач и общее количество</td>
+</tr>
+<tr class="odd">
+<td>Сервис задач</td>
+<td><code>CreateTask(ctx, userID, input, idempotencyKey)</code></td>
+<td>Валидирует поля, выполняет операцию с учётом ключа
+идемпотентности</td>
+<td><code>userID</code>, поля задачи, ключ → задача и признак повторного
+ответа</td>
+</tr>
+<tr class="even">
+<td>Сервис задач</td>
+<td><code>GetTask</code>, <code>UpdateTask</code>,
+<code>DeleteTask</code></td>
+<td>Проверяют владельца и выполняют операцию над задачей</td>
+<td><code>userID</code>, <code>taskID</code>, данные → задача / пустой
+результат / ошибка «не найдено»</td>
+</tr>
+<tr class="odd">
+<td>Репозиторий</td>
+<td><code>New(ctx, dsn)</code>, <code>Ping(ctx)</code>,
+<code>Close()</code></td>
+<td>Создаёт пул соединений, проверяет доступность БД и закрывает его при
+остановке</td>
+<td>Строка подключения → репозиторий</td>
+</tr>
+<tr class="even">
+<td>Репозиторий</td>
+<td><code>CreateUser</code>, <code>GetUserByEmail</code>,
+<code>GetUserByID</code></td>
+<td>Чтение и запись пользователей</td>
+<td>Данные пользователя / email / UUID → запись или ошибка</td>
+</tr>
+<tr class="odd">
+<td>Репозиторий</td>
+<td><code>ListTasks</code>, <code>CreateTask</code>,
+<code>GetTask</code>, <code>UpdateTask</code>,
+<code>DeleteTask</code></td>
+<td>SQL-операции над задачами с фильтром по <code>user_id</code></td>
+<td>Параметры запроса → строки/задачи</td>
+</tr>
+<tr class="even">
+<td>Репозиторий</td>
+<td><code>AcquireIdempotencyKey</code>,
+<code>CompleteIdempotencyKey</code>, <code>FailIdempotencyKey</code>,
+<code>CleanupExpiredIdempotencyKeys</code></td>
+<td>Атомарно занимает ключ, сохраняет результат, освобождает при
+<code>5xx</code> и удаляет просроченные записи</td>
+<td>Ключ, пользователь, хеш, тело ответа → запись/статус</td>
+</tr>
+<tr class="odd">
+<td>Команда миграций</td>
+<td><code>cmd/migrate</code></td>
+<td>Применяет и откатывает SQL-миграции из <code>migrations/</code></td>
+<td><code>DATABASE_URL</code> → обновлённая схема БД</td>
+</tr>
+</tbody>
+</table>
+<h3 id="концепции-и-механизмы-работы">3.3. Концепции и механизмы
+работы</h3>
+<ul>
+<li><strong>Аутентификация и JWT.</strong> JWT — это подписанная строка,
+в которой сервер записывает <code>user_id</code> и срок действия.
+Подпись секретом <code>JWT_SECRET</code> не даёт клиенту подделать
+содержимое. Для сайта токен хранится в HttpOnly-cookie: JavaScript его
+не видит, поэтому кража токена через XSS затруднена. Для API клиент сам
+добавляет заголовок <code>Authorization: Bearer &lt;token&gt;</code>.
+При каждом защищённом запросе middleware проверяет подпись, срок и
+алгоритм и кладёт <code>user_id</code> в
+<code>context.Context</code>.</li>
+<li><strong>Контекст запроса (<code>context.Context</code>).</strong>
+Это «рюкзак» с данными и сигналом отмены, который передаётся от
+HTTP-запроса в middleware, обработчик, сервис и репозиторий. Если
+пользователь закрыл вкладку или истёк таймаут, контекст отменяется, и
+незавершённый SQL-запрос прерывается, не занимая ресурсы впустую. Также
+в контексте лежат <code>request_id</code> и <code>user_id</code>.</li>
+<li><strong>Валидация форм и API.</strong> Проверка выполняется на
+сервере — клиентским проверкам доверять нельзя. Для полей задаются
+простые правила (длина, формат email, допустимые статусы), ошибки
+возвращаются в едином формате с указанием проблемного поля. Неизвестные
+JSON-поля и слишком большие тела отклоняются. На сайте те же ошибки
+выводятся рядом с полями формы, введённые значения не пропадают.</li>
+<li><strong>Единый формат ошибок.</strong> Обработчик не пишет клиенту
+текст ошибки БД и стек паники. Он преобразует внутреннюю ошибку в
+понятный код (<code>VALIDATION_ERROR</code>, <code>NOT_FOUND</code>,
+<code>INTERNAL_ERROR</code> и т.д.) и HTTP-статус, а подробности пишет в
+лог с <code>request_id</code>. По этому ID можно найти запись в логах
+при разборе проблемы.</li>
+<li><strong>Идемпотентность.</strong> Ключ идемпотентности — это «номер
+попытки», который клиент присылает вместе с изменяющим запросом. Сервер
+запоминает результат первого выполнения под этим ключом и на повторный
+запрос с тем же телом отдаёт сохранённый ответ, не выполняя операцию
+второй раз. Если тело другое, это ошибка <code>422</code>; если первый
+запрос ещё выполняется — <code>409</code>. Это защищает от двойного
+создания задач при повторной отправке формы или сетевом повторе.</li>
+<li><strong>Сессии и CSRF.</strong> Отдельного хранилища сессий нет:
+состояние входа — это подписанный JWT в cookie. Чтобы чужой сайт не мог
+от имени пользователя отправить форму (CSRF), каждая форма содержит
+скрытый токен, совпадающий с отдельной cookie; сервер проверяет их
+совпадение перед изменяющими действиями. Для API с Bearer-токеном CSRF
+не нужен, потому что браузер не прикрепляет такой заголовок
+автоматически.</li>
+<li><strong>Рендеринг сайта.</strong> Go-сервер сам заполняет
+HTML-шаблоны данными из БД и отдаёт готовую страницу.
+<code>html/template</code> автоматически экранирует пользовательские
+строки, поэтому введённый <code>&lt;script&gt;</code> не выполнится в
+браузере. Это проще для пользователя (работает без JavaScript) и не
+требует отдельного фронтенд-приложения.</li>
+<li><strong>Логирование и наблюдаемость.</strong> Каждый запрос получает
+<code>request_id</code> (входящий или сгенерированный) и попадает в лог
+одной записью с методом, путём, статусом, длительностью и ID. Паника
+логируется со стеком. Секреты, пароли и токены в логи не попадают.</li>
+<li><strong>Плавная остановка и фоновая очистка.</strong> При получении
+сигнала завершения сервер сначала перестаёт принимать новые запросы и
+дожидается текущих, затем отменяет контекст фоновых задач (очистка
+ключей идемпотентности) и закрывает пул соединений с БД. Так деплой не
+обрывает запросы пользователей на полуслове.</li>
+<li><strong>Миграции.</strong> Изменения схемы БД хранятся в виде
+пронумерованных SQL-файлов и применяются по порядку. Это позволяет
+разворачивать одинаковую схему на локальной машине, в тестах и в CI, а
+также откатывать изменения при необходимости.</li>
+</ul>
+<hr />
+<h2 id="вопросы-и-уточнения">4. Вопросы и уточнения</h2>
+<ol type="1">
+<li>Нужны ли подтверждение email, восстановление пароля и роли
+(например, администратор), или достаточно простой регистрации по email и
+паролю, как описано выше?</li>
+<li>Какие поля задач нужны в первой версии: только <code>title</code>,
+<code>description</code>, <code>status</code>, или ещё приоритет, срок
+выполнения, теги, вложения и совместный доступ? Нужны ли мягкое удаление
+и история изменений?</li>
+<li>Интерфейс сайта делаем серверными Go-шаблонами без обязательного
+JavaScript или планируется отдельное SPA/React-приложение, которое будет
+работать только через JSON API?</li>
+<li>Нужен ли refresh-токен или достаточно одного JWT на 24 часа с
+повторным входом после истечения? Допустимо ли хранить JWT сайта в
+HttpOnly-cookie, а для API использовать Bearer-токен?</li>
+<li>Ключ идемпотентности для <code>POST /api/v1/tasks</code> делаем
+обязательным, а для <code>PATCH</code>/<code>DELETE</code> —
+поддерживаемым при передаче? Или он должен быть обязательным для всех
+изменяющих методов API?</li>
+<li>Храним ключи идемпотентности 24 часа и удаляем задачи физически —
+подходит ли это, или нужны другие сроки хранения/мягкое удаление?</li>
+<li>Нужны ли метрики (Prometheus), трассировка или только
+структурированные логи? Требуется ли загрузка задач из внешних
+источников или интеграции с другими сервисами?</li>
+<li>На каком языке должен быть интерфейс сайта (русский, английский,
+оба) и нужна ли локализация сообщений об ошибках?</li>
+</ol>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Документы проекта">
+    <a href="task.ru.html">← Описание задания</a>
+    <a class="next" href="steps.ru.html">Пункты исполнения →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 01, техническое задание. Канонический исходник: <code>TZ.md</code>; описание задания: <a href="task.ru.html">task.html</a>.</p>
+</footer>
+
+</body>
+</html>

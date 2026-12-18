@@ -2,6 +2,9 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+  function t(en, ru) { return RU ? ru : en; }
+
   function ready(fn) {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", fn);
@@ -27,7 +30,7 @@
 
     function updateCount() {
       var shown = visibleItems().length;
-      if (count) count.textContent = "Showing " + shown + " of " + total + " questions";
+      if (count) count.textContent = t("Showing " + shown + " of " + total + " questions", "Показано " + shown + " из " + total + " вопросов");
       if (empty) empty.classList.toggle("is-visible", shown === 0);
     }
 

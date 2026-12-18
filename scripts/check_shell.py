@@ -32,15 +32,15 @@ def main() -> int:
     for path in pages():
         rel = path.relative_to(ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
-        if rel == "index.html":
-            # Redirect stub: only meta is required.
-            if 'http-equiv="refresh"' not in text:
-                errors.append(f"{rel}: redirect stub lost its refresh")
+        if rel in {"index.html", "index.ru.html"}:
+            # Redirect stubs: only the redirect/meta shell is required.
+            if 'http-equiv="refresh"' not in text and "window.location.replace" not in text:
+                errors.append(f"{rel}: redirect stub lost its redirect")
             continue
 
         checks = {
             "doctype": text.lstrip().lower().startswith("<!doctype html>"),
-            "lang": '<html lang="en">' in text,
+            "lang": any(f'<html lang="{lang}">' in text for lang in {"en", "ru"}),
             "title": text.count("<title>") == 1,
             "description": 'name="description"' in text,
             "viewport": "width=device-width" in text,

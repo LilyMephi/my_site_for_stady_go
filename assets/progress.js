@@ -12,6 +12,14 @@
 (function () {
   "use strict";
 
+  var RU = document.documentElement.lang === "ru";
+
+  function t(en, ru) { return RU ? ru : en; }
+
+  function localized(page) {
+    return RU ? page.replace(/\.html$/, ".ru.html") : page;
+  }
+
   var STORAGE_KEY = "middle-go-progress-v1";
   var THEORY = "theory";
 
@@ -79,13 +87,13 @@
   }
 
   function statusOf(stats) {
-    if (stats.done === 0) return { label: "Not started", cls: "todo" };
-    if (stats.done === stats.total) return { label: "Done", cls: "done" };
-    return { label: "In progress", cls: "active" };
+    if (stats.done === 0) return { label: t("Not started", "Не начат"), cls: "todo" };
+    if (stats.done === stats.total) return { label: t("Done", "Готово"), cls: "done" };
+    return { label: t("In progress", "В процессе"), cls: "active" };
   }
 
   function stepLabel(project, step) {
-    if (step === THEORY) return "Read the project theory";
+    if (step === THEORY) return t("Read the project theory", "Прочитана теория проекта");
     for (var i = 0; i < project.milestones.length; i++) {
       if (project.milestones[i][0] === step) {
         return project.milestones[i][0] + " · " + project.milestones[i][1];
@@ -160,20 +168,24 @@
     var path = window.location.pathname;
     for (var i = 0; i < PROJECTS.length; i++) {
       var project = PROJECTS[i];
-      if (path.endsWith("/lessons/" + project.lesson)) return project;
-      if (path.endsWith("/projects/" + project.id + "/theory.html")) return project;
-      if (path.endsWith("/projects/" + project.id + "/steps.html")) return project;
+      var lessonRu = project.lesson.replace(/\.html$/, ".ru.html");
+      if (path.endsWith("/lessons/" + project.lesson) || path.endsWith("/lessons/" + lessonRu)) return project;
+      if (path.endsWith("/projects/" + project.id + "/theory.html") || path.endsWith("/projects/" + project.id + "/theory.ru.html")) return project;
+      if (path.endsWith("/projects/" + project.id + "/steps.html") || path.endsWith("/projects/" + project.id + "/steps.ru.html")) return project;
     }
     return null;
   }
 
   function isCourseMap() {
     return window.location.pathname.endsWith("/lessons/0000-course-map.html") ||
-      window.location.pathname.endsWith("/0000-course-map.html");
+      window.location.pathname.endsWith("/lessons/0000-course-map.ru.html") ||
+      window.location.pathname.endsWith("/0000-course-map.html") ||
+      window.location.pathname.endsWith("/0000-course-map.ru.html");
   }
 
   function isChecklistPage() {
-    return window.location.pathname.endsWith("/steps.html");
+    return window.location.pathname.endsWith("/steps.html") ||
+      window.location.pathname.endsWith("/steps.ru.html");
   }
 
   function renderCourseMap() {
@@ -183,19 +195,19 @@
     var panel = element(
       '<section class="progress-panel progress-global" id="progress">' +
         '<div class="progress-panel-head">' +
-          '<div><span class="kicker">Course progress</span><h2 data-title>0 of 64 steps</h2></div>' +
+          '<div><span class="kicker">' + t("Course progress", "Прогресс курса") + '</span><h2 data-title>' + t("0 of 64 steps", "0 из 64 шагов") + '</h2></div>' +
           '<span class="progress-percent" data-percent>0%</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill" data-fill></div></div>' +
         '<p class="progress-next" data-next></p>' +
         '<div class="progress-actions">' +
-          '<a class="button primary" data-continue href="#">Continue</a>' +
-          '<button class="button ghost" type="button" data-export>Export</button>' +
-          '<button class="button ghost" type="button" data-import>Import</button>' +
-          '<button class="button ghost" type="button" data-reset>Reset</button>' +
+          '<a class="button primary" data-continue href="#">' + t("Continue", "Продолжить") + '</a>' +
+          '<button class="button ghost" type="button" data-export>' + t("Export", "Экспорт") + '</button>' +
+          '<button class="button ghost" type="button" data-import>' + t("Import", "Импорт") + '</button>' +
+          '<button class="button ghost" type="button" data-reset>' + t("Reset", "Сброс") + '</button>' +
           '<input type="file" accept="application/json" data-file hidden>' +
         '</div>' +
-        '<p class="progress-hint">Progress is stored in this browser. For another device, use export/import.</p>' +
+        '<p class="progress-hint">' + t("Progress is stored in this browser. For another device, use export/import.", "Прогресс сохраняется в этом браузере. Для другого устройства используйте экспорт/импорт.") + '</p>' +
       '</section>'
     );
 
@@ -214,7 +226,9 @@
         var href = card.getAttribute("href") || "";
         var project = null;
         for (var i = 0; i < PROJECTS.length; i++) {
-          if (href.endsWith(PROJECTS[i].lesson)) {
+          var enLesson = PROJECTS[i].lesson;
+          var ruLesson = enLesson.replace(/\.html$/, ".ru.html");
+          if (href.endsWith(enLesson) || href.endsWith(ruLesson)) {
             project = PROJECTS[i];
             break;
           }
@@ -241,22 +255,24 @@
     function update() {
       var state = loadState();
       var stats = overallStats(state);
-      titleEl.textContent = stats.done + " of " + stats.total + " steps";
+      titleEl.textContent = RU
+        ? stats.done + " из " + stats.total + " шагов"
+        : stats.done + " of " + stats.total + " steps";
       percentEl.textContent = stats.percent + "%";
       fillEl.style.width = stats.percent + "%";
 
       var next = nextOverall(state);
       if (next) {
-        var lead = stats.done === 0 ? "Start with" : "You left off at";
-        nextEl.innerHTML = lead + ": <strong>Project " + next.project.num + " · " +
+        var lead = stats.done === 0 ? t("Start with", "Начните с") : t("You left off at", "Вы остановились на");
+        nextEl.innerHTML = lead + ": <strong>" + t("Project", "Проект") + " " + next.project.num + " · " +
           next.project.name + "</strong> — " + stepLabel(next.project, next.step) + ".";
         continueEl.hidden = false;
-        continueEl.href = next.step === THEORY
+        continueEl.href = localized(next.step === THEORY
           ? "../projects/" + next.project.id + "/theory.html"
-          : "../projects/" + next.project.id + "/steps.html";
-        continueEl.textContent = "Continue";
+          : "../projects/" + next.project.id + "/steps.html");
+        continueEl.textContent = t("Continue", "Продолжить");
       } else {
-        nextEl.textContent = "All 8 projects complete. You can move on to mock interviews and your resume.";
+        nextEl.textContent = t("All 8 projects complete. You can move on to mock interviews and your resume.", "Все 8 проектов завершены. Можно переходить к мок-интервью и резюме.");
         continueEl.hidden = true;
       }
 
@@ -292,14 +308,14 @@
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           window.location.reload();
         } catch (err) {
-          window.alert("Could not import progress: the file is corrupted or has an invalid format.");
+          window.alert(t("Could not import progress: the file is corrupted or has an invalid format.", "Не удалось импортировать прогресс: файл повреждён или имеет неверный формат."));
         }
       };
       reader.readAsText(file);
     });
 
     panel.querySelector("[data-reset]").addEventListener("click", function () {
-      if (window.confirm("Reset all course progress? This action cannot be undone.")) {
+      if (window.confirm(t("Reset all course progress? This action cannot be undone.", "Сбросить прогресс по всему курсу? Это действие нельзя отменить."))) {
         clearAll();
         update();
       }
@@ -314,7 +330,7 @@
     var parts = [
       '<label class="milestone" data-step="' + THEORY + '">' +
         '<input type="checkbox" data-step="' + THEORY + '">' +
-        '<span>Theory read</span>' +
+        '<span>' + t("Theory read", "Теория прочитана") + '</span>' +
       '</label>'
     ];
     if (!compact) {
@@ -337,23 +353,23 @@
     var panel = element(
       '<section class="progress-panel' + (compact ? ' progress-compact' : '') + '" id="progress">' +
         '<div class="progress-panel-head">' +
-          '<div><span class="kicker">Project progress</span><h2>Project ' + project.num + ' · ' + project.name + '</h2></div>' +
+          '<div><span class="kicker">' + t("Project progress", "Прогресс проекта") + '</span><h2>' + t("Project", "Проект") + ' ' + project.num + ' · ' + project.name + '</h2></div>' +
           '<span class="progress-percent" data-percent>0%</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill" data-fill></div></div>' +
         '<div class="progress-meta">' +
-          '<span class="progress-state todo" data-state>Not started</span>' +
+          '<span class="progress-state todo" data-state>' + t("Not started", "Не начат") + '</span>' +
           '<span class="progress-count" data-count></span>' +
         '</div>' +
         '<div class="milestone-list">' + milestoneHTML(project, compact) + '</div>' +
         '<p class="progress-next" data-next></p>' +
         (!compact
-          ? '<label class="progress-note-label">Note' +
-              '<textarea class="progress-note" rows="3" placeholder="Where you stopped, what is left, what is blocked…"></textarea>' +
+          ? '<label class="progress-note-label">' + t("Note", "Заметка") +
+              '<textarea class="progress-note" rows="3" placeholder="' + t("Where you stopped, what is left, what is blocked…", "Где остановились, что осталось, что мешает…") + '"></textarea>' +
             '</label>' +
-            '<div class="progress-actions"><button class="button ghost" type="button" data-reset>Reset project</button></div>'
+            '<div class="progress-actions"><button class="button ghost" type="button" data-reset>' + t("Reset project", "Сбросить проект") + '</button></div>'
           : '<div class="progress-actions">' +
-              '<a class="button primary" href="../../projects/' + project.id + '/steps.html">Open execution steps →</a>' +
+              '<a class="button primary" href="' + localized('../../projects/' + project.id + '/steps.html') + '">' + t("Open execution steps →", "Открыть пункты исполнения →") + '</a>' +
             '</div>') +
       '</section>'
     );
@@ -379,12 +395,14 @@
       percentEl.textContent = stats.percent + "%";
       stateEl.textContent = status.label;
       stateEl.className = "progress-state " + status.cls;
-      countEl.textContent = stats.done + " of " + stats.total + " steps";
+      countEl.textContent = RU
+        ? stats.done + " из " + stats.total + " шагов"
+        : stats.done + " of " + stats.total + " steps";
 
       if (next) {
-        nextEl.innerHTML = "Next step: <strong>" + stepLabel(project, next) + "</strong>.";
+        nextEl.innerHTML = t("Next step: ", "Следующий шаг: ") + "<strong>" + stepLabel(project, next) + "</strong>.";
       } else {
-        nextEl.textContent = "All project steps complete. You can move on to mock interviews.";
+        nextEl.textContent = t("All project steps complete. You can move on to mock interviews.", "Все шаги проекта выполнены. Можно переходить к мок-интервью.");
       }
 
       panel.querySelectorAll(".milestone").forEach(function (label) {
@@ -421,7 +439,7 @@
     var reset = panel.querySelector("[data-reset]");
     if (reset) {
       reset.addEventListener("click", function () {
-        if (window.confirm("Reset progress for project " + project.num + " · " + project.name + "?")) {
+        if (window.confirm(t("Reset progress for project ", "Сбросить прогресс проекта ") + project.num + " · " + project.name + "?")) {
           clearProject(project);
         }
       });

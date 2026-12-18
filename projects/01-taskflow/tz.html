@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow — refined technical specification | Middle Go</title>
+<!-- site-meta -->
+<meta name="description" content="TaskFlow refined technical specification: Go HTTP server, PostgreSQL and migrations, JWT authentication, middleware, site and task JSON API, idempotency…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="TaskFlow — refined technical specification | Middle Go">
+<meta property="og:description" content="TaskFlow refined technical specification: Go HTTP server, PostgreSQL and migrations, JWT authentication, middleware, site and task JSON API, idempotency…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/tz.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary">
+<script src="../../assets/nav.js" defer></script>
+<script src="../../assets/search.js" defer data-root="../../"></script>
+<!-- /site-meta -->
+<link rel="stylesheet" href="../../assets/course.css">
+<link rel="stylesheet" href="../../assets/highlight.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../../projects/01-taskflow/tz.ru.html" data-lang-switch lang="ru" hreflang="ru" aria-label="Русская версия">RU</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main class="wide" id="main">
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Project 01</a><span>/</span>Technical specification</p>
+  <p class="kicker">Project 01 · technical specification</p>
+  <h1>TaskFlow: refined technical specification</h1>
+  <p class="lede">TaskFlow refined technical specification: Go HTTP server, PostgreSQL and migrations, JWT authentication, middleware, site and task JSON API, idempotency, configuration, Docker Compose, and CI.</p>
+  <div class="button-row">
+    <a class="button primary" href="task.html">Assignment</a>
+    <a class="button ghost" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="theory.html">Theory</a>
+    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Spec items</span><span class="value">8</span></div>
+    <div class="meta"><span class="label">Scenarios</span><span class="value">15</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">Go · PostgreSQL · HTML</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">Site + JSON API</span></div>
+  </div>
+
+  <div class="theory-layout">
+    <aside class="theory-toc" aria-label="Technical specification contents">
+      <span class="toc-title">On this page</span>
+      <a href="#expanded-original-items">1. Expanded Original Items</a>
+      <a class="toc-sub" href="#go-http-server-service-endpoints-and-graceful-shutdown">1.1. Go HTTP Server, Service Endpoints, and Graceful Shutdown</a>
+      <a class="toc-sub" href="#postgresql-migrations-and-the-storage-layer">1.2. PostgreSQL, Migrations, and the Storage Layer</a>
+      <a class="toc-sub" href="#users-registration-sign-in-and-jwt-authentication">1.3. Users, Registration, Sign-In, and JWT Authentication</a>
+      <a class="toc-sub" href="#middleware-request-id-logging-panic-recovery-and-authentication">1.4. Middleware: Request ID, Logging, Panic Recovery, and Authentication</a>
+      <a class="toc-sub" href="#the-website-and-user-task-crud">1.5. The Website and User Task CRUD</a>
+      <a class="toc-sub" href="#idempotency-of-state-changing-requests">1.6. Idempotency of State-Changing Requests</a>
+      <a class="toc-sub" href="#configuration-secrets-docker-compose-and-run-documentation">1.7. Configuration, Secrets, Docker Compose, and Run Documentation</a>
+      <a class="toc-sub" href="#build-tests-linter-and-ci">1.8. Build, Tests, Linter, and CI</a>
+      <a href="#business-logic-scenario-table">2. Business Logic (Scenario Table)</a>
+      <a href="#core-methods-and-component-interaction">3. Core Methods and Component Interaction</a>
+      <a class="toc-sub" href="#system-components">3.1. System Components</a>
+      <a class="toc-sub" href="#key-methods-and-endpoints">3.2. Key Methods and Endpoints</a>
+      <a class="toc-sub" href="#concepts-and-operating-mechanisms">3.3. Concepts and Operating Mechanisms</a>
+      <a href="#questions-and-clarifications">4. Questions and Clarifications</a>
+      <div class="aside-actions">
+      <a class="button primary" href="task.html">Assignment</a>
+      <a class="button" href="steps.html">Execution steps</a>
+      <a class="button" href="theory.html">Theory</a>
+      <a class="button" href="plan.html">PROJECT.md</a>
+      <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
+      </div>
+    </aside>
+
+    <div class="theory-content">
+<p>TaskFlow is a web application for personal task management: a user
+registers, signs in, and manages their tasks through the site’s pages or
+the JSON API. The backend is written in Go and uses PostgreSQL.</p>
+<p>Below, the original TaskFlow draft items are preserved and expanded:
+for each one, the spec describes exactly what needs to be done, how the
+site and the Go backend divide responsibilities, and what makes the item
+complete.</p>
+<hr />
+<h2 id="expanded-original-items">1. Expanded Original Items</h2>
+<h3 id="go-http-server-service-endpoints-and-graceful-shutdown">1.1. Go
+HTTP Server, Service Endpoints, and Graceful Shutdown</h3>
+<ul>
+<li><strong>Initial item</strong>: stand up an HTTP server in Go with
+<code>/healthz</code> and <code>/readyz</code> endpoints and graceful
+shutdown on signal.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>Server on the standard <code>net/http</code>
+(<code>http.ServeMux</code>); the address comes from the
+<code>HTTP_ADDR</code> environment variable (default
+<code>:8080</code>).</li>
+<li>Server timeouts: <code>ReadHeaderTimeout</code> 5 seconds,
+<code>ReadTimeout</code> 10 seconds, <code>WriteTimeout</code> 10
+seconds, <code>IdleTimeout</code> 60 seconds,
+<code>MaxHeaderBytes</code> 1 MiB.</li>
+<li><code>GET /healthz</code> — checks that the process is alive. Always
+responds <code>200 OK</code> with body <code>OK</code> and does not
+touch the database.</li>
+<li><code>GET /readyz</code> — checks that the application is ready to
+accept traffic. Calls <code>Ping</code> on PostgreSQL with a 2-second
+timeout via the passed <code>context.Context</code>. If the database is
+reachable — <code>200 OK</code> and <code>OK</code>; if not —
+<code>503 Service Unavailable</code> and <code>NOT READY</code>. Right
+now the endpoint always returns <code>200</code>; this needs to be
+fixed.</li>
+<li>Shutdown on <code>SIGINT</code>/<code>SIGTERM</code>: the server
+stops accepting new connections and gives active requests up to 10
+seconds to finish via <code>srv.Shutdown(ctx)</code>. If they don’t
+finish in time, the process exits with an error.</li>
+<li>Structured logging via <code>log/slog</code> in JSON format in
+production and text format in development. Logs go to
+<code>stdout</code>, without passwords, tokens, or request bodies
+containing personal data.</li>
+<li>All database and external operations receive a
+<code>context.Context</code> from the HTTP request, so client
+cancellation aborts the work.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li><code>make run</code> starts the server;
+<code>curl -i localhost:8080/healthz</code> returns <code>200 OK</code>;
+<code>curl -i localhost:8080/readyz</code> returns <code>200 OK</code>
+when the database is running and <code>503</code> when it is
+stopped.</li>
+<li>Sending <code>SIGTERM</code> during an active request does not cut
+it off immediately but finishes it within 10 seconds; the logs contain a
+shutdown message.</li>
+<li>There is no <code>log.Fatal</code> inside request-handling
+goroutines; a panic in a handler does not crash the process (see item
+1.4).</li>
+</ul></li>
+</ul>
+<h3 id="postgresql-migrations-and-the-storage-layer">1.2. PostgreSQL,
+Migrations, and the Storage Layer</h3>
+<ul>
+<li><strong>Initial item</strong>: connect PostgreSQL, define tables for
+users, tasks, and idempotency keys, and build a repository.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>Connection via <code>pgxpool</code> using <code>DATABASE_URL</code>.
+The connection string is mandatory; without it, the application exits at
+startup with a clear error. The pool is configured with sensible
+defaults (for example, <code>MaxConns = 10</code>) and closed on
+shutdown.</li>
+<li>A single data-access layer <code>Repository</code> with constructor
+<code>New(ctx, dsn) (*Repository, error)</code>, methods
+<code>Ping(ctx)</code>, <code>Close()</code>, and methods for working
+with users, tasks, and idempotency. Right now <code>repository.go</code>
+only has an unexported <code>pool</code> field; there is no constructor
+or methods.</li>
+<li>All SQL queries are parameterized, with no concatenation of user
+strings; all methods accept <code>context.Context</code>.</li>
+<li>Database schema:
+<ul>
+<li><code>users</code>:
+<code>id UUID PRIMARY KEY DEFAULT gen_random_uuid()</code>,
+<code>name TEXT NOT NULL</code>,
+<code>email VARCHAR(255) UNIQUE NOT NULL</code> (stored in lowercase),
+<code>password_hash TEXT NOT NULL</code>,
+<code>created_at TIMESTAMPTZ NOT NULL DEFAULT now()</code>.</li>
+<li><code>tasks</code>:
+<code>id UUID PRIMARY KEY DEFAULT gen_random_uuid()</code>,
+<code>user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE</code>,
+<code>title TEXT NOT NULL</code>,
+<code>description TEXT NOT NULL DEFAULT ''</code>,
+<code>status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo','in_progress','done'))</code>,
+<code>created_at</code>, <code>updated_at</code>. Index
+<code>(user_id, created_at DESC)</code> for the task list.</li>
+<li><code>idempotency_keys</code>:
+<code>user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE</code>,
+<code>idempotency_key TEXT NOT NULL</code>,
+<code>request_hash BYTEA NOT NULL</code>,
+<code>status TEXT NOT NULL CHECK (status IN ('in_progress','completed','failed'))</code>,
+<code>response_code INT</code>, <code>response_body JSONB</code>,
+<code>created_at TIMESTAMPTZ NOT NULL DEFAULT now()</code>,
+<code>expires_at TIMESTAMPTZ NOT NULL DEFAULT now() + interval '24 hours'</code>,
+primary key <code>(user_id, idempotency_key)</code>. Index on
+<code>expires_at</code> for cleanup.</li>
+</ul></li>
+<li>Migrations live in <code>migrations/</code> as numbered pairs of
+<code>*.up.sql</code>/<code>*.down.sql</code> and are applied by a
+separate <code>make migrate</code> command (for example, via
+<code>golang-migrate/migrate</code> and <code>cmd/migrate</code>).
+Currently the SQL files live in <code>cmd/api/postgresql/tables/</code>,
+and <code>tasks.sql</code> actually creates the <code>users</code>
+table; this needs to be fixed and split into proper migrations.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li>On an empty database, <code>make migrate</code> creates all three
+tables and indexes; re-running does not break the schema.</li>
+<li>Registration, task creation, and task reads persist across an
+application restart.</li>
+<li>With the database unavailable, <code>readyz</code> returns
+<code>503</code>; with an invalid <code>DATABASE_URL</code>, the
+application does not start and logs the reason.</li>
+<li>Verified by integration tests against the CI test database.</li>
+</ul></li>
+</ul>
+<h3 id="users-registration-sign-in-and-jwt-authentication">1.3. Users,
+Registration, Sign-In, and JWT Authentication</h3>
+<ul>
+<li><strong>Initial item</strong>: implement users and JWT tokens for
+sign-in.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li><code>POST /api/v1/auth/register</code>: accepts JSON
+<code>{ "name": "...", "email": "...", "password": "..." }</code>.
+Validates: name 1–100 characters after <code>TrimSpace</code>, email in
+a valid format and no longer than 255, password 8–72 bytes. Email is
+normalized to lowercase. The password is stored only as a bcrypt hash
+(<code>golang.org/x/crypto/bcrypt</code>, cost 12). Response
+<code>201 Created</code>:
+<code>{ "id": "...", "name": "...", "email": "..." }</code>; the
+password hash is never returned.</li>
+<li><code>POST /api/v1/auth/login</code>: accepts
+<code>{ "email": "...", "password": "..." }</code>. On a match, returns
+<code>200</code> with the JWT and user data. On an invalid email or
+password — the same <code>401 Unauthorized</code> response without
+hinting whether the user exists. Passwords are never written to
+logs.</li>
+<li>JWT: algorithm strictly HS256, secret taken from
+<code>JWT_SECRET</code> (mandatory environment variable, at least 32
+bytes; currently <code>jws.go</code> has a hardcoded
+<code>my_secret_key</code> — this must be removed). Claims:
+<code>user_id</code> (UUID as a string), <code>iat</code>,
+<code>exp</code> (24 hours). Validation checks the signature, expiry,
+and that the algorithm is exactly HS256; tokens with
+<code>alg: none</code> and other algorithms are rejected. Currently
+<code>CreateToken</code> accepts <code>int</code> and
+<code>ParseToken</code> does not check the algorithm — move to UUID and
+a single validation path.</li>
+<li>On the site, registration and sign-in go through HTML forms at
+<code>/register</code> and <code>/login</code>. After a successful
+sign-in, the JWT is placed in the <code>taskflow_token</code> cookie
+with the flags <code>HttpOnly</code>, <code>SameSite=Lax</code>,
+<code>Secure</code> in production, <code>Path=/</code>, lifetime 24
+hours. <code>/logout</code> deletes the cookie. For API clients, the
+token is passed in the <code>Authorization: Bearer &lt;token&gt;</code>
+header.</li>
+<li><code>GET /api/v1/me</code> returns the current user based on the
+token; without a valid token — <code>401</code>.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li>Two accounts cannot be registered with the same email (regardless of
+case) — the second request gets <code>409</code>.</li>
+<li>Sign-in with a wrong password returns <code>401</code>; an expired
+or forged token gets <code>401</code> on protected routes.</li>
+<li>The database stores a bcrypt hash, not the password; there is no
+hardcoded secret in the repository.</li>
+<li>There are tests for registration, sign-in, an expired token, and a
+token with an unsuitable algorithm.</li>
+</ul></li>
+</ul>
+<h3
+id="middleware-request-id-logging-panic-recovery-and-authentication">1.4.
+Middleware: Request ID, Logging, Panic Recovery, and Authentication</h3>
+<ul>
+<li><strong>Initial item</strong>: add middleware for request ID,
+logging, recover, and the user context.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>A single set of middleware and application order:
+<code>RequestID → Logging → Recover → (Auth for protected routes) → handler</code>.
+<code>Chain</code> applies them in this order.</li>
+<li><code>RequestID</code>: takes <code>X-Request-ID</code> from the
+incoming request, or generates a UUID v4 if it is absent; puts the
+string into <code>context.Context</code> under a single private key and
+returns the <code>X-Request-ID</code> header in the response. Currently
+there are two duplicate middleware functions in the code
+(<code>RequestIDnext</code> and <code>RequestIDMiddleware</code>) and
+different context value types (<code>string</code> and
+<code>uuid.UUID</code>) — leave one implementation and one type.</li>
+<li><code>Logging</code>: writes one structured record per request:
+<code>request_id</code>, method, path, response status, bytes, duration.
+The status must be recorded after the handler runs (currently duration
+is measured before calling <code>next</code>, and status is commented
+out). The wrapper around <code>ResponseWriter</code> must capture the
+status code correctly and support standard interfaces
+(<code>http.Flusher</code>) if needed.</li>
+<li><code>Recover</code>: catches a panic in the handler, logs it with
+the stack trace and <code>request_id</code>, returns <code>500</code> in
+the selected response format (JSON for <code>/api/*</code>, an HTML page
+for the site), without crashing the process or trying to write headers
+twice.</li>
+<li><code>Auth</code>: reads the token from
+<code>Authorization: Bearer</code> or the <code>taskflow_token</code>
+cookie, validates it, and stores <code>user_id</code>
+(<code>uuid.UUID</code>) in the context via <code>WithUserID</code>. If
+there is no token or it is invalid: for <code>/api/*</code> —
+<code>401</code> JSON; for HTML pages — redirect to <code>/login</code>
+preserving the return address. Access via
+<code>GetUserID(ctx)</code>.</li>
+<li><code>CSRF</code> for HTML forms: for state-changing form requests
+(create, edit, delete, logout), a CSRF token is checked (double-submit
+cookie + hidden form field). For the API with
+<code>Authorization: Bearer</code>, no check is required.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li>Every response includes <code>X-Request-ID</code>; if the client
+supplied its own ID, it is preserved in the response and logs.</li>
+<li>Logs contain the request status and duration; a panic in a test
+handler yields <code>500</code> and a log entry, and the next request is
+served normally.</li>
+<li>Protected routes without a token return <code>401</code>/redirect;
+with a token — <code>200</code>; another user cannot access the owner’s
+data.</li>
+<li>A form without a CSRF token is rejected with <code>403</code>.</li>
+</ul></li>
+</ul>
+<h3 id="the-website-and-user-task-crud">1.5. The Website and User Task
+CRUD</h3>
+<ul>
+<li><strong>Initial item</strong>: build the site and the ability to
+create, view, edit, and delete tasks.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>Tasks belong to a user. Every operation is performed only on the
+current user’s tasks; an attempt to open/edit/delete someone else’s task
+returns <code>404</code> (we do not reveal the existence of another
+user’s record).</li>
+<li>Task fields: <code>id</code>, <code>title</code> (required, 1–200
+characters after <code>TrimSpace</code>), <code>description</code>
+(0–5000 characters, empty by default), <code>status</code>
+(<code>todo</code> — default, <code>in_progress</code>,
+<code>done</code>), <code>created_at</code>, <code>updated_at</code>.
+Times are in UTC, RFC3339 format in JSON.</li>
+<li>Site pages (server-side rendering via <code>html/template</code>,
+templates in <code>web/templates</code>, static files in
+<code>web/static</code>):
+<ul>
+<li><code>/register</code>, <code>/login</code> — registration and
+sign-in forms with validation errors shown next to the fields.</li>
+<li><code>/tasks</code> — the current user’s task list with a status
+filter and pagination; an empty list is accompanied by clear text. Links
+“Create”, “Edit”, “Delete”.</li>
+<li><code>/tasks/new</code> — task creation form.</li>
+<li><code>/tasks/{id}</code> — task card and edit form, delete button
+(deletion via a POST form with a CSRF token).</li>
+<li>User input in templates is escaped automatically;
+<code>template.HTML</code> must not be used for user data.</li>
+</ul></li>
+<li>JSON API under <code>/api/v1</code>:
+<ul>
+<li><code>GET /api/v1/tasks?status=&amp;limit=&amp;offset=</code> —
+lists the user’s tasks. <code>limit</code> defaults to 20, maximum 100;
+<code>offset</code> ≥ 0; unknown <code>status</code> or invalid numbers
+— <code>400</code>. Response
+<code>{ "items": [...], "total": 42, "limit": 20, "offset": 0 }</code>;
+empty list — <code>"items": []</code>, not <code>null</code>.</li>
+<li><code>POST /api/v1/tasks</code> — create; body
+<code>{ "title": "...", "description": "...", "status": "todo" }</code>.
+Response <code>201</code> with the task and the
+<code>Location: /api/v1/tasks/{id}</code> header.</li>
+<li><code>GET /api/v1/tasks/{id}</code> — <code>200</code> or
+<code>404</code>.</li>
+<li><code>PATCH /api/v1/tasks/{id}</code> — partial update of the
+supplied fields; updates <code>updated_at</code>; an invalid status
+value or empty title — <code>400</code>.</li>
+<li><code>DELETE /api/v1/tasks/{id}</code> — <code>204 No Content</code>
+or <code>404</code>.</li>
+</ul></li>
+<li>The API error format is uniform:
+<code>{ "error": { "code": "VALIDATION_ERROR", "message": "human-readable description", "fields": { "title": "..." } } }</code>.
+Error codes: <code>VALIDATION_ERROR</code> (400),
+<code>UNAUTHORIZED</code> (401), <code>FORBIDDEN</code> (403, CSRF),
+<code>NOT_FOUND</code> (404), <code>CONFLICT</code> (409),
+<code>IDEMPOTENCY_IN_PROGRESS</code> (409),
+<code>IDEMPOTENCY_KEY_CONFLICT</code> (422), <code>INTERNAL_ERROR</code>
+(500).</li>
+<li>For HTML pages, errors are shown in the interface rather than
+returned as raw JSON. All forms work without mandatory JavaScript; JS
+may only be a progressive enhancement.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li>Two users cannot see or modify/delete each other’s tasks (verified
+by tests).</li>
+<li>Through a browser, a user can register, sign in, create, edit,
+filter, and delete a task; data persists after a page reload.</li>
+<li>Input like <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> is
+displayed as text; the API returns the correct statuses and error format
+for all listed edge cases.</li>
+<li><code>limit=1000</code> is rejected, <code>offset=-1</code> is
+rejected, an empty list returns <code>[]</code>.</li>
+</ul></li>
+</ul>
+<h3 id="idempotency-of-state-changing-requests">1.6. Idempotency of
+State-Changing Requests</h3>
+<ul>
+<li><strong>Initial item</strong>: add idempotency keys so that a
+repeated request does not create duplicates.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>The client may send the <code>Idempotency-Key</code> header (a
+string of 8–128 characters; letters, digits, <code>-</code>,
+<code>_</code> are allowed). For <code>POST /api/v1/tasks</code> the key
+is mandatory; for <code>PATCH</code>/<code>DELETE</code> it is supported
+if provided. The task creation HTML form contains a server-generated
+hidden key so that a double form submission does not create two
+tasks.</li>
+<li>The key is unique within a user:
+<code>(user_id, idempotency_key)</code>. The request hash
+<code>request_hash</code> is SHA-256 of the canonical representation of
+the request method, path, and body, to distinguish a retry of the same
+request from a different request with the same key.</li>
+<li>Algorithm in a transaction:
+<ol type="1">
+<li>If there is no record for the user’s key — insert a record with
+status <code>in_progress</code>, execute the business operation, store
+the response code and body, set status <code>completed</code>.</li>
+<li>If a record exists and its status is <code>completed</code>: if the
+hash matches, return the stored response code and body with the
+<code>Idempotent-Replayed: true</code> header; if the hash differs —
+<code>422 IDEMPOTENCY_KEY_CONFLICT</code>.</li>
+<li>If a record exists and its status is <code>in_progress</code>:
+return <code>409 IDEMPOTENCY_IN_PROGRESS</code> (a concurrent request
+with the same key is still running).</li>
+<li>If processing fails with a <code>5xx</code>, set status
+<code>failed</code> and release the key for retry; <code>2xx</code> and
+<code>4xx</code> responses are cached as <code>completed</code> so that
+a retry gives the same result.</li>
+<li>Records older than <code>expires_at</code> (24 hours) are treated as
+absent and may be reused; a background collector deletes expired records
+once an hour.</li>
+</ol></li>
+<li>Currently <code>AcquireKey</code> uses a nonexistent
+<code>uuid</code> import, doesn’t match the SQL column names
+(<code>idempotency_key</code> vs <code>key</code>,
+<code>user_id bigint</code> vs UUID), and there are no methods to
+complete/release a key or clean up. All of this must be brought in line
+with the described schema; acquiring a key must be atomic under
+concurrent requests.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li>Two identical <code>POST /api/v1/tasks</code> requests with the same
+<code>Idempotency-Key</code> create one task; the second returns the
+same <code>id</code> and <code>201</code> with
+<code>Idempotent-Replayed: true</code>.</li>
+<li>The same key with a different body returns <code>422</code>;
+concurrent requests with the same key do not create duplicates (verified
+with the race detector, <code>go test -race</code>).</li>
+<li>Two different users can use the same key independently.</li>
+<li>A record with status <code>failed</code> does not block a retry;
+expired keys are deleted by a background task that shuts down correctly
+when the application exits.</li>
+</ul></li>
+</ul>
+<h3 id="configuration-secrets-docker-compose-and-run-documentation">1.7.
+Configuration, Secrets, Docker Compose, and Run Documentation</h3>
+<ul>
+<li><strong>Initial item</strong>: set up the environment, Docker
+Compose for PostgreSQL, and run instructions.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li>Configuration comes only from environment variables: mandatory
+<code>DATABASE_URL</code> and <code>JWT_SECRET</code>; optional
+<code>HTTP_ADDR</code> (default <code>:8080</code>),
+<code>APP_ENV</code> (<code>development</code>/<code>production</code>,
+default <code>development</code>), <code>COOKIE_SECURE</code> (default
+<code>false</code> in development and <code>true</code> in production).
+If mandatory variables are missing or <code>JWT_SECRET</code> is too
+short, the application fails at startup with a clear message.</li>
+<li>The <code>.env</code> file with real secrets must not be in git
+(currently it is committed with <code>JWT_SECRET</code>). Add
+<code>.env</code> to <code>.gitignore</code>, create
+<code>.env.example</code> with empty/test values, remove
+<code>.env</code> from the index, and replace the compromised
+secret.</li>
+<li><code>docker-compose.yml</code>: service <code>postgres</code> on
+<code>postgres:16-alpine</code>, healthcheck <code>pg_isready</code>, a
+named volume for data, port mapping from <code>POSTGRES_PORT</code>
+(default 5432), database parameters from environment variables. Default
+passwords are acceptable only for local development.</li>
+<li>The README contains up-to-date steps: copy <code>.env.example</code>
+to <code>.env</code>, start the database, apply migrations, run the
+application, check <code>healthz</code>/<code>readyz</code>; separately
+— how to run tests and the build.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li><code>git grep "my_secret_key"</code> and a search for secrets in
+tracked files find nothing; <code>.env</code> is absent from the git
+index.</li>
+<li>On a clean machine, following the README instructions brings the
+application up and it responds to <code>/healthz</code>.</li>
+<li>Without <code>DATABASE_URL</code> or <code>JWT_SECRET</code>, the
+application exits with a non-zero code and a message stating which
+parameter is missing.</li>
+</ul></li>
+</ul>
+<h3 id="build-tests-linter-and-ci">1.8. Build, Tests, Linter, and
+CI</h3>
+<ul>
+<li><strong>Initial item</strong>: set up the Makefile and CI for build,
+tests, and lint.</li>
+<li><strong>What to implement</strong>:
+<ul>
+<li><code>Makefile</code>: targets <code>build</code> (a static
+<code>CGO_ENABLED=0</code> binary in <code>bin/taskflow</code> with a
+version via <code>-ldflags</code>), <code>run</code>, <code>test</code>
+(<code>go test -race -v ./...</code>), <code>lint</code>
+(<code>go vet ./...</code> and <code>golangci-lint run</code> if
+installed), <code>migrate</code>, <code>clean</code>, <code>help</code>,
+plus <code>all = lint test build</code>.</li>
+<li>Tests: unit tests for validation, JWT, middleware, and idempotency;
+integration tests for the repository and HTTP handlers against
+PostgreSQL from <code>DATABASE_URL</code>. An external database is
+mandatory in tests — CI brings one up; when <code>DATABASE_URL</code> is
+absent, integration tests are explicitly skipped rather than silently
+failing.</li>
+<li>GitHub Actions (<code>.github/workflows/ci.yml</code>): on
+<code>push</code>/<code>pull_request</code> to
+<code>main</code>/<code>master</code>, two jobs — <code>lint</code> with
+<code>golangci-lint</code> and <code>test-and-build</code> with a
+PostgreSQL 16 service, environment variables
+<code>DATABASE_URL=postgres://postgres:postgres@localhost:5432/app_db_test?sslmode=disable</code>
+and a test <code>JWT_SECRET</code>, applying migrations,
+<code>make test</code>, and <code>make build</code>.</li>
+<li>Rename the Go module from <code>module example.com/m</code> to a
+meaningful project path (for example, <code>taskflow</code> or the
+repository path) so that imports are not temporary. The Go version in
+<code>go.mod</code> must be supported in CI and the local
+environment.</li>
+</ul></li>
+<li><strong>Acceptance criteria</strong>:
+<ul>
+<li><code>make all</code> passes locally without errors;
+<code>make test</code> actually runs tests with <code>-race</code>
+(rather than reporting <code>no test files</code>).</li>
+<li>Both CI jobs are green; if lint or a test fails, the build is marked
+as failed.</li>
+<li>The built binary starts and responds to <code>/healthz</code>;
+<code>make clean</code> removes <code>bin/</code>.</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="business-logic-scenario-table">2. Business Logic (Scenario
+Table)</h2>
+<table>
+<colgroup>
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+<col class="col-20" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Scenario / User Action</th>
+<th>What the System Does (Go Backend and Site)</th>
+<th>Result / Response</th>
+<th>What Happens on Error (Edge Cases)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Opens <code>/register</code> and submits the registration form</td>
+<td>The site shows the form; the Go handler validates name, email, and
+password, normalizes the email, hashes the password with bcrypt, and
+saves the user via the repository</td>
+<td><code>201</code> in the API / redirect to <code>/login</code> or
+<code>/tasks</code> on the site</td>
+<td>Empty name, invalid email, password &lt; 8 characters —
+<code>400</code> and field-level errors; email already taken —
+<code>409</code>, the form shows a message and the entered data is
+preserved</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Signs in via <code>/login</code> or
+<code>POST /api/v1/auth/login</code></td>
+<td>Looks up the user by normalized email, compares the bcrypt hash,
+issues an HS256 JWT for 24 hours</td>
+<td>Site: sets an HttpOnly cookie and redirects to <code>/tasks</code>;
+API: <code>200</code> with the token and user data</td>
+<td>Invalid email or password — the same <code>401</code> without
+revealing the reason; empty fields — <code>400</code>; no
+<code>JWT_SECRET</code> — the application does not start</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Clicks “Sign out”</td>
+<td>The Go handler deletes the <code>taskflow_token</code> cookie (with
+CSRF verification)</td>
+<td>Redirect to <code>/login</code>, cookie cleared</td>
+<td>No token — still redirect to <code>/login</code> (idempotent
+sign-out)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Opens <code>/tasks</code> or <code>GET /api/v1/tasks</code></td>
+<td>Validates the JWT, takes <code>user_id</code> from the context,
+queries only that user’s tasks with filtering and pagination</td>
+<td>HTML task list or JSON
+<code>{items, total, limit, offset}</code></td>
+<td>Missing/expired token — <code>401</code> for the API or redirect to
+<code>/login</code> for the site; invalid
+<code>status</code>/<code>limit</code>/<code>offset</code> —
+<code>400</code>; no tasks — empty list <code>[]</code> and a hint on
+the site</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Creates a task from the site or via
+<code>POST /api/v1/tasks</code></td>
+<td>Checks CSRF (for the form), fields, and the idempotency key,
+acquires the key in the database, creates the task for
+<code>user_id</code>, stores the response under the key</td>
+<td><code>201</code>, the task with <code>id</code> and
+<code>Location</code>; the form redirects to the list/card; a retry with
+the same key returns the stored response</td>
+<td>Empty/too long title, description &gt; 5000, invalid status —
+<code>400</code>; missing idempotency key in the API — <code>400</code>;
+same key with a different body — <code>422</code>; key still in progress
+— <code>409</code>; database error — <code>500</code>, the key is
+released for retry</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Opens <code>/tasks/{id}</code> or
+<code>GET /api/v1/tasks/{id}</code></td>
+<td>Looks up the task by <code>id</code> and the current user’s
+<code>user_id</code></td>
+<td><code>200</code>, the task card/JSON</td>
+<td>Task not found or owned by another user — <code>404</code>; invalid
+UUID — <code>400</code>; no token — <code>401</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>Edits a task via the form or
+<code>PATCH /api/v1/tasks/{id}</code></td>
+<td>Checks CSRF/token, task ownership, validates the supplied fields,
+updates the record and <code>updated_at</code>; if
+<code>Idempotency-Key</code> is present, repeats the logic from scenario
+5</td>
+<td><code>200</code> with the updated task / redirect to the task
+card</td>
+<td>Someone else’s or a nonexistent task — <code>404</code>; invalid
+fields — <code>400</code>; idempotency-key conflict —
+<code>422</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>Deletes a task with the button or via
+<code>DELETE /api/v1/tasks/{id}</code></td>
+<td>Checks CSRF/token and ownership, deletes the task; if an idempotency
+key is provided, caches the response</td>
+<td><code>204</code> in the API / redirect to <code>/tasks</code> on the
+site</td>
+<td>Someone else’s or already deleted task — <code>404</code>; a retry
+with the same idempotency key returns the stored result</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>Accesses a protected URL without a token / with an expired or forged
+token</td>
+<td><code>Auth</code> middleware finds no valid JWT or rejects the
+signature/expiry/algorithm</td>
+<td><code>/api/*</code> — <code>401 UNAUTHORIZED</code>; HTML — redirect
+to <code>/login</code></td>
+<td>The <code>alg: none</code> header, a different signing scheme, an
+expired <code>exp</code>, or a garbage string — all treated as an
+invalid token</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Submits a form without a CSRF token or with someone else’s
+token</td>
+<td>CSRF middleware compares the cookie and the hidden form field</td>
+<td><code>403 FORBIDDEN</code></td>
+<td>Token missing/mismatched — the operation is not performed, a clear
+error is shown</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>Sends malformed JSON or unknown fields to the API</td>
+<td>The handler limits the body size (for example, 1 MiB), decodes the
+JSON, and validates the fields</td>
+<td><code>400 VALIDATION_ERROR</code> with a description</td>
+<td>Broken JSON, extra/unknown fields, body over the limit —
+<code>400</code>; unsupported <code>Content-Type</code> —
+<code>415</code></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>A panic occurs in a handler or a database error happens</td>
+<td><code>Recover</code> catches the panic and logs the stack with
+<code>request_id</code>; database errors are logged without leaking
+details to the client</td>
+<td><code>500 INTERNAL_ERROR</code> (or an HTML error page)</td>
+<td>The server keeps running; headers are not written twice; the
+idempotency key is marked <code>failed</code> on <code>5xx</code></td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>Readiness check with the database unavailable</td>
+<td><code>/readyz</code> calls <code>Ping</code> on PostgreSQL with a
+2-second timeout</td>
+<td><code>503 NOT READY</code></td>
+<td>When the database recovers, the next request gets
+<code>200 OK</code> again; <code>/healthz</code> is always
+<code>200</code> as long as the process is alive</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>A request arrives with or without <code>X-Request-ID</code></td>
+<td><code>RequestID</code> middleware preserves the incoming ID or
+generates a UUID, puts it in the context, and returns it in the
+response; the log contains the same ID</td>
+<td>A response with the <code>X-Request-ID</code> header</td>
+<td>An empty or overly long header is replaced with a generated
+UUID</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>The service shuts down (deploy, <code>SIGTERM</code>)</td>
+<td>The server stops accepting connections, waits up to 10 seconds for
+active requests, stops the background key cleanup, and closes the
+database pool</td>
+<td>Clean process exit with code 0</td>
+<td>If requests do not finish within 10 seconds — forced termination
+with an error in the log</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="core-methods-and-component-interaction">3. Core Methods and
+Component Interaction</h2>
+<h3 id="system-components">3.1. System Components</h3>
+<p>The system is divided into four main parts:</p>
+<ol type="1">
+<li><strong>User’s browser (the site).</strong> Displays the HTML pages
+served by the Go server: registration/sign-in forms and task pages. The
+user fills in forms and submits them to the server. JavaScript is not
+required; the browser only stores the HttpOnly token cookie, which the
+page code itself cannot read.</li>
+<li><strong>Go HTTP server.</strong> Accepts all requests. First they
+pass through the middleware chain: assigns <code>request_id</code>,
+writes the log, catches panics, and checks the token and CSRF when
+needed. Then the router picks a handler: for site pages it renders an
+HTML template; for <code>/api/*</code> it reads and returns JSON.</li>
+<li><strong>Business logic layer (services).</strong> Enforces the
+rules: field validity, user permissions on a task, password hashing and
+verification, JWT issuance and validation, operation idempotency. It
+knows nothing about HTTP status codes or HTML — it accepts ordinary Go
+values and <code>context.Context</code>, and returns a result or a typed
+error.</li>
+<li><strong>Storage layer and PostgreSQL.</strong> The repository
+executes parameterized SQL queries via <code>pgxpool</code>. The
+database stores users, tasks, and idempotency keys. A separate
+background goroutine periodically deletes expired idempotency keys.</li>
+</ol>
+<p>Request flow using API task creation as an example:</p>
+<p><code>browser/client → HTTP server → RequestID → Logging → Recover → Auth → CreateTask handler → task service → repository → PostgreSQL → JSON response → log entry</code></p>
+<p>The site uses the same services and repository: the HTML form handler
+calls the same task creation method, but renders a page and redirects
+instead of returning JSON. This way, business rules are not duplicated
+between the site and the API.</p>
+<h3 id="key-methods-and-endpoints">3.2. Key Methods and Endpoints</h3>
+<h4 id="http-endpoints">HTTP Endpoints</h4>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method and Path</th>
+<th>Purpose</th>
+<th>Input</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET /healthz</code></td>
+<td>Checks that the process is alive</td>
+<td>—</td>
+<td><code>200 OK</code>, body <code>OK</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /readyz</code></td>
+<td>Checks database availability</td>
+<td>—</td>
+<td><code>200 OK</code> or <code>503 Service Unavailable</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/v1/auth/register</code></td>
+<td>User registration</td>
+<td>JSON: <code>name</code>, <code>email</code>,
+<code>password</code></td>
+<td><code>201</code> with <code>id</code>, <code>name</code>,
+<code>email</code>; errors <code>400</code>/<code>409</code></td>
+</tr>
+<tr class="even">
+<td><code>POST /api/v1/auth/login</code></td>
+<td>Sign-in and JWT issuance</td>
+<td>JSON: <code>email</code>, <code>password</code></td>
+<td><code>200</code> with <code>token</code> and the user;
+<code>401</code> on invalid credentials</td>
+</tr>
+<tr class="odd">
+<td><code>GET /api/v1/me</code></td>
+<td>Current user</td>
+<td>Bearer token</td>
+<td><code>200</code> with user data; <code>401</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /api/v1/tasks</code></td>
+<td>User’s task list</td>
+<td>Token, query <code>status</code>, <code>limit</code>,
+<code>offset</code></td>
+<td><code>200</code> with the list, <code>total</code>,
+<code>limit</code>, <code>offset</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST /api/v1/tasks</code></td>
+<td>Create a task</td>
+<td>Token, <code>Idempotency-Key</code>, task JSON</td>
+<td><code>201</code>, <code>Location</code> header, task body</td>
+</tr>
+<tr class="even">
+<td><code>GET /api/v1/tasks/{id}</code></td>
+<td>Get a task</td>
+<td>Token, task UUID</td>
+<td><code>200</code> with the task; <code>404</code></td>
+</tr>
+<tr class="odd">
+<td><code>PATCH /api/v1/tasks/{id}</code></td>
+<td>Partially update a task</td>
+<td>Token, UUID, JSON with the changed fields</td>
+<td><code>200</code> with the task; errors
+<code>400</code>/<code>404</code>/<code>422</code></td>
+</tr>
+<tr class="even">
+<td><code>DELETE /api/v1/tasks/{id}</code></td>
+<td>Delete a task</td>
+<td>Token, task UUID</td>
+<td><code>204</code>; <code>404</code></td>
+</tr>
+<tr class="odd">
+<td><code>GET /register</code>, <code>POST /register</code></td>
+<td>Site registration page and handler</td>
+<td>HTML form</td>
+<td>HTML with errors or a redirect</td>
+</tr>
+<tr class="even">
+<td><code>GET /login</code>, <code>POST /login</code></td>
+<td>Site sign-in page and handler</td>
+<td>HTML form</td>
+<td>Cookie + redirect to <code>/tasks</code> or HTML with an error</td>
+</tr>
+<tr class="odd">
+<td><code>POST /logout</code></td>
+<td>Sign-out</td>
+<td>Cookie and CSRF token</td>
+<td>Clears the cookie, redirects to <code>/login</code></td>
+</tr>
+<tr class="even">
+<td><code>GET /tasks</code>, <code>GET /tasks/new</code>,
+<code>POST /tasks</code>, <code>GET /tasks/{id}</code>,
+<code>POST /tasks/{id}</code>, <code>POST /tasks/{id}/delete</code></td>
+<td>Pages for listing, creating, viewing, editing, and deleting
+tasks</td>
+<td>Cookie, HTML forms, CSRF token</td>
+<td>HTML pages and redirects</td>
+</tr>
+</tbody>
+</table>
+<h4 id="internal-methods">Internal Methods</h4>
+<table>
+<colgroup>
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+<col class="col-25" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Method</th>
+<th>Purpose</th>
+<th>Input → Output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>connection</code> (HTTP)</td>
+<td><code>Chain(h http.Handler, mw ...Middleware) http.Handler</code></td>
+<td>Assembles middleware in the correct order around the router</td>
+<td>Router and middleware list → wrapped handler</td>
+</tr>
+<tr class="even">
+<td><code>connection</code></td>
+<td><code>RequestIDMiddleware</code>, <code>LoggingMiddleware</code>,
+<code>Recover</code>, <code>AuthMiddleware</code></td>
+<td>Per-request infrastructure: ID, logging, panic protection, token
+validation</td>
+<td><code>http.Handler</code> → <code>http.Handler</code></td>
+</tr>
+<tr class="odd">
+<td><code>connection</code></td>
+<td><code>WithUserID(ctx, id)</code>, <code>GetUserID(ctx)</code></td>
+<td>Passes the user ID from middleware to the handler and
+repository</td>
+<td>Context and <code>uuid.UUID</code> → context /
+<code>uuid.UUID</code> and a presence flag</td>
+</tr>
+<tr class="even">
+<td><code>connection</code> (JWT)</td>
+<td><code>CreateToken(userID uuid.UUID) (string, error)</code></td>
+<td>Issues a signed token for 24 hours</td>
+<td>User UUID → JWT string</td>
+</tr>
+<tr class="odd">
+<td><code>connection</code> (JWT)</td>
+<td><code>ValidateToken(tokenString string) (Claims, error)</code></td>
+<td>Verifies the HS256 signature and expiry and extracts
+<code>user_id</code></td>
+<td>JWT string → claims with <code>user_id</code> or an error</td>
+</tr>
+<tr class="even">
+<td>User service</td>
+<td><code>Register(ctx, name, email, password)</code></td>
+<td>Validates the data, checks email uniqueness, hashes the password,
+and creates the user</td>
+<td>Form data → created user</td>
+</tr>
+<tr class="odd">
+<td>User service</td>
+<td><code>Authenticate(ctx, email, password)</code></td>
+<td>Finds the user and compares the bcrypt hash</td>
+<td>Email and password → user or an <code>invalid credentials</code>
+error</td>
+</tr>
+<tr class="even">
+<td>Task service</td>
+<td><code>ListTasks(ctx, userID, filter)</code></td>
+<td>Returns a page of tasks for that user only</td>
+<td><code>userID</code>, filter → task list and total count</td>
+</tr>
+<tr class="odd">
+<td>Task service</td>
+<td><code>CreateTask(ctx, userID, input, idempotencyKey)</code></td>
+<td>Validates the fields and performs the operation with the idempotency
+key</td>
+<td><code>userID</code>, task fields, key → task and a replay flag</td>
+</tr>
+<tr class="even">
+<td>Task service</td>
+<td><code>GetTask</code>, <code>UpdateTask</code>,
+<code>DeleteTask</code></td>
+<td>Check ownership and perform the operation on the task</td>
+<td><code>userID</code>, <code>taskID</code>, data → task / empty result
+/ “not found” error</td>
+</tr>
+<tr class="odd">
+<td>Repository</td>
+<td><code>New(ctx, dsn)</code>, <code>Ping(ctx)</code>,
+<code>Close()</code></td>
+<td>Creates the connection pool, checks database availability, and
+closes it on shutdown</td>
+<td>Connection string → repository</td>
+</tr>
+<tr class="even">
+<td>Repository</td>
+<td><code>CreateUser</code>, <code>GetUserByEmail</code>,
+<code>GetUserByID</code></td>
+<td>Reading and writing users</td>
+<td>User data / email / UUID → record or error</td>
+</tr>
+<tr class="odd">
+<td>Repository</td>
+<td><code>ListTasks</code>, <code>CreateTask</code>,
+<code>GetTask</code>, <code>UpdateTask</code>,
+<code>DeleteTask</code></td>
+<td>SQL operations on tasks filtered by <code>user_id</code></td>
+<td>Query parameters → rows/tasks</td>
+</tr>
+<tr class="even">
+<td>Repository</td>
+<td><code>AcquireIdempotencyKey</code>,
+<code>CompleteIdempotencyKey</code>, <code>FailIdempotencyKey</code>,
+<code>CleanupExpiredIdempotencyKeys</code></td>
+<td>Atomically acquires a key, stores the result, releases it on
+<code>5xx</code>, and deletes expired records</td>
+<td>Key, user, hash, response body → record/status</td>
+</tr>
+<tr class="odd">
+<td>Migration command</td>
+<td><code>cmd/migrate</code></td>
+<td>Applies and rolls back SQL migrations from
+<code>migrations/</code></td>
+<td><code>DATABASE_URL</code> → updated database schema</td>
+</tr>
+</tbody>
+</table>
+<h3 id="concepts-and-operating-mechanisms">3.3. Concepts and Operating
+Mechanisms</h3>
+<ul>
+<li><strong>Authentication and JWT.</strong> A JWT is a signed string in
+which the server records <code>user_id</code> and an expiry time. The
+signature with the <code>JWT_SECRET</code> secret prevents the client
+from forging the contents. For the site, the token is stored in an
+HttpOnly cookie: JavaScript cannot see it, which makes token theft via
+XSS harder. For the API, the client adds the
+<code>Authorization: Bearer &lt;token&gt;</code> header itself. On every
+protected request, the middleware verifies the signature, expiry, and
+algorithm and puts <code>user_id</code> into
+<code>context.Context</code>.</li>
+<li><strong>Request context (<code>context.Context</code>).</strong> It
+is a “backpack” of data and a cancellation signal passed from the HTTP
+request through middleware, handler, service, and repository. If the
+user closes the tab or a timeout expires, the context is canceled, and
+an unfinished SQL query is aborted instead of wasting resources. The
+context also carries <code>request_id</code> and
+<code>user_id</code>.</li>
+<li><strong>Form and API validation.</strong> Validation is performed on
+the server — client-side checks cannot be trusted. Simple rules are
+defined for fields (length, email format, allowed statuses), and errors
+are returned in a uniform format with the offending field identified.
+Unknown JSON fields and oversized bodies are rejected. On the site, the
+same errors are shown next to the form fields, and the entered values
+are preserved.</li>
+<li><strong>Uniform error format.</strong> A handler does not send
+database error text or a panic stack to the client. It converts an
+internal error into a clear code (<code>VALIDATION_ERROR</code>,
+<code>NOT_FOUND</code>, <code>INTERNAL_ERROR</code>, etc.) and HTTP
+status, and writes the details to the log with <code>request_id</code>.
+Using that ID, you can find the log entry when investigating an
+issue.</li>
+<li><strong>Idempotency.</strong> An idempotency key is an “attempt
+number” that the client sends with a state-changing request. The server
+remembers the result of the first execution under that key and, for a
+repeated request with the same body, returns the stored response without
+executing the operation a second time. If the body is different, that is
+a <code>422</code> error; if the first request is still running —
+<code>409</code>. This protects against duplicate task creation on a
+repeated form submission or a network retry.</li>
+<li><strong>Sessions and CSRF.</strong> There is no separate session
+store: the sign-in state is a signed JWT in a cookie. To prevent a
+third-party site from submitting a form on the user’s behalf (CSRF),
+each form contains a hidden token matching a separate cookie; the server
+checks that they match before state-changing actions. The API with a
+Bearer token does not need CSRF because the browser does not attach such
+a header automatically.</li>
+<li><strong>Site rendering.</strong> The Go server itself fills HTML
+templates with data from the database and serves the finished page.
+<code>html/template</code> escapes user strings automatically, so an
+injected <code>&lt;script&gt;</code> will not execute in the browser.
+This is simpler for the user (it works without JavaScript) and does not
+require a separate frontend application.</li>
+<li><strong>Logging and observability.</strong> Every request receives a
+<code>request_id</code> (incoming or generated) and lands in the log as
+a single record with method, path, status, duration, and ID. A panic is
+logged with a stack trace. Secrets, passwords, and tokens never appear
+in logs.</li>
+<li><strong>Graceful shutdown and background cleanup.</strong> On
+receiving a termination signal, the server first stops accepting new
+requests and waits for current ones, then cancels the context of
+background tasks (idempotency key cleanup) and closes the database
+connection pool. This way, a deploy does not cut off user requests
+mid-flight.</li>
+<li><strong>Migrations.</strong> Database schema changes are stored as
+numbered SQL files and applied in order. This makes it possible to
+deploy the same schema on a local machine, in tests, and in CI, and to
+roll back changes when needed.</li>
+</ul>
+<hr />
+<h2 id="questions-and-clarifications">4. Questions and
+Clarifications</h2>
+<ol type="1">
+<li>Are email verification, password recovery, and roles (for example,
+an administrator) needed, or is simple email/password registration as
+described above sufficient?</li>
+<li>Which task fields are needed in the first version: only
+<code>title</code>, <code>description</code>, <code>status</code>, or
+also priority, due date, tags, attachments, and sharing? Are soft
+deletion and change history needed?</li>
+<li>Should the site interface be built with server-side Go templates
+without mandatory JavaScript, or is a separate SPA/React application
+planned that will work only through the JSON API?</li>
+<li>Is a refresh token needed, or is a single 24-hour JWT with re-login
+after expiry sufficient? Is it acceptable to store the site’s JWT in an
+HttpOnly cookie and use a Bearer token for the API?</li>
+<li>Should the idempotency key be mandatory for
+<code>POST /api/v1/tasks</code> and supported when provided for
+<code>PATCH</code>/<code>DELETE</code>? Or must it be mandatory for all
+state-changing API methods?</li>
+<li>We store idempotency keys for 24 hours and physically delete tasks —
+does that work, or are different retention periods / soft deletion
+needed?</li>
+<li>Are metrics (Prometheus) or tracing needed, or only structured logs?
+Is importing tasks from external sources or integration with other
+services required?</li>
+<li>What language should the site interface be in (Russian, English,
+both), and is localization of error messages needed?</li>
+</ol>
+    </div>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Project documents">
+    <a href="task.html">← Assignment</a>
+    <a class="next" href="steps.html">Execution steps →</a>
+  </nav>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · project 01, technical specification. Canonical source: <code>TZ.en.md</code>; assignment: <a href="task.html">task.html</a>.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- site-meta -->
+<meta name="description" content="Три gRPC-сервиса, REST-шлюз и Kubernetes. Здесь вы учитесь проектировать совместимые контракты, пробрасывать дедлайны и трассировать путь запроса от Ingress до…">
+<link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0003-project-mesh.ru.html">
+<link rel="alternate" hreflang="ru" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0003-project-mesh.ru.html">
+<link rel="alternate" hreflang="en" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0003-project-mesh.html">
+<link rel="alternate" hreflang="x-default" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0003-project-mesh.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Middle Go">
+<meta property="og:title" content="Проект 03 — Mesh | Middle Go">
+<meta property="og:description" content="Три gRPC-сервиса, REST-шлюз и Kubernetes. Здесь вы учитесь проектировать совместимые контракты, пробрасывать дедлайны и трассировать путь запроса от Ingress до…">
+<meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0003-project-mesh.ru.html">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<script src="../assets/nav.js" defer></script>
+<script src="../assets/search.js" defer data-root="../"></script>
+<!-- /site-meta -->
+<title>Проект 03 — Mesh | Middle Go</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+  <div class="inner header-main">
+    <a class="brand" href="../lessons/0000-course-map.ru.html">Middle Go · курс</a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+      <a class="nav-btn nav-btn-sm lang-switch" href="../lessons/0003-project-mesh.html" data-lang-switch lang="en" hreflang="en" aria-label="English version">EN</a>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.ru.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.ru.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.ru.html">02 Pulse</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0003-project-mesh.ru.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.ru.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.ru.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.ru.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.ru.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.ru.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.ru.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.ru.html">Q&amp;A</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown is-wide">
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.ru.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.ru.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.ru.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.ru.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.ru.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.ru.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.ru.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.ru.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.ru.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.ru.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.ru.html">Тест · 18 вопросов</a>
+        </div>
+      </details>
+      <details class="nav-menu">
+        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <div class="nav-dropdown">
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.ru.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.ru.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.ru.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.ru.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.ru.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.ru.html">Миссия</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="breadcrumbs"><a class="button ghost button-inline" href="0000-course-map.ru.html">Главная</a><span>/</span>Проект 03</p>
+  <p class="kicker">Проект 03 · middle · 54 часа</p>
+  <h1>Mesh: контракты, которые переживают деплой</h1>
+  <p class="lede">Три gRPC-сервиса, REST-шлюз и Kubernetes. Здесь вы учитесь проектировать совместимые контракты,
+  пробрасывать дедлайны и трассировать путь запроса от Ingress до базы данных.</p>
+
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button primary" href="../projects/03-mesh/task.ru.html">Задание</a>
+    <a class="button ghost" href="../projects/03-mesh/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/03-mesh/steps.ru.html">Пункты исполнения</a>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta"><span class="label">Цель</span><span class="value">gRPC-микросервисы в K8s</span></div>
+    <div class="meta"><span class="label">Стек</span><span class="value">gRPC · protobuf · Helm · kind</span></div>
+    <div class="meta"><span class="label">Темы</span><span class="value">Контракты · дедлайны · пробы</span></div>
+    <div class="meta"><span class="label">Артефакт</span><span class="value">3 сервиса + Helm-чарт</span></div>
+  </div>
+
+  <h2 id="why">Зачем это рынку</h2>
+  <p>gRPC явно требуется в <strong>29%</strong> российских вакансий (Cloud.ru, BUREAU 1440), Kubernetes — в 21% российских и
+  <strong>56%</strong> зарубежных. Для платформенных ролей это обязательный навык; для продуктовых понимание
+  контрактов и деплоя — то, что отличает Middle от Junior.</p>
+  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.ru.html">анализ рынка</a>, §1.3, §2.3, §5.</p>
+
+  <h2 id="learn">Чему вы научитесь</h2>
+  <ul class="checklist">
+    <li>proto3 и правила обратной совместимости; <code>buf breaking</code> в CI.</li>
+    <li>Унарные вызовы и серверный стриминг, дедлайны, метаданные, интерцепторы.</li>
+    <li>Service discovery в K8s и нюанс gRPC + ClusterIP.</li>
+    <li>Повторы, circuit breaker, load shedding.</li>
+    <li>Деплой, пробы, ресурсы, HPA, PDB, Helm.</li>
+    <li>Сквозная трассировка через три сервиса.</li>
+  </ul>
+
+  <h2 id="theory">Теория за 10 минут</h2>
+  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/03-mesh/theory.ru.html">theory.html</a>. Пять идей:</p>
+
+  <h3>1. Контракт переживает код</h3>
+  <p>Никогда не переиспользуйте номера полей. Помечайте удалённое поле как <code>reserved</code>. Добавляйте новые
+  поля, не меняя смысл старых. <code>buf breaking</code> ловит несовместимость до продакшена.</p>
+
+  <h3>2. Дедлайн — часть вызова</h3>
+  <p>Клиент задаёт <code>context.WithTimeout</code>, и сервер обязан его уважать. Родительский дедлайн должен быть
+  больше дочернего, иначе вы отмените полезную работу.</p>
+
+  <h3>3. gRPC и ClusterIP — не идеальная пара</h3>
+  <p>HTTP/2-соединение долгоживущее, поэтому балансировка на L4 прибивает его к одному поду. Варианты: headless service +
+  клиентский round-robin, service mesh или прокси.</p>
+
+  <h3>4. Readiness ≠ liveness</h3>
+  <p>Readiness убирает под из трафика, когда он не готов. Liveness перезапускает зависший процесс.
+  Проверка БД в liveness — путь к циклу перезапусков.</p>
+
+  <h3>5. Наблюдаемость — сквозная</h3>
+  <p><code>otelgrpc</code> создаёт спан для каждого RPC и передаёт <code>traceparent</code> через метаданные.
+  Без этого вы видите три отдельных сервиса вместо одного запроса.</p>
+
+  <div class="callout tip">
+    <span class="callout-title">Правило проекта</span>
+    <p>Сначала контракт и тест совместимости, затем реализация. Если proto изменился без <code>buf breaking</code>,
+    веха не закрыта.</p>
+  </div>
+
+  <h2 id="quiz">Проверьте себя</h2>
+
+  <div class="quiz" data-quiz data-explanation="Номер поля — это ключ в бинарном формате. Если переиспользовать его для нового поля, старый клиент прочитает чужие данные.">
+    <p class="quiz-q">1. Что критично для обратной совместимости proto?</p>
+    <div class="quiz-options">
+      <button data-correct="false">Изменение типа поля</button>
+      <button data-correct="false">Удаление без reserved</button>
+      <button data-correct="true">Никогда не менять номера</button>
+      <button data-correct="false">Схема в коде</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="Readiness управляет трафиком: если под не готов, его убирают из Service. Liveness перезапускает процесс.">
+    <p class="quiz-q">2. Что делает readiness-проба?</p>
+    <div class="quiz-options">
+      <button data-correct="true">Убирает из трафика</button>
+      <button data-correct="false">Убивает контейнер</button>
+      <button data-correct="false">Ждёт старта</button>
+      <button data-correct="false">Проверяет порт</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-quiz data-explanation="HTTP/2 держит одно долгоживущее соединение, поэтому L4-балансировщик прибивает поток к одному поду. Нужен клиентский LB или mesh.">
+    <p class="quiz-q">3. Почему gRPC плохо балансируется через ClusterIP?</p>
+    <div class="quiz-options">
+      <button data-correct="false">DNS здесь не работает</button>
+      <button data-correct="false">gRPC не умеет HTTP</button>
+      <button data-correct="false">У Service нет IP</button>
+      <button data-correct="true">HTTP/2 держит все потоки в одном соединении</button>
+    </div>
+    <p class="quiz-feedback" aria-live="polite"></p>
+  </div>
+
+  <h2 id="task">Задание</h2>
+  <p>Вы закончили бриф и тест. Дальше откройте описание задания или прочитайте расширенную теорию
+  и переходите к пунктам исполнения.</p>
+  <div class="button-row">
+    <a class="button primary" href="../projects/03-mesh/task.ru.html">Описание задания</a>
+    <a class="button" href="../projects/03-mesh/theory.ru.html">Расширенная теория</a>
+    <a class="button ghost" href="../projects/03-mesh/steps.ru.html">Пункты исполнения · 7 вех</a>
+    <a class="button ghost" href="../projects/03-mesh/plan.ru.html">Полный план</a>
+  </div>
+
+  <h2 id="source">Первоисточник</h2>
+  <div class="source-card">
+    <span class="label">Прочитать до M0</span>
+    <h3><a class="button ghost button-inline" href="https://protobuf.dev/programming-guides/proto3/">Руководство по языку Protocol Buffers (proto3)</a></h3>
+    <p>Особенно разделы про номера полей, reserved и совместимость. Затем —
+    <a class="button ghost button-inline" href="https://grpc.io/docs/guides/interceptors/">gRPC Go: интерцепторы</a> и
+    <a class="button ghost button-inline" href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/">пробы Kubernetes</a>.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">Спросить преподавателя</span>
+    <p>Трейс не собирается? Под застрял в CrashLoop? Принесите <code>kubectl describe pod</code> и конфиг — разберёмся вместе.</p>
+  </div>
+
+  <nav class="lesson-nav" aria-label="Навигация по проекту">
+    <a class="button" rel="prev" href="../projects/02-pulse/steps.ru.html">← Проект 02 · Пункты исполнения Pulse</a>
+    <a class="button next" rel="next" href="../projects/03-mesh/task.ru.html">Проект 03 · Описание задания →</a>
+  </nav>
+  <div class="button-row">
+    <a class="button ghost" href="0000-course-map.ru.html">Главная</a>
+    <a class="button ghost" href="../projects/03-mesh/theory.ru.html">Расширенная теория</a>
+    <a class="button" href="../projects/03-mesh/task.ru.html">Описание задания</a>
+    <a class="button primary" href="../projects/03-mesh/steps.ru.html">Пункты исполнения →</a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Middle Go · проект 03. Полная теория и план: <a class="button ghost button-inline" href="../projects/03-mesh/plan.ru.html">план и теория</a>.</p>
+</footer>
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/progress-data.ru.js" defer></script>
+<script src="../assets/progress.js" defer></script>
+</body>
+</html>
