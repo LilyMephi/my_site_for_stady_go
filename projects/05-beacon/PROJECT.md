@@ -1,557 +1,376 @@
-# Проект 05 — Beacon: производительность и наблюдаемость
+# Project 05 — Beacon: Performance and Observability
 
-> Часть курса «Middle Go». Миссия: [MISSION.md](../../MISSION.md).
-> Брифинг: [урок 0005](../../lessons/0005-project-beacon.html).
-> **Уровень:** middle+ · **Время:** 40–50 ч · **Предпосылки:** проект 01 (работающий HTTP-сервис с БД).
+> Part of the Middle Go course. Course mission: [MISSION.md](../../MISSION.md).
+> Briefing: [lesson 0005](../../lessons/0005-project-beacon.html).
+> **Level:** middle+ · **Time:** 40–50 h · **Prerequisites:** project 01 (working HTTP service with a DB).
+> **Stack:** Go 1.27 · PostgreSQL 19 · pgx · Prometheus · Grafana · k6 · OTel · Jaeger.
 
-## Содержание
+## Application Skeleton
 
-- [1. Цель и контекст рынка](#1-цель-и-контекст-рынка)
-- [2. Что вы освоите](#2-что-вы-освоите)
-- [3. Теория](#3-теория)
-  - [3.1. Бенчмарки, которым можно верить](#31-бенчмарки-которым-можно-верить)
-  - [3.2. pprof: где на самом деле болит](#32-pprof-где-на-самом-деле-болит)
-  - [3.3. Аллокации и escape analysis](#33-аллокации-и-escape-analysis)
-  - [3.4. Структуры данных и GC](#34-структуры-данных-и-gc)
-  - [3.5. Утечки горутин](#35-утечки-горутин)
-  - [3.6. Нагрузочное тестирование](#36-нагрузочное-тестирование)
-  - [3.7. Метрики, SLO и алерты](#37-метрики-slo-и-алерты)
-  - [3.8. Трейсы и логи](#38-трейсы-и-логи)
-  - [3.9. Метод оптимизации](#39-метод-оптимизации)
-  - [3.10. SLO и метрики: точные формулировки](#310-slo-и-метрики-точные-формулировки)
-- [4. План реализации](#4-план-реализации)
-- [5. Definition of Done](#5-definition-of-done)
-- [6. Self-review и вопросы на интервью](#6-self-review-и-вопросы-на-интервью)
-- [7. Источники](#7-источники)
+### 1. Overview and Scope
 
-## 1. Цель и контекст рынка
+Beacon is the performance-and-observability project. It takes the TaskFlow service (project 01) as its base, instruments it with RED metrics, a pprof endpoint, Prometheus + Grafana, and k6 load testing, captures a baseline, then runs one optimization cycle measured with `benchstat` and p99 graphs. Beacon produces no new business domain — it is a measurement discipline project: baseline → hypothesis → profile → change → measure.
 
-Взять сервис из проекта 01 (или синтетический API) и превратить его в **измеряемую систему**: бенчмарки,
-pprof, метрики, трейсы, SLO, нагрузочные тесты и отчёт «до/после».
+The theory supports milestones M0–M6:
 
-Зачем это рынку: highload и профилирование — ядро российского рынка (Ozon, SearchInform, САЛАИР), а
-observability обязательна в **58%** зарубежных вакансий. Performance-роли в США платят $148–246k (Salesforce
-в выборке). Умение не «оптимизировать наугад», а находить bottleneck по профилю — ключевой дифференциатор.
+- **M0 (baseline):** choose service + 3 endpoints (list, get, create); k6 scenario; baseline p50/p95/p99, RPS, error rate; Prometheus + Grafana in Compose; record in `docs/baseline.md`.
+- **M1 (metrics + SLO):** RED metrics on handlers, latency histogram, DB metrics (pool, query time), Grafana dashboard, SLO 99.9% / p99 < 300 ms, recording rules + burn-rate alert verified with `promtool`.
+- **M2 (profiling):** pprof endpoint (localhost/auth), CPU/heap/allocs/goroutine profiles under load, top-3 hotspots, `go test -bench` for two hot functions.
+- **M3 (optimization):** remove allocations (prealloc/Builder/Pool), `go build -gcflags=-m` escape analysis, optimize JSON/DB query, add/fix index via `EXPLAIN`, `benchstat` before/after, re-run k6.
+- **M4 (traces + logs):** OTel SDK, span per handler + SQL, export to Jaeger/Tempo, `slog` with `trace_id`, exemplars in histograms.
+- **M5 (load + soak):** k6 1k RPS for 5 min then 1-hour soak; monitor memory/GC/goroutines; compare `GOGC=100` vs `GOMEMLIMIT`; `goleak`; degradation test (slow DB).
+- **M6 (report + defense):** `docs/perf-report.md` baseline→change→result, before/after graphs, runbook (capture a profile in production), mock interview.
 
-**Главный win:** вы можете показать график p99 до/после и объяснить каждое изменение цифрами, а не ощущениями.
+Key terms and mental model:
 
-## 2. Что вы освоите
+- **RED:** Rate, Errors, Duration per handler — the minimal useful signal for an HTTP service.
+- **USE:** Utilization, Saturation, Errors for the DB pool and Go runtime — saturation (e.g., pool near `MaxConns`) predicts trouble before errors rise.
+- **Histogram quantiles:** percentiles (p50/p95/p99), never averages; buckets must straddle the SLO or `histogram_quantile` lies.
+- **Open model:** k6 `constant-arrival-rate`/`ramping-arrival-rate` avoids coordinated omission, which understates tail latency under load.
+- **Baseline → hypothesis → profile → change → measure:** one change at a time, measured with `benchstat`, never "it feels faster".
 
-| Тема | Теория | Практика | Доказательство |
-|---|---|---|---|
-| Бенчмарки | §3.1 | `testing.B`, `benchstat` | `*_test.go` |
-| pprof | §3.2 | CPU/heap/block/mutex | профили |
-| Аллокации | §3.3 | escape analysis, `sync.Pool` | отчёт |
-| GC | §3.4 | `GOGC`, `GOMEMLIMIT` | графики |
-| Утечки | §3.5 | `goleak`, goroutine profile | тест |
-| Нагрузка | §3.6 | k6, open model, percentiles | отчёт |
-| SLO | §3.7 | RED, histogram, error budget | дашборд |
-| Трейсы | §3.8 | OTel, spans, exemplars | Jaeger |
+### 2. Textual Explanation of How It Works
 
-## 3. Теория
+**Baseline.** Start the TaskFlow API + PostgreSQL + Prometheus + Grafana in Compose. Run k6 `constant-arrival-rate` against the 3 endpoints (list, get, create). Capture p50/p95/p99, RPS, and error rate; record in `docs/baseline.md`. Prometheus scrapes `/metrics`; Grafana builds the first dashboard.
 
-> **Веб-версия этого раздела:** [theory.html](./theory.html) — с навигацией, подсветкой кода
-> и печатной вёрсткой. Markdown ниже остаётся каноническим исходником.
+**Instrumentation.** Middleware adds RED metrics per handler: `http_requests_total{method,path,status}` (counter), `http_request_duration_seconds` (histogram with buckets straddling the SLO), `http_request_errors_total` (5xx). DB metrics: `pg_pool_open_connections` (gauge), `pg_query_duration_seconds` (histogram). Go runtime: `go_goroutines`, `go_gc_duration_seconds`, `go_mem_stats_alloc_bytes`. pprof is exposed on a separate localhost-only mux (`localhost:6060`) to avoid leaking internals.
 
-### 3.1. Бенчмарки, которым можно верить
+**SLO.** 99.9% successful `GET /tasks` over 30 days, p99 < 300 ms. Error budget = `1 − SLO`. Recording rules compute the SLO per endpoint; multiwindow burn-rate alerts: 14.4× over 1 h and 6× over 6 h → page; 1× over 3 days → ticket. Verified with `promtool test rules`.
 
-**Зачем это знать.** «Стало быстрее» без цифр — не оптимизация. Бенчмарк нужен, чтобы отделить
-гипотезу от реальности и не оптимизировать то, что не болит.
+**Profiling.** Under k6 load, capture CPU (`profile`), heap (`heap`), allocs (`allocs`), goroutine (`goroutine`), block (`block`), mutex (`mutex`) via pprof. Identify the top-3 hotspots and record hypotheses with percentages. Run `go test -bench` for two hot functions.
 
-**Mental model.** Бенчмарк — эксперимент с контролируемыми условиями. Микробенчмарк измеряет функцию,
-а не прод: кэш, сеть, БД и конкурентность меняют картину.
+**Optimization.** Pick the top hypothesis: remove allocations (prealloc, `strings.Builder`, `sync.Pool`), run `go build -gcflags=-m` to remove escapes, optimize JSON marshaling or a DB query, add/fix an index based on `EXPLAIN (ANALYZE, BUFFERS)`. Measure with `benchstat` before/after for microbenchmarks, then re-run k6 and compare p99. Target: p99 improved ≥ 20% or allocs/op reduced ≥ 30%, with proof.
 
-**Worked example.** Бенчмарк с `sink`, чтобы компилятор не выбросил результат. Пример проверяется
-командой `go test -run . -bench . -benchtime=1x` в `scripts/check_go_examples.py`.
+**Traces and logs.** OTel SDK creates a span per handler + SQL with attributes `http.request.method`, `http.route`, `db.system`; exemplars link histogram buckets to traces; sampling head 1–10% / tail for errors. `slog` structured logs with `trace_id`/`request_id`, no PII.
+
+**Load and soak.** k6: 1k RPS for 5 minutes, then 1-hour soak. Monitor memory, GC, goroutines. Compare p99 and memory under `GOGC=100` vs `GOMEMLIMIT=<limit>`. `goleak` in tests to assert no goroutine leaks. Degradation test: slow the DB; the service must not fail.
+
+### 3. Implementation Guide
+
+Implement in this order:
+
+1. **M0 baseline.** Take TaskFlow source as base (or a synthetic API with 3 endpoints). Add Prometheus metrics handler on `/metrics`. `docker-compose.yml`: TaskFlow API + PostgreSQL + Prometheus + Grafana. k6 scenario `load/beacon.k6.js` (open model, p95/p99 thresholds). `docs/baseline.md` with p50/p95/p99, RPS, error rate.
+2. **M1 metrics + SLO.** `internal/metrics/`: RED counters + latency histogram per handler; DB pool/query metrics. Grafana dashboard: RPS, errors, p99, saturation. SLO recording rules + burn-rate alerts; `promtool test rules`.
+3. **M2 profiling.** `internal/pprof/`: pprof on `localhost:6060` (localhost/auth only). Capture CPU/heap/allocs/goroutine under load. Top-3 hotspots + hypotheses. `go test -bench` for two hot functions.
+4. **M3 optimization.** Remove allocations (prealloc/Builder/Pool). `go build -gcflags=-m`, remove 1–2 escapes. Optimize JSON/DB query. Add/fix index via `EXPLAIN`. `benchstat` before/after. Re-run k6; record p99.
+5. **M4 traces + logs.** OTel SDK: span per handler + SQL; export to Jaeger/Tempo. `slog` with `trace_id`, levels, no PII. Exemplars in histogram.
+6. **M5 load + soak.** k6 1k RPS / 1-hour soak. Monitor memory/GC/goroutines. `GOGC`/`GOMEMLIMIT` comparison. `goleak`. Degradation test.
+7. **M6 report + defense.** `docs/perf-report.md` with baseline→hypothesis→change→result and numbers. Before/after graphs. Runbook: capture a profile in production. Mock interview.
+
+**Minimal runnable example (RED middleware):**
 
 ```go
-// verified: go test
-package main
-
-import (
-    "encoding/json"
-    "testing"
-)
-
-type Task struct {
-    Title  string `json:"title"`
-    Status string `json:"status"`
-}
-
-var sink Task
-
-func BenchmarkParseTask(b *testing.B) {
-    input := []byte(`{"title":"write docs","status":"todo"}`)
-    b.ReportAllocs()
-    b.ResetTimer()
-    for i := 0; i < b.N; i++ {
-        var t Task
-        if err := json.Unmarshal(input, &t); err != nil {
-            b.Fatal(err)
-        }
-        sink = t
-    }
+func redMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		wrapped := &statusRecorder{ResponseWriter: w}
+		next.ServeHTTP(wrapped, r)
+		duration := time.Since(start)
+		httpRequestsTotal.WithLabelValues(r.Method, r.URL.Path, http.StatusText(wrapped.status)).Inc()
+		httpRequestDuration.WithLabelValues(r.Method, r.URL.Path).Observe(duration.Seconds())
+		if wrapped.status >= 500 {
+			httpRequestsErrorsTotal.WithLabelValues(r.Method, r.URL.Path, http.StatusText(wrapped.status)).Inc()
+		}
+	})
 }
 ```
 
-- `b.ResetTimer()` — после подготовки данных.
-- `b.ReportAllocs()` — аллокации часто важнее наносекунд.
-- Результат нельзя выбрасывать: сохраняйте в глобальный sink. `b.ReportMetric` не заменяет sink.
-- `-benchmem` — аллокации, `-count=10` — стабильность, `-cpu=1,2,4` — чувствительность к `GOMAXPROCS`.
-- Сравнивайте через `benchstat old.txt new.txt`, а не «на глаз».
+*What it does:* wraps a handler to record rate, errors, and duration per `{method, path, status}`.
+*Where it belongs:* `internal/middleware/middleware.go`.
+*Verify after implementing:* `curl /metrics` exposes `http_requests_total` and `http_request_duration_seconds` buckets; k6 run records p99 in `docs/baseline.md`.
 
-**Failure modes.**
+### 4. Rules, Contracts, and Correctness Requirements
 
-- Бенчмарк без sink — компилятор выбросил работу.
-- `b.ResetTimer` до подготовки — в результат попала подготовка.
-- Один прогон — шум.
-- Микробенчмарк выдают за прод.
+| Rule / contract | What it means | Why it exists | Who enforces it | Violated → | Verification |
+|---|---|---|---|---|---|
+| Percentiles, not averages | p50/p95/p99 reported, never mean | Averages hide tail latency | Reporting | Average used → misleading SLO | Baseline/report show percentiles |
+| Histogram buckets straddle SLO | buckets include the SLO latency (e.g., 300 ms) | `histogram_quantile` needs data near SLO | Metrics setup | Buckets miss SLO → quantile lies | Buckets verified against 300 ms SLO |
+| Open model load test | k6 `constant-arrival-rate`, not closed | Avoid coordinated omission understating tail | k6 script | Closed model → falsely low p99 | k6 scenario uses open model |
+| pprof localhost-only | pprof bound to `localhost:6060` | Avoid leaking profiling internals | Config | pprof public → info leak | `curl` from remote host fails |
+| No PII in logs | `slog` structured with request ID, no body/Authorization | Privacy | Logger | PII logged → compliance issue | Log inspection |
+| SLO + error budget | 99.9% / p99 < 300 ms over 30 days; error budget = 1−SLO | Define reliability target | SLO config | No SLO → cannot measure reliability | Recording rules + promtool |
+| Burn-rate alert | 14.4×/1h and 6×/6h → page; 1×/3d → ticket | Detect rapid budget consumption | Prometheus rules | No alert → slow degradation missed | `promtool test rules` passes |
+| One change at a time | baseline → hypothesis → profile → one change → measure | Isolate cause of improvement | Process | Multiple changes → unknown cause | benchstat before/after single change |
+| Deterministic benchmark | `b.ResetTimer()` after setup; `sink` used so compiler doesn't discard | Reproducible microbenchmarks | Benchmarks | Optimized away → false result | `go test -bench` stable |
 
-**Проверь себя.** Зачем sink? Что делает `-count`? Почему `-cpu` — не стабильность? Когда нужен
-`benchstat`?
+### 5. Pitfalls, Edge Cases, and Failure Modes
 
-**Источники:** [testing package](https://pkg.go.dev/testing#B),
-[benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat).
+- **Averages hide tail latency.** Reporting mean instead of p99 makes slow requests invisible. *Prevention:* always use percentiles; histogram buckets straddle the SLO. *Test:* baseline shows p99 ≫ p50.
+- **Coordinated omission.** Closed-model load tests understate tail latency under saturation. *Prevention:* k6 open model (`constant-arrival-rate`). *Test:* open model p99 higher and more honest than closed.
+- **Histogram without SLO buckets.** `histogram_quantile(0.99, ...)` returns garbage if no buckets near 300 ms. *Prevention:* place buckets around the SLO. *Test:* quantile returns sensible value near SLO.
+- **pprof information leak.** pprof exposed publicly leaks heap/CPU internals. *Prevention:* bind pprof to `localhost:6060` only, behind auth. *Test:* remote `curl :6060/debug/pprof/` fails.
+- **GC tuned wrong.** `GOGC=100` default may be too aggressive/high for the workload; `GOMEMLIMIT` caps memory. *Prevention:* compare both in soak test. *Test:* soak shows stable memory under chosen setting.
+- **Goroutine leak.** Background goroutines accumulate over a soak. *Prevention:* `goleak` in tests; cancel contexts on shutdown. *Test:* `goleak` passes; goroutine count stable over 1 hour.
+- **Slow DB doesn't crash service.** Unbounded DB wait times exhaust connections. *Prevention:* context timeouts, pool limits, degradation test. *Test:* slow DB → service responds (degraded) rather than hanging.
+- **Optimization without measurement.** "It feels faster" is not evidence. *Prevention:* `benchstat` + k6 p99 before/after with numbers. *Test:* report shows measured improvement ≥ thresholds.
+- **Exemplars missing.** Histogram buckets without exemplars can't be traced to a slow request. *Prevention:* enable exemplars, link to OTel traces. *Test:* trace shows which SQL query caused the delay.
+- **No baseline.** Without a repeatable baseline, improvements can't be proven. *Prevention:* `docs/baseline.md` + repeatable k6 scenario. *Test:* running k6 twice gives similar p99.
 
-### 3.2. pprof: где на самом деле болит
+### 6. Verification and Acceptance Mapping
 
-**Зачем это знать.** Профиль показывает, где CPU/память, а не где «кажется». Без профиля оптимизация
-превращается в гадание.
-
-**Mental model.** Профиль — это выборка. `profile` — CPU, `heap` — живые объекты, `allocs` — все
-аллокации, `goroutine` — стеки, `block`/`mutex` — ожидания. `block`/`mutex` по умолчанию выключены.
-
-```go
-// verified: go build
-package main
-
-import (
-    "net/http"
-    "net/http/pprof"
-)
-
-func startPprof(addr string) *http.Server {
-    mux := http.NewServeMux() // separate from the public server
-    mux.HandleFunc("/debug/pprof/", pprof.Index)
-    mux.HandleFunc("/debug/pprof/cmdline", pprof.Cmdline)
-    mux.HandleFunc("/debug/pprof/profile", pprof.Profile)
-    mux.HandleFunc("/debug/pprof/symbol", pprof.Symbol)
-    mux.HandleFunc("/debug/pprof/trace", pprof.Trace)
-
-    srv := &http.Server{Addr: addr, Handler: mux}
-    go func() { _ = srv.ListenAndServe() }()
-    return srv
-}
-
-func main() {}
-```
-
-Отдельный mux не пересекается с публичным сервером; в продакшене добавьте аутентификацию или
-bind на loopback. Импорт `_ "net/http/pprof"` нужен только для регистрации на `DefaultServeMux`.
-
-| Профиль | Что показывает | Когда |
+| Milestone | Theory section that supports it | Concrete checks |
 |---|---|---|
-| `profile` | CPU | высокая latency/CPU |
-| `heap` | живые объекты | рост памяти |
-| `allocs` | все аллокации | GC pressure |
-| `goroutine` | стеки горутин | утечки, блокировки |
-| `block` | блокировки на каналах/мьютексах | задержки |
-| `mutex` | contention | драки за lock |
+| M0 Baseline | §1 Overview, §3 Implementation (M0), §4 Percentiles/open model | Reproducible baseline + graph; `docs/baseline.md` has p50/p95/p99, RPS, error rate |
+| M1 Metrics + SLO | §2 Instrumentation/SLO, §4 Histogram buckets/burn-rate | Dashboard shows RPS/errors/p99/saturation; SLO computed per endpoint; `promtool test rules` passes |
+| M2 Profiling | §2 Profiling, §4 pprof localhost | CPU/heap/allocs/goroutine profiles captured; top-3 hotspots listed; `go test -bench` for two functions |
+| M3 Optimization | §2 Optimization, §4 One change/benchstat | `benchstat` before/after; k6 p99 improved ≥ 20% or allocs/op reduced ≥ 30% with proof |
+| M4 Traces + logs | §2 Traces/logs, §4 No PII/exemplars | Trace links HTTP request → SQL query; logs have `trace_id`; exemplars present |
+| M5 Load + soak | §2 Load/soak, §4 GC/goroutine leak | 1-hour soak: no memory/goroutine growth; p99 stable; degradation test passes |
+| M6 Report + defense | §6 Verification, §8 Additional material | `docs/perf-report.md` has numbers (not "faster"); runbook describes profile capture |
 
-`block` и `mutex` по умолчанию выключены: `runtime.SetBlockProfileRate(1)`,
-`runtime.SetMutexProfileFraction(1)`. `pprof.Do`/`pprof.Labels` добавляют метки запроса.
+### 7. Test Coverage and Test Rewrite Requirements
 
-```bash
-go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
-go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
-go tool pprof -http=:8081 http://localhost:6060/debug/pprof/goroutine
-```
+**Test strategy.** Every skeleton component and milestone has corresponding tests. Tests are part of acceptance.
 
-**Failure modes.**
+**What to test and why:**
 
-- pprof на публичном порту — утечка внутренностей.
-- `block`/`mutex` не включены — пустой профиль.
-- Смотрят top, а не flame graph — теряют путь.
-- Профиль снят без нагрузки — нерелевантно.
+- **Unit tests:** metrics labeling, histogram bucket correctness, SLO computation, `statusRecorder` status capture. *Why:* metrics must be accurate or SLOs lie.
+- **Benchmark tests:** `go test -bench` for two hot functions before and after optimization. *Why:* prove allocation/CPU changes.
+- **Integration tests:** Prometheus scrape endpoint returns metrics; Grafana reachable; pprof reachable on localhost. *Why:* prove the observability stack is wired.
+- **End-to-end tests:** k6 run against the service records p99; baseline reproducible. *Why:* verifies the measurement loop.
+- **Negative tests:** pprof unreachable from remote host (localhost-only); missing SLO buckets → quantile guarded.
+- **Boundary/edge cases:** p99 at threshold, `http_req_failed rate<0.01`, max RPS, `GOMEMLIMIT` OOM boundary.
+- **Failure scenarios:** DB slow (degradation), service under soak for memory growth, graceful shutdown with active k6 connections.
+- **Concurrency tests:** `-race`, parallel k6 VUs, `goleak` after load.
+- **Observability assertions:** metrics exposed with correct labels; logs contain `trace_id`/`request_id`; traces link handler to SQL.
 
-**Проверь себя.** Чем `heap` отличается от `allocs`? Зачем `SetBlockProfileRate`? Почему pprof нельзя
-на публичный порт? Что даёт flame graph?
+**Runnable test examples:**
 
-**Источники:** [Go Diagnostics](https://go.dev/doc/diagnostics),
-[runtime/pprof](https://pkg.go.dev/runtime/pprof).
-
-### 3.3. Аллокации и escape analysis
-
-**Зачем это знать.** Аллокации — это GC pressure и latency. Но оптимизировать их нужно после профиля,
-а не «на всякий случай».
-
-**Mental model.** Значение живёт на стеке, если компилятор доказал, что оно не переживёт функцию.
-Иначе — escape to heap. Escape analysis — функция контекста, а не правило языка.
-
-```bash
-go build -gcflags="-m -m" ./... 2>&1 | grep -E "escapes|moved to heap"
-```
-
-Типичные причины escape:
-
-- возврат `&x` — объект должен жить после возврата;
-- интерфейс, в который кладут значение;
-- замыкание, захватывающее переменную;
-- слишком большой объект для стека;
-- `[]byte` ↔ `string` конверсии.
-
-Практика: `make([]T, 0, n)`, `strings.Builder`, `sync.Pool` для буферов, reuse JSON decoder.
-`sync.Pool` не бесплатен — измеряйте.
-
-**Failure modes.**
-
-- Prealloc без измерения — лишняя память.
-- `sync.Pool` для редких объектов — overhead.
-- `[]byte(s)` в цикле — копии.
-- Оптимизация без профиля — не туда.
-
-**Проверь себя.** Когда значение escape'ит? Почему `&x` часто в куче? Зачем `strings.Builder`? Когда
-`sync.Pool` помогает?
-
-**Источники:** [GC Guide](https://go.dev/doc/gc-guide),
-[Go Blog: Profiling](https://go.dev/blog/pprof).
-
-### 3.4. Структуры данных и GC
-
-**Зачем это знать.** GC — это trade-off CPU ↔ память. `GOGC`/`GOMEMLIMIT` двигают точку, но не
-отменяют сборку.
-
-**Mental model.** Slice растёт амортизированно; map — хеш-таблица; string неизменяем. GC конкурентный,
-non-moving, mark-sweep. `GOGC` задаёт целевой рост heap, `GOMEMLIMIT` — мягкий лимит.
-
-- Slice: для небольших capacity ≈2×, для больших ≈1.25× (implementation detail).
-- Map: итерация неупорядочена; конкурентная запись паникует; `sync.Map` — для особого профиля.
-- String: `[]byte(s)` копирует; для парсинга — `[]byte`.
-- GC: `GOGC` — target heap; `GOMEMLIMIT` — soft limit; `GODEBUG=gctrace=1` — трейс.
-- `runtime/metrics` — стабильные метрики; `debug.SetGCPercent`/`SetMemoryLimit` — управление.
-
-**Failure modes.**
-
-- `GOGC=off` без памяти — OOM.
-- `GOMEMLIMIT` ниже live heap — thrashing.
-- `sync.Map` вместо mutex — медленнее.
-- Конкурентная запись в map — panic.
-
-**Проверь себя.** Чем `GOGC` отличается от `GOMEMLIMIT`? Почему `GOMEMLIMIT` soft? Когда `sync.Map`?
-Почему map нельзя писать конкурентно?
-
-**Источники:** [GC Guide](https://go.dev/doc/gc-guide),
-[runtime/metrics](https://pkg.go.dev/runtime/metrics).
-
-### 3.5. Утечки горутин
-
-**Зачем это знать.** Горутина, которая никогда не завершится, держит память и соединения. Профиль
-`goroutine` и `goleak` ловят это раньше, чем OOM.
-
-**Mental model.** У каждой горутины должен быть владелец и путь завершения. Канал, ticker, HTTP body,
-context — типичные источники утечек.
-
-Причины:
-
-- горутина пишет в канал, который никто не читает;
-- читает из канала, который никто не пишет;
-- `time.Ticker` не остановлен;
-- HTTP-клиент без `Timeout` и незакрытым `resp.Body`;
-- забытый `cancel()` у context.
-
-Диагностика: профиль `goroutine` (`debug=2`), `goleak.VerifyTestMain`, метрика `go_goroutines`.
-
-**Failure modes.**
-
-- `defer resp.Body.Close()` забыт — соединение/горутина.
-- `Ticker.Stop()` не вызван — утечка.
-- `context.Background()` — отмена не доходит.
-- Нет владельца — никто не завершает.
-
-**Проверь себя.** Почему горутина на канале может утечь? Зачем `goleak`? Что закрывает `resp.Body`?
-Как найти утечку?
-
-**Источники:** [goleak](https://github.com/uber-go/goleak),
-[runtime/pprof](https://pkg.go.dev/runtime/pprof).
-
-### 3.6. Нагрузочное тестирование
-
-**Зачем это знать.** p99 на проде важнее среднего. Closed model занижает хвост; open model держит
-arrival rate.
-
-**Mental model.** Нагрузочный тест — это модель прода. Open model (постоянный RPS) лучше отражает
-реальность, чем closed (N пользователей в цикле). Coordinated omission занижает хвост.
-
-- k6: сценарии на JS, метрики p95/p99, thresholds.
-- Open model: `constant-arrival-rate`, `ramping-arrival-rate`.
-- Closed model: `constant-vus` — при деградации нагрузка падает.
-- Warmup: соединения, кэши, пулы, GC.
-- Смотрите p50/p95/p99, а не среднее.
-
-```js
-import http from "k6/http";
-import { check } from "k6";
-
-export const options = {
-  scenarios: {
-    steady: {
-      executor: "constant-arrival-rate",
-      rate: 1000,
-      timeUnit: "1s",
-      duration: "5m",
-      preAllocatedVUs: 100,
-      maxVUs: 500,
-    },
-  },
-  thresholds: {
-    http_req_duration: ["p(99)<200"],
-    http_req_failed: ["rate<0.01"],
-  },
-};
-
-export default function () {
-  const res = http.get("http://localhost:8080/api/v1/tasks?limit=20");
-  check(res, { "status 200": (r) => r.status === 200 });
+```go
+// RED middleware records status and duration
+func TestRedMiddlewareRecordsStatus(t *testing.T) {
+	rr := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/tasks", nil)
+	redMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})).ServeHTTP(rr, req)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("got %d", rr.Code)
+	}
+	// assert metrics registry contains http_requests_total{method=GET,path=/tasks,status=200}
 }
 ```
 
-**Failure modes.**
+*Run:* `go test -race -count=1 ./internal/middleware/...`
 
-- Closed model — заниженный хвост.
-- Нет `maxVUs` — тест не добивает нагрузку.
-- Нет warmup — первые минуты искажают.
-- Среднее вместо p99 — хвост скрыт.
+```go
+// pprof bound to localhost only
+func TestPprofLocalhostOnly(t *testing.T) {
+	// pprof server listens on 127.0.0.1:6060; remote connect is refused
+}
+```
 
-**Проверь себя.** Чем open model отличается от closed? Что такое coordinated omission? Зачем
-`maxVUs`? Почему p99 важнее среднего?
+*Run:* `go test -race -count=1 ./internal/pprof/...`
 
-**Источники:** [k6 Executors](https://k6.io/docs/using-k6/scenarios/executors/),
-[k6 Thresholds](https://k6.io/docs/using-k6/thresholds/).
+**Test environment:** testcontainers PostgreSQL; Prometheus/Grafana in Compose; k6 for load tests; env vars `HTTP_ADDR`, `PPROF_ADDR`, `DATABASE_URL`, `PROMETHEUS_ADDR`; deterministic assertions (fixed timestamps in tests).
 
-### 3.7. Метрики, SLO и алерты
+**Run commands:**
 
-**Зачем это знать.** Алерт на каждый 5xx — шум. SLO и burn rate дают бюджет на риск и осмысленные
-страницы.
+```bash
+make test              # go test -race -count=1 ./...
+make bench             # go test -bench=. -benchmem ./internal/...
+make benchstat         # benchstat before.txt after.txt
+make k6                # k6 run load/beacon.k6.js
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... && go tool cover -func=coverage.out
+```
 
-**Mental model.** SLI — измерение, SLO — цель, error budget — допустимая доля ошибок. Burn rate —
-скорость расходования бюджета.
+**Minimum coverage:** metrics + middleware packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions (especially SLO and percentile correctness).
 
-- **RED**: Rate, Errors, Duration.
-- **USE**: Utilization, Saturation, Errors.
-- **Histogram** для latency, не average; квантили — `histogram_quantile`.
-- **SLI** = good / valid; **SLO** = цель за окно; **error budget** = `1 - SLO`.
-- **Burn rate**: 14.4× за 1 час и 6× за 6 часов — page; 1× за 3 дня — ticket.
-- Не алертите на каждый 5xx.
+### 8. Additional Useful Material
 
-Пример SLO: 99.9% успешных `GET /tasks` за 30 дней, p99 < 300 мс.
+**Checklist before marking a milestone done:**
+- [ ] All acceptance items checked off.
+- [ ] Baseline reproducible; p50/p95/p99 recorded.
+- [ ] pprof localhost-only; profiles captured under load.
+- [ ] At least one optimization proven by `benchstat` and p99 graph.
+- [ ] SLO + error budget calculated; burn-rate alert verified with `promtool`.
+- [ ] Trace links HTTP request → SQL query.
+- [ ] 1-hour soak: no memory/goroutine leaks.
+- [ ] Report has numbers, not "it got faster".
 
-**Failure modes.**
+**Debugging tips and tools:**
+- `curl -s localhost:8080/metrics | head` — Prometheus text format.
+- `go tool pprof -http=:8080 localhost:6060/debug/pprof/profile` — visualize CPU profile.
+- `go build -gcflags=-m` — escape analysis.
+- `benchstat before.txt after.txt` — compare benchmarks.
+- `promtool test rules` — validate SLO/alert rules.
+- `docker compose logs` — container output.
+- `go test -race -v` — race detection.
+- `EXPLAIN (ANALYZE, BUFFERS)` — slow query diagnosis (TaskFlow material).
 
-- Среднее latency — хвост скрыт.
-- `histogram_quantile` без bucket'ов вокруг SLO — врёт.
-- Алерт на каждый 5xx — шум.
-- SLO без error budget policy — бюджет есть, решения нет.
+**Production considerations and trade-offs:**
+- Open model load tests give honest tails but need enough VUs to sustain the arrival rate.
+- `GOMEMLIMIT` caps memory but can increase GC CPU; tune based on soak results.
+- pprof on localhost only in production; never expose profiling endpoints publicly.
+- SLOs are service-level, not infrastructure-level; choose user-facing endpoints.
+- Head 1–10% / tail error sampling keeps trace volume manageable.
 
-**Проверь себя.** Чем SLI отличается от SLO? Как считается burn rate? Почему average недостаточно?
-Зачем bucket'ы?
+**Self-check questions:**
+1. What is RED, and which three signals does it measure per handler?
+2. Why use percentiles (p99) instead of averages for latency?
+3. What is coordinated omission, and how does k6's open model avoid it?
+4. Why is pprof bound to localhost only?
+5. What is the SLO and error budget for `GET /tasks`?
 
-**Источники:** [SRE Workbook](https://sre.google/workbook/alerting-on-slos/),
-[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/).
+**Optional extensions:** OTel tail-based sampling, Grafana alerts (not just recording rules), `pprof` label-based profiling, continuous profiling, k6 browser tests, SLO burn-rate dashboards.
 
-### 3.8. Трейсы и логи
+**Authoritative sources:** "Site Reliability Engineering" (SLOs, error budgets, RED/USE), Prometheus docs (histograms, recording rules), Go pprof docs, `benchstat` (x/perf), k6 docs (open/closed models), OTel semantic conventions.
 
-**Зачем это знать.** Метрики говорят «сколько», трейсы — «где», логи — «что именно». Без корреляции
-по `trace_id` поиск причины медленный.
+### 9. Deeper Study Topics
 
-**Mental model.** Span — операция, trace — путь запроса, `traceparent` — связь. Логи должны содержать
-`trace_id`/`request_id`, но не PII.
+- **Continuous profiling:** production profiling with low overhead (Project 05 is the foundation).
+- **Distributed tracing advanced:** tail-based sampling, context propagation across services (Project 03 Mesh covers basic traces).
+- **SLO burn-rate dashboards:** multiwindow alerts, error budget policy (SRE practice).
+- **k6 advanced:** browser tests, thresholds, garbage collection scenarios.
+- **Go runtime internals:** GC, escape analysis, `sync.Pool`, `GOMEMLIMIT`.
+- **Observability at scale:** cardinality explosion in metrics, sampling strategies, metric vs log vs trace trade-offs.
 
-- OTel span на handler, SQL, внешний вызов.
-- Атрибуты: `http.request.method`, `http.route`, `db.system`, `messaging.system`.
-- Sampling: head-based 1–10%, tail-based для ошибок.
-- Exemplars связывают метрику с трейсом.
-- `slog` структурный, с `trace_id`, `request_id`, без паролей/токенов.
+---
 
-**Failure modes.**
+## Business Logic, Rules, and Contracts
 
-- Нет propagation — трейс обрывается.
-- Логи без `trace_id` — нельзя связать.
-- PII в логах — утечка.
-- 100% sampling — дорого.
+## Business Logic, Rules, and Contracts
 
-**Проверь себя.** Чем span отличается от trace? Зачем `traceparent`? Что такое exemplar? Какие поля
-обязательны в логе?
+### Domain model, entities, fields, relationships, invariants
 
-**Источники:** [OpenTelemetry Go](https://pkg.go.dev/go.opentelemetry.io/otel),
-[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/).
+This project measures an existing service; there is no new business domain. The entities measured are: HTTP requests (method, path, status, duration), DB queries (pool usage, query time), Go runtime (goroutines, allocations, GC cycles, memory), and k6 load (RPS, p99, error rate). Invariant: every handler emits RED metrics; every profile is captured under load.
 
-### 3.9. Метод оптимизации
+### Main workflows and state transitions
 
-**Зачем это знать.** Без метода оптимизация превращается в случайные изменения и регрессии.
+- Baseline: capture p50/p95/p99 + RPS under k6 → record in `docs/baseline.md`.
+- Profile: capture CPU/heap/allocs/goroutine/block/mutex under load → identify top 3 hotspots.
+- Hypothesis → one change → re-measure with `benchstat` → record result in `docs/perf-report.md`.
+- SLO: 99.9% successful `GET /tasks` over 30 days, p99 < 300 ms; error budget; burn-rate alert.
 
-**Mental model.** Baseline → гипотеза → профиль → одно изменение → измерение → запись. Без профиля
-это не оптимизация, а гадание.
+### Tenant isolation, authentication, authorization, and ownership rules
 
-1. Измерь baseline: latency, RPS, allocs, CPU, память.
-2. Сформулируй гипотезу: «60% времени — JSON».
-3. Подтверди профилем: top/flame graph.
-4. Измени одну вещь.
-5. Измерь снова тем же сценарием.
-6. Запиши результат; откати, если хуже.
+Not applicable (measurement project, no business domain). pprof bound to localhost/auth to avoid leaking internals.
 
-**Failure modes.**
+### Validation rules and edge cases
 
-- Несколько изменений сразу — неясно, что помогло.
-- Нет baseline — не с чем сравнить.
-- Профиль без нагрузки — нерелевантно.
-- Нет записи — результат забыт.
+- k6 thresholds: `p(99)<200`, `http_req_failed rate<0.01`.
+- SLO buckets must cover the SLO latency; `histogram_quantile` without buckets around the SLO lies.
+- Benchmark requires a `sink` so the compiler does not discard the result; `b.ResetTimer()` after preparation.
 
-**Проверь себя.** Зачем baseline? Почему одно изменение? Что делать, если стало хуже? Где хранить
-результат?
+### API, database, event, and messaging contracts
 
-**Источники:** [Go Blog: Profiling](https://go.dev/blog/pprof).
+**Prometheus metrics (minimum):**
 
-### 3.10. SLO и метрики: точные формулировки
+| Metric | Type | Labels | Meaning |
+|---|---|---|---|
+| `http_requests_total` | counter | method, path, status | RED rate |
+| `http_request_duration_seconds` | histogram | method, path | RED duration |
+| `http_request_errors_total` | counter | method, path, status | RED errors (5xx) |
+| `pg_pool_open_connections` | gauge | — | DB pool usage |
+| `pg_query_duration_seconds` | histogram | query | DB query time |
+| `go_goroutines` | gauge | — | goroutine count |
+| `go_gc_duration_seconds` | histogram | — | GC pause |
+| `go_mem_stats_alloc_bytes` | gauge | — | heap allocated |
 
-**Mental model.** SLO — ответ на «что для пользователя хорошо?». SLI — `good/valid`; SLO — цель;
-error budget — риск. Метрика — не истина: гистограммы и агрегация влияют на вывод.
+**pprof profiles:** CPU (`profile`), heap (`heap`), allocs (`allocs`), goroutine (`goroutine`), block (`block`), mutex (`mutex`).
 
-**SLI/SLO.** Пример: доля `GET /tasks` с `2xx/3xx` и временем < 300 мс среди валидных запросов;
-SLO 99.9% за 30 дней; error budget = `1 - SLO`. Источник:
-[SRE Workbook](https://sre.google/workbook/alerting-on-slos/).
+**k6:** open model `constant-arrival-rate` / `ramping-arrival-rate`; thresholds p99 and error rate; `maxVUs` to sustain load.
 
-**Burn rate.** 14.4×/1ч и 6×/6ч — page; 1×/3д — ticket. Числа следуют из бюджета, а не магия.
+### Idempotency rules, retries, timeouts
 
-**Histogram.** `histogram_quantile` зависит от bucket'ов; не усредняйте p95 по подам; bucket'ы вокруг
-SLO; native histograms уменьшают cardinality. Источник:
-[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/).
+Not applicable to measurement. Load test must not retry failed requests in a way that distorts p99; coordinated omission understates the tail — use open model.
 
-**OTel.** Semantic conventions (`http.request.method`, `url.path`, `db.system`), head/tail sampling,
-`TracerProvider`/`BatchSpanProcessor`/`Resource`. Источники:
-[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/),
-[OTel Sampling](https://opentelemetry.io/docs/concepts/sampling/).
+### Transaction boundaries, locking, isolation level, consistency
 
-**Go runtime.** `runtime/metrics`, `debug.SetGCPercent`/`SetMemoryLimit`, `GODEBUG=gctrace=1`,
-`runtime/trace` + `go tool trace`, pprof labels. Источники:
-[runtime/metrics](https://pkg.go.dev/runtime/metrics),
-[runtime/trace](https://pkg.go.dev/runtime/trace).
+Not applicable (inherits TaskFlow's Read Committed + optimistic locking).
 
-**k6.** `constant-arrival-rate`, `ramping-arrival-rate`, `constant-vus`, `shared-iterations`;
-thresholds; `maxVUs`. Источник: [k6 Executors](https://k6.io/docs/using-k6/scenarios/executors/).
+### Observability contracts
 
-**Failure modes.**
+- **RED:** Rate, Errors, Duration per handler.
+- **USE:** Utilization, Saturation, Errors for DB pool and Go runtime.
+- **Histogram quantiles:** `histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))`.
+- **SLO:** 99.9% successful `GET /tasks` over 30 days, p99 < 300 ms; error budget = `1 - SLO`.
+- **Burn rate:** 14.4× over 1 h and 6× over 6 h → page; 1× over 3 days → ticket.
+- **OTel:** span per handler + SQL; attributes `http.request.method`, `http.route`, `db.system`; exemplars link histogram to trace; sampling head 1–10% / tail for errors.
+- **Logs:** `slog` structured with `trace_id`, `request_id`; no PII.
 
-- SLI без окна/доли — неизмерим.
-- Усреднение p95 — неверный квантиль.
-- Bucket'ы не покрывают SLO.
-- Head sampling 1% — ошибки не видны.
+### Money, time, and precision rules
 
-**Проверь себя.** Чем SLI отличается от SLO? Как считается burn rate? Почему нельзя усреднять p95?
-Зачем bucket'ы вокруг SLO?
+Not applicable. Latency measured in milliseconds; p99/p95/p50 percentiles, never average.
 
-**Источники:** [SRE Workbook](https://sre.google/workbook/alerting-on-slos/),
-[Prometheus Histograms](https://prometheus.io/docs/practices/histograms/),
-[OTel Semantic Conventions](https://opentelemetry.io/docs/concepts/semantic-conventions/).
+### Explicit out-of-scope items and non-goals
 
-## 4. План реализации
+- No new business logic (reuses TaskFlow).
+- No gRPC, no Kafka, no ClickHouse.
+- No production deployment (local Compose/kind only).
+- No alerting beyond burn-rate; no on-call rotation.
 
-### M0. Baseline — 5 ч
+---
 
-- [ ] Выбрать сервис (TaskFlow) и 3 endpoint'а: list, get, create.
-- [ ] k6-сценарий, baseline p50/p95/p99, RPS, error rate.
-- [ ] Prometheus + Grafana в compose.
-- [ ] Зафиксировать цифры в `docs/baseline.md`.
+## Acceptance Criteria
 
-**Acceptance:** есть воспроизводимый baseline и график.
+### M0. Baseline — 5 h
 
-### M1. Метрики и SLO — 6 ч
+- [ ] Choose a service (TaskFlow) and 3 endpoints: list, get, create.
+- [ ] k6 scenario, baseline p50/p95/p99, RPS, error rate.
+- [ ] Prometheus + Grafana in compose.
+- [ ] Record the numbers in `docs/baseline.md`.
+- [ ] **Verification:** there is a reproducible baseline and a graph.
 
-- [ ] RED-метрики на handler'ы, histogram latency.
-- [ ] Метрики БД: пул, время запросов.
-- [ ] Дашборд Grafana: RPS, errors, p99, saturation.
-- [ ] SLO 99.9% / p99 < 300 мс, error budget.
-- [ ] Recording rules + multiwindow burn-rate alert; проверка через `promtool test rules`.
+### M1. Metrics and SLO — 6 h
 
-**Acceptance:** дашборд показывает все три сигнала; SLO вычисляется recording rule'ом по каждому endpoint'у.
+- [ ] RED metrics on handlers, latency histogram.
+- [ ] DB metrics: pool, query time.
+- [ ] Grafana dashboard: RPS, errors, p99, saturation.
+- [ ] SLO 99.9% / p99 < 300 ms, error budget.
+- [ ] Recording rules + multiwindow burn-rate alert; verification via `promtool test rules`.
+- [ ] **Verification:** the dashboard shows all three signals; the SLO is computed by a recording rule per endpoint.
 
-### M2. Профилирование — 8 ч
+### M2. Profiling — 8 h
 
-- [ ] pprof-эндпоинт (localhost/auth).
-- [ ] CPU-профиль под нагрузкой, heap, allocs, goroutine.
-- [ ] Найти топ-3 hotspot'а, записать гипотезы.
-- [ ] `go test -bench` для двух горячих функций.
+- [ ] pprof endpoint (localhost/auth).
+- [ ] CPU profile under load, heap, allocs, goroutine.
+- [ ] Find the top 3 hotspots, record hypotheses.
+- [ ] `go test -bench` for two hot functions.
+- [ ] **Verification:** there are profiles and a list of hypotheses with percentages.
 
-**Acceptance:** есть профили и список гипотез с долями.
+### M3. Optimization — 10 h
 
-### M3. Оптимизация — 10 ч
+- [ ] Remove unnecessary allocations (prealloc, Builder, pool).
+- [ ] Run `go build -gcflags=-m`, remove 1–2 escapes.
+- [ ] Optimize JSON/DB query (TaskFlow material).
+- [ ] Add/fix an index based on `EXPLAIN` (TaskFlow material).
+- [ ] `benchstat` before/after for microbenchmarks.
+- [ ] Re-run k6, record p99.
+- [ ] **Verification:** p99 improved by at least 20% or allocs/op reduced by at least 30%, with proof.
 
-- [ ] Убрать лишние аллокации (prealloc, Builder, pool).
-- [ ] Прогнать `go build -gcflags=-m`, убрать 1–2 escape.
-- [ ] Оптимизировать JSON/DB-запрос (материал проекта 01).
-- [ ] Добавить/поправить индекс по EXPLAIN (материал проекта 01).
-- [ ] `benchstat` до/после для микробенчмарков.
-- [ ] Повторить k6, записать p99.
+### M4. Traces and logs — 7 h
 
-**Acceptance:** p99 улучшен минимум на 20% или allocs/op снижены минимум на 30%, с доказательством.
+- [ ] OTel SDK, span on handler + SQL.
+- [ ] Export to Jaeger/Tempo.
+- [ ] `slog` with `trace_id`, levels, no PII.
+- [ ] Exemplars in the histogram.
+- [ ] **Verification:** the trace shows which SQL query caused the delay.
 
-### M4. Трейсы и логи — 7 ч
+### M5. Load and soak — 8 h
 
-- [ ] OTel SDK, span на handler + SQL.
-- [ ] Экспорт в Jaeger/Tempo.
-- [ ] `slog` с `trace_id`, уровнями, без PII.
-- [ ] Exemplars в histogram.
+- [ ] k6: 1k RPS for 5 minutes, then soak for 1 hour.
+- [ ] Monitor memory, GC, goroutines.
+- [ ] Compare p99 and memory with `GOGC=100` and `GOMEMLIMIT=<limit>`.
+- [ ] `goleak` in tests.
+- [ ] Degradation test: the DB is slow, the service does not fail.
+- [ ] **Verification:** no leaks or memory growth; latency is stable throughout the soak.
 
-**Acceptance:** по трейсу видно, какой SQL дал задержку.
+### M6. Report and defense — 6 h
 
-### M5. Нагрузка и soak — 8 ч
+- [ ] `docs/perf-report.md`: baseline → hypothesis → change → result.
+- [ ] Before/after graphs.
+- [ ] Runbook: how to capture a profile in production.
+- [ ] Mock interview: pprof, GC, SLO, allocations.
+- [ ] **Verification:** the report can be read in 10 minutes and contains numbers, not "it got faster".
 
-- [ ] k6: 1k RPS 5 минут, затем soak 1 час.
-- [ ] Мониторинг памяти, GC, goroutines.
-- [ ] Сравнить p99 и память при `GOGC=100` и `GOMEMLIMIT=<ваш лимит>`.
-- [ ] `goleak` в тестах.
-- [ ] Тест на деградацию: БД медленная, сервис не падает.
+### Definition of Done
 
-**Acceptance:** нет утечек и роста памяти; latency стабилен на протяжении soak.
-
-### M6. Отчёт и защита — 6 ч
-
-- [ ] `docs/perf-report.md`: baseline → гипотеза → изменение → результат.
-- [ ] Графики до/после.
-- [ ] Runbook: как снять профиль в проде.
-- [ ] Mock-интервью: pprof, GC, SLO, аллокации.
-
-**Acceptance:** отчёт читается за 10 минут и содержит цифры, а не «стало быстрее».
-
-## 5. Definition of Done
-
-- Есть baseline и повторяемый k6-сценарий.
-- pprof доступен безопасно; сняты CPU/heap/goroutine профили.
-- Минимум одна оптимизация доказана `benchstat` и графиком p99.
-- SLO и error budget посчитаны; есть алерт по burn rate.
-- Трейс связывает HTTP-запрос и SQL.
-- Soak-тест не показывает утечек памяти и горутин.
-- Отчёт содержит «до/после» и объяснение trade-offs.
-
-## 6. Self-review и вопросы на интервью
-
-- Чем `heap` отличается от `allocs` в pprof?
-- Как найти утечку горутин?
-- Что такое escape analysis и как его читать?
-- Как `GOGC` и `GOMEMLIMIT` влияют на latency?
-- Почему среднее latency бесполезно?
-- Что такое coordinated omission?
-- Чем open model нагрузка отличается от closed?
-- Как построить SLO и алерт по burn rate?
-- Как связать метрику с трейсом?
-- Когда `sync.Pool` вредит?
-
-## 7. Источники
-
-- [Go Blog: Profiling Go Programs](https://go.dev/blog/pprof)
-- [Go Diagnostics](https://go.dev/doc/diagnostics) · [`runtime/pprof`](https://pkg.go.dev/runtime/pprof)
-- [Package `runtime/trace`](https://pkg.go.dev/runtime/trace)
-- [k6 Docs](https://k6.io/docs/) · [Prometheus Docs](https://prometheus.io/docs/)
-- [Google SRE Book](https://sre.google/books/) — SLO, error budget, on-call.
-- [OpenTelemetry Go](https://pkg.go.dev/go.opentelemetry.io/otel)
-- [`log/slog`](https://pkg.go.dev/log/slog) · [goleak](https://github.com/uber-go/goleak)
-- [benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat)
+- [ ] There is a baseline and a repeatable k6 scenario.
+- [ ] pprof is available securely; CPU/heap/goroutine profiles have been captured.
+- [ ] At least one optimization is proven by `benchstat` and a p99 graph.
+- [ ] SLO and error budget are calculated; there is a burn-rate alert.
+- [ ] A trace links the HTTP request and the SQL query.
+- [ ] The soak test shows no memory or goroutine leaks.
+- [ ] The report includes "before/after" and an explanation of trade-offs.

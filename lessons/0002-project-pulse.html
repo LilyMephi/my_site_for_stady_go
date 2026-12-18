@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Первый распределённый сервис: HTTP ingest, outbox, Kafka, идемпотентные консьюмеры, агрегаты в PostgreSQL, сырые события в ClickHouse и кэш в Redis. Здесь вы…">
+<meta name="description" content="First distributed service: HTTP ingest, outbox, Kafka, idempotent consumers, aggregates in PostgreSQL, raw events in ClickHouse, and a cache in Redis. Here you…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0002-project-pulse.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Проект 02 — Pulse | Middle Go">
-<meta property="og:description" content="Первый распределённый сервис: HTTP ingest, outbox, Kafka, идемпотентные консьюмеры, агрегаты в PostgreSQL, сырые события в ClickHouse и кэш в Redis. Здесь вы…">
+<meta property="og:title" content="Project 02 — Pulse | Middle Go">
+<meta property="og:description" content="First distributed service: HTTP ingest, outbox, Kafka, idempotent consumers, aggregates in PostgreSQL, raw events in ClickHouse, and a cache in Redis. Here you…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0002-project-pulse.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Проект 02 — Pulse | Middle Go</title>
+<title>Project 02 — Pulse | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,147 +52,147 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 02</p>
-  <p class="kicker">Проект 02 · middle · 45–55 часов</p>
-  <h1>Pulse: события, которые не теряются</h1>
-  <p class="lede">Первый распределённый сервис: HTTP ingest, outbox, Kafka, идемпотентные консьюмеры, агрегаты
-  в PostgreSQL, сырые события в ClickHouse и кэш в Redis. Здесь вы учитесь думать о сбоях как о норме.</p>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 02</p>
+  <p class="kicker">Project 02 · middle · 45–55 hours</p>
+  <h1>Pulse: events that don't get lost</h1>
+  <p class="lede">First distributed service: HTTP ingest, outbox, Kafka, idempotent consumers, aggregates
+  in PostgreSQL, raw events in ClickHouse, and a cache in Redis. Here you learn to treat failures as normal.</p>
 
   <div class="button-row">
-    <a class="button primary" href="../projects/02-pulse/task.html">Задание</a>
-    <a class="button" href="../projects/02-pulse/steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="../projects/02-pulse/theory.html">Теория</a>
+    <a class="button primary" href="../projects/02-pulse/task.html">Task</a>
+    <a class="button" href="../projects/02-pulse/steps.html">Implementation steps</a>
+    <a class="button ghost" href="../projects/02-pulse/theory.html">Theory</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">Надёжный event pipeline</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">Kafka · Postgres · Redis · ClickHouse</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">Outbox · идемпотентность · lag</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">Pipeline + дашборд + runbook</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">Reliable event pipeline</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">Kafka · Postgres · Redis · ClickHouse</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">Outbox · idempotency · lag</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">Pipeline + dashboard + runbook</span></div>
   </div>
 
-  <h2 id="why">Зачем это рынку</h2>
-  <p>Kafka встречается в <strong>43%</strong> вакансий РФ и <strong>21%</strong> зарубежных, ClickHouse — в 21% РФ,
-  event-driven — в 25% зарубежных описаний. Это первый проект, где появляется настоящая распределённая система:
-  брокер, два хранилища, кэш и несколько процессов, которые падают независимо.</p>
-  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.html">анализ рынка</a>, §1.3, §2.3, §5.</p>
+  <h2 id="why">Why the market needs this</h2>
+  <p>Kafka appears in <strong>43%</strong> of RU postings and <strong>21%</strong> of foreign ones, ClickHouse in 21% of RU,
+  event-driven in 25% of foreign descriptions. This is the first project with a genuinely distributed system:
+  a broker, two stores, a cache, and several processes that fail independently.</p>
+  <p class="small">Source: <a class="button ghost button-inline" href="../reference/market.html">market analysis</a>, §1.3, §2.3, §5.</p>
 
-  <h2 id="learn">Что вы освоите</h2>
+  <h2 id="learn">What you'll learn</h2>
   <ul class="checklist">
-    <li>Партиции, offset, consumer groups и ребалансы.</li>
-    <li>At-least-once + идемпотентный консьюмер вместо мифического exactly-once.</li>
-    <li>Outbox и relay с <code>FOR UPDATE SKIP LOCKED</code>.</li>
-    <li>Retry, DLQ, backpressure и manual commit.</li>
-    <li>Redis: cache-aside, TTL с jitter, singleflight, rate limit.</li>
-    <li>ClickHouse: MergeTree, батчи, агрегаты.</li>
+    <li>Partitions, offsets, consumer groups, and rebalances.</li>
+    <li>At-least-once + an idempotent consumer instead of mythical exactly-once.</li>
+    <li>Outbox and a relay with <code>FOR UPDATE SKIP LOCKED</code>.</li>
+    <li>Retry, DLQ, backpressure, and manual commit.</li>
+    <li>Redis: cache-aside, TTL with jitter, singleflight, rate limit.</li>
+    <li>ClickHouse: MergeTree, batches, aggregates.</li>
   </ul>
 
   <div class="callout tip">
-    <span class="callout-title">PostgreSQL глубже</span>
-    <p>Outbox, ключи идемпотентности и транзакции разобраны по шагам:</p>
+    <span class="callout-title">PostgreSQL in depth</span>
+    <p>Outbox, idempotency keys, and transactions are covered step by step:</p>
     <div class="button-row">
-      <a class="button ghost" href="../postgresql/04-idempotency-outbox.html">идемпотентность и outbox</a> <a class="button ghost" href="../postgresql/03-transactions-concurrency.html">транзакции</a>
+      <a class="button ghost" href="../postgresql/04-idempotency-outbox.html">idempotency and outbox</a> <a class="button ghost" href="../postgresql/03-transactions-concurrency.html">transactions</a>
     </div>
   </div>
 
-  <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/02-pulse/theory.html">theory.html</a>. Пять идей брифинга:</p>
+  <h2 id="theory">Theory in 10 minutes</h2>
+  <p>Full theory is in <a class="button ghost button-inline" href="../projects/02-pulse/theory.html">theory.html</a>. Five briefing ideas:</p>
 
-  <h3>1. Kafka — лог, а не очередь</h3>
-  <p>Сообщения читаются по offset и хранятся по retention. Порядок гарантирован <strong>только внутри партиции</strong>.
-  Ключ сообщения определяет партицию: один <code>user_id</code> — одна партиция — один порядок.</p>
+  <h3>1. Kafka is a log, not a queue</h3>
+  <p>Messages are read by offset and retained per retention policy. Order is guaranteed <strong>only within a partition</strong>.
+  The message key determines the partition: one <code>user_id</code> — one partition — one order.</p>
 
-  <h3>2. Exactly-once — это про идемпотентность</h3>
-  <p>На практике выбирают at-least-once и делают консьюмер идемпотентным: <code>event_id</code> в
-  <code>processed_events</code> с уникальным индексом, в одной транзакции с побочным эффектом.</p>
+  <h3>2. Exactly-once is really about idempotency</h3>
+  <p>In practice you choose at-least-once and make the consumer idempotent: <code>event_id</code> in
+  <code>processed_events</code> with a unique index, in the same transaction as the side effect.</p>
 
-  <h3>3. Outbox убирает dual write</h3>
-  <p>Бизнес-изменение и событие пишутся в одной транзакции БД. Relay читает outbox через
-  <code>SKIP LOCKED</code> и публикует в Kafka. Падение после публикации даёт дубль — его ловит идемпотентный
-  консьюмер.</p>
+  <h3>3. Outbox eliminates dual writes</h3>
+  <p>The business change and the event are written in the same DB transaction. A relay reads the outbox via
+  <code>SKIP LOCKED</code> and publishes to Kafka. A crash after publishing produces a duplicate — which the idempotent
+  consumer catches.</p>
 
-  <h3>4. Сбой — нормальный режим</h3>
-  <p>Retry только для временных ошибок, backoff с jitter, DLQ после лимита. Poison message не должен вечно
-  блокировать партицию. Lag — главный сигнал, что пайплайн отстаёт.</p>
+  <h3>4. Failure is a normal mode</h3>
+  <p>Retry only transient errors, backoff with jitter, DLQ after a limit. A poison message must not block
+  a partition forever. Lag is the main signal that the pipeline is falling behind.</p>
 
-  <h3>5. OLTP и OLAP — разные инструменты</h3>
-  <p>PostgreSQL — транзакции и агрегаты. ClickHouse — колоночное хранение и аналитика; вставляйте батчами,
-  выбирайте <code>ORDER BY</code> под запросы, помните про eventual consistency.</p>
+  <h3>5. OLTP and OLAP are different tools</h3>
+  <p>PostgreSQL is for transactions and aggregates. ClickHouse is for columnar storage and analytics; insert in batches,
+  choose <code>ORDER BY</code> for your queries, and remember eventual consistency.</p>
 
   <div class="callout warn">
-    <span class="callout-title">Главная ловушка</span>
-    <p>Коммит offset до обработки. При падении событие потеряно навсегда. Коммитьте offset только после успешной
-    транзакции в БД.</p>
+    <span class="callout-title">The main trap</span>
+    <p>Committing the offset before processing. On a crash, the event is lost forever. Commit the offset only after
+    a successful DB transaction.</p>
   </div>
 
-  <h2 id="task">Задание</h2>
-  <p>Задание и пункты исполнения вынесены на отдельные страницы: описание — что сделать и по каким
-  критериям примут; пункты исполнения — 7 milestone'ов с задачами и acceptance-критериями.</p>
+  <h2 id="task">Task</h2>
+  <p>The task and implementation steps are on separate pages: the description covers what to build and the
+  acceptance criteria; implementation steps cover 7 milestones with tasks and acceptance criteria.</p>
   <div class="button-row">
-    <a class="button primary" href="../projects/02-pulse/task.html">Описание задания</a>
-    <a class="button" href="../projects/02-pulse/steps.html">Пункты исполнения · 7 шагов</a>
-    <a class="button ghost" href="../projects/02-pulse/theory.html">Теория проекта</a>
-    <a class="button ghost" href="../projects/02-pulse/plan.html">Полный план и теория</a>
+    <a class="button primary" href="../projects/02-pulse/task.html">Task description</a>
+    <a class="button" href="../projects/02-pulse/steps.html">Implementation steps · 7 steps</a>
+    <a class="button ghost" href="../projects/02-pulse/theory.html">Project theory</a>
+    <a class="button ghost" href="../projects/02-pulse/plan.html">Full plan and theory</a>
   </div>
 
-  <h2 id="quiz">Проверьте себя</h2>
+  <h2 id="quiz">Check yourself</h2>
 
-  <div class="quiz" data-quiz data-explanation="Kafka гарантирует порядок только внутри партиции; между партициями порядка нет.">
-    <p class="quiz-q">1. Где Kafka гарантирует порядок сообщений?</p>
+  <div class="quiz" data-quiz data-explanation="Kafka guarantees order only within a partition; there is no order across partitions.">
+    <p class="quiz-q">1. Where does Kafka guarantee message ordering?</p>
     <div class="quiz-options">
-      <button data-correct="true">В партиции</button>
-      <button data-correct="false">В топике</button>
-      <button data-correct="false">В группе</button>
-      <button data-correct="false">В реплике</button>
+      <button data-correct="true">Within a partition</button>
+      <button data-correct="false">Within a topic</button>
+      <button data-correct="false">Within a group</button>
+      <button data-correct="false">Within a replica</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="Outbox решает проблему двух независимых записей: БД и брокер обновляются в одной транзакции, а публикация происходит отдельно.">
-    <p class="quiz-q">2. Какую проблему решает паттерн outbox?</p>
+  <div class="quiz" data-quiz data-explanation="Outbox solves the two-independent-writes problem: the DB and the broker are updated in one transaction, while publishing happens separately.">
+    <p class="quiz-q">2. What problem does the outbox pattern solve?</p>
     <div class="quiz-options">
       <button data-correct="false">Schema drift</button>
       <button data-correct="false">Consumer lag</button>
       <button data-correct="true">Dual write</button>
-      <button data-correct="false">Рост очереди</button>
+      <button data-correct="false">Queue growth</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="Offset коммитится после успешной обработки и коммита БД. Иначе при падении событие будет потеряно.">
-    <p class="quiz-q">3. Когда консьюмеру коммитить offset?</p>
+  <div class="quiz" data-quiz data-explanation="The offset is committed after successful processing and DB commit. Otherwise, on a crash, the event will be lost.">
+    <p class="quiz-q">3. When should a consumer commit its offset?</p>
     <div class="quiz-options">
-      <button data-correct="false">До чтения</button>
-      <button data-correct="false">После чтения</button>
-      <button data-correct="true">После обработки</button>
-      <button data-correct="false">При ребалансе</button>
+      <button data-correct="false">Before reading</button>
+      <button data-correct="false">After reading</button>
+      <button data-correct="true">After processing</button>
+      <button data-correct="false">On rebalance</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <h2 id="source">Первоисточник</h2>
+  <h2 id="source">Primary source</h2>
   <div class="source-card">
-    <span class="label">Читать до M3</span>
+    <span class="label">Read before M3</span>
     <h3><a href="https://kafka.apache.org/documentation/#design">Kafka: Design</a></h3>
-    <p>Официальный раздел о логе, партициях, репликации и гарантиях. После него прочитайте
+    <p>The official section on the log, partitions, replication, and guarantees. After that, read
     <a href="https://redis.io/docs/latest/develop/use/patterns/distributed-locks/">Redis: Distributed Locks</a> —
-    важно понять ограничения, а не просто скопировать рецепт.</p>
+    it's important to understand the limitations, not just copy a recipe.</p>
   </div>
 
   <div class="callout">
-    <span class="callout-title">Спросите учителя</span>
-    <p>Не сходится lag? Дублируются агрегаты? Принесите логи и схему топиков — разберём, где именно рвётся
-    гарантия доставки.</p>
+    <span class="callout-title">Ask the teacher</span>
+    <p>Lag not catching up? Aggregates duplicating? Bring the logs and topic schema — we'll find exactly where the
+    delivery guarantee breaks.</p>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="0001-project-taskflow.html">← Проект 01 · TaskFlow</a>
-    <a class="next" href="0003-project-mesh.html">Проект 03 · Mesh →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="0001-project-taskflow.html">← Project 01 · TaskFlow</a>
+    <a class="next" href="0003-project-mesh.html">Project 03 · Mesh →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 02. Полная теория и план: <a href="../projects/02-pulse/plan.html">план и теория</a>.</p>
+  <p>Middle Go · project 02. Full theory and plan: <a href="../projects/02-pulse/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

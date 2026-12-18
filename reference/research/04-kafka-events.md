@@ -1,71 +1,71 @@
-# Research: Kafka и event-driven
+# Research: Kafka and event-driven architecture
 
-**Дата:** 08.12.2026
-**Проекты:** 02 (Pulse), 04 (outbox)
-**Статус:** draft
+**Date:** 08.12.2026
+**Projects:** 02 (Pulse), 04 (outbox)
+**Status:** draft
 
-## Вопросы
+## Questions
 
-1. Что такое ISR и как `acks`/`min.insync.replicas` влияют на durability?
-2. Когда включать idempotent producer и транзакции?
-3. Как работает ребаланс и что такое cooperative sticky?
-4. Что такое consumer lag и как его читать?
-5. Где заканчивается exactly-once?
+1. What is ISR, and how do `acks`/`min.insync.replicas` affect durability?
+2. When do you enable an idempotent producer and transactions?
+3. How does rebalancing work, and what is cooperative sticky?
+4. What is consumer lag, and how do you read it?
+5. Where does exactly-once end?
 
-## Факты
+## Facts
 
-- Kafka — распределённый **лог**: записи append-only, читаются по offset, порядок гарантирован только
-  внутри партиции. Источник: [Kafka Design](https://kafka.apache.org/documentation/#design).
-- **ISR** — реплики, которые успевают за лидером. `acks=all` ждёт подтверждения от всех ISR
-  (с учётом `min.insync.replicas`). Если ISR меньше `min.insync.replicas`, запись отклоняется.
-  Источник: [Kafka Design: Replication](https://kafka.apache.org/documentation/#replication).
-- `acks=0` — не ждать; `acks=1` — ждать лидера; `acks=all` — ждать ISR.
-  Источник: [Producer Configs](https://kafka.apache.org/documentation/#producerconfigs_acks).
+- Kafka is a distributed **log**: records are append-only, read by offset, and ordering is guaranteed only
+  within a partition. Source: [Kafka Design](https://kafka.apache.org/documentation/#design).
+- **ISR** are replicas that keep up with the leader. `acks=all` waits for acknowledgment from all ISR
+  (subject to `min.insync.replicas`). If ISR is smaller than `min.insync.replicas`, the write is rejected.
+  Source: [Kafka Design: Replication](https://kafka.apache.org/documentation/#replication).
+- `acks=0` — don't wait; `acks=1` — wait for the leader; `acks=all` — wait for ISR.
+  Source: [Producer Configs](https://kafka.apache.org/documentation/#producerconfigs_acks).
 - Idempotent producer: `enable.idempotence=true`, `acks=all`, `retries>0`,
-  `max.in.flight.requests.per.connection<=5`; даёт дедупликацию на уровне producer session.
-  Источник: [Producer Configs](https://kafka.apache.org/documentation/#producerconfigs_enable.idempotence).
-- Транзакции: `transactional.id`, `initTransactions`, `beginTransaction`, `sendOffsetsToTransaction`,
-  `commitTransaction`; консьюмер с `isolation.level=read_committed` не видит незакоммиченные записи.
-  Источник: [Kafka Transactions](https://kafka.apache.org/documentation/#transactions).
-- Exactly-once в Kafka ограничен транзакцией Kafka; для внешней системы нужен идемпотентный приёмник.
-- Ребаланс: eager (stop-the-world) vs cooperative sticky (инкрементальный); static membership
-  (`group.instance.id`) уменьшает ребалансы при рестартах. Источник:
+  `max.in.flight.requests.per.connection<=5`; gives deduplication at the producer session level.
+  Source: [Producer Configs](https://kafka.apache.org/documentation/#producerconfigs_enable.idempotence).
+- Transactions: `transactional.id`, `initTransactions`, `beginTransaction`, `sendOffsetsToTransaction`,
+  `commitTransaction`; a consumer with `isolation.level=read_committed` doesn't see uncommitted records.
+  Source: [Kafka Transactions](https://kafka.apache.org/documentation/#transactions).
+- Exactly-once in Kafka is limited to the Kafka transaction; an external system needs an idempotent sink.
+- Rebalance: eager (stop-the-world) vs cooperative sticky (incremental); static membership
+  (`group.instance.id`) reduces rebalances on restarts. Source:
   [Consumer Configs](https://kafka.apache.org/documentation/#consumerconfigs).
-- `max.poll.interval.ms` — сколько консьюмер может не вызывать `poll`; превышение → ребаланс.
-  `session.timeout.ms` — heartbeat timeout.
-- **Consumer lag** = log-end-offset - committed offset; считается по партициям.
-  Источник: [Kafka Consumer](https://kafka.apache.org/documentation/#consumerapi).
-- Schema registry хранит контракты (Avro/Protobuf/JSON Schema) и проверяет совместимость.
-  Источник: [Confluent Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html).
-- `PollRecords(ctx, N)` в franz-go ограничивает пачку; в Java-клиенте — `max.poll.records`.
-  Источник: [franz-go kgo](https://pkg.go.dev/github.com/twmb/franz-go/pkg/kgo#Client.PollRecords).
+- `max.poll.interval.ms` is how long a consumer can go without calling `poll`; exceeding it triggers a rebalance.
+  `session.timeout.ms` is the heartbeat timeout.
+- **Consumer lag** = log-end-offset - committed offset; computed per partition.
+  Source: [Kafka Consumer](https://kafka.apache.org/documentation/#consumerapi).
+- Schema registry stores contracts (Avro/Protobuf/JSON Schema) and checks compatibility.
+  Source: [Confluent Schema Registry](https://docs.confluent.io/platform/current/schema-registry/index.html).
+- `PollRecords(ctx, N)` in franz-go limits the batch; in the Java client it's `max.poll.records`.
+  Source: [franz-go kgo](https://pkg.go.dev/github.com/twmb/franz-go/pkg/kgo#Client.PollRecords).
 
 ## Mental models
 
-- **Партиция — единица порядка и параллелизма.** Больше партиций — больше параллелизма, но больше
-  overhead и меньше гибкости при изменении.
-- **`acks` — компромисс durability vs latency.** `all` не бесплатен; без `min.insync.replicas`
-  он не гарантирует запись в достаточное число реплик.
-- **Exactly-once — свойство цепочки.** Kafka-транзакция + идемпотентный sink; иначе будет дубль.
-- **Lag — не ошибка, а сигнал.** Он растёт и при медленной обработке, и при остановке консьюмера.
+- **A partition is the unit of ordering and parallelism.** More partitions mean more parallelism, but more
+  overhead and less flexibility when changing.
+- **`acks` is a durability vs latency trade-off.** `all` isn't free; without `min.insync.replicas`,
+  it doesn't guarantee a write to a sufficient number of replicas.
+- **Exactly-once is a property of the chain.** A Kafka transaction + an idempotent sink; otherwise there will be a duplicate.
+- **Lag is not an error, it's a signal.** It grows both with slow processing and when the consumer stops.
 
-## Следствия для 02 Pulse
+## Implications for 02 Pulse
 
-- Добавить в §3.2 ISR, `acks`, `min.insync.replicas`, idempotent producer, transactions.
-- Добавить в §3.4 `PollRecords(ctx, N)` вместо «MaxPollRecords»; объяснить `max.poll.interval.ms`.
-- Добавить ребаланс: eager vs cooperative, static membership.
-- Добавить consumer lag и `read_committed`.
-- Добавить schema registry и совместимость.
+- Add ISR, `acks`, `min.insync.replicas`, idempotent producer, transactions to §3.2.
+- Add `PollRecords(ctx, N)` instead of "MaxPollRecords" to §3.4; explain `max.poll.interval.ms`.
+- Add rebalancing: eager vs cooperative, static membership.
+- Add consumer lag and `read_committed`.
+- Add schema registry and compatibility.
 
-## Заблуждения
+## Misconceptions
 
-- «`acks=all` гарантирует exactly-once». Нет, только запись в ISR.
-- «Idempotent producer решает дубли консьюмера». Нет, только producer session.
-- «Kafka гарантирует порядок в топике». Нет, только в партиции.
-- «Lag всегда означает, что консьюмер сломан». Нет, может быть медленная обработка.
-- «`max.poll.records` — настройка franz-go». В franz-go это аргумент `PollRecords`.
+- "`acks=all` guarantees exactly-once." No, only a write to ISR.
+- "An idempotent producer fixes consumer duplicates." No, only within the producer session.
+- "Kafka guarantees ordering in a topic." No, only in a partition.
+- "Lag always means the consumer is broken." No, it can be slow processing.
+- "`max.poll.records` is a franz-go setting." In franz-go it's the `PollRecords` argument.
 
-## Источники
+## Sources
 
 - [Kafka Documentation](https://kafka.apache.org/documentation/)
 - [Kafka Design](https://kafka.apache.org/documentation/#design)

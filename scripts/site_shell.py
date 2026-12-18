@@ -25,44 +25,44 @@ PROJECTS = [
 ]
 
 COURSE_LINKS = [
-    ("route", "Маршрут", "lessons/0000-course-map.html"),
+    ("route", "Route", "lessons/0000-course-map.html"),
 ]
 COURSE_LINKS += [
     (f"project-{num}", f"{num} {name}", f"lessons/000{int(num)}-project-{project_dir[3:]}.html")
     for num, name, project_dir in PROJECTS
 ]
 COURSE_LINKS += [
-    ("tests", "Тесты", "lessons/0009-knowledge-check.html"),
+    ("tests", "Tests", "lessons/0009-knowledge-check.html"),
     ("qa", "Q&amp;A", "lessons/0010-qa.html"),
 ]
 
 PG_LINKS = [
-    ("postgresql", "Обзор", "postgresql/index.html"),
-    ("pg-01", "Блок 01 · SQL", "postgresql/01-sql-basics.html"),
-    ("pg-02", "Блок 02 · Схема", "postgresql/02-schema-design.html"),
-    ("pg-03", "Блок 03 · Транзакции", "postgresql/03-transactions-concurrency.html"),
-    ("pg-04", "Блок 04 · Идемпотентность", "postgresql/04-idempotency-outbox.html"),
-    ("pg-05", "Блок 05 · Производительность", "postgresql/05-performance-mvcc.html"),
-    ("pg-06", "Блок 06 · Go", "postgresql/06-go-ecosystem.html"),
-    ("pg-practice", "Практика", "postgresql/practice.html"),
-    ("pg-cheatsheet", "Шпаргалка", "postgresql/cheatsheet.html"),
-    ("pg-resources", "Ресурсы", "postgresql/resources.html"),
-    ("pg-test", "Тест · 18 вопросов", "postgresql/test.html"),
+    ("postgresql", "Overview", "postgresql/index.html"),
+    ("pg-01", "Block 01 · SQL", "postgresql/01-sql-basics.html"),
+    ("pg-02", "Block 02 · Schema", "postgresql/02-schema-design.html"),
+    ("pg-03", "Block 03 · Transactions", "postgresql/03-transactions-concurrency.html"),
+    ("pg-04", "Block 04 · Idempotency", "postgresql/04-idempotency-outbox.html"),
+    ("pg-05", "Block 05 · Performance", "postgresql/05-performance-mvcc.html"),
+    ("pg-06", "Block 06 · Go", "postgresql/06-go-ecosystem.html"),
+    ("pg-practice", "Practice", "postgresql/practice.html"),
+    ("pg-cheatsheet", "Cheatsheet", "postgresql/cheatsheet.html"),
+    ("pg-resources", "Resources", "postgresql/resources.html"),
+    ("pg-test", "Test · 18 questions", "postgresql/test.html"),
 ]
 
 REFERENCE_LINKS = [
-    ("stack", "Стек", "reference/stack-map.html"),
-    ("glossary", "Словарь", "reference/glossary.html"),
-    ("cheatsheet", "Go-шпаргалка", "reference/go-cheatsheet.html"),
-    ("guide", "Гид", "reference/site-guide.html"),
-    ("market", "Анализ рынка", "reference/market.html"),
-    ("mission", "Миссия", "reference/mission.html"),
+    ("stack", "Stack", "reference/stack-map.html"),
+    ("glossary", "Glossary", "reference/glossary.html"),
+    ("cheatsheet", "Go cheatsheet", "reference/go-cheatsheet.html"),
+    ("guide", "Guide", "reference/site-guide.html"),
+    ("market", "Market analysis", "reference/market.html"),
+    ("mission", "Mission", "reference/mission.html"),
 ]
 
 NAV_GROUPS = [
-    {"key": "course", "label": "Курс", "wide": True, "links": COURSE_LINKS},
+    {"key": "course", "label": "Course", "wide": True, "links": COURSE_LINKS},
     {"key": "postgresql", "label": "PostgreSQL", "wide": True, "links": PG_LINKS},
-    {"key": "reference", "label": "Справочники", "wide": False, "links": REFERENCE_LINKS},
+    {"key": "reference", "label": "Reference", "wide": False, "links": REFERENCE_LINKS},
 ]
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -148,7 +148,7 @@ def head_meta(title: str, description: str, rel_path: str, depth: int) -> str:
         f'<meta property="og:title" content="{html.escape(clean_title, quote=True)}">',
         f'<meta property="og:description" content="{html.escape(desc, quote=True)}">',
         f'<meta property="og:url" content="{html.escape(canonical, quote=True)}">',
-        '<meta property="og:locale" content="ru_RU">',
+        '<meta property="og:locale" content="en_US">',
         '<meta name="twitter:card" content="summary">',
         f'<script src="{root}assets/nav.js" defer></script>',
         f'<script src="{root}assets/search.js" defer data-root="{root}"></script>',
@@ -187,12 +187,12 @@ def header(
         </div>
       </details>"""
 
-    return f"""<a class="skip-link" href="#main">К содержанию</a>
+    return f"""<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="{root}lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="{root}lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
 {chr(10).join(group_markup(group) for group in NAV_GROUPS)}
     </nav>
   </div>
@@ -221,7 +221,7 @@ def theory_pager(depth: int, project_dir: str) -> str:
         )
     else:
         parts.append('<span class="nav-btn is-disabled" aria-hidden="true">→</span>')
-    return f"""<nav class="theory-pager" aria-label="Навигация по теориям">
+    return f"""<nav class="theory-pager" aria-label="Theory navigation">
     {" ".join(parts)}
   </nav>"""
 
@@ -252,7 +252,7 @@ def project_pager(depth: int, project_dir: str, filename: str, label: str) -> st
         )
     else:
         parts.append('<span class="button is-disabled" aria-hidden="true">→</span>')
-    return f"""<nav class="lesson-nav" aria-label="Навигация: {html.escape(label, quote=True)}">
+    return f"""<nav class="lesson-nav" aria-label="Navigation: {html.escape(label, quote=True)}">
     {" ".join(parts)}
   </nav>"""
 
@@ -271,7 +271,7 @@ def noindex_meta(title: str, description: str) -> str:
             '<meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">',
             f'<meta property="og:title" content="{html.escape(clean_title, quote=True)}">',
             f'<meta property="og:description" content="{html.escape(desc, quote=True)}">',
-            '<meta property="og:locale" content="ru_RU">',
+            '<meta property="og:locale" content="en_US">',
             '<script src="assets/nav.js" defer></script>',
             '<script src="assets/search.js" defer data-root=""></script>',
             "<!-- /site-meta -->",

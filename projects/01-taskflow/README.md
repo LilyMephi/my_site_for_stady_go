@@ -1,15 +1,15 @@
 # TaskFlow
 
-Production-ready REST API для командного трекера задач. Первый проект курса «Middle Go».
+Production-ready REST API for a team task tracker. The first project of the Middle Go course.
 
-## Что внутри
+## What's inside
 
-- Команды и роли `owner`/`admin`/`member`; tenant isolation по `team_id` из JWT.
-- Задачи: `todo`/`doing`/`done`, исполнитель из участников команды, optimistic locking по `version`.
-- Комментарии к задачам; доступ — только участникам команды.
-- Идемпотентный `POST /api/v1/tasks`, rate limit, keyset-пагинация.
+- Teams and roles `owner`/`admin`/`member`; tenant isolation by `team_id` from JWT.
+- Tasks: `todo`/`doing`/`done`, assignee from team members, optimistic locking by `version`.
+- Task comments; access is restricted to team members.
+- Idempotent `POST /api/v1/tasks`, rate limit, keyset pagination.
 
-## Запуск
+## Running
 
 ```bash
 cp .env.example .env
@@ -19,29 +19,29 @@ make run
 curl localhost:8080/healthz
 ```
 
-## Документация
+## Documentation
 
-- **[PROJECT.md](./PROJECT.md)** — теория, архитектура, план реализации по milestone'ам, критерии готовности.
-- **[theory.html](./theory.html)** — та же теория в виде отдельного сайта: навигация, код, конспект.
-- [Брифинг проекта](../../lessons/0001-project-taskflow.html) — 15-минутный урок с quiz.
-- [Карта стека](../../reference/stack-map.html) — зачем этот проект рынку.
+- **[PROJECT.md](./PROJECT.md)** — theory, architecture, milestone-based implementation plan, readiness criteria.
+- **[theory.html](./theory.html)** — the same theory as a standalone site: navigation, code, summary.
+- [Project briefing](../../lessons/0001-project-taskflow.html) — a 15-minute lesson with a quiz.
+- [Stack map](../../reference/stack-map.html) — why the market needs this project.
 
-## Стек
+## Stack
 
 Go · PostgreSQL · pgx · goose · JWT · slog · httptest · testcontainers · Docker · GitHub Actions.
 
-## Статус
+## Status
 
-- [ ] M0. Каркас и окружение
-- [ ] M1. HTTP-скелет
-- [ ] M2. Схема и доступ к данным
-- [ ] M3. Аутентификация и CRUD
+- [ ] M0. Scaffold and environment
+- [ ] M1. HTTP skeleton
+- [ ] M2. Schema and data access
+- [ ] M3. Authentication and CRUD
 - [ ] M4. Production hardening
-- [ ] M5. Тесты и CI
-- [ ] M6. Документация и защита
+- [ ] M5. Tests and CI
+- [ ] M6. Documentation and defense
 
 ## Definition of Done
 
-Проект считается готовым, когда `docker compose up` поднимает API и БД, тесты проходят с `-race`, CI зелёный,
-а README позволяет поднять сервис по шагам M6 без ручных правок. Полный чек-лист — в
+The project is considered ready when `docker compose up` brings up the API and DB, tests pass with `-race`, CI is green,
+and the README lets you bring up the service following the M6 steps without manual edits. The full checklist is in
 [PROJECT.md §5](./PROJECT.md#5-definition-of-done).

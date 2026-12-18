@@ -1,83 +1,83 @@
-# Middle Go — практический курс из 8 проектов
+# Middle Go — a practical course of 8 projects
 
-Рабочее пространство обучения для перехода **C++ → Go** и получения **удалённой работы за рубежом**.
-Собрано по анализу рынка [`go_middle_market.md`](./go_middle_market.md) (срез 04.12.2026). Текущая работа
-в РФ — мост и финансовый буфер; все 8 проектов и темы сохраняются.
+A learning workspace for moving from **C++ → Go** and landing **remote work abroad**.
+Built from the market analysis [`go_middle_market.md`](./go_middle_market.md) (snapshot 04.12.2026). Current work
+in Russia is a bridge and a financial buffer; all 8 projects and topics are retained.
 
-**Живой сайт:** [lilymephi.github.io/my_site_for_stady_go](https://lilymephi.github.io/my_site_for_stady_go/)
+**Live site:** [lilymephi.github.io/my_site_for_stady_go](https://lilymephi.github.io/my_site_for_stady_go/)
 
-## Быстрый старт
+## Quick start
 
-1. Откройте [`lessons/0000-course-map.html`](./lessons/0000-course-map.html) — маршрут, диагностика, ритм.
-2. Прочитайте [миссию](./reference/mission.html) — зачем всё это.
-3. Начните с [`lessons/0001-project-taskflow.html`](./lessons/0001-project-taskflow.html).
-4. Задание проекта — в [`projects/01-taskflow/task.html`](./projects/01-taskflow/task.html),
-   пункты исполнения — в [`projects/01-taskflow/steps.html`](./projects/01-taskflow/steps.html),
-   теория — в [`projects/01-taskflow/theory.html`](./projects/01-taskflow/theory.html),
-   полный план — в [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
-5. Проверьте себя в [тесте](./lessons/0009-knowledge-check.html) и найдите ответы в
+1. Open [`lessons/0000-course-map.html`](./lessons/0000-course-map.html) — route, diagnostics, pace.
+2. Read the [mission](./reference/mission.html) — why all of this exists.
+3. Start with [`lessons/0001-project-taskflow.html`](./lessons/0001-project-taskflow.html).
+4. The project assignment is in [`projects/01-taskflow/task.html`](./projects/01-taskflow/task.html),
+   execution items in [`projects/01-taskflow/steps.html`](./projects/01-taskflow/steps.html),
+   theory in [`projects/01-taskflow/theory.html`](./projects/01-taskflow/theory.html),
+   full plan in [`projects/01-taskflow/plan.html`](./projects/01-taskflow/plan.html).
+5. Check yourself with the [test](./lessons/0009-knowledge-check.html) and find answers in
    [Q&A](./lessons/0010-qa.html).
-6. Если тема проекта — PostgreSQL, откройте [отдельный раздел](./postgresql/index.html):
-   шесть блоков, практика, шпаргалка и тест.
+6. If the project topic is PostgreSQL, open the [separate section](./postgresql/index.html):
+   six blocks, practice, cheat sheet and test.
 
-## Что есть на сайте
+## What's on the site
 
-- **Маршрут** — восемь проектов, диагностика, прогресс и кнопка «Продолжить».
-- **Брифинги** — 15–20 минут на проект: зачем рынку, теория за 10 минут, quiz и кнопки на задание.
-- **Задание** — отдельная страница проекта: описание, состав работы и критерии приёмки.
-- **Пункты исполнения** — пошаговый чек-лист M0–M6 с задачами, acceptance-критериями и прогрессом.
-- **Теория** — отдельные HTML-страницы с оглавлением, подсветкой кода и копированием.
-- **Тест** — 24 вопроса по всем проектам с объяснениями и результатом.
-- **Q&A** — 34 ответа по Go, SQL, Kafka, gRPC, K8s, TLS, RAG и интервью, с поиском.
-- **Гид** — как устроен сайт, прогресс, мобильная версия и деплой.
-- **Справочники** — карта стека, словарь терминов, Go-шпаргалка.
-- **PostgreSQL** — [отдельный раздел](./postgresql/index.html): 6 блоков, 44 задания, шпаргалка,
-  тест и прогресс по блокам.
+- **Route** — eight projects, diagnostics, progress and a "Continue" button.
+- **Briefings** — 15–20 minutes per project: why the market needs it, theory in 10 minutes, a quiz and buttons to the assignment.
+- **Assignment** — a separate page per project: description, scope of work and acceptance criteria.
+- **Execution items** — a step-by-step checklist M0–M6 with tasks, acceptance criteria and progress.
+- **Theory** — separate HTML pages with a table of contents, code highlighting and copy.
+- **Test** — 24 questions across all projects with explanations and a result.
+- **Q&A** — 34 answers on Go, SQL, Kafka, gRPC, K8s, TLS, RAG and interviews, with search.
+- **Guide** — how the site is structured, progress, mobile version and deployment.
+- **Reference** — stack map, glossary of terms, Go cheat sheet.
+- **PostgreSQL** — [separate section](./postgresql/index.html): 6 blocks, 44 tasks, cheat sheet,
+  test and progress by block.
 
-## Как устроен курс
+## How the course is structured
 
 ```text
-lessons/                 # брифинги 0000–0008, тест 0009, Q&A 0010
+lessons/                 # briefings 0000–0008, test 0009, Q&A 0010
 projects/NN-name/
-  PROJECT.md             # ГЛАВНЫЙ ФАЙЛ: теория + архитектура + план M0–M6
-  task.html              # описание задания и критерии приёмки
-  steps.html             # пункты исполнения M0–M6 с задачами и прогрессом
-  theory.html            # §3 теория в виде сайта
-  plan.html              # весь PROJECT.md в HTML: теория + план + DoD
-  README.md              # как запустить, статус
-reference/               # стек, словарь, шпаргалка, гид, анализ рынка, миссия
-postgresql/              # отдельный раздел: 6 блоков, практика, шпаргалка, тест
-assets/                  # общий CSS, quiz, прогресс, подсветка, тест, Q&A
-scripts/                 # пересборка теорий, планов, рынка и миссии
-docs/                    # аудит документации и style guide
-learning-records/        # что реально освоено
-MISSION.md               # цель и границы
-RESOURCES.md             # первоисточники и сообщества
-GLOSSARY.md              # канонические термины
-NOTES.md                 # предпочтения и открытые вопросы
-DEPLOY.md                # GitHub Pages и проверка деплоя
-CONTENT-AUDIT.md         # аудит теории и планов
+  PROJECT.md             # MAIN FILE: theory + architecture + M0–M6 plan
+  task.html              # assignment description and acceptance criteria
+  steps.html             # execution items M0–M6 with tasks and progress
+  theory.html            # §3 theory as a site
+  plan.html              # the whole PROJECT.md in HTML: theory + plan + DoD
+  README.md              # how to run, status
+reference/               # stack, glossary, cheat sheet, guide, market analysis, mission
+postgresql/              # separate section: 6 blocks, practice, cheat sheet, test
+assets/                  # shared CSS, quiz, progress, highlighting, test, Q&A
+scripts/                 # rebuild theories, plans, market and mission
+docs/                    # documentation audit and style guide
+learning-records/        # what has actually been learned
+MISSION.md               # goal and boundaries
+RESOURCES.md             # primary sources and communities
+GLOSSARY.md              # canonical terms
+NOTES.md                 # preferences and open questions
+DEPLOY.md                # GitHub Pages and deployment checks
+CONTENT-AUDIT.md         # theory and plans audit
 ```
 
-## Восемь проектов
+## Eight projects
 
-| № | Проект | Что доказывает | Время |
+| № | Project | What it proves | Time |
 |---|---|---|---|
-| 01 | [TaskFlow](./lessons/0001-project-taskflow.html) | REST, PostgreSQL, тесты, Docker, CI | 50 ч |
-| 02 | [Pulse](./lessons/0002-project-pulse.html) | Kafka, outbox, Redis, ClickHouse | 45–55 ч |
-| 03 | [Mesh](./lessons/0003-project-mesh.html) | gRPC, protobuf, Kubernetes, Helm | 50–60 ч |
-| 04 | [Ledger](./lessons/0004-project-ledger.html) | double-entry, изоляция, антифрод | 50–60 ч |
-| 05 | [Beacon](./lessons/0005-project-beacon.html) | pprof, k6, Prometheus, SLO | 40–50 ч |
-| 06 | [Operator](./lessons/0006-project-operator.html) | CRD, reconcile, Terraform, GitOps | 50–60 ч |
-| 07 | [Gate](./lessons/0007-project-gate.html) | TLS/PKI, mTLS, proxy, Linux | 50–60 ч |
-| 08 | [Sage](./lessons/0008-project-sage.html) | RAG, pgvector, hybrid search, eval | 55–65 ч |
+| 01 | [TaskFlow](./lessons/0001-project-taskflow.html) | REST, PostgreSQL, tests, Docker, CI | 50 h |
+| 02 | [Pulse](./lessons/0002-project-pulse.html) | Kafka, outbox, Redis, ClickHouse | 45–55 h |
+| 03 | [Mesh](./lessons/0003-project-mesh.html) | gRPC, protobuf, Kubernetes, Helm | 50–60 h |
+| 04 | [Ledger](./lessons/0004-project-ledger.html) | double-entry, isolation, anti-fraud | 50–60 h |
+| 05 | [Beacon](./lessons/0005-project-beacon.html) | pprof, k6, Prometheus, SLO | 40–50 h |
+| 06 | [Operator](./lessons/0006-project-operator.html) | CRD, reconcile, Terraform, GitOps | 50–60 h |
+| 07 | [Gate](./lessons/0007-project-gate.html) | TLS/PKI, mTLS, proxy, Linux | 50–60 h |
+| 08 | [Sage](./lessons/0008-project-sage.html) | RAG, pgvector, hybrid search, eval | 55–65 h |
 
-Суммарно ~380–460 часов: **6–9 месяцев при 2–3 часах в день** (14–21 ч/нед), с параллельным английским
-треком и mock-интервью.
+Total ~380–460 hours: **6–9 months at 2–3 hours a day** (14–21 h/week), with a parallel English
+track and mock interviews.
 
-## Теория проектов
+## Project theory
 
-Все теории — отдельные сайты с навигацией, подсветкой кода и кнопкой «скопировать код»:
+All theory pages are separate sites with navigation, code highlighting and a "copy code" button:
 
 [01 TaskFlow](./projects/01-taskflow/theory.html) ·
 [02 Pulse](./projects/02-pulse/theory.html) ·
@@ -88,7 +88,7 @@ CONTENT-AUDIT.md         # аудит теории и планов
 [07 Gate](./projects/07-gate/theory.html) ·
 [08 Sage](./projects/08-sage/theory.html)
 
-Полный `PROJECT.md` в HTML — цель, теория, план M0–M6, Definition of Done и вопросы:
+Full `PROJECT.md` in HTML — goal, theory, M0–M6 plan, Definition of Done and questions:
 
 [01 TaskFlow](./projects/01-taskflow/plan.html) ·
 [02 Pulse](./projects/02-pulse/plan.html) ·
@@ -99,100 +99,100 @@ CONTENT-AUDIT.md         # аудит теории и планов
 [07 Gate](./projects/07-gate/plan.html) ·
 [08 Sage](./projects/08-sage/plan.html)
 
-Пересобрать HTML-страницы из Markdown (теории 01–08, планы, анализ рынка и миссию):
+Rebuild the HTML pages from Markdown (theories 01–08, plans, market analysis and mission):
 
 ```bash
 python3 scripts/build_theory.py
 ```
 
-Отдельный раздел PostgreSQL собирается из `reference/research/postgresql/`:
+The separate PostgreSQL section is built from `reference/research/postgresql/`:
 
 ```bash
 python3 scripts/build_postgresql.py
 ```
 
-`theory.html` содержит только §3, `plan.html` — весь `PROJECT.md`. Оба файла генерируются из Markdown;
-проверка без записи — `python3 scripts/build_theory.py --check`.
+`theory.html` contains only §3, `plan.html` contains the whole `PROJECT.md`. Both files are generated from Markdown;
+a check without writing — `python3 scripts/build_theory.py --check`.
 
-Общая шапка с выпадающими меню и метатеги живут в `scripts/site_shell.py`. Рукописные уроки
-синхронизируются с ней командой `python3 scripts/apply_site_shell.py` (проверка — `--check`).
-Поиск, `sitemap.xml`, `robots.txt` и `404.html` собираются из готовых страниц:
+The shared header with dropdown menus and meta tags live in `scripts/site_shell.py`. Hand-written lessons
+are synchronized with it by the `python3 scripts/apply_site_shell.py` command (check — `--check`).
+Search, `sitemap.xml`, `robots.txt` and `404.html` are built from the finished pages:
 
 ```bash
 python3 scripts/build_site_meta.py          # search-index.json, sitemap, robots, 404
-python3 scripts/check_shell.py              # шапка, skip-link, meta, один h1
+python3 scripts/check_shell.py              # header, skip-link, meta, single h1
 ```
 
 ## PostgreSQL
 
-[PostgreSQL для Go-бэкенда](./postgresql/index.html) — отдельный раздел, который углубляет SQL-темы
-проектов 01, 02, 04, 05 и 08:
+[PostgreSQL for a Go backend](./postgresql/index.html) — a separate section that deepens the SQL topics
+of projects 01, 02, 04, 05 and 08:
 
-- шесть блоков: SQL, схема, транзакции, идемпотентность, производительность и Go-экосистема;
-- 44 задания в сквозном мини-ledger и трекер практики;
-- шпаргалка по `psql`, индексам, `EXPLAIN`, SQLSTATE и pgx;
-- тест из 18 вопросов и прогресс по блокам в `localStorage`.
+- six blocks: SQL, schema, transactions, idempotency, performance and the Go ecosystem;
+- 44 tasks in a through-line mini-ledger and a practice tracker;
+- a cheat sheet on `psql`, indexes, `EXPLAIN`, SQLSTATE and pgx;
+- an 18-question test and progress by block in `localStorage`.
 
-Материал сверен с PostgreSQL 19.0; примеры совместимы с 18+. Канонический Markdown —
+The material is verified against PostgreSQL 19.0; examples are compatible with 18+. The canonical Markdown is
 `reference/research/postgresql/`.
 
-## Проверка знаний
+## Knowledge check
 
-[Тест](./lessons/0009-knowledge-check.html) — 24 вопроса, по три на проект. После каждого ответа показывается
-объяснение, в конце — результат и рекомендация. 80%+ — можно переходить к mock-интервью; 60–79% — вернуться
-к слабым темам; ниже 60% — перечитать теорию и повторить тест через день.
+[Test](./lessons/0009-knowledge-check.html) — 24 questions, three per project. After each answer an
+explanation is shown, and at the end — the result and a recommendation. 80%+ — you can move to mock interviews; 60–79% — return
+to weak topics; below 60% — reread the theory and retake the test in a day.
 
-[Тест по PostgreSQL](./postgresql/test.html) — 18 вопросов по шести блокам с объяснениями и отдельным
-лучшим результатом.
+[PostgreSQL test](./postgresql/test.html) — 18 questions on six blocks with explanations and a separate
+best score.
 
 ## Q&A
 
-[Вопросы и ответы](./lessons/0010-qa.html) — 34 коротких ответа по Go, HTTP/PostgreSQL, Kafka, gRPC/K8s,
-финтеху, observability, TLS, RAG и карьере. Есть поиск по вопросам и ответам, «Развернуть все» и
-«Свернуть все».
+[Questions and answers](./lessons/0010-qa.html) — 34 short answers on Go, HTTP/PostgreSQL, Kafka, gRPC/K8s,
+fintech, observability, TLS, RAG and career. There is search over questions and answers, "Expand all" and
+"Collapse all".
 
-## Документация
+## Documentation
 
-- [Индекс документации](./docs/INDEX.md) — одна точка входа ко всем документам.
-- [Гид по сайту](./reference/site-guide.html) — навигация, прогресс, тесты, мобильная версия, деплой.
-- [Анализ рынка](./reference/market.html) — HTML-версия `go_middle_market.md`, срез 04.12.2026.
-- [Миссия](./reference/mission.html) — HTML-версия `MISSION.md`: цель и границы курса.
-- [DEPLOY.md](./DEPLOY.md) — GitHub Pages, Actions, локальный сервер, проверка после деплоя.
-- [CONTENT-AUDIT.md](./CONTENT-AUDIT.md) — фактические исправления и проверка планов.
-- [DOC-AUDIT.md](./docs/DOC-AUDIT.md) — полный аудит теории: метрики, пробелы, бэклог.
-- [STYLE-GUIDE.md](./docs/STYLE-GUIDE.md) — контракт раздела теории и языковая политика.
-- [AI-WORKFLOW.md](./docs/AI-WORKFLOW.md) — скиллы, промпт и проверяемые примеры кода.
-- [LITERATURE-PLAN.md](./docs/LITERATURE-PLAN.md) — план дополнения теории: карточки тем,
-  ресёрч, встраивание и проверки.
-- [Research notes](./reference/research/index.md) — доказательная база P1: Go, HTTP, PostgreSQL
-  и следующие треки.
-- [PostgreSQL: учебный курс](./reference/research/postgresql/README.md) — 6 блоков, практика на
-  Docker, шпаргалка и проверенные первоисточники.
-- [PostgreSQL: HTML-раздел](./postgresql/index.html) — навигация, практика, шпаргалка, тест и прогресс.
+- [Documentation index](./docs/INDEX.md) — a single entry point to all documents.
+- [Site guide](./reference/site-guide.html) — navigation, progress, tests, mobile version, deployment.
+- [Market analysis](./reference/market.html) — HTML version of `go_middle_market.md`, snapshot 04.12.2026.
+- [Mission](./reference/mission.html) — HTML version of `MISSION.md`: the course goal and boundaries.
+- [DEPLOY.md](./DEPLOY.md) — GitHub Pages, Actions, local server, post-deployment checks.
+- [CONTENT-AUDIT.md](./CONTENT-AUDIT.md) — factual corrections and plan checks.
+- [DOC-AUDIT.md](./docs/DOC-AUDIT.md) — full theory audit: metrics, gaps, backlog.
+- [STYLE-GUIDE.md](./docs/STYLE-GUIDE.md) — theory section contract and language policy.
+- [AI-WORKFLOW.md](./docs/AI-WORKFLOW.md) — skills, prompt and verifiable code examples.
+- [LITERATURE-PLAN.md](./docs/LITERATURE-PLAN.md) — plan for expanding the theory: topic cards,
+  research, embedding and checks.
+- [Research notes](./reference/research/index.md) — P1 evidence base: Go, HTTP, PostgreSQL
+  and the following tracks.
+- [PostgreSQL: learning course](./reference/research/postgresql/README.md) — 6 blocks, Docker practice,
+  cheat sheet and verified primary sources.
+- [PostgreSQL: HTML section](./postgresql/index.html) — navigation, practice, cheat sheet, test and progress.
 
-## Прогресс
+## Progress
 
-На странице маршрута есть общий progress bar, статусы проектов и кнопка «Продолжить». В каждом проекте —
-чек-лист теории и milestone'ов, следующая точка и заметка. Прогресс хранится в `localStorage` браузера;
-для переноса на другое устройство используйте **Экспорт/Импорт** на маршруте.
+The route page has an overall progress bar, project statuses and a "Continue" button. In each project —
+a checklist of theory and milestones, the next point and a note. Progress is stored in the browser's `localStorage`;
+to move it to another device, use **Export/Import** on the route page.
 
-## Аудит контента
+## Content audit
 
-Фактические исправления и проверка планов: [`CONTENT-AUDIT.md`](./CONTENT-AUDIT.md).
+Factual corrections and plan checks: [`CONTENT-AUDIT.md`](./CONTENT-AUDIT.md).
 
-## Принципы
+## Principles
 
-- **Один проект = один артефакт портфолио**, а не учебная песочница.
-- **Теория только под практику**: сначала концепция, затем milestone с acceptance-критериями.
-- **Retrieval practice**: quiz в каждом брифинге, mock-интервью после проекта.
-- **Язык:** учебный текст — русский; код, имена, термины и коммиты — английский; mock-интервью
-  постепенно переводим на английский.
-- **Проверяемость**: Definition of Done, тесты, CI, нагрузочный тест, runbook.
-- **Рынок → проект**: каждое требование из анализа привязано к конкретному проекту
-  ([карта стека](./reference/stack-map.html)).
+- **One project = one portfolio artifact**, not a learning sandbox.
+- **Theory only for practice**: first the concept, then a milestone with acceptance criteria.
+- **Retrieval practice**: a quiz in every briefing, a mock interview after a project.
+- **Language:** learning text — Russian; code, names, terms and commits — English; mock interviews
+  are gradually moved to English.
+- **Verifiability**: Definition of Done, tests, CI, load test, runbook.
+- **Market → project**: every requirement from the analysis is tied to a specific project
+  ([stack map](./reference/stack-map.html)).
 
-## Статус
+## Status
 
-Курс спроектирован, проекты не начаты. На сайте уже доступны маршрут, восемь брифингов, восемь теорий,
-тест на 24 вопроса, Q&A на 34 вопроса и трекер прогресса. Первый шаг — диагностика в
-[маршруте](./lessons/0000-course-map.html#diagnostic) и M0 проекта 01.
+The course is designed, projects not started. The site already offers the route, eight briefings, eight theory pages,
+a 24-question test, 34-question Q&A and a progress tracker. The first step is diagnostics in the
+[route](./lessons/0000-course-map.html#diagnostic) and M0 of project 01.

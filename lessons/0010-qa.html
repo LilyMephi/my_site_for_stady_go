@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Ответы на вопросы, которые чаще всего возникают в проектах и на интервью. Нажмите на вопрос, чтобы раскрыть ответ. Поиск фильтрует и вопросы, и текст ответов.">
+<meta name="description" content="Answers to the questions that come up most often in projects and interviews. Click a question to reveal the answer. Search filters both questions and answer…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0010-qa.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Вопросы и ответы | Middle Go">
-<meta property="og:description" content="Ответы на вопросы, которые чаще всего возникают в проектах и на интервью. Нажмите на вопрос, чтобы раскрыть ответ. Поиск фильтрует и вопросы, и текст ответов.">
+<meta property="og:title" content="Questions and Answers | Middle Go">
+<meta property="og:description" content="Answers to the questions that come up most often in projects and interviews. Click a question to reveal the answer. Search filters both questions and answer…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0010-qa.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Вопросы и ответы | Middle Go</title>
+<title>Questions and Answers | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,306 +52,306 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Вопросы и ответы</p>
-  <p class="kicker">Справочник · короткие ответы</p>
-  <h1>Вопросы и ответы</h1>
-  <p class="lede">Ответы на вопросы, которые чаще всего возникают в проектах и на интервью. Нажмите на вопрос,
-  чтобы раскрыть ответ. Поиск фильтрует и вопросы, и текст ответов.</p>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Questions and Answers</p>
+  <p class="kicker">Reference · short answers</p>
+  <h1>Questions and Answers</h1>
+  <p class="lede">Answers to the questions that come up most often in projects and interviews. Click a question
+  to reveal the answer. Search filters both questions and answer text.</p>
 
   <div class="qa-toolbar">
-    <label class="sr-only" for="qa-search">Поиск по вопросам</label>
-    <input class="qa-search" id="qa-search" type="search" placeholder="Найти вопрос: outbox, write skew, pprof…" data-qa-search>
-    <button class="button ghost" type="button" data-qa-expand>Развернуть все</button>
-    <button class="button ghost" type="button" data-qa-collapse>Свернуть все</button>
+    <label class="sr-only" for="qa-search">Search questions</label>
+    <input class="qa-search" id="qa-search" type="search" placeholder="Find a question: outbox, write skew, pprof…" data-qa-search>
+    <button class="button ghost" type="button" data-qa-expand>Expand all</button>
+    <button class="button ghost" type="button" data-qa-collapse>Collapse all</button>
   </div>
-  <p class="qa-count" data-qa-count>Показано 34 из 34 вопросов</p>
-  <nav class="jump-nav" aria-label="Перейти к разделу">
+  <p class="qa-count" data-qa-count>Showing 34 of 34 questions</p>
+  <nav class="jump-nav" aria-label="Jump to section">
     <a href="#go">Go</a>
-    <a href="#http-sql">HTTP и SQL</a>
+    <a href="#http-sql">HTTP and SQL</a>
     <a href="#kafka">Kafka</a>
-    <a href="#grpc-k8s">gRPC и K8s</a>
-    <a href="#fintech">Финтех</a>
+    <a href="#grpc-k8s">gRPC and K8s</a>
+    <a href="#fintech">Fintech</a>
     <a href="#perf">Performance</a>
     <a href="#tls">TLS</a>
     <a href="#rag">RAG</a>
-    <a href="#career">Карьера</a>
+    <a href="#career">Career</a>
   </nav>
-  <p class="qa-empty" data-qa-empty>Ничего не найдено. Попробуйте другой запрос.</p>
+  <p class="qa-empty" data-qa-empty>Nothing found. Try a different query.</p>
 
-  <h2 id="go">Go и конкурентность</h2>
+  <h2 id="go">Go and concurrency</h2>
 
   <details class="qa-item">
-    <summary>Чем горутина отличается от OS thread?</summary>
-    <div class="qa-answer"><p>Горутина — легковесный поток выполнения, которым управляет runtime Go. Она стартует
-    с небольшим стеком, который растёт по необходимости, поэтому тысячи горутин нормальны для одного процесса.
-    OS thread — ресурс ядра, их дорого создавать и переключать. Планировщик Go раскладывает горутины по потокам
-    через GMP-модель.</p></div>
+    <summary>How does a goroutine differ from an OS thread?</summary>
+    <div class="qa-answer"><p>A goroutine is a lightweight execution thread managed by the Go runtime. It starts
+    with a small stack that grows as needed, so thousands of goroutines are normal for a single process.
+    An OS thread is a kernel resource, and creating and switching them is expensive. The Go scheduler maps goroutines
+    onto threads through the GMP model.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что такое GMP-модель?</summary>
-    <div class="qa-answer"><p><strong>G</strong> — горутина, <strong>M</strong> — OS thread, <strong>P</strong> —
-    процессор с локальной очередью. <code>GOMAXPROCS</code> задаёт число P, а не число горутин. Планировщик
-    переиспользует M и балансирует G между P.</p></div>
+    <summary>What is the GMP model?</summary>
+    <div class="qa-answer"><p><strong>G</strong> is a goroutine, <strong>M</strong> is an OS thread, <strong>P</strong> is
+    a processor with a local queue. <code>GOMAXPROCS</code> sets the number of Ps, not the number of goroutines. The scheduler
+    reuses Ms and balances Gs across Ps.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Зачем нужен <code>context</code>?</summary>
-    <div class="qa-answer"><p>Context передаёт отмену, дедлайн и request-scoped значения вниз по стеку вызовов.
-    Он должен быть первым аргументом функции, а не полем структуры. В handler создавайте дочерний context от
-    <code>r.Context()</code>, чтобы отмена клиента доходила до БД и внешних вызовов.</p></div>
+    <summary>Why do you need <code>context</code>?</summary>
+    <div class="qa-answer"><p>Context propagates cancellation, deadlines, and request-scoped values down the call stack.
+    It should be the first argument to a function, not a struct field. In a handler, derive a child context from
+    <code>r.Context()</code> so client cancellation reaches the database and external calls.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Чем <code>errors.Is</code> отличается от <code>==</code>?</summary>
-    <div class="qa-answer"><p><code>errors.Is</code> разворачивает цепочку обёрток, созданных через
-    <code>fmt.Errorf("...: %w", err)</code>, и сравнивает с sentinel-ошибкой. <code>==</code> сравнивает только
-    верхний уровень и не видит обёрнутую ошибку. Для типизированных ошибок используйте <code>errors.As</code>.</p></div>
+    <summary>How does <code>errors.Is</code> differ from <code>==</code>?</summary>
+    <div class="qa-answer"><p><code>errors.Is</code> unwraps the chain of wrappers created with
+    <code>fmt.Errorf("...: %w", err)</code> and compares against a sentinel error. <code>==</code> compares only
+    the top level and does not see a wrapped error. For typed errors, use <code>errors.As</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Почему горутина может утечь?</summary>
-    <div class="qa-answer"><p>Если горутина навсегда блокируется на канале, мьютексе, тикере или сетевом вызове
-    и у неё нет пути завершения. Типичные причины: никто не читает канал, забыт <code>cancel()</code>,
-    не остановлен <code>time.Ticker</code>, не закрыт <code>resp.Body</code>. Ловите профилем
-    <code>goroutine</code> и <code>goleak</code> в тестах.</p></div>
+    <summary>Why can a goroutine leak?</summary>
+    <div class="qa-answer"><p>If a goroutine blocks forever on a channel, mutex, ticker, or network call
+    and has no way to terminate. Typical causes: nobody reads the channel, a missing <code>cancel()</code>,
+    a <code>time.Ticker</code> that is never stopped, an unclosed <code>resp.Body</code>. Catch these with the
+    <code>goroutine</code> profile and <code>goleak</code> in tests.</p></div>
   </details>
 
-  <h2 id="http-sql">HTTP и PostgreSQL</h2>
-  <p class="small">Углублённо: <a href="../postgresql/01-sql-basics.html">SQL и пагинация</a> ·
-  <a href="../postgresql/03-transactions-concurrency.html">транзакции</a> ·
-  <a href="../postgresql/04-idempotency-outbox.html">идемпотентность</a> ·
-  <a href="../postgresql/05-performance-mvcc.html">производительность</a>.</p>
+  <h2 id="http-sql">HTTP and PostgreSQL</h2>
+  <p class="small">In depth: <a href="../postgresql/01-sql-basics.html">SQL and pagination</a> ·
+  <a href="../postgresql/03-transactions-concurrency.html">transactions</a> ·
+  <a href="../postgresql/04-idempotency-outbox.html">idempotency</a> ·
+  <a href="../postgresql/05-performance-mvcc.html">performance</a>.</p>
 
   <details class="qa-item">
-    <summary>Чем 401 отличается от 403, а 409 от 422?</summary>
-    <div class="qa-answer"><p><strong>401</strong> — клиент не аутентифицирован. <strong>403</strong> — клиент
-    аутентифицирован, но действие запрещено. <strong>409</strong> — конфликт состояния: версия, уникальность,
-    повтор с другим телом. <strong>422</strong> — данные синтаксически корректны, но семантически невалидны.</p></div>
-  </details>
-
-  <details class="qa-item">
-    <summary>Зачем нужен graceful shutdown?</summary>
-    <div class="qa-answer"><p>По <code>SIGTERM</code> сервер перестаёт принимать новые соединения, ждёт
-    завершения in-flight запросов и закрывает пулы. Без этого клиенты получают обрывы, а транзакции могут
-    остаться в неопределённом состоянии. В Go — <code>srv.Shutdown(ctx)</code> с таймаутом.</p></div>
+    <summary>How do 401 and 403 differ, and how do 409 and 422?</summary>
+    <div class="qa-answer"><p><strong>401</strong> — the client is not authenticated. <strong>403</strong> — the client
+    is authenticated, but the action is forbidden. <strong>409</strong> — a state conflict: version, uniqueness,
+    a retry with a different body. <strong>422</strong> — the data is syntactically correct but semantically invalid.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Почему <code>OFFSET</code> плохо масштабируется?</summary>
-    <div class="qa-answer"><p>На глубине PostgreSQL всё равно читает и отбрасывает пропущенные строки, поэтому
-    <code>OFFSET 100000</code> стоит как чтение 100000 строк. Keyset-пагинация идёт по индексу от последнего
-    ключа: <code>where (created_at, id) &lt; ($1, $2)</code>. Для неё нужен индекс с tiebreaker по
+    <summary>Why do you need graceful shutdown?</summary>
+    <div class="qa-answer"><p>On <code>SIGTERM</code>, the server stops accepting new connections, waits for
+    in-flight requests to finish, and closes pools. Without this, clients get dropped connections and transactions may
+    be left in an undefined state. In Go, use <code>srv.Shutdown(ctx)</code> with a timeout.</p></div>
+  </details>
+
+  <details class="qa-item">
+    <summary>Why does <code>OFFSET</code> scale poorly?</summary>
+    <div class="qa-answer"><p>At depth, PostgreSQL still reads and discards skipped rows, so
+    <code>OFFSET 100000</code> costs as much as reading 100,000 rows. Keyset pagination walks the index from the last
+    key: <code>where (created_at, id) &lt; ($1, $2)</code>. It needs an index with a tiebreaker on
     <code>id</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что такое N+1 запрос и как его убрать?</summary>
-    <div class="qa-answer"><p>Один запрос за списком, затем по одному запросу на каждую строку. Лечится
-    <code>JOIN</code>, batch-запросом <code>where id = any($1)</code> или предзагрузкой. Ищите N+1 по логам
-    SQL и по <code>EXPLAIN</code>.</p></div>
+    <summary>What is the N+1 query problem and how do you fix it?</summary>
+    <div class="qa-answer"><p>One query for a list, then one query per row. Fix it with
+    <code>JOIN</code>, a batch query <code>where id = any($1)</code>, or eager loading. Look for N+1 in the
+    SQL logs and in <code>EXPLAIN</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Оптимистичная блокировка vs <code>SELECT FOR UPDATE</code>?</summary>
-    <div class="qa-answer"><p>Оптимистичная блокировка проверяет <code>version</code> при <code>UPDATE</code> и
-    возвращает 409 при конфликте; она не держит блокировку между чтением и записью. <code>FOR UPDATE</code>
-    блокирует строку сразу и подходит для коротких критических секций, но хуже масштабируется и может привести
-    к дедлокам.</p></div>
+    <summary>Optimistic locking vs <code>SELECT FOR UPDATE</code>?</summary>
+    <div class="qa-answer"><p>Optimistic locking checks <code>version</code> on <code>UPDATE</code> and
+    returns 409 on conflict; it does not hold a lock between read and write. <code>FOR UPDATE</code>
+    locks the row immediately and suits short critical sections, but scales worse and can lead
+    to deadlocks.</p></div>
   </details>
 
-  <h2 id="kafka">Kafka и события</h2>
+  <h2 id="kafka">Kafka and events</h2>
 
   <details class="qa-item">
-    <summary>Почему Kafka гарантирует порядок только внутри партиции?</summary>
-    <div class="qa-answer"><p>Партиция — это упорядоченный лог. Между партициями порядка нет, потому что они
-    независимы. Ключ сообщения определяет партицию: события с одинаковым ключом попадают в одну партицию и
-    читаются по порядку.</p></div>
-  </details>
-
-  <details class="qa-item">
-    <summary>At-least-once vs exactly-once на практике?</summary>
-    <div class="qa-answer"><p>At-least-once гарантирует доставку, но допускает дубли. Exactly-once в Kafka
-    работает в пределах Kafka-транзакции; для внешней БД или API нужен идемпотентный приёмник. Поэтому в курсе
-    используется at-least-once + дедупликация по <code>event_id</code>.</p></div>
+    <summary>Why does Kafka guarantee ordering only within a partition?</summary>
+    <div class="qa-answer"><p>A partition is an ordered log. There is no ordering across partitions because they are
+    independent. The message key determines the partition: events with the same key land in one partition and
+    are read in order.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Зачем нужен outbox?</summary>
-    <div class="qa-answer"><p>Чтобы не делать dual write: бизнес-изменение и событие пишутся в одной транзакции
-    БД, а отдельный relay публикует событие в Kafka. Если relay упадёт после публикации, событие уйдёт повторно —
-    его поглотит идемпотентный консьюмер.</p></div>
+    <summary>At-least-once vs exactly-once in practice?</summary>
+    <div class="qa-answer"><p>At-least-once guarantees delivery but allows duplicates. Exactly-once in Kafka
+    works within a Kafka transaction; for an external database or API you need an idempotent receiver. Therefore the course
+    uses at-least-once + deduplication by <code>event_id</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что такое DLQ и consumer lag?</summary>
-    <div class="qa-answer"><p><strong>DLQ</strong> — топик для сообщений, которые не удалось обработать после
-    N попыток; без алерта и replay она бесполезна. <strong>Lag</strong> — разница между последним
-    произведённым и закоммиченным offset; главный сигнал, что консьюмер не успевает.</p></div>
+    <summary>Why do you need an outbox?</summary>
+    <div class="qa-answer"><p>To avoid dual write: the business change and the event are written in a single
+    database transaction, and a separate relay publishes the event to Kafka. If the relay crashes after publishing, the event
+    is sent again — an idempotent consumer absorbs the duplicate.</p></div>
   </details>
 
-  <h2 id="grpc-k8s">gRPC и Kubernetes</h2>
+  <details class="qa-item">
+    <summary>What are DLQ and consumer lag?</summary>
+    <div class="qa-answer"><p><strong>DLQ</strong> — a topic for messages that could not be processed after
+    N attempts; without alerting and replay it is useless. <strong>Lag</strong> — the difference between the latest
+    produced offset and the committed offset; the main signal that the consumer is falling behind.</p></div>
+  </details>
+
+  <h2 id="grpc-k8s">gRPC and Kubernetes</h2>
 
   <details class="qa-item">
     <summary>Unary vs server streaming?</summary>
-    <div class="qa-answer"><p>Unary — один запрос и один ответ. Server streaming — один запрос и поток ответов
-    (например, <code>WatchProducts</code>). Есть также client streaming и bidirectional. Для стриминга нужны
-    отдельные stream-интерсепторы.</p></div>
+    <div class="qa-answer"><p>Unary — one request and one response. Server streaming — one request and a stream of responses
+    (for example, <code>WatchProducts</code>). There are also client streaming and bidirectional. Streaming needs
+    separate stream interceptors.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Как передаётся дедлайн в gRPC?</summary>
-    <div class="qa-answer"><p>Через заголовок <code>grpc-timeout</code>, который создаётся из
-    <code>context.WithTimeout</code> на клиенте. На сервере дедлайн виден как <code>context.DeadlineExceeded</code>.
-    Дедлайн родителя должен быть больше дедлайна ребёнка.</p></div>
+    <summary>How is a deadline propagated in gRPC?</summary>
+    <div class="qa-answer"><p>Through the <code>grpc-timeout</code> header, which is created from
+    <code>context.WithTimeout</code> on the client. On the server the deadline manifests as <code>context.DeadlineExceeded</code>.
+    A parent deadline must be greater than a child deadline.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Почему gRPC через ClusterIP балансирует плохо?</summary>
-    <div class="qa-answer"><p>HTTP/2 держит одно долгоживущее соединение, поэтому L4-балансировщик закрепляет
-    поток на одном поде. Варианты: headless Service + client-side round-robin, service mesh или отдельный
-    прокси.</p></div>
+    <summary>Why does gRPC balance poorly through ClusterIP?</summary>
+    <div class="qa-answer"><p>HTTP/2 keeps a single long-lived connection, so an L4 balancer pins
+    the stream to one pod. Options: headless Service + client-side round-robin, a service mesh, or a separate
+    proxy.</p></div>
   </details>
 
   <details class="qa-item">
     <summary>Readiness vs liveness probe?</summary>
-    <div class="qa-answer"><p>Readiness управляет трафиком: неготовый под убирают из Service. Liveness
-    перезапускает процесс, который завис. Проверка БД в liveness — путь к рестарт-петле; для неё лучше
-    readiness. Для медленного старта есть startup probe.</p></div>
+    <div class="qa-answer"><p>Readiness controls traffic: an unready pod is removed from the Service. Liveness
+    restarts a hung process. Checking the database in liveness leads to a restart loop; use
+    readiness for that instead. For slow startup there is a startup probe.</p></div>
   </details>
 
-  <h2 id="fintech">Финтех и ledger</h2>
+  <h2 id="fintech">Fintech and ledger</h2>
 
   <details class="qa-item">
-    <summary>Почему деньги не хранят в <code>float64</code>?</summary>
-    <div class="qa-answer"><p><code>float64</code> не представляет десятичные дроби точно, ошибки округления
-    накапливаются, аудит не сходится. Храните минимальные единицы валюты в <code>int64</code>: копейки, центы,
-    тиыны.</p></div>
-  </details>
-
-  <details class="qa-item">
-    <summary>Что такое double-entry ledger?</summary>
-    <div class="qa-answer"><p>Учёт, где каждая операция порождает равные дебет и кредит, а сумма проводок по
-    транзакции равна нулю. Проводки неизменяемы; исправление — компенсирующая транзакция. Инварианты:
-    <code>sum(entries)=0</code> и <code>balance=sum(entries)</code>.</p></div>
+    <summary>Why should money not be stored in <code>float64</code>?</summary>
+    <div class="qa-answer"><p><code>float64</code> cannot represent decimal fractions exactly, rounding errors
+    accumulate, and audits do not reconcile. Store minor currency units in <code>int64</code>: kopecks, cents,
+    tiyns.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что такое write skew и что делать при <code>40001</code>?</summary>
-    <div class="qa-answer"><p>Write skew — две транзакции читают пересекающиеся данные, пишут в разные строки и
-    вместе нарушают инвариант. Repeatable Read её не предотвращает. Нужен <code>SERIALIZABLE</code> + retry
-    на <code>40001</code> или явная блокировка/constraint. При <code>40001</code> транзакция не применена —
-    повторите её целиком с новым снимком.</p></div>
-  </details>
-
-  <h2 id="perf">Производительность и observability</h2>
-
-  <details class="qa-item">
-    <summary>Чем <code>heap</code> отличается от <code>allocs</code> в pprof?</summary>
-    <div class="qa-answer"><p><code>heap</code> показывает живые объекты на момент снятия профиля.
-    <code>allocs</code> — все аллокации за период. Для поиска GC pressure и лишних аллокаций нужен
-    <code>allocs</code>, для утечки памяти — <code>heap</code>.</p></div>
+    <summary>What is a double-entry ledger?</summary>
+    <div class="qa-answer"><p>Accounting where every operation produces an equal debit and credit, and the sum of entries
+    for a transaction is zero. Entries are immutable; corrections are made with a compensating transaction. Invariants:
+    <code>sum(entries)=0</code> and <code>balance=sum(entries)</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Почему block/mutex профили пустые?</summary>
-    <div class="qa-answer"><p>Они выключены по умолчанию. Включите
-    <code>runtime.SetBlockProfileRate(1)</code> и <code>runtime.SetMutexProfileFraction(1)</code>. Без этого
-    <code>/debug/pprof/block</code> и <code>/debug/pprof/mutex</code> покажут пустоту, а не отсутствие
-    блокировок.</p></div>
+    <summary>What is write skew and what should you do on <code>40001</code>?</summary>
+    <div class="qa-answer"><p>Write skew is when two transactions read overlapping data, write to different rows, and
+    together violate an invariant. Repeatable Read does not prevent it. You need <code>SERIALIZABLE</code> + retry
+    on <code>40001</code> or an explicit lock/constraint. On <code>40001</code> the transaction was not applied —
+    retry it from scratch with a new snapshot.</p></div>
+  </details>
+
+  <h2 id="perf">Performance and observability</h2>
+
+  <details class="qa-item">
+    <summary>How does <code>heap</code> differ from <code>allocs</code> in pprof?</summary>
+    <div class="qa-answer"><p><code>heap</code> shows live objects at the time the profile was taken.
+    <code>allocs</code> shows all allocations over a period. To find GC pressure and excess allocations use
+    <code>allocs</code>; for a memory leak use <code>heap</code>.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Почему p99, а не среднее?</summary>
-    <div class="qa-answer"><p>Среднее скрывает хвост: редкие медленные запросы — это и есть боль пользователей.
-    Смотрите p50/p95/p99 и распределение. В нагрузочных тестах используйте open model, иначе генератор
-    занижает хвост (coordinated omission).</p></div>
+    <summary>Why are the block/mutex profiles empty?</summary>
+    <div class="qa-answer"><p>They are disabled by default. Enable
+    <code>runtime.SetBlockProfileRate(1)</code> and <code>runtime.SetMutexProfileFraction(1)</code>. Without that,
+    <code>/debug/pprof/block</code> and <code>/debug/pprof/mutex</code> will show emptiness, not an absence of
+    contention.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что такое SLO, error budget и burn rate?</summary>
-    <div class="qa-answer"><p>SLI — измерение (доля успешных запросов), SLO — цель по SLI, error budget —
-    допустимая доля ошибок. Burn rate показывает, насколько быстро сгорает бюджет. Алерты: 14.4× за час и 6×
-    за 6 часов — страница, 1× за 3 дня — тикет.</p></div>
-  </details>
-
-  <h2 id="tls">TLS и сеть</h2>
-
-  <details class="qa-item">
-    <summary>Что делает SNI?</summary>
-    <div class="qa-answer"><p>Клиент передаёт имя домена в ClientHello, и сервер выбирает сертификат. Так один
-    IP может обслуживать много доменов. Сервер отдаёт leaf и intermediate, но не root.</p></div>
+    <summary>Why p99 instead of the average?</summary>
+    <div class="qa-answer"><p>The average hides the tail: rare slow requests are exactly what users feel.
+    Look at p50/p95/p99 and the distribution. In load tests use an open model, otherwise the generator
+    understates the tail (coordinated omission).</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что проверяет mTLS и проверяет ли он revocation?</summary>
-    <div class="qa-answer"><p>mTLS требует клиентский сертификат и проверяет цепочку, срок и SAN. Это
-    аутентификация, а не авторизация. Revocation (CRL/OCSP) TLS handshake не проверяет, и Go не делает это
-    автоматически: нужен <code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> или короткоживущие
-    сертификаты.</p></div>
+    <summary>What are SLO, error budget, and burn rate?</summary>
+    <div class="qa-answer"><p>SLI is a measurement (the share of successful requests), SLO is the target for the SLI, error budget is
+    the allowed error share. Burn rate shows how fast the budget is being spent. Alerts: 14.4× over an hour and 6×
+    over 6 hours — a page; 1× over 3 days — a ticket.</p></div>
+  </details>
+
+  <h2 id="tls">TLS and networking</h2>
+
+  <details class="qa-item">
+    <summary>What does SNI do?</summary>
+    <div class="qa-answer"><p>The client sends the domain name in ClientHello, and the server selects a certificate. This lets one
+    IP serve many domains. The server sends the leaf and intermediate, but not the root.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Как ограничить rate limit в кластере?</summary>
-    <div class="qa-answer"><p>In-memory token bucket работает только в одном процессе. Для нескольких реплик
-    нужен Redis + Lua: либо fixed window (<code>INCR</code> + <code>EXPIRE</code> только при создании ключа),
-    либо token bucket с hash <code>{tokens, ts}</code>. Возвращайте 429 с <code>Retry-After</code>.</p></div>
+    <summary>What does mTLS verify, and does it check revocation?</summary>
+    <div class="qa-answer"><p>mTLS requires a client certificate and verifies the chain, expiry, and SAN. It is
+    authentication, not authorization. The TLS handshake does not check revocation (CRL/OCSP), and Go does not do it
+    automatically: you need <code>VerifyConnection</code>/<code>VerifyPeerCertificate</code> or short-lived
+    certificates.</p></div>
   </details>
 
-  <h2 id="rag">RAG и AI</h2>
+  <details class="qa-item">
+    <summary>How do you implement a rate limit in a cluster?</summary>
+    <div class="qa-answer"><p>An in-memory token bucket works only within a single process. For multiple replicas
+    you need Redis + Lua: either a fixed window (<code>INCR</code> + <code>EXPIRE</code> only when the key is created),
+    or a token bucket with a hash <code>{tokens, ts}</code>. Return 429 with <code>Retry-After</code>.</p></div>
+  </details>
+
+  <h2 id="rag">RAG and AI</h2>
 
   <details class="qa-item">
     <summary>RAG vs fine-tuning?</summary>
-    <div class="qa-answer"><p>RAG подставляет найденные фрагменты в контекст, знания обновляются без
-    переобучения. Fine-tuning меняет веса модели и хуже подходит для часто меняющихся фактов. Для внутренней
-    документации RAG обычно дешевле и прозрачнее.</p></div>
+    <div class="qa-answer"><p>RAG injects retrieved chunks into the context, so knowledge is updated without
+    retraining. Fine-tuning changes the model weights and is less suitable for frequently changing facts. For internal
+    documentation, RAG is usually cheaper and more transparent.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Что важнее: retrieval или prompt?</summary>
-    <div class="qa-answer"><p>Retrieval. Если нужный фрагмент не найден, никакой prompt не спасёт. Сначала
-    измеряйте recall@k на golden set, потом улучшайте генерацию. Prompt важен, но он не создаёт знания,
-    которых нет в контексте.</p></div>
+    <summary>What matters more: retrieval or prompt?</summary>
+    <div class="qa-answer"><p>Retrieval. If the needed chunk is not found, no prompt will save it. First
+    measure recall@k on a golden set, then improve generation. The prompt matters, but it does not create knowledge
+    that is not in the context.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>HNSW vs IVFFlat в pgvector?</summary>
-    <div class="qa-answer"><p>HNSW — графовый индекс: быстрый поиск, но дорогие память и построение.
-    IVFFlat — кластеры: быстрее строится, но требует данных для обучения и настройки <code>lists</code>.
-    В обоих случаях recall проверяйте на golden set, а не «на глаз».</p></div>
+    <summary>HNSW vs IVFFlat in pgvector?</summary>
+    <div class="qa-answer"><p>HNSW is a graph index: fast search, but expensive in memory and build time.
+    IVFFlat uses clusters: faster to build, but requires data for training and tuning <code>lists</code>.
+    In both cases, validate recall on a golden set rather than by eye.</p></div>
   </details>
 
-  <h2 id="career">Карьера и интервью</h2>
+  <h2 id="career">Career and interviews</h2>
 
   <details class="qa-item">
-    <summary>Что спрашивают на Middle Go?</summary>
-    <div class="qa-answer"><p>Горутины и каналы, context, ошибки, интерфейсы, HTTP и middleware, SQL и
-    транзакции, тесты, Docker, базовый Kubernetes. Дальше — Kafka, gRPC, observability и профилирование.
-    Почти всегда просят объяснить trade-offs, а не вспомнить API.</p></div>
-  </details>
-
-  <details class="qa-item">
-    <summary>Как готовиться к удалённой работе за рубежом?</summary>
-    <div class="qa-answer"><p>Кроме Go: Kubernetes, AWS/Terraform, observability, GitOps и английский B2+.
-    Портфолио должно показывать не «я умею CRUD», а «я умею владеть сервисом в проде»: тесты, CI, SLO,
-    runbook, нагрузочный тест. Mock-интервью — на английском.</p></div>
+    <summary>What do they ask about in Middle Go interviews?</summary>
+    <div class="qa-answer"><p>Goroutines and channels, context, errors, interfaces, HTTP and middleware, SQL and
+    transactions, tests, Docker, basic Kubernetes. Then Kafka, gRPC, observability, and profiling.
+    Almost always they ask you to explain trade-offs rather than recall an API.</p></div>
   </details>
 
   <details class="qa-item">
-    <summary>Как показывать проекты на собеседовании?</summary>
-    <div class="qa-answer"><p>За 5 минут: задача, архитектура, ключевое решение, trade-offs, цифры. В README —
-    запуск одной командой, схема, тесты, CI и ограничения. Не пересказывайте код; объясняйте, почему сделали
-    так и что бы изменили при росте нагрузки.</p></div>
+    <summary>How do you prepare for remote work abroad?</summary>
+    <div class="qa-answer"><p>Beyond Go: Kubernetes, AWS/Terraform, observability, GitOps, and English at B2+.
+    Your portfolio should show not "I can do CRUD" but "I can own a service in production": tests, CI, SLOs,
+    a runbook, a load test. Mock interviews in English.</p></div>
   </details>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="0009-knowledge-check.html">← Проверка знаний</a>
-    <a class="next" href="../reference/site-guide.html">Гид по сайту →</a>
+  <details class="qa-item">
+    <summary>How do you present projects in an interview?</summary>
+    <div class="qa-answer"><p>In 5 minutes: the task, architecture, key decision, trade-offs, numbers. In the README —
+    one-command startup, a diagram, tests, CI, and limitations. Do not narrate the code; explain why you did
+    it this way and what you would change as load grows.</p></div>
+  </details>
+
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="0009-knowledge-check.html">← Knowledge Check</a>
+    <a class="next" href="../reference/site-guide.html">Site Guide →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · вопросы и ответы. 34 вопроса по теории и интервью.</p>
+  <p>Middle Go · questions and answers. 34 questions on theory and interviews.</p>
 </footer>
 <script src="../assets/qa.js" defer></script>
 </body>

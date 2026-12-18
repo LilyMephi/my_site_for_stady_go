@@ -1,384 +1,384 @@
-# BOOK_CONTEXT — единый источник правды для глав
+# BOOK_CONTEXT — single source of truth for chapters
 
-> **Что это.** Мастер-контекст книги. Передаётся нейросети перед генерацией или правкой любой главы.
-> **Приоритет при конфликте:** этот файл → `docs/STYLE-GUIDE.md` → `GLOSSARY.md` → `MISSION.md` → текст главы.
-> **Структура книги:** `OUTLINE.md` — оглавление, главы, подразделы, milestone'ы и бюджет времени.
-> **Аудит:** `AUDIT_REPORT.md` — пробелы по схеме «глава → пробел → статус»; вход для редактуры.
-> **Версия:** 1.0 · 10.12.2026 · область: главы 01–08 и раздел PostgreSQL. Меняется только вместе с пометкой даты.
+> **What this is.** The book's master context. Passed to the neural network before generating or editing any chapter.
+> **Priority on conflict:** this file → `docs/STYLE-GUIDE.md` → `GLOSSARY.md` → `MISSION.md` → chapter text.
+> **Book structure:** `OUTLINE.md` — table of contents, chapters, subsections, milestones, and time budget.
+> **Audit:** `AUDIT_REPORT.md` — gaps in the "chapter → gap → status" scheme; input for editing.
+> **Version:** 1.0 · 10.12.2026 · scope: chapters 01–08 and the PostgreSQL section. Changes only together with a date mark.
 
-| Параметр | Значение |
+| Parameter | Value |
 |---|---|
-| Название | **Middle Go: восемь production-like проектов** (рабочее; меняется одной правкой в этом файле) |
-| Формат | 8 глав = 8 самостоятельных проектов + вводная глава (маршрут) + раздел PostgreSQL + тест и Q&A |
-| Аудитория | Практикующий разработчик с опытом C++ (или другого ЯП) 1–3+ года; **не новичок**; Go-специфику и Kafka/gRPC/K8s/observability/fintech/RAG не знает |
-| Цель читателя | удалённая Go-роль (EU/US), портфолио из 8 репозиториев и умение защищать trade-offs на интервью |
-| Объём | ~380–460 ч практики; 14–21 ч/нед; горизонт 6–9 месяцев |
-| Язык | учебный текст — русский; код, имена, типы, команды, коммиты, README артефактов — английский |
-| Единица прогресса | milestone M0–M6 с acceptance-критериями и Definition of Done на главу |
+| Title | **Middle Go: eight production-like projects** (working title; changed with one edit in this file) |
+| Format | 8 chapters = 8 standalone projects + introductory chapter (roadmap) + PostgreSQL section + test and Q&A |
+| Audience | Practicing developer with 1–3+ years of C++ (or another language) experience; **not a beginner**; doesn't know Go specifics or Kafka/gRPC/K8s/observability/fintech/RAG |
+| Reader's goal | remote Go role (EU/US), portfolio of 8 repositories, and the ability to defend trade-offs in interviews |
+| Scope | ~380–460 h of practice; 14–21 h/week; 6–9 month horizon |
+| Language | learning text — Russian; code, names, types, commands, commits, artifact READMEs — English |
+| Progress unit | milestone M0–M6 with acceptance criteria and a chapter Definition of Done |
 
 ---
 
-## 1. Tone of Voice и правила стиля (Style Guide)
+## 1. Tone of Voice and style rules (Style Guide)
 
-### 1.1. Позиция автора и обращение
+### 1.1. Author's stance and form of address
 
-1. Пиши **на «вы»**, со строчной буквы, без имени и без «уважаемый читатель». Форма обращения зафиксирована: «ты» не используется ни в одной главе.
-2. Держи роль **старшего коллеги, который уже прошёл путь C++ → Go**: объясняет механику, показывает цену решения, не оценивает читателя.
-3. Оценивай **решения и код**, а не человека: «здесь теряется отмена», а не «вы неправильно поняли context».
-4. Используй «мы» только в значении «вы и я делаем шаг вместе», не чаще 1–2 раз на раздел. В инструкциях — императив: «добавьте», «проверьте», «сравните».
-5. C++ — **мост, а не тема**: допустима одна аналогия на раздел (RAII → `defer`, потоки → горутины, виртуальные методы → интерфейсы), и обязательно с указанием, где аналогия ломается.
-6. Не хвали и не подбадривай: «отлично», «вы молодец», «не пугайтесь» — запрещены. Уверенность читателя растёт от работающего кода, а не от эпитетов.
+1. Use the polite form of address ("you"), lowercase, without a name and without "dear reader". The form of address is fixed: the informal singular is not used in any chapter.
+2. Maintain the role of **a senior colleague who has already walked the C++ → Go path**: explains the mechanics, shows the cost of a decision, does not judge the reader.
+3. Evaluate **decisions and code**, not the person: "cancellation is lost here", not "you misunderstood context".
+4. Use "we" only to mean "you and I take a step together", no more than 1–2 times per section. In instructions, use the imperative: "add", "check", "compare".
+5. C++ is **a bridge, not the topic**: one analogy per section is allowed (RAII → `defer`, threads → goroutines, virtual methods → interfaces), and always with a note on where the analogy breaks.
+6. Do not praise or cheer: "great", "well done", "don't be scared" are forbidden. The reader's confidence grows from working code, not from epithets.
 
-### 1.2. Плотность текста
+### 1.2. Text density
 
-**Обязательно:**
+**Mandatory:**
 
-1. Первое предложение раздела отвечает «зачем это знать» и называет **место в проекте** (`§3.2`, `M4`, конкретный файл).
-2. Один абзац — одна мысль; максимум 6 предложений; средняя длина предложения — до 25 слов. Первое предложение абзаца — topic sentence.
-3. Каждое утверждение проверяемо: код, команда, вывод, ссылка на первоисточник или число с условиями замера.
-4. Каждое решение сопровождается **trade-off** в формате «плюсы / минусы / когда выбирать».
-5. Каждая ошибка описывается триадой: **причина → симптом (лог, метрика, тест) → как починить**.
-6. Термин определяется один раз — при первом употреблении в главе; дальше используй термин как есть или ссылайся на `GLOSSARY.md`.
-7. Активный залог и конкретный субъект: «service открывает транзакцию», а не «транзакция открывается».
+1. The first sentence of a section answers "why know this" and names **the place in the project** (`§3.2`, `M4`, a concrete file).
+2. One paragraph — one idea; at most 6 sentences; average sentence length — up to 25 words. The first sentence of a paragraph is the topic sentence.
+3. Every statement is verifiable: code, command, output, a link to a primary source, or a number with measurement conditions.
+4. Every decision is accompanied by a **trade-off** in the "pros / cons / when to choose" format.
+5. Every error is described as a triad: **cause → symptom (log, metric, test) → how to fix**.
+6. A term is defined once — at first use in the chapter; after that use the term as is or refer to `GLOSSARY.md`.
+7. Active voice and a concrete subject: "service opens a transaction", not "a transaction is opened".
 
-**Категорически запрещено:**
+**Strictly forbidden:**
 
-| Запрет | Пример плохого текста |
+| Prohibition | Example of bad text |
 |---|---|
-| Вступления и «подводки» | «В современном мире микросервисы играют огромную роль. Прежде чем мы начнём, давайте разберёмся…» |
-| Философия и мотивация без действия | «Надёжность — это философия, а не технология» |
-| Очевидности | «HTTP используется для передачи данных по сети» |
-| Пересказ названия раздела | «В этом разделе мы рассмотрим, как работает Kafka» |
-| Оценки без числа | «быстро», «надёжно», «сильно нагруженный» → «p99 = 120 ms при 500 RPS» |
-| Канцелярит и страдательный залог | «было принято решение осуществить рефакторинг» |
-| Реклама инструмента | «мощный и элегантный pgx» |
-| «best practice» без источника | «по best practices используйте pool» |
-| Категоричность без условий | «никогда не используйте OFFSET» → «OFFSET деградирует после ~100k строк; для ленты берите keyset» |
-| Обещания вперёд | «позже мы увидим, насколько это важно» |
-| Дублирование объяснения | второй раз — ссылка `§3.4` или `GLOSSARY.md`, не новый абзац |
+| Introductions and "lead-ins" | "In the modern world, microservices play a huge role. Before we start, let's figure out…" |
+| Philosophy and motivation without action | "Reliability is a philosophy, not a technology" |
+| Obvious statements | "HTTP is used to transfer data over a network" |
+| Retelling the section title | "In this section we will look at how Kafka works" |
+| Evaluations without a number | "fast", "reliable", "heavily loaded" → "p99 = 120 ms at 500 RPS" |
+| Bureaucratese and passive voice | "a decision was made to carry out a refactoring" |
+| Tool advertising | "powerful and elegant pgx" |
+| "best practice" without a source | "per best practices, use a pool" |
+| Categorical claims without conditions | "never use OFFSET" → "OFFSET degrades after ~100k rows; for a feed, use keyset" |
+| Promises about the future | "later we will see how important this is" |
+| Duplicating an explanation | second time — a reference to `§3.4` or `GLOSSARY.md`, not a new paragraph |
 
-**Стоп-фразы:** «итак», «в заключение», «не секрет, что», «как известно», «просто», «очевидно», «легко заметить», «важно понимать», «давайте», «в данной статье», «мощный инструмент».
+**Stop phrases:** "so", "in conclusion", "it's no secret that", "as is known", "just", "obviously", "easy to notice", "it's important to understand", "let's", "in this article", "powerful tool".
 
-### 1.3. Оформление кода, команд, путей и UI
+### 1.3. Formatting code, commands, paths, and UI
 
-| Элемент | Правило | Пример |
+| Element | Rule | Example |
 |---|---|---|
-| Блок кода | Всегда с языком в fence: `go`, `sql`, `bash`, `yaml`, `proto`, `hcl`, `dockerfile`, `text` | ```` ```go ```` |
-| Проверяемый пример | Полный `package main` только на stdlib; первая строка `// verified: go build` (или `go test`) | `// verified: go test` |
-| Фрагмент с внешним пакетом | `pgx`, `kgo`, `grpc`, `controller-runtime` — **не маркировать** `verified`, оставлять иллюстрацией | — |
-| Команды | `bash`-fence, без `$` и без `sudo`, запуск из корня репозитория | `docker compose up -d` |
-| Пути | В backticks, от корня репозитория, прямые слэши | `internal/task/service.go` |
-| Идентификаторы, типы, флаги, env | В backticks | `DATABASE_URL`, `-race`, `http.Server` |
-| HTTP | Метод + путь в backticks, коды в backticks | `POST /api/v1/tasks` → `201`, `409` |
-| SQL | Ключевые слова в нижнем регистре, отступ 4 пробела, имена в `snake_case` | `select id from tasks where team_id = $1;` |
-| Вывод и ошибки | Отдельный `text`-fence, дословно | `pq: duplicate key value violates unique constraint` |
-| UI сайта | Кнопки, вкладки, страницы — в «ёлочках», без bold | кнопка «Продолжить», страница «Маршрут» |
-| Выделение | Bold — термин при первом определении или единственный акцент абзаца, не больше 3 на экран | **keyset-пагинация** |
-| Диаграмма | ASCII или Mermaid; подписаны стрелки; проще 10 узлов, иначе разбить | — |
-| Таблица | Только для сравнения; 4–6 колонок; «решение / плюсы / минусы / когда выбирать» | — |
-| Версии | Один раз в метаданных главы и в §2.1; в тексте — без номера, если номер не меняет поведение | `golang:1.27`, `postgres:19` |
-| Ссылки | Inline на первоисточник; в конце — 3–8 аннотированных; числа рынка — только со ссылкой на `go_middle_market.md` (срез 04.12.2026) | — |
+| Code block | Always with a language in the fence: `go`, `sql`, `bash`, `yaml`, `proto`, `hcl`, `dockerfile`, `text` | ```` ```go ```` |
+| Verifiable example | Full `package main` using only stdlib; first line `// verified: go build` (or `go test`) | `// verified: go test` |
+| Fragment with an external package | `pgx`, `kgo`, `grpc`, `controller-runtime` — **do not mark** `verified`, leave as an illustration | — |
+| Commands | `bash`-fence, without `$` and without `sudo`, run from the repository root | `docker compose up -d` |
+| Paths | In backticks, from the repository root, forward slashes | `internal/task/service.go` |
+| Identifiers, types, flags, env | In backticks | `DATABASE_URL`, `-race`, `http.Server` |
+| HTTP | Method + path in backticks, codes in backticks | `POST /api/v1/tasks` → `201`, `409` |
+| SQL | Keywords lowercase, 4-space indent, names in `snake_case` | `select id from tasks where team_id = $1;` |
+| Output and errors | Separate `text`-fence, verbatim | `pq: duplicate key value violates unique constraint` |
+| Site UI | Buttons, tabs, pages — in guillemets, no bold | "Continue" button, "Roadmap" page |
+| Emphasis | Bold — a term at first definition or the only emphasis in a paragraph, no more than 3 per screen | **keyset pagination** |
+| Diagram | ASCII or Mermaid; arrows labeled; at most 10 nodes, otherwise split | — |
+| Table | Only for comparison; 4–6 columns; "decision / pros / cons / when to choose" | — |
+| Versions | Once in the chapter metadata and in §2.1; in the text — without a number unless the number changes behavior | `golang:1.27`, `postgres:19` |
+| Links | Inline to the primary source; at the end — 3–8 annotated; market numbers — only with a link to `go_middle_market.md` (snapshot 04.12.2026) | — |
 
-**Callout'ы — только эти пять:** **Запомнить** · **Частая ошибка** · **Проверь себя** · **На собеседовании** · **Упрощение**.
+**Callouts — only these five:** **Remember** · **Common mistake** · **Check yourself** · **In an interview** · **Simplification**.
 
-### 1.4. Каркас главы (обязателен)
+### 1.4. Chapter skeleton (mandatory)
 
-**Метаданные в начале:** уровень (база / middle / middle+ / capstone), время чтения и практики отдельно, предпосылки (какие главы и разделы), что доказывает (артефакт), канонический источник.
+**Metadata at the start:** level (basics / middle / middle+ / capstone), reading time and practice time separately, prerequisites (which chapters and sections), what it proves (artifact), canonical source.
 
-**Семь разделов, в этом порядке:**
+**Seven sections, in this order:**
 
-| § | Раздел | Обязательное содержимое |
+| § | Section | Mandatory content |
 |---|---|---|
-| 1 | Цель и контекст рынка | что строим, зачем рынку (цифры со ссылкой), главный win одним предложением |
-| 2 | Что вы освоите | таблица: тема → теория (§) → практика → доказательство в коде |
-| 3 | Теория | 6–12 подразделов по контракту §3.x |
-| 4 | План реализации | M0–M6, у каждого — чек-лист и **Acceptance** |
-| 5 | Definition of Done | проверяемые пункты, а не пожелания |
-| 6 | Self-review и вопросы на интервью | 8–10 вопросов «почему», не «что такое» |
-| 7 | Источники | 3–8 первоисточников с аннотацией |
+| 1 | Goal and market context | what we build, why the market needs it (numbers with a link), the main win in one sentence |
+| 2 | What you will master | table: topic → theory (§) → practice → proof in code |
+| 3 | Theory | 6–12 subsections per the §3.x contract |
+| 4 | Implementation plan | M0–M6, each with a checklist and **Acceptance** |
+| 5 | Definition of Done | verifiable items, not wishes |
+| 6 | Self-review and interview questions | 8–10 "why" questions, not "what is" |
+| 7 | Sources | 3–8 primary sources with an annotation |
 
-**Контракт подраздела §3.x** (обязательная последовательность):
+**§3.x subsection contract** (mandatory sequence):
 
-1. **Зачем это знать** — 1–2 предложения, проблема и место в проекте.
-2. **Mental model** — образ, по которому можно предсказать поведение системы.
-3. **Механика** — шаги, состояния, гарантии, ограничения.
-4. **Worked example** — вход → шаг → результат → проверка; код, SQL или команда с ожидаемым выводом.
-5. **Failure modes** — что ломается, как это видно в логах, метриках, тестах.
-6. **Trade-offs** — таблица «решение / плюсы / минусы / когда выбирать».
-7. **Проверь себя** — 1–3 вопроса на retrieval, без ответов в тексте.
-8. **Источники** — 1–3 ссылки.
+1. **Why know this** — 1–2 sentences, the problem and its place in the project.
+2. **Mental model** — an image that lets you predict system behavior.
+3. **Mechanics** — steps, states, guarantees, limitations.
+4. **Worked example** — input → step → result → check; code, SQL, or a command with expected output.
+5. **Failure modes** — what breaks and how it shows up in logs, metrics, tests.
+6. **Trade-offs** — table "decision / pros / cons / when to choose".
+7. **Check yourself** — 1–3 retrieval questions, without answers in the text.
+8. **Sources** — 1–3 links.
 
-**Краткий вариант** (обзорная тема, 100–150 слов): зачем → mental model → 3–5 ключевых правил → частая ошибка → источник.
+**Short variant** (overview topic, 100–150 words): why → mental model → 3–5 key rules → common mistake → source.
 
-**Связка, которая не разрывается:** теория → практический пример → типичная ошибка → задание. Задание = milestone `M*` с acceptance; ошибка стоит **рядом с решением**, а не в конце главы.
+**A sequence that is never broken:** theory → practical example → typical mistake → assignment. Assignment = milestone `M*` with acceptance; the mistake sits **next to the solution**, not at the end of the chapter.
 
-### 1.5. Объём и ритм
+### 1.5. Size and rhythm
 
-| Единица | Объём |
+| Unit | Size |
 |---|---|
-| Глава (теория §3) | 2500–4000 слов, 6–12 подразделов |
-| Ключевой §3.x | 250–400 слов |
-| Обзорный §3.x | 100–150 слов |
-| Брифинг главы (урок) | 15–20 минут: 3–5 идей, worked example, 5 вопросов quiz |
-| Milestone | 4–10 ч, 3–6 задач, 1 измеримый acceptance |
-| Время чтения | `words / 200 + 0.5 × code_blocks`, округление вверх до 0,1 мин; практика считается отдельно |
+| Chapter (theory §3) | 2500–4000 words, 6–12 subsections |
+| Key §3.x | 250–400 words |
+| Overview §3.x | 100–150 words |
+| Chapter briefing (lesson) | 15–20 minutes: 3–5 ideas, worked example, 5 quiz questions |
+| Milestone | 4–10 h, 3–6 tasks, 1 measurable acceptance |
+| Reading time | `words / 200 + 0.5 × code_blocks`, rounded up to 0.1 min; practice counted separately |
 
-### 1.6. Чек-лист приёмки главы
+### 1.6. Chapter acceptance checklist
 
-- [ ] Один `h1`; уровни заголовков не пропущены; нумерация §3.x сплошная.
-- [ ] У каждого §3.x есть mental model, механика, пример с ожидаемым результатом, failure modes, trade-offs и «Проверь себя».
-- [ ] Все термины совпадают с §3 глоссария; синонимы из чёрного списка не встречаются.
-- [ ] Нет абзацев длиннее 6 предложений; средняя длина предложения < 25 слов.
-- [ ] Каждый код-блок с языком и контекстом; `verified` только там, где пример реально собирается.
-- [ ] Версии совпадают с §2.1; конфликтующих версий в тексте нет.
-- [ ] У каждой цифры есть источник и дата; у каждого спорного утверждения — пометка «мнение» или «упрощение».
-- [ ] План M0–M6 заканчивается DoD; каждый milestone проверяем командой или тестом.
-- [ ] Есть «Что дальше», «Проверь себя», «Источники».
-- [ ] Главу можно читать отдельно: все внешние понятия либо определены, либо даны ссылкой.
+- [ ] One `h1`; heading levels not skipped; §3.x numbering continuous.
+- [ ] Every §3.x has a mental model, mechanics, an example with expected result, failure modes, trade-offs, and "Check yourself".
+- [ ] All terms match §3 of the glossary; synonyms from the blacklist do not occur.
+- [ ] No paragraphs longer than 6 sentences; average sentence length < 25 words.
+- [ ] Every code block has a language and context; `verified` only where the example actually builds.
+- [ ] Versions match §2.1; no conflicting versions in the text.
+- [ ] Every number has a source and date; every contentious claim has an "opinion" or "simplification" note.
+- [ ] The M0–M6 plan ends with DoD; every milestone is verifiable by a command or test.
+- [ ] There is "What's next", "Check yourself", "Sources".
+- [ ] The chapter can be read standalone: all external concepts are either defined or referenced.
 
 ---
 
-## 2. Технологический стек и окружение (Tech Stack)
+## 2. Tech stack and environment (Tech Stack)
 
-### 2.1. Канонические версии
+### 2.1. Canonical versions
 
-Правило: **версия живёт здесь**. В главе номер указывается один раз — в метаданных и в этом разделе; в тексте номер нужен только там, где он меняет поведение (`40001`, `http.ErrServerClosed`).
+Rule: **the version lives here**. In a chapter the number is stated once — in the metadata and in this section; in the text the number is needed only where it changes behavior (`40001`, `http.ErrServerClosed`).
 
-| Слой | Инструмент | Версия (канон) | Роль в книге |
+| Layer | Tool | Version (canonical) | Role in the book |
 |---|---|---|---|
-| Язык | Go | **1.27** (патч 1.27.x) | все сервисы; routing из 1.22+, `log/slog`, `http.ResponseController` |
-| БД | PostgreSQL | **19** (`postgres:19-alpine`), примеры совместимы с 18+ | OLTP всех глав, транзакции, MVCC |
-| Драйвер | `pgx` + `pgxpool` | **v5.11** | доступ к PostgreSQL, пул, `CopyFrom`, batch |
-| Миграции | `goose` | v3.x | только вперёд, из репозитория |
-| Брокер | Apache Kafka (KRaft) | 4.x | главы 02, 04, 08 |
-| Kafka-клиент | `franz-go` (`kgo`) | v1.x | producer/consumer, транзакции, `acks=all` |
-| Кэш | Redis | 8.x | главы 02, 04, 07 |
-| OLAP | ClickHouse | **26.11 LTS** | главы 02, 04 |
-| RPC | gRPC-Go + protobuf + `buf` | **v1.85** | главы 03, 06 |
-| Оркестрация | Kubernetes + `kind` | **v1.37** | одна версия для глав 03, 06, 07, 08 |
-| Упаковка | Helm | **v4.3** | главы 03, 06, 08; чарт `apiVersion: v2` |
-| Операторы | `controller-runtime` | **v0.25** (пара к Kubernetes 1.37) | глава 06 |
-| IaC | Terraform | **v1.17** | глава 06 (локальный кластер + LocalStack S3) |
-| GitOps | Argo CD | **v3.6** | глава 06 |
-| Векторы | `pgvector` | **0.8.7** | глава 08 |
-| Метрики | Prometheus + `client_golang` | 3.x / 1.x | главы 02, 05, 07, 08 |
-| Трейсы | OpenTelemetry Go SDK | 1.x | главы 03, 05, 07, 08 |
-| Нагрузка | k6 | **v2.4** | главы 05, 07, 08 |
-| Линт | `golangci-lint` | v2 + `go vet` | все главы, CI |
-| CI | GitHub Actions | — | все главы |
-| Образы | `gcr.io/distroless/static-debian12:nonroot` | pin by digest | runtime всех сервисов |
-| Локальная инфра | Docker + `docker compose` | Docker 27+, compose v2 | 01–02, 04–05, 07–08 |
-| Облако | LocalStack, free tiers | — | 06 (S3), 08 (LLM API) |
-| LLM | OpenAI-compatible HTTP API | интерфейс, не модель: `LLM_BASE_URL` + `LLM_MODEL` из env; fallback — локальный Ollama | глава 08; модель не пинится в тексте, пинится контракт |
-| Eval-скрипты | Python | **3.14** | глава 08, только расчёт метрик, не сервис |
+| Language | Go | **1.27** (patch 1.27.x) | all services; routing from 1.22+, `log/slog`, `http.ResponseController` |
+| DB | PostgreSQL | **19** (`postgres:19-alpine`), examples compatible with 18+ | OLTP of all chapters, transactions, MVCC |
+| Driver | `pgx` + `pgxpool` | **v5.11** | PostgreSQL access, pool, `CopyFrom`, batch |
+| Migrations | `goose` | v3.x | forward only, from the repository |
+| Broker | Apache Kafka (KRaft) | 4.x | chapters 02, 04, 08 |
+| Kafka client | `franz-go` (`kgo`) | v1.x | producer/consumer, transactions, `acks=all` |
+| Cache | Redis | 8.x | chapters 02, 04, 07 |
+| OLAP | ClickHouse | **26.11 LTS** | chapters 02, 04 |
+| RPC | gRPC-Go + protobuf + `buf` | **v1.85** | chapters 03, 06 |
+| Orchestration | Kubernetes + `kind` | **v1.37** | one version for chapters 03, 06, 07, 08 |
+| Packaging | Helm | **v4.3** | chapters 03, 06, 08; chart `apiVersion: v2` |
+| Operators | `controller-runtime` | **v0.25** (pair for Kubernetes 1.37) | chapter 06 |
+| IaC | Terraform | **v1.17** | chapter 06 (local cluster + LocalStack S3) |
+| GitOps | Argo CD | **v3.6** | chapter 06 |
+| Vectors | `pgvector` | **0.8.7** | chapter 08 |
+| Metrics | Prometheus + `client_golang` | 3.x / 1.x | chapters 02, 05, 07, 08 |
+| Traces | OpenTelemetry Go SDK | 1.x | chapters 03, 05, 07, 08 |
+| Load | k6 | **v2.4** | chapters 05, 07, 08 |
+| Lint | `golangci-lint` | v2 + `go vet` | all chapters, CI |
+| CI | GitHub Actions | — | all chapters |
+| Images | `gcr.io/distroless/static-debian12:nonroot` | pin by digest | runtime of all services |
+| Local infra | Docker + `docker compose` | Docker 27+, compose v2 | 01–02, 04–05, 07–08 |
+| Cloud | LocalStack, free tiers | — | 06 (S3), 08 (LLM API) |
+| LLM | OpenAI-compatible HTTP API | interface, not model: `LLM_BASE_URL` + `LLM_MODEL` from env; fallback — local Ollama | chapter 08; the model is not pinned in the text, the contract is pinned |
+| Eval scripts | Python | **3.14** | chapter 08, metrics calculation only, not a service |
 
-**Сверка стека:** 10.12.2026, GitHub Releases и `go.dev/dl`. В тексте фиксируется major.minor; патч-версия живёт в `go.mod`, `package.json` и образах.
+**Stack verification:** 10.12.2026, GitHub Releases and `go.dev/dl`. The text records major.minor; the patch version lives in `go.mod`, `package.json`, and images.
 
-- `pgx` — последний релиз **v5.11**; упоминания `v5.13.0` в главах 01 и 08 исправить на v5.11.
-- `pgvector` — канон книги **0.8.7**; релиз 1.0 не берём до отдельного обновления главы 08.
-- `Helm` — канон **v4**; если чарт из главы 03 требует Helm 3, это фиксируется в метаданных главы, а не в тексте.
-- Модель LLM не пинится: пинится интерфейс (`LLM_BASE_URL`, `LLM_MODEL`) и цена запроса в отчёте главы.
+- `pgx` — latest release **v5.11**; fix mentions of `v5.13.0` in chapters 01 and 08 to v5.11.
+- `pgvector` — book canon **0.8.7**; do not take release 1.0 until chapter 08 is separately updated.
+- `Helm` — canon **v4**; if a chart from chapter 03 requires Helm 3, this is recorded in the chapter metadata, not in the text.
+- The LLM model is not pinned: the interface (`LLM_BASE_URL`, `LLM_MODEL`) and the request price in the chapter report are pinned.
 
-### 2.2. Окружение читателя
+### 2.2. Reader's environment
 
-- **ОС:** Linux или macOS. Windows — только через WSL2; отдельного трека нет.
-- **Железо:** 8 ГБ RAM минимум, 16 ГБ рекомендуется (главы 03 и 06 поднимают `kind` + несколько подов).
-- **Обязательно локально:** Go 1.27, Docker + compose v2, `make`, `git`, `curl`, `hey`/`k6`.
-- **По главам:** `kind` + `kubectl` + `helm` (03, 06), `terraform` (06), `psql` (01, 04, 08), `protoc`/`buf` (03), Python 3.14 (08, только eval).
-- **Секреты:** только `.env` из `.env.example` и GitHub Secrets. В репозитории и образах секретов нет.
-- **Облако:** не требуется. Всё поднимается локально; внешние сервисы заменяются LocalStack или free tier.
-- **Точка входа:** `cp .env.example .env && docker compose up -d && make migrate-up && make run`. Любая глава, где эта цепочка не работает, считается несданной.
-- **Make-цели — единые:** `run`, `test`, `lint`, `migrate-up`, `migrate-down`, `bench`, `kind-up`, `kind-down`.
+- **OS:** Linux or macOS. Windows only via WSL2; there is no separate track.
+- **Hardware:** 8 GB RAM minimum, 16 GB recommended (chapters 03 and 06 bring up `kind` + several pods).
+- **Required locally:** Go 1.27, Docker + compose v2, `make`, `git`, `curl`, `hey`/`k6`.
+- **Per chapter:** `kind` + `kubectl` + `helm` (03, 06), `terraform` (06), `psql` (01, 04, 08), `protoc`/`buf` (03), Python 3.14 (08, eval only).
+- **Secrets:** only `.env` from `.env.example` and GitHub Secrets. There are no secrets in the repository or images.
+- **Cloud:** not required. Everything runs locally; external services are replaced by LocalStack or a free tier.
+- **Entry point:** `cp .env.example .env && docker compose up -d && make migrate-up && make run`. Any chapter where this chain does not work is considered failed.
+- **Make targets — unified:** `run`, `test`, `lint`, `migrate-up`, `migrate-down`, `bench`, `kind-up`, `kind-down`.
 
-### 2.3. Соглашения об именовании
+### 2.3. Naming conventions
 
-| Слой | Правило | Пример |
+| Layer | Rule | Example |
 |---|---|---|
-| Репозиторий главы | одно слово, нижний регистр, без префиксов | `taskflow`, `pulse`, `ledger` |
-| Go-модуль | `github.com/<handle>/<repo>` | `github.com/lilymephi/taskflow` |
-| Бинарник | `cmd/<service>/main.go`; сервис — одно слово | `cmd/api`, `cmd/worker`, `cmd/operator` |
-| Пакеты | нижний регистр, одно слово, без `util`/`common`/`models` | `internal/task`, `internal/postgres` |
-| Файлы Go | `snake_case.go`, тест — `_test.go` рядом | `task_repo.go`, `task_repo_test.go` |
-| Интерфейсы | по потребителю; `-er` только если это естественное имя | `TaskRepo`, `Publisher`, `Clock` |
-| Ошибки | sentinel `Err*`, типы `*Error` | `ErrNotFound`, `ValidationError` |
+| Chapter repository | one word, lowercase, no prefixes | `taskflow`, `pulse`, `ledger` |
+| Go module | `github.com/<handle>/<repo>` | `github.com/lilymephi/taskflow` |
+| Binary | `cmd/<service>/main.go`; service — one word | `cmd/api`, `cmd/worker`, `cmd/operator` |
+| Packages | lowercase, one word, no `util`/`common`/`models` | `internal/task`, `internal/postgres` |
+| Go files | `snake_case.go`, test — `_test.go` next to it | `task_repo.go`, `task_repo_test.go` |
+| Interfaces | named after the consumer; `-er` only if it's a natural name | `TaskRepo`, `Publisher`, `Clock` |
+| Errors | sentinel `Err*`, types `*Error` | `ErrNotFound`, `ValidationError` |
 | env | `SCREAMING_SNAKE_CASE` | `DATABASE_URL`, `HTTP_ADDR`, `KAFKA_BROKERS` |
-| Таблицы | `snake_case`, множественное число | `tasks`, `ledger_transactions` |
-| Колонки | `snake_case`; FK — `<entity>_id`; время — `timestamptz` | `team_id`, `created_at`, `updated_at` |
-| Индексы | `<table>_<cols>_idx` | `tasks_team_created_idx` |
-| Миграции | `NNNN_short_name.sql` | `0002_add_outbox.sql` |
-| HTTP-пути | `/api/v1/<plural>`, идентификатор в пути, не в теле | `PATCH /api/v1/tasks/{id}` |
-| Служебные ручки | фиксированные имена | `/healthz`, `/readyz`, `/metrics` |
+| Tables | `snake_case`, plural | `tasks`, `ledger_transactions` |
+| Columns | `snake_case`; FK — `<entity>_id`; time — `timestamptz` | `team_id`, `created_at`, `updated_at` |
+| Indexes | `<table>_<cols>_idx` | `tasks_team_created_idx` |
+| Migrations | `NNNN_short_name.sql` | `0002_add_outbox.sql` |
+| HTTP paths | `/api/v1/<plural>`, identifier in the path, not in the body | `PATCH /api/v1/tasks/{id}` |
+| Service endpoints | fixed names | `/healthz`, `/readyz`, `/metrics` |
 | JSON | `snake_case` | `{"assignee_id": 7}` |
-| Метрики | `<namespace>_<subsystem>_<unit>` | `http_server_requests_total` |
-| Ветки | `feat/<slug>`, `fix/<slug>`, `chore/<slug>` | `feat/outbox-relay` |
-| Коммиты | английский, императив, нижний регистр, до 72 символов, без префиксов | `add outbox relay with skip locked` |
-| Docker-образы | `latest` запрещён; тег = версия или digest | `postgres:19-alpine` |
+| Metrics | `<namespace>_<subsystem>_<unit>` | `http_server_requests_total` |
+| Branches | `feat/<slug>`, `fix/<slug>`, `chore/<slug>` | `feat/outbox-relay` |
+| Commits | English, imperative, lowercase, up to 72 characters, no prefixes | `add outbox relay with skip locked` |
+| Docker images | `latest` forbidden; tag = version or digest | `postgres:19-alpine` |
 
-### 2.4. Анти-стек (что не появляется в коде книги)
+### 2.4. Anti-stack (what does not appear in the book's code)
 
-- ORM (GORM и подобные) — только строка trade-off, не рабочий код.
-- Фреймворки `gin`/`echo`/`fiber`; `chi` — допустим как альтернатива с объяснением, по умолчанию `ServeMux`.
-- `database/sql` как основной путь — только сравнение с `pgx` в главе 01.
-- `float` для денег; деньги — `bigint` в minor units.
-- `context.Background()` внутри пути запроса.
-- `time.Sleep` в тестах и `t.Parallel()` без `t.Cleanup`.
-- `latest` в образах, секреты в YAML, `docker run` от root.
-- In-memory rate limit в многоподном деплое (кроме явного «упрощения»).
-- Импортозамещённый стек и ГОСТ-криптография — только обзор в главе 07.
-
----
-
-## 3. Сквозной глоссарий (Glossary)
-
-Правило: написание в колонке 2 — единственно допустимое. Синонимы из колонки 3 использовать нельзя, даже один раз. Новый термин сначала попадает сюда, потом в текст.
-
-### 3.1. Устройство книги
-
-| Термин | Как пишем в тексте | Краткое определение |
-|---|---|---|
-| Глава | глава 03, «глава» | Один проект = одна глава. Не «урок», не «модуль», не «часть». |
-| Проект | проект 03 Mesh | Артефакт-репозиторий, который собирает читатель. Первое упоминание — с номером и именем. |
-| Брифинг | брифинг | Урок на 15–20 минут перед проектом: 3–5 идей, пример, quiz. Не «лекция». |
-| Milestone | milestone M4 | Проверяемый этап плана, всегда с номером и acceptance. Не «этап», не «веха», не «спринт». |
-| Задание | задание | Упражнение внутри главы или milestone. Не «задача»: задача — сущность TaskFlow (`task`). |
-| Acceptance | Acceptance | Измеримый критерий приёмки milestone: команда, ответ, тест. |
-| Definition of Done | DoD | Список условий, при которых глава закрыта целиком. |
-| Артефакт | артефакт | Работающий репозиторий в GitHub, который можно показать на собеседовании. |
-| Теория | §3, теория | Канонический раздел `PROJECT.md`; `theory.html` — его веб-версия. |
-| Trade-off | trade-off | Осознанный обмен одного свойства на другое. Не «компромисс», не «баланс». |
-| Failure mode | failure mode | Конкретный способ отказа и его наблюдаемый симптом. Не «частый случай». |
-| Mental model | mental model | Образ, позволяющий предсказать поведение системы до запуска. |
-| Self-review | self-review | Самопроверка главы по вопросам и чек-листу перед mock-интервью. |
-| Runbook | runbook | Пошаговая инструкция на инцидент: что проверить, что сделать, кого позвать. |
-
-### 3.2. Сущности проектов
-
-| Термин | Как пишем в тексте | Краткое определение |
-|---|---|---|
-| Задача | задача (`task`) | Единица работы в TaskFlow. В коде — `task`, таблица `tasks`. Не «тикет», не «issue», не «todo». |
-| Команда | команда (`team`) | Группа пользователей и владелец задач. В коде — `team`. |
-| Пользователь | пользователь (`user`) | Учётная запись с ролью owner/admin/member. В коде — `user`. |
-| Комментарий | комментарий (`comment`) | Текст, привязанный к задаче. В коде — `comment`. |
-| Событие | событие (`event`) | Запись факта в Pulse (`page_view`, `signup`, `purchase`) с `event_id`. Не «сообщение», не «месседж». |
-| Outbox | outbox | Таблица событий в той же транзакции, что бизнес-изменение; публикуется relay-процессом. |
-| Relay | relay | Процесс, который забирает outbox через `FOR UPDATE SKIP LOCKED` и публикует в Kafka. |
-| Идемпотентный консьюмер | идемпотентный консьюмер | Консьюмер, который дедуплицирует по `event_id` в одной транзакции с бизнес-эффектом. |
-| Счёт | счёт (`account`) | Учётная единица Ledger с валютой и типом. В коде — `account`. Не «кошелёк», не «баланс». |
-| Проводка | проводка (`entry`) | Одна сторона двойной записи: дебет или кредит счёта на сумму. В коде — `entry`. |
-| Ledger-транзакция | ledger-транзакция | Бизнес-операция, порождающая ≥2 проводки. В коде — `ledger_transaction`. Всегда отличается от «транзакции БД». |
-| Транзакция БД | транзакция БД | Граница атомарности в PostgreSQL. Никогда не называется просто «транзакцией» рядом с деньгами. |
-| Перевод | перевод (`transfer`) | Бизнес-операция между счетами; состоит из ledger-транзакций и проводок. |
-| Сверка | сверка | Сравнение внутреннего ledger с внешним провайдером и поиск расхождений. |
-| `idempotency_keys` | `idempotency_keys` | Таблица ключей идемпотентности с TTL, статусом и сохранённым `response_code`; отдельно от вечного журнала `transfers`. |
-| `ledger_transactions.kind` | `kind` | Тип ledger-транзакции: `transfer`, `refund`, `chargeback`, `capture`, `hold`, `reversal`; ссылка на исходную — `ref_tx_id`. |
-| Suspense-счёт | suspense | Системный счёт `kind='suspense'` для невыясненных сумм при сверке; не заменяет разбор. |
-| AppService | `AppService` | CRD в главе 06: описание приложения (образ, реплики, ресурсы), которым управляет оператор. |
-| Gateway | gateway | TLS-терминирующий прокси главы 07. Не «балансировщик», не «ingress». |
-| Upstream | upstream | Внутренний сервис за gateway. |
-| Документ | документ (`document`) | Исходный файл в Sage до разбиения. |
-| Chunk | chunk | Фрагмент документа, который индексируется и попадает в контекст модели. |
-| Golden set | golden set | Размеченный набор вопросов с эталонными ответами и `document_id`/`chunk_id` для регрессии RAG. |
-
-### 3.3. Технические термины
-
-| Термин | Как пишем в тексте | Краткое определение |
-|---|---|---|
-| Горутина | горутина (`goroutine`) | Легковесный поток выполнения под управлением runtime; стек растёт по необходимости. |
-| GMP | GMP-модель | Планировщик: G — горутина, M — OS-поток, P — локальная очередь. `GOMAXPROCS` — число P. |
-| Context | context | Дерево отмены, дедлайнов и request-scoped значений; передаётся первым аргументом. |
-| Escape analysis | escape analysis | Решение компилятора, живёт значение на стеке или переезжает в кучу. |
-| Утечка горутин | утечка горутин | Горутина, навсегда заблокированная на канале, мьютексе или сети. |
-| Data race | data race | Одновременный доступ к памяти без синхронизации, где хотя бы одна операция — запись. |
-| `errgroup` | `errgroup` | Группа горутин с первой ошибкой и отменой через `WithContext`. |
-| Идемпотентность | идемпотентность | Повтор операции с тем же ключом не создаёт нового эффекта. |
-| Keyset-пагинация | keyset-пагинация | Страницы по `(created_at, id)` вместо `OFFSET`. Не «cursor pagination». |
-| N+1 | N+1 запрос | Один запрос порождает N дополнительных в цикле; лечится join или batch. |
-| MVCC | MVCC | Читатель видит снимок и не блокирует писателя; старые версии убирает `VACUUM`. |
-| WAL | WAL | Журнал предзаписи: durability, репликация, point-in-time recovery. |
-| Уровень изоляции | уровень изоляции | Read Committed / Repeatable Read / Serializable — набор наблюдаемых аномалий. |
-| SSI | SSI | Оптимистичная реализация `SERIALIZABLE`; конфликт даёт `40001`, транзакцию повторяют целиком. |
-| Write skew | write skew | Две транзакции читают пересекающиеся данные, пишут в разные строки и вместе ломают инвариант. |
-| Write amplification | write amplification | Рост объёма записи из-за индексов, реплик или compaction. |
-| Партиция | партиция | Упорядоченный лог внутри топика; порядок гарантирован только внутри партиции. |
-| Consumer group | consumer group | Группа консьюмеров, делящих партиции топика; ребаланс перераспределяет их. |
-| At-least-once | at-least-once | Доставка хотя бы один раз; дубликаты возможны и обязательны к обработке. |
-| Exactly-once | exactly-once | «Ровно один эффект»: транзакция Kafka плюс идемпотентный приёмник. |
-| ISR | ISR | Синхронные реплики партиции; при `acks=all` запись ждёт их подтверждения. |
-| Consumer lag | consumer lag | Разница между последним offset и закоммиченным — главный сигнал отставания. |
-| DLQ | DLQ | Очередь сообщений, не обработанных после N попыток; требует алерта и replay. |
-| Backpressure | backpressure | Замедление производителя, когда потребитель не успевает. |
-| Circuit breaker | circuit breaker | После серии ошибок быстрый отказ, затем пробный half-open. |
-| SLI / SLO / error budget | SLI, SLO, error budget | Измерение → цель по нему → допустимая доля нарушений; при сгорании бюджет релизы замедляются. |
-| Burn rate | burn rate | Скорость расходования error budget относительно целевого окна. |
-| pprof | pprof | Профилировщик CPU, heap, goroutine, mutex, block. |
-| Span / trace | span, trace | Единица работы и дерево вызовов в OpenTelemetry. |
-| CRD | CRD | Расширение API Kubernetes: новый тип ресурса со схемой и версиями. |
-| Reconcile loop | reconcile loop | Цикл контроллера: сравнить желаемое с наблюдаемым и сделать шаг к сближению. |
-| Finalizer | finalizer | Маркер, не дающий удалить объект до cleanup контроллера. |
-| SSA | SSA | Server-side apply: сервер хранит field ownership и разрешает конфликты. |
-| GitOps | GitOps | Git — единственный источник желаемого состояния, агент синхронизирует кластер. |
-| TLS / SNI | TLS, SNI | Шифрованный транспорт; SNI выбирает сертификат по имени хоста в handshake. |
-| mTLS | mTLS | TLS, где обе стороны предъявляют и проверяют сертификаты. |
-| PKI / CA | PKI, CA | Инфраструктура ключей и удостоверяющий центр, подписывающий сертификаты. |
-| RAG | RAG | Генерация ответа по найденным во внешнем индексе фрагментам знаний. |
-| Chunking | chunking | Разбиение документа на индексируемые фрагменты. |
-| HNSW / IVFFlat | HNSW, IVFFlat | ANN-индексы pgvector: граф (быстро, дорого) и списки (дешевле, слабее по recall). |
-| BM25 | BM25 | Лексическое ранжирование по частотности и длине; `ts_rank_cd` — не BM25. |
-| RRF | RRF | Слияние ранжирований: `Σ 1/(k + rank_i)`, обычно `k = 60`. |
-| Rerank | rerank | Переупорядочивание топ-N кандидатов cross-encoder'ом. |
-| Recall@k | recall@k | Доля релевантных документов, попавших в топ-k. |
-| Faithfulness | faithfulness | Насколько ответ подтверждается найденным контекстом. |
-| Prompt injection | prompt injection | Инструкции внутри данных, переопределяющие поведение модели. |
-| pgx / pgxpool | `pgx`, `pgxpool` | Драйвер PostgreSQL и пул соединений; альтернатива `database/sql`, основной путь книги. |
-| SQLSTATE | SQLSTATE | Пятисимвольный код ошибки PostgreSQL: `23505` — unique_violation, `40P01` — дедлок, `40001` — сериализация. |
-| FX | FX | Валютная конвертация по курсу; курс фиксируется в проводке, округление — один раз. |
-| Chart of accounts | chart of accounts | План счетов с типами asset/liability/equity/revenue/expense и normal balance. |
-| Normal balance | normal balance | Сторона счёта, на которой растёт баланс: debit для asset/expense, credit для liability/equity/revenue. |
-| Trial balance | trial balance | Отчёт о равенстве дебетовых и кредитовых остатков всех счетов. |
-| Suspense account | suspense account | Счёт для невыясненных сумм: расхождение видно и не теряется. |
-| Refund / chargeback / partial capture / hold | refund, chargeback, partial capture, hold | Возврат, спор, частичное списание и блокировка; каждая — отдельная ledger-транзакция. |
-| Hash chain | hash chain | Аудит-журнал, где каждая запись хеширует предыдущую; подмена обнаруживается. |
-| Tamper-evident | tamper-evident | Свойство журнала обнаруживать изменение задним числом. |
-| Settlement file | settlement file | Выписка провайдера за период — вход сверки. |
-| Fail-open / fail-closed | fail-closed | Поведение при отказе проверки: пропустить или заблокировать; для денег — fail-closed. |
-| AML / KYC | AML, KYC | Противодействие отмыванию и проверка клиента; отдельный контур от антифрода. |
-| Sanctions screening | sanctions screening | Проверка по санкционным спискам до операции. |
-| PCI DSS / PSD2 | PCI DSS, PSD2 | Стандарт карточных данных и директива ЕС о платёжных услугах. |
-| Advisory lock | advisory lock | Блокировка PostgreSQL по числовому ключу; `pg_advisory_xact_lock` снимается при commit/rollback. |
-| `SKIP LOCKED` | `SKIP LOCKED` | `SELECT ... FOR UPDATE`, пропускающий занятые строки; для очередей, не для денег. |
-| JWT | JWT | Подписанный токен `header.claims.signature`; заменяет пароль при повторных запросах. Не путать: с session — JWT проверяется без БД, но отзывается только по `exp`. |
-| RBAC | RBAC | Разграничение прав по ролям (owner/admin/member) и действиям над ресурсом. Не путать: с аутентификацией — RBAC отвечает «что можно». |
-| Парольный KDF | bcrypt, argon2id | Медленный хеш пароля с солью: bcrypt cost 10–12, argon2id m/t/p. Не путать: с SHA/MD5 — быстрый хеш перебирается офлайн. |
-| ETag | `ETag` | «Отпечаток» ресурса в HTTP; с `If-Match` даёт optimistic concurrency на транспорте. Не путать: с полем `version` — тот же эффект, но в доменной модели. |
-| SSE | SSE | Server-Sent Events: односторонний поток событий от сервера к клиенту. Не путать: с WebSocket — там двусторонний обмен. |
-| Slowloris | slowloris | DoS-атака медленной отправкой заголовков; держит соединение открытым и съедает дескрипторы. |
-| `slog` | `slog` | Структурированное логирование из stdlib (Go 1.21+); поля вместо строк. |
-| Request ID | request ID | Идентификатор запроса, сквозящий через логи и ответ; связывает записи одного запроса. Не путать: с trace ID — request ID живёт в одном сервисе. |
-| Testcontainers | testcontainers | Поднятие реальных зависимостей (БД, брокер) в контейнере для интеграционных тестов. |
-| OpenAPI | OpenAPI | Машиночитаемая спецификация HTTP-API (ручки, схемы, коды); генерирует клиентов и документацию. |
-| Fencing token | fencing token | Монотонный номер версии lease'а: устаревший исполнитель не может продлить чужой lease. Не путать: с Redis-lock — lock защищает короткую секцию, fencing — задачу дольше TTL. |
-| DB-lease | DB-lease | Взятие фоновой задачи условным `UPDATE ... WHERE locked_until < now() RETURNING version` + heartbeat. |
-| Cache stampede / penetration / avalanche | stampede, penetration, avalanche | Три отказа кэша: один горячий ключ (`singleflight`), несуществующие ключи (negative cache), массовое истечение TTL (jitter). |
+- ORM (GORM and the like) — only a trade-off line, not working code.
+- Frameworks `gin`/`echo`/`fiber`; `chi` is allowed as an alternative with an explanation, default is `ServeMux`.
+- `database/sql` as the main path — only a comparison with `pgx` in chapter 01.
+- `float` for money; money — `bigint` in minor units.
+- `context.Background()` inside a request path.
+- `time.Sleep` in tests and `t.Parallel()` without `t.Cleanup`.
+- `latest` in images, secrets in YAML, `docker run` as root.
+- In-memory rate limit in a multi-pod deployment (except an explicit "simplification").
+- Import-substituted stack and GOST cryptography — only an overview in chapter 07.
 
 ---
 
-## 4. Архитектура сквозного проекта (End-to-End Project)
+## 3. Cross-cutting glossary (Glossary)
 
-### 4.1. Суть и бизнес-задача
+Rule: the spelling in column 2 is the only acceptable one. Synonyms from column 3 must not be used, even once. A new term goes here first, then into the text.
 
-Книга **не строит один монолит**. Она строит **портфолио из восьми независимых production-like сервисов**, у которых общий каркас, общие конвенции и общая линия усложнения: от одного HTTP-сервиса с PostgreSQL до RAG-платформы в Kubernetes. Читатель закрывает одну и ту же бизнес-задачу на каждом уровне зрелости: «сервис, который запускается одной командой, держит нагрузку, объясняется на интервью и имеет измеримое доказательство».
+### 3.1. Book structure
 
-Сквозные линии, которые нельзя потерять:
+| Term | How we write it in the text | Short definition |
+|---|---|---|
+| Chapter | chapter 03, "chapter" | One project = one chapter. Not "lesson", not "module", not "part". |
+| Project | project 03 Mesh | The artifact repository the reader builds. First mention — with number and name. |
+| Briefing | briefing | A 15–20 minute lesson before the project: 3–5 ideas, an example, a quiz. Not "lecture". |
+| Milestone | milestone M4 | A verifiable stage of the plan, always with a number and acceptance. Not "stage", not "checkpoint", not "sprint". |
+| Assignment | assignment | An exercise inside a chapter or milestone. Not "task": a task is the TaskFlow entity (`task`). |
+| Acceptance | Acceptance | A measurable acceptance criterion for a milestone: command, response, test. |
+| Definition of Done | DoD | A list of conditions under which a chapter is fully closed. |
+| Artifact | artifact | A working GitHub repository that can be shown in an interview. |
+| Theory | §3, theory | The canonical section of `PROJECT.md`; `theory.html` is its web version. |
+| Trade-off | trade-off | A deliberate exchange of one property for another. Not "compromise", not "balance". |
+| Failure mode | failure mode | A specific way of failing and its observable symptom. Not "common case". |
+| Mental model | mental model | An image that lets you predict system behavior before running it. |
+| Self-review | self-review | Self-checking a chapter against questions and a checklist before a mock interview. |
+| Runbook | runbook | A step-by-step incident instruction: what to check, what to do, whom to call. |
 
-1. **Каркас сервиса** (структура репозитория, слои, конфиг, логи, тесты, Docker, CI) появляется в главе 01 и переиспользуется в 02–08 без изменений в подходах.
-2. **Данные.** PostgreSQL — основное хранилище во всех главах; схема и её инварианты эволюционируют от CRUD (01) к деньгам (04) и векторам (08).
-3. **Наблюдаемость** появляется как request ID и `slog` в 01, метрики в 02, трейсы в 03, SLO в 05 и становится обязательной в 07–08.
-4. **Надёжность.** Идемпотентность вводится в 01 (Idempotency-Key), углубляется в 02 (idempotent consumer), становится инвариантом в 04 (деньги) и остаётся в 08 (ingest).
-5. **PostgreSQL-раздел** — практический сквозной мини-ledger (`accounts`, `ledger_entries`, `transfers`) с 44 заданиями; он связывает главы 01, 02, 04, 05, 08. Это упрощённая учебная схема, а не копия главы 04; соответствие полей — `reference/research/postgresql/02-schema-design.md#соответствие-канонической-схеме-главы-04`.
+### 3.2. Project entities
 
-**Правило чтения:** каждая глава самодостаточна. Зависимости из §4.4 — это предпосылки по знаниям, а не обязательный код предыдущей главы. Если глава требует артефакт, это сказано явно («возьмите сервис из главы 01»).
+| Term | How we write it in the text | Short definition |
+|---|---|---|
+| Task | task (`task`) | A unit of work in TaskFlow. In code — `task`, table `tasks`. Not "ticket", not "issue", not "todo". |
+| Team | team (`team`) | A group of users and the owner of tasks. In code — `team`. |
+| User | user (`user`) | An account with the owner/admin/member role. In code — `user`. |
+| Comment | comment (`comment`) | Text attached to a task. In code — `comment`. |
+| Event | event (`event`) | A record of a fact in Pulse (`page_view`, `signup`, `purchase`) with `event_id`. Not "message", not "msg". |
+| Outbox | outbox | A table of events in the same transaction as the business change; published by a relay process. |
+| Relay | relay | A process that picks up the outbox via `FOR UPDATE SKIP LOCKED` and publishes to Kafka. |
+| Idempotent consumer | idempotent consumer | A consumer that deduplicates by `event_id` in the same transaction as the business effect. |
+| Account | account (`account`) | A Ledger accounting unit with a currency and type. In code — `account`. Not "wallet", not "balance". |
+| Entry | entry (`entry`) | One side of a double entry: a debit or credit of an account by an amount. In code — `entry`. |
+| Ledger transaction | ledger transaction | A business operation that produces ≥2 entries. In code — `ledger_transaction`. Always distinct from a "DB transaction". |
+| DB transaction | DB transaction | An atomicity boundary in PostgreSQL. Never called simply "transaction" next to money. |
+| Transfer | transfer (`transfer`) | A business operation between accounts; consists of ledger transactions and entries. |
+| Reconciliation | reconciliation | Comparing the internal ledger with an external provider and finding discrepancies. |
+| `idempotency_keys` | `idempotency_keys` | A table of idempotency keys with TTL, status, and a stored `response_code`; separate from the permanent `transfers` journal. |
+| `ledger_transactions.kind` | `kind` | Ledger transaction type: `transfer`, `refund`, `chargeback`, `capture`, `hold`, `reversal`; link to the source — `ref_tx_id`. |
+| Suspense account | suspense | A system account `kind='suspense'` for unresolved amounts during reconciliation; does not replace investigation. |
+| AppService | `AppService` | CRD in chapter 06: a description of an application (image, replicas, resources) managed by the operator. |
+| Gateway | gateway | TLS-terminating proxy of chapter 07. Not "load balancer", not "ingress". |
+| Upstream | upstream | An internal service behind the gateway. |
+| Document | document (`document`) | A source file in Sage before chunking. |
+| Chunk | chunk | A fragment of a document that is indexed and gets into the model's context. |
+| Golden set | golden set | A labeled set of questions with reference answers and `document_id`/`chunk_id` for RAG regression. |
 
-### 4.2. Архитектурная схема
+### 3.3. Technical terms
+
+| Term | How we write it in the text | Short definition |
+|---|---|---|
+| Goroutine | goroutine (`goroutine`) | A lightweight execution thread managed by the runtime; the stack grows as needed. |
+| GMP | GMP model | Scheduler: G — goroutine, M — OS thread, P — local queue. `GOMAXPROCS` — number of P. |
+| Context | context | A tree of cancellation, deadlines, and request-scoped values; passed as the first argument. |
+| Escape analysis | escape analysis | The compiler's decision whether a value lives on the stack or moves to the heap. |
+| Goroutine leak | goroutine leak | A goroutine permanently blocked on a channel, mutex, or network. |
+| Data race | data race | Concurrent access to memory without synchronization where at least one operation is a write. |
+| `errgroup` | `errgroup` | A group of goroutines with the first error and cancellation via `WithContext`. |
+| Idempotency | idempotency | Repeating an operation with the same key does not create a new effect. |
+| Keyset pagination | keyset pagination | Pages by `(created_at, id)` instead of `OFFSET`. Not "cursor pagination". |
+| N+1 | N+1 query | One query spawns N additional queries in a loop; fixed by a join or batch. |
+| MVCC | MVCC | A reader sees a snapshot and does not block a writer; `VACUUM` removes old versions. |
+| WAL | WAL | Write-ahead log: durability, replication, point-in-time recovery. |
+| Isolation level | isolation level | Read Committed / Repeatable Read / Serializable — a set of observable anomalies. |
+| SSI | SSI | Optimistic implementation of `SERIALIZABLE`; a conflict yields `40001`, the transaction is retried in full. |
+| Write skew | write skew | Two transactions read overlapping data, write to different rows, and together break an invariant. |
+| Write amplification | write amplification | Growth in write volume due to indexes, replicas, or compaction. |
+| Partition | partition | An ordered log within a topic; ordering is guaranteed only within a partition. |
+| Consumer group | consumer group | A group of consumers sharing a topic's partitions; a rebalance redistributes them. |
+| At-least-once | at-least-once | Delivery at least once; duplicates are possible and must be handled. |
+| Exactly-once | exactly-once | "Exactly one effect": a Kafka transaction plus an idempotent sink. |
+| ISR | ISR | In-sync replicas of a partition; with `acks=all` a write waits for their acknowledgment. |
+| Consumer lag | consumer lag | The difference between the last offset and the committed one — the main lag signal. |
+| DLQ | DLQ | A queue of messages not processed after N attempts; requires an alert and replay. |
+| Backpressure | backpressure | Slowing the producer when the consumer can't keep up. |
+| Circuit breaker | circuit breaker | After a series of errors, fail fast, then a trial half-open. |
+| SLI / SLO / error budget | SLI, SLO, error budget | Measurement → target for it → allowed share of violations; when the budget burns, releases slow down. |
+| Burn rate | burn rate | The rate of error budget consumption relative to the target window. |
+| pprof | pprof | Profiler for CPU, heap, goroutine, mutex, block. |
+| Span / trace | span, trace | A unit of work and a call tree in OpenTelemetry. |
+| CRD | CRD | A Kubernetes API extension: a new resource type with a schema and versions. |
+| Reconcile loop | reconcile loop | Controller loop: compare desired with observed and take a step toward convergence. |
+| Finalizer | finalizer | A marker that prevents deleting an object until the controller's cleanup. |
+| SSA | SSA | Server-side apply: the server stores field ownership and resolves conflicts. |
+| GitOps | GitOps | Git is the single source of desired state, an agent syncs the cluster. |
+| TLS / SNI | TLS, SNI | Encrypted transport; SNI selects a certificate by hostname during the handshake. |
+| mTLS | mTLS | TLS where both sides present and verify certificates. |
+| PKI / CA | PKI, CA | Key infrastructure and a certificate authority that signs certificates. |
+| RAG | RAG | Generating an answer from knowledge fragments retrieved from an external index. |
+| Chunking | chunking | Splitting a document into indexable fragments. |
+| HNSW / IVFFlat | HNSW, IVFFlat | pgvector ANN indexes: a graph (fast, expensive) and lists (cheaper, weaker recall). |
+| BM25 | BM25 | Lexical ranking by frequency and length; `ts_rank_cd` is not BM25. |
+| RRF | RRF | Rank fusion: `Σ 1/(k + rank_i)`, usually `k = 60`. |
+| Rerank | rerank | Reordering the top-N candidates with a cross-encoder. |
+| Recall@k | recall@k | The share of relevant documents that made it into the top-k. |
+| Faithfulness | faithfulness | How well the answer is supported by the retrieved context. |
+| Prompt injection | prompt injection | Instructions inside data that override the model's behavior. |
+| pgx / pgxpool | `pgx`, `pgxpool` | PostgreSQL driver and connection pool; an alternative to `database/sql`, the book's main path. |
+| SQLSTATE | SQLSTATE | A five-character PostgreSQL error code: `23505` — unique_violation, `40P01` — deadlock, `40001` — serialization. |
+| FX | FX | Currency conversion at a rate; the rate is fixed in the entry, rounding once. |
+| Chart of accounts | chart of accounts | A plan of accounts with asset/liability/equity/revenue/expense types and normal balance. |
+| Normal balance | normal balance | The side of an account where the balance grows: debit for asset/expense, credit for liability/equity/revenue. |
+| Trial balance | trial balance | A report that debit and credit balances of all accounts are equal. |
+| Suspense account | suspense account | An account for unresolved amounts: a discrepancy is visible and not lost. |
+| Refund / chargeback / partial capture / hold | refund, chargeback, partial capture, hold | Refund, dispute, partial capture, and hold; each is a separate ledger transaction. |
+| Hash chain | hash chain | An audit log where each record hashes the previous one; tampering is detectable. |
+| Tamper-evident | tamper-evident | The property of a log to detect retroactive modification. |
+| Settlement file | settlement file | A provider statement for a period — the input to reconciliation. |
+| Fail-open / fail-closed | fail-closed | Behavior when a check fails: allow or block; for money — fail-closed. |
+| AML / KYC | AML, KYC | Anti-money laundering and customer verification; a separate loop from anti-fraud. |
+| Sanctions screening | sanctions screening | Checking against sanctions lists before an operation. |
+| PCI DSS / PSD2 | PCI DSS, PSD2 | Card data standard and the EU payment services directive. |
+| Advisory lock | advisory lock | A PostgreSQL lock by numeric key; `pg_advisory_xact_lock` is released on commit/rollback. |
+| `SKIP LOCKED` | `SKIP LOCKED` | `SELECT ... FOR UPDATE` that skips locked rows; for queues, not for money. |
+| JWT | JWT | A signed token `header.claims.signature`; replaces the password on subsequent requests. Don't confuse with a session — a JWT is verified without the DB, but revoked only via `exp`. |
+| RBAC | RBAC | Permissions by role (owner/admin/member) and actions on a resource. Don't confuse with authentication — RBAC answers "what is allowed". |
+| Password KDF | bcrypt, argon2id | A slow salted password hash: bcrypt cost 10–12, argon2id m/t/p. Don't confuse with SHA/MD5 — a fast hash can be brute-forced offline. |
+| ETag | `ETag` | A resource "fingerprint" in HTTP; with `If-Match` it gives optimistic concurrency at the transport level. Don't confuse with the `version` field — same effect, but in the domain model. |
+| SSE | SSE | Server-Sent Events: a one-way event stream from server to client. Don't confuse with WebSocket — that's two-way. |
+| Slowloris | slowloris | A DoS attack by slow header sending; keeps a connection open and consumes descriptors. |
+| `slog` | `slog` | Structured logging from stdlib (Go 1.21+); fields instead of strings. |
+| Request ID | request ID | A request identifier propagated through logs and the response; ties together records of one request. Don't confuse with trace ID — request ID lives in one service. |
+| Testcontainers | testcontainers | Bringing up real dependencies (DB, broker) in a container for integration tests. |
+| OpenAPI | OpenAPI | A machine-readable HTTP API specification (endpoints, schemas, codes); generates clients and documentation. |
+| Fencing token | fencing token | A monotonic lease version number: a stale worker cannot extend someone else's lease. Don't confuse with Redis-lock — a lock protects a short section, fencing protects a task longer than TTL. |
+| DB-lease | DB-lease | Taking a background task with a conditional `UPDATE ... WHERE locked_until < now() RETURNING version` + heartbeat. |
+| Cache stampede / penetration / avalanche | stampede, penetration, avalanche | Three cache failures: one hot key (`singleflight`), nonexistent keys (negative cache), mass TTL expiration (jitter). |
+
+---
+
+## 4. End-to-End Project architecture
+
+### 4.1. Essence and business task
+
+The book **does not build a single monolith**. It builds **a portfolio of eight independent production-like services** that share a framework, conventions, and a common line of increasing complexity: from a single HTTP service with PostgreSQL to a RAG platform in Kubernetes. The reader solves the same business task at every maturity level: "a service that starts with one command, holds load, can be explained in an interview, and has measurable proof."
+
+Cross-cutting lines that must not be lost:
+
+1. **Service skeleton** (repository structure, layers, config, logs, tests, Docker, CI) appears in chapter 01 and is reused in 02–08 without changes in approach.
+2. **Data.** PostgreSQL is the primary store in all chapters; the schema and its invariants evolve from CRUD (01) to money (04) and vectors (08).
+3. **Observability** appears as request ID and `slog` in 01, metrics in 02, traces in 03, SLO in 05, and becomes mandatory in 07–08.
+4. **Reliability.** Idempotency is introduced in 01 (Idempotency-Key), deepened in 02 (idempotent consumer), becomes an invariant in 04 (money), and remains in 08 (ingest).
+5. **PostgreSQL section** — a practical cross-cutting mini-ledger (`accounts`, `ledger_entries`, `transfers`) with 44 assignments; it links chapters 01, 02, 04, 05, 08. This is a simplified learning schema, not a copy of chapter 04; field correspondence — `reference/research/postgresql/02-schema-design.md#alignment-with-the-canonical-schema-of-chapter-04`.
+
+**Reading rule:** each chapter is self-contained. Dependencies in §4.4 are knowledge prerequisites, not mandatory code from the previous chapter. If a chapter requires an artifact, it says so explicitly ("take the service from chapter 01").
+
+### 4.2. Architecture diagram
 
 ```mermaid
 graph TD
@@ -390,7 +390,7 @@ graph TD
     OPER["06 Operator<br/>CRD · Terraform · GitOps"]
     GATE["07 Gate<br/>TLS · mTLS · proxy"]
     SAGE["08 Sage<br/>RAG · pgvector · eval"]
-    PG["PostgreSQL-раздел<br/>6 блоков · мини-ledger"]
+    PG["PostgreSQL section<br/>6 blocks · mini-ledger"]
 
     CORE --> PULSE
     CORE --> MESH
@@ -407,7 +407,7 @@ graph TD
     PG -.-> SAGE
 ```
 
-Типовой поток одного сервиса (общий для всех глав):
+Typical flow of one service (common to all chapters):
 
 ```text
 client → middleware → handler → service → repo → PostgreSQL
@@ -416,44 +416,44 @@ client → middleware → handler → service → repo → PostgreSQL
                                   └── metrics / traces / logs → Prometheus / OTel
 ```
 
-Стандартный каркас репозитория главы:
+Standard chapter repository skeleton:
 
 ```text
-cmd/api/main.go          # сборка графа зависимостей, сигналы, shutdown
-internal/<domain>/       # типы, инварианты, сервис, интерфейсы потребителя
-internal/postgres/       # repo на pgx, маппинг строк
-internal/http/           # handler, middleware, маппинг ошибок
-migrations/              # goose, только вперёд
-deploy/                  # Dockerfile, compose, Helm-чарт, манифесты
+cmd/api/main.go          # dependency graph assembly, signals, shutdown
+internal/<domain>/       # types, invariants, service, consumer interfaces
+internal/postgres/       # pgx repo, row mapping
+internal/http/           # handler, middleware, error mapping
+migrations/              # goose, forward only
+deploy/                  # Dockerfile, compose, Helm chart, manifests
 Makefile                 # run, test, lint, migrate-up, bench
-.env.example             # все переменные без значений-секретов
+.env.example             # all variables without secret values
 ```
 
-### 4.3. Поэтапная эволюция по главам
+### 4.3. Step-by-step evolution across chapters
 
-| Глава | Проект | Что добавляется к общему ядру | Новый компонент | Доказательство |
+| Chapter | Project | What is added to the common core | New component | Proof |
 |---|---|---|---|---|
-| 01 | TaskFlow | каркас, слои, `pgx`, миграции, тесты, Docker, CI, идемпотентность | PostgreSQL | `docker compose up` + зелёный CI + OpenAPI |
-| 02 | Pulse | события, гарантии доставки, кэш, аналитика | Kafka, outbox + relay, Redis, ClickHouse | отчёт «нет потерь и дублей», consumer lag = 0 |
-| 03 | Mesh | контракты, дедлайны, метаданные, деплой | gRPC, protobuf, Kubernetes, Helm | три сервиса в `kind`, трассировка запроса end-to-end |
-| 04 | Ledger | инварианты, изоляция, денежные операции, аудит | double-entry, SSI, антифрод | отчёт сверки, отсутствие write skew под нагрузкой |
-| 05 | Beacon | измерение и оптимизация | pprof, k6, Prometheus, OTel, SLO | график p99 до/после и burn-rate алерт |
-| 06 | Operator | автоматизация платформы | CRD `AppService`, controller-runtime, Terraform, Argo CD | оператор идемпотентно приводит кластер к желаемому состоянию |
-| 07 | Gate | сеть, безопасность, эксплуатация | собственный CA, mTLS, reverse proxy, hot reload | gateway с mTLS и нагрузочный тест |
-| 08 | Sage | данные + модели + стоимость | ingestion, chunking, pgvector, hybrid search, eval | recall@k на golden set, трейсы стадий, стоимость запроса |
+| 01 | TaskFlow | skeleton, layers, `pgx`, migrations, tests, Docker, CI, idempotency | PostgreSQL | `docker compose up` + green CI + OpenAPI |
+| 02 | Pulse | events, delivery guarantees, cache, analytics | Kafka, outbox + relay, Redis, ClickHouse | report "no losses or duplicates", consumer lag = 0 |
+| 03 | Mesh | contracts, deadlines, metadata, deployment | gRPC, protobuf, Kubernetes, Helm | three services in `kind`, end-to-end request tracing |
+| 04 | Ledger | invariants, isolation, money operations, audit | double-entry, SSI, anti-fraud | reconciliation report, no write skew under load |
+| 05 | Beacon | measurement and optimization | pprof, k6, Prometheus, OTel, SLO | p99 before/after chart and burn-rate alert |
+| 06 | Operator | platform automation | CRD `AppService`, controller-runtime, Terraform, Argo CD | operator idempotently drives the cluster to desired state |
+| 07 | Gate | network, security, operations | own CA, mTLS, reverse proxy, hot reload | gateway with mTLS and load test |
+| 08 | Sage | data + models + cost | ingestion, chunking, pgvector, hybrid search, eval | recall@k on golden set, stage traces, request cost |
 
-### 4.4. Сквозные соглашения проекта
+### 4.4. Cross-cutting project conventions
 
-- **Один проект = один репозиторий = один артефакт.** Общего монорепозитория нет; переиспользуются конвенции и каркас, а не код.
-- **Конфиг** — только из env, с `.env.example`; дефолты допустимы лишь для локального запуска.
-- **Ошибки** — значения: sentinel → wrap `%w` → typed; транспортный маппинг живёт на границе handler.
-- **Транзакции** открывает service, не handler и не repo.
-- **Интерфейс** объявляет потребитель, в своём пакете.
-- **Идемпотентность** есть у каждой операции, которую клиент вправе повторить.
-- **Время** — `timestamptz`, в коде `time.Time` в UTC; деньги — целые minor units.
-- **Секреты** — только env/Secrets; в логах нет PII, токенов и тел запросов.
-- **Версии** — из §2.1; расхождение версий между главами считается ошибкой книги.
+- **One project = one repository = one artifact.** There is no shared monorepo; conventions and skeleton are reused, not code.
+- **Config** — from env only, with `.env.example`; defaults are allowed only for local runs.
+- **Errors** — values: sentinel → wrap `%w` → typed; transport mapping lives at the handler boundary.
+- **Transactions** are opened by the service, not the handler or repo.
+- **Interface** is declared by the consumer, in its own package.
+- **Idempotency** exists for every operation the client may retry.
+- **Time** — `timestamptz`, in code `time.Time` in UTC; money — integer minor units.
+- **Secrets** — only env/Secrets; no PII, tokens, or request bodies in logs.
+- **Versions** — from §2.1; a version mismatch between chapters is a book error.
 
-### 4.5. Границы книги
+### 4.5. Book boundaries
 
-Не входят: frontend и мобильная разработка, C++/Rust как отдельные треки, ГОСТ-криптография и импортозамещённые ОС (только обзор в 07), LeetCode-марафон и сертификации, «Go с нуля без кода». Английский трек и mock-интервью идут параллельно, но не являются главами.
+Not included: frontend and mobile development, C++/Rust as separate tracks, GOST cryptography and import-substituted OSes (overview only in 07), LeetCode marathon and certifications, "Go from zero without code". The English track and mock interviews run in parallel but are not chapters.

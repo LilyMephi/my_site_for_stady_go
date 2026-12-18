@@ -1,15 +1,15 @@
-# Миссия уточнена: C++ → Go, remote abroad, 2–3 часа в день
+# Mission clarified: C++ → Go, remote abroad, 2–3 hours a day
 
-Пользователь работает C++-разработчиком в РФ и переходит на Go; цель — удалённая работа за рубежом (EU/US).
-Уровень не начальный: есть pet-проекты и понимание принципов, но Go-специфика и темы проектов (Kafka, gRPC,
-K8s, observability, fintech, RAG) не освоены. Темп — 2–3 часа в день (14–21 ч/нед), горизонт 6–9 месяцев.
-Все 8 проектов и темы сохраняются.
+The user works as a C++ developer in Russia and is transitioning to Go; the goal is remote work abroad (EU/US).
+The level is not beginner: there are pet projects and an understanding of principles, but Go specifics and project topics (Kafka, gRPC,
+K8s, observability, fintech, RAG) are not mastered. Pace — 2–3 hours a day (14–21 h/week), horizon 6–9 months.
+All 8 projects and topics are retained.
 
-**Implications:** не тратить время на базовый синтаксис и «что такое горутина»; начинать проект 01 с
-диагностики и быстро проходить M0–M1, но не пропускать Go-идиомы и acceptance-критерии. Приоритет — abroad-стек:
-Kubernetes, Terraform/AWS, observability, GitOps и английский. РФ-специфика (ClickHouse/highload/ГОСТ) остаётся
-как fallback. Mock-интервью постепенно переводить на английский; добавить параллельный English-трек.
+**Implications:** don't spend time on basic syntax and "what is a goroutine"; start project 01 with
+diagnostics and move through M0–M1 quickly, but don't skip Go idioms and acceptance criteria. Priority — the abroad stack:
+Kubernetes, Terraform/AWS, observability, GitOps and English. Russia-specific topics (ClickHouse/highload/GOST) remain
+as a fallback. Mock interviews are gradually moved to English; add a parallel English track.
 
-**Evidence:** прямые ответы пользователя в чате 04.12.2026.
+**Evidence:** direct user answers in chat 04.12.2026.
 
 **Status:** active

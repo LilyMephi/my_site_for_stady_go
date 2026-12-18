@@ -1,38 +1,39 @@
 # Gate
 
-TLS-терминирующий reverse proxy: SNI, mTLS, rate limiting, circuit breaker, hot reload и наблюдаемость.
+A TLS-terminating reverse proxy: SNI, mTLS, rate limiting, circuit breaker, hot reload, and observability.
 
-## Запуск
+## Getting started
 
 ```bash
-make pki           # создать CA и сертификаты
-make run           # gateway на :8443
+make pki           # create CA and certificates
+make run           # gateway on :8443
 curl --cacert pki/ca.crt https://gateway.local:8443/healthz
 make loadtest      # k6
 ```
 
-## Документация
+## Documentation
 
-- **[PROJECT.md](./PROJECT.md)** — теория TLS/PKI, reverse proxy, rate limit и план по milestone'ам.
-- **[theory.html](./theory.html)** — та же теория в виде отдельного сайта: навигация, подсветка кода, кнопка «скопировать код».
-- [Брифинг проекта](../../lessons/0007-project-gate.html) — урок с quiz.
-- [Словарь](../../reference/glossary.html) — mTLS и другие термины.
+- **[PROJECT.md](./PROJECT.md)** — TLS/PKI theory, reverse proxy, rate limiting, and the milestone plan.
+- **[theory.html](./theory.html)** — the same theory as a standalone site: navigation, code highlighting, and a "copy code" button.
+- [Project briefing](../../lessons/0007-project-gate.html) — a lesson with a quiz.
+- [Glossary](../../reference/glossary.html) — mTLS and other terms.
 
-## Стек
+## Stack
 
 Go · crypto/tls · crypto/x509 · httputil.ReverseProxy · Redis · Prometheus · OpenTelemetry · k6 · Linux.
 
-## Статус
+## Status
 
-- [ ] M0. HTTP-proxy
-- [ ] M1. TLS и PKI
-- [ ] M2. Rate limit и resilience
-- [ ] M3. Graceful reload и Linux
+- [ ] M0. HTTP proxy
+- [ ] M1. TLS and PKI
+- [ ] M2. Rate limiting and resilience
+- [ ] M3. Graceful reload and Linux
 - [ ] M4. Observability
-- [ ] M5. Security и нагрузка
-- [ ] M6. Документация
+- [ ] M5. Security and load
+- [ ] M6. Documentation
 
 ## Definition of Done
 
-TLS 1.3, SNI, mTLS с проверкой цепочки; rate limit в кластере; hot reload без обрыва; 5k RPS с p99; runbook
-ротации. Полный чек-лист — в [PROJECT.md §5](./PROJECT.md#5-definition-of-done).
+TLS 1.3, SNI, mTLS with chain verification; rate limiting in the cluster; hot reload without drops; 5k
+RPS with p99; a rotation runbook. The full checklist is in
+[PROJECT.md §5](./PROJECT.md#5-definition-of-done).

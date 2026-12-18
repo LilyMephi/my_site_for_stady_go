@@ -68,23 +68,23 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "copy-code";
-    button.textContent = "Копировать";
-    button.setAttribute("aria-label", "Скопировать код");
-    button.title = "Скопировать код";
+    button.textContent = "Copy";
+    button.setAttribute("aria-label", "Copy code");
+    button.title = "Copy code";
 
     button.addEventListener("click", function () {
       copyText(code.textContent)
         .then(function () {
-          button.textContent = "Скопировано";
+          button.textContent = "Copied";
           button.classList.add("is-copied");
         })
         .catch(function () {
-          button.textContent = "Ошибка";
+          button.textContent = "Error";
           button.classList.remove("is-copied");
         })
         .finally(function () {
           window.setTimeout(function () {
-            button.textContent = "Копировать";
+            button.textContent = "Copy";
             button.classList.remove("is-copied");
           }, 1600);
         });

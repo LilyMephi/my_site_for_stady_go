@@ -40,7 +40,7 @@ def main() -> int:
 
         checks = {
             "doctype": text.lstrip().lower().startswith("<!doctype html>"),
-            "lang": '<html lang="ru">' in text,
+            "lang": '<html lang="en">' in text,
             "title": text.count("<title>") == 1,
             "description": 'name="description"' in text,
             "viewport": "width=device-width" in text,

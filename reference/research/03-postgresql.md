@@ -1,130 +1,130 @@
-# Research: PostgreSQL, MVCC и транзакции
+# Research: PostgreSQL, MVCC, and transactions
 
-**Дата:** 08.12.2026
-**Проекты:** 01 (база), 04 (финтех)
-**Статус:** draft
-**Версия:** PostgreSQL 19 (19.11.2026); курс использует 16+ для стабильности.
+**Date:** 08.12.2026
+**Projects:** 01 (basics), 04 (fintech)
+**Status:** draft
+**Version:** PostgreSQL 19 (19.11.2026); the course uses 16+ for stability.
 
-## Вопросы
+## Questions
 
-1. Как MVCC позволяет читателям не блокировать писателей?
-2. Чем RC/RR/Serializable отличаются в PostgreSQL и какие аномалии остаются?
-3. Какие lock-моды есть и когда использовать `FOR UPDATE`/`FOR SHARE`/`SKIP LOCKED`?
-4. Какие индексы и как читать `EXPLAIN`?
-5. Как делать keyset-пагинацию, миграции и пул соединений?
+1. How does MVCC let readers avoid blocking writers?
+2. How do RC/RR/Serializable differ in PostgreSQL, and which anomalies remain?
+3. Which lock modes exist, and when do you use `FOR UPDATE`/`FOR SHARE`/`SKIP LOCKED`?
+4. Which indexes exist, and how do you read `EXPLAIN`?
+5. How do you do keyset pagination, migrations, and connection pooling?
 
-## Факты
+## Facts
 
 ### MVCC
 
-- PostgreSQL использует multiversion concurrency control: читатели видят снимок и не блокируют
-  писателей; писатели не блокируют читателей. Старые версии строк убирает `VACUUM`.
-  Источник: [PostgreSQL: Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html).
-- `VACUUM` нужен для освобождения места и предотвращения wraparound; bloat — следствие долгих
-  транзакций и редкого vacuum. Источник: [Routine Vacuuming](https://www.postgresql.org/docs/current/routine-vacuuming.html).
-- Sequence не транзакционны: `nextval` не откатывается. Источник: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html), Important.
+- PostgreSQL uses multiversion concurrency control: readers see a snapshot and don't block
+  writers; writers don't block readers. Old row versions are removed by `VACUUM`.
+  Source: [PostgreSQL: Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html).
+- `VACUUM` is needed to reclaim space and prevent wraparound; bloat is a consequence of long
+  transactions and infrequent vacuuming. Source: [Routine Vacuuming](https://www.postgresql.org/docs/current/routine-vacuuming.html).
+- Sequences are not transactional: `nextval` is not rolled back. Source: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html), Important.
 
-### Изоляция
+### Isolation
 
-- `Read Committed` — уровень по умолчанию: каждый запрос видит снимок на момент начала запроса;
-  два `SELECT` в одной транзакции могут увидеть разные данные.
-  Источник: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html).
-- `Repeatable Read` в PostgreSQL видит снимок на момент начала транзакции и **не допускает phantom read**,
-  но допускает **serialization anomalies** (например, write skew).
-  Источник: Transaction Isolation, Table 13.1.
-- `Serializable` реализован через **SSI** (Serializable Snapshot Isolation): отслеживает
-  read/write dependencies и прерывает транзакцию с `40001`.
-  Источник: Transaction Isolation, §13.2.3.
-- При `40001` нужно повторить **всю транзакцию** с новым снимком; retry только части транзакции
-  небезопасен. Источник: Transaction Isolation, §13.2.2.
-- `READ ONLY DEFERRABLE` ждёт безопасный снимок; это единственный случай, когда Serializable
-  блокируется, а RR — нет. Источник: Transaction Isolation, §13.2.3.
-- SSI использует predicate locks `SIReadLock`, видимые в `pg_locks`.
-  Источник: Transaction Isolation, §13.2.3.
+- `Read Committed` is the default level: each statement sees a snapshot at the start of the statement;
+  two `SELECT`s in one transaction can see different data.
+  Source: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html).
+- `Repeatable Read` in PostgreSQL sees a snapshot at the start of the transaction and **does not allow phantom reads**,
+  but does allow **serialization anomalies** (for example, write skew).
+  Source: Transaction Isolation, Table 13.1.
+- `Serializable` is implemented via **SSI** (Serializable Snapshot Isolation): it tracks
+  read/write dependencies and aborts a transaction with `40001`.
+  Source: Transaction Isolation, §13.2.3.
+- On `40001`, you must retry the **whole transaction** with a new snapshot; retrying only part of the transaction
+  is unsafe. Source: Transaction Isolation, §13.2.2.
+- `READ ONLY DEFERRABLE` waits for a safe snapshot; this is the only case where Serializable
+  blocks but RR doesn't. Source: Transaction Isolation, §13.2.3.
+- SSI uses predicate locks `SIReadLock`, visible in `pg_locks`.
+  Source: Transaction Isolation, §13.2.3.
 
-### Блокировки
+### Locking
 
-- Табличные lock-моды: `ACCESS SHARE`, `ROW SHARE`, `ROW EXCLUSIVE`, `SHARE UPDATE EXCLUSIVE`,
+- Table lock modes: `ACCESS SHARE`, `ROW SHARE`, `ROW EXCLUSIVE`, `SHARE UPDATE EXCLUSIVE`,
   `SHARE`, `SHARE ROW EXCLUSIVE`, `EXCLUSIVE`, `ACCESS EXCLUSIVE`.
-  Источник: [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html).
-- Строчные: `FOR UPDATE`, `FOR NO KEY UPDATE`, `FOR SHARE`, `FOR KEY SHARE`; они блокируют
-  писателей/локеров, но не читателей. Источник: Explicit Locking, §13.3.2.
-- `FOR UPDATE` может писать на диск; `FOR NO KEY UPDATE` слабее и не блокирует `FOR KEY SHARE`.
-  Источник: Explicit Locking, §13.3.2.
-- Дедлок возникает при разном порядке блокировок; PostgreSQL сам аварийно завершает одну транзакцию.
-  Лучшая защита — одинаковый порядок захвата. Источник: Explicit Locking, §13.3.4.
-- `pg_advisory_xact_lock` — транзакционная advisory-блокировка; освобождается при commit/rollback.
-  Источник: Explicit Locking, §13.3.5.
-- `SKIP LOCKED` — для очередей; не для денежных операций, где нужен строгий порядок/консистентность.
+  Source: [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html).
+- Row-level: `FOR UPDATE`, `FOR NO KEY UPDATE`, `FOR SHARE`, `FOR KEY SHARE`; they block
+  writers/lockers, but not readers. Source: Explicit Locking, §13.3.2.
+- `FOR UPDATE` may write to disk; `FOR NO KEY UPDATE` is weaker and doesn't block `FOR KEY SHARE`.
+  Source: Explicit Locking, §13.3.2.
+- Deadlocks arise from different lock orders; PostgreSQL itself aborts one transaction.
+  The best defense is a consistent lock acquisition order. Source: Explicit Locking, §13.3.4.
+- `pg_advisory_xact_lock` is a transactional advisory lock; released on commit/rollback.
+  Source: Explicit Locking, §13.3.5.
+- `SKIP LOCKED` is for queues; not for money operations that need strict ordering/consistency.
 
-### Индексы и планы
+### Indexes and plans
 
-- Типы индексов: B-tree (по умолчанию), hash, GiST, SP-GiST, GIN, BRIN.
-  Источник: [Index Types](https://www.postgresql.org/docs/current/indexes-types.html).
-- Partial/expression/covering/multicolumn индексы нужны под конкретный запрос; индекс замедляет
-  вставки и занимает место.
-- `EXPLAIN (ANALYZE, BUFFERS)` выполняет запрос и показывает реальные строки, время и чтения страниц;
-  `EXPLAIN` без `ANALYZE` — оценка планировщика.
-  Источник: [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html).
-- `pg_stat_statements` помогает найти тяжёлые запросы; `auto_explain` — план медленных запросов.
-  Источник: [pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html).
+- Index types: B-tree (default), hash, GiST, SP-GiST, GIN, BRIN.
+  Source: [Index Types](https://www.postgresql.org/docs/current/indexes-types.html).
+- Partial/expression/covering/multicolumn indexes are needed for a specific query; an index slows down
+  inserts and takes up space.
+- `EXPLAIN (ANALYZE, BUFFERS)` executes the query and shows actual rows, timing, and page reads;
+  `EXPLAIN` without `ANALYZE` is the planner's estimate.
+  Source: [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html).
+- `pg_stat_statements` helps find heavy queries; `auto_explain` logs plans of slow queries.
+  Source: [pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-### Пагинация, N+1, миграции, пул
+### Pagination, N+1, migrations, pool
 
 - Keyset: `where (created_at, id) < ($1, $2) order by created_at desc, id desc limit $3`;
-  `id` — tiebreaker. OFFSET сканирует и выбрасывает строки.
-- N+1: один запрос за списком + N запросов за связями; лечится JOIN, batch `id = any($1)` или
-  предзагрузкой.
-- Миграции: только вперёд; для несовместимых изменений — expand/contract; `CREATE INDEX CONCURRENTLY`
-  не блокирует запись, но не может выполняться внутри транзакции.
-- Пул: `database/sql` — `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime`;
+  `id` is the tiebreaker. OFFSET scans and discards rows.
+- N+1: one query for the list + N queries for relations; treated with JOIN, a batch `id = any($1)`, or
+  eager loading.
+- Migrations: forward only; for incompatible changes use expand/contract; `CREATE INDEX CONCURRENTLY`
+  doesn't block writes, but can't run inside a transaction.
+- Pool: `database/sql` — `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`, `SetConnMaxIdleTime`;
   `pgxpool` — `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`, `HealthCheckPeriod`.
-  Источник: [database/sql](https://pkg.go.dev/database/sql#DB), [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config).
+  Source: [database/sql](https://pkg.go.dev/database/sql#DB), [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config).
 
 ## Mental models
 
-- **MVCC — это снимки, а не блокировки.** Читатель не ждёт писателя; но старые версии надо убирать.
-- **Уровень изоляции — это набор разрешённых аномалий.** Выбирайте по инварианту, а не «на всякий случай».
-- **Write skew не ловится обычной блокировкой строки.** Нужен Serializable, якорная строка или constraint.
-- **Индекс — под запрос, а не «на всякий случай».** Сначала план, потом индекс.
-- **Retry `40001` — это часть протокола, а не ошибка.** Без retry Serializable неудобен.
+- **MVCC is snapshots, not locks.** A reader doesn't wait for a writer; but old versions have to be cleaned up.
+- **Isolation level is a set of allowed anomalies.** Choose by invariant, not "just in case".
+- **Write skew isn't caught by ordinary row locking.** You need Serializable, an anchor row, or a constraint.
+- **An index is for a query, not "just in case".** Plan first, then index.
+- **Retrying `40001` is part of the protocol, not an error.** Without retry, Serializable is inconvenient.
 
-## Следствия для проектов
+## Implications for projects
 
 ### 01 TaskFlow
 
-- Добавить таблицу RC/RR/Serializable с аномалиями и объяснить, почему для TaskFlow достаточно RC.
-- Добавить `ETag`/`If-Match` или `version` для optimistic locking; `409` при конфликте.
-- Добавить keyset-пагинацию с tiebreaker.
-- Добавить `EXPLAIN (ANALYZE, BUFFERS)` как обязательную практику.
-- Добавить пул `pgxpool` и его параметры.
-- Объяснить N+1 и batch-запрос.
+- Add an RC/RR/Serializable table with anomalies and explain why RC is enough for TaskFlow.
+- Add `ETag`/`If-Match` or `version` for optimistic locking; `409` on conflict.
+- Add keyset pagination with a tiebreaker.
+- Add `EXPLAIN (ANALYZE, BUFFERS)` as mandatory practice.
+- Add the `pgxpool` pool and its parameters.
+- Explain N+1 and the batch query.
 
 ### 04 Ledger
 
-- Углубить SSI, `40001`, retry whole transaction, `READ ONLY DEFERRABLE`.
-- Добавить lock-моды и порядок захвата, `pg_locks`, `deadlock_timeout`.
-- Добавить advisory locks и их границы.
-- Объяснить, почему `SKIP LOCKED` не для денег.
-- Добавить `23P01` exclusion constraints, `23505`, `40P01`.
+- Go deeper on SSI, `40001`, retrying the whole transaction, `READ ONLY DEFERRABLE`.
+- Add lock modes and acquisition order, `pg_locks`, `deadlock_timeout`.
+- Add advisory locks and their limits.
+- Explain why `SKIP LOCKED` is not for money.
+- Add `23P01` exclusion constraints, `23505`, `40P01`.
 
-## Заблуждения
+## Misconceptions
 
-- «Repeatable Read в PostgreSQL = Serializable». Нет, RR допускает serialization anomalies.
-- «Serializable не блокирует — значит, ошибок не будет». Нет, будут `40001`, нужен retry.
-- «MVCC отменяет VACUUM». Нет, старые версии надо чистить.
-- «Индекс всегда ускоряет». Нет, он замедляет запись и занимает место.
-- «OFFSET нормально работает на глубине». Нет, сканирует и выбрасывает строки.
-- «`FOR UPDATE` — единственный способ заблокировать строку». Есть `FOR NO KEY UPDATE`, `FOR SHARE`,
+- "Repeatable Read in PostgreSQL = Serializable." No, RR allows serialization anomalies.
+- "Serializable doesn't block, so there will be no errors." No, there will be `40001`, and you need a retry.
+- "MVCC eliminates VACUUM." No, old versions must be cleaned up.
+- "An index always speeds things up." No, it slows writes and takes up space.
+- "OFFSET works fine at depth." No, it scans and discards rows.
+- "`FOR UPDATE` is the only way to lock a row." There are `FOR NO KEY UPDATE`, `FOR SHARE`,
   `FOR KEY SHARE`.
 
-## Открытые вопросы
+## Open questions
 
-- Нужно ли в курсе поднимать partitioning и logical replication в проекте 04?
-- Какой уровень изоляции выбрать для Ledger по умолчанию: RR или Serializable?
-- Нужен ли `pg_stat_statements` в docker-compose проекта 01?
+- Should the course cover partitioning and logical replication in project 04?
+- Which isolation level should be the default for Ledger: RR or Serializable?
+- Is `pg_stat_statements` needed in the docker-compose of project 01?
 
-## Источники
+## Sources
 
 - [PostgreSQL: Concurrency Control](https://www.postgresql.org/docs/current/mvcc.html)
 - [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)

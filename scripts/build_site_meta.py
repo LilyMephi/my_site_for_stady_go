@@ -209,29 +209,29 @@ def robots() -> str:
 
 def not_found() -> str:
     return f"""<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Страница не найдена | Middle Go</title>
-{shell.noindex_meta("Страница не найдена | Middle Go", "Такой страницы на сайте нет. Вернитесь к маршруту курса или откройте раздел PostgreSQL.")}
+<title>Page not found | Middle Go</title>
+{shell.noindex_meta("Page not found | Middle Go", "This page does not exist on the site. Return to the course map or open the PostgreSQL section.")}
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
 {shell.header(0)}
 <main class="wide" id="main">
-  <p class="kicker">404 · страница не найдена</p>
-  <h1>Такой страницы нет</h1>
-  <p class="lede">Ссылка устарела или в адресе опечатка. Начните с маршрута курса — оттуда видно все проекты,
-  теорию и тесты.</p>
+  <p class="kicker">404 · page not found</p>
+  <h1>Page not found</h1>
+  <p class="lede">The link is outdated or there is a typo in the address. Start from the course map — it shows every project,
+  theory section and test.</p>
   <div class="progress-actions">
-    <a class="button primary" href="lessons/0000-course-map.html">Маршрут курса</a>
+    <a class="button primary" href="lessons/0000-course-map.html">Course map</a>
     <a class="button ghost" href="postgresql/index.html">PostgreSQL</a>
     <a class="button ghost" href="lessons/0010-qa.html">Q&amp;A</a>
   </div>
 </main>
 <footer class="site-footer">
-  <p>Middle Go · курс. <a href="lessons/0000-course-map.html">Вернуться на главную</a>.</p>
+  <p>Middle Go · course. <a href="lessons/0000-course-map.html">Back to home</a>.</p>
 </footer>
 </body>
 </html>

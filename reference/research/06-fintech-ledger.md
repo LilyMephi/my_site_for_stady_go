@@ -1,70 +1,70 @@
-# Research: финтех, ledger и сверка
+# Research: fintech, ledger, and reconciliation
 
-**Дата:** 08.12.2026
-**Проекты:** 04 (Ledger)
-**Статус:** draft
+**Date:** 08.12.2026
+**Projects:** 04 (Ledger)
+**Status:** draft
 
-## Вопросы
+## Questions
 
-1. Как представлять деньги и валюты без ошибок округления?
-2. Какие инварианты double-entry нужно проверять?
-3. Как устроены счета, проводки и закрытие периода?
-4. Какие транзакционные гарантии нужны для переводов?
-5. Как делать сверку, компенсации и антифрод?
+1. How do you represent money and currencies without rounding errors?
+2. Which double-entry invariants must be checked?
+3. How are accounts, entries, and period closing structured?
+4. Which transactional guarantees are needed for transfers?
+5. How do you do reconciliation, compensations, and anti-fraud?
 
-## Факты
+## Facts
 
-- ISO 4217 задаёт не только коды, но и **minor unit** (exponent): у JPY 0 знаков, у KWD/BHD/TND 3,
-  у большинства — 2. Правило «всегда 2 знака» — упрощение.
-  Источник: [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html).
-- `int64` minor units подходит для сумм, но нужна проверка переполнения при сложении/умножении;
-  для FX/процентов используйте `numeric`/`math/big` и явную политику округления.
-- Double-entry: каждая транзакция имеет равные дебет и кредит; сумма проводок по транзакции = 0.
-  Проводки неизменяемы; исправление — компенсирующая транзакция.
-- Chart of accounts: типы счетов (asset/liability/equity/revenue/expense), normal balance,
-  trial balance. Без этого «баланс» — просто число.
-- Suspense account — временный счёт для невыясненных сумм; не «место, где можно оставить мусор».
-- Chargeback/refund/partial capture — отдельные состояния и проводки, а не `UPDATE` исходной.
-- PostgreSQL: `SERIALIZABLE` использует SSI и `40001`; retry — всей транзакции. `FOR UPDATE`/
-  `FOR NO KEY UPDATE` — точечные блокировки; `23P01` — exclusion constraint; `40P01` — deadlock;
-  `23505` — unique violation.
-  Источник: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html),
+- ISO 4217 defines not only codes but also the **minor unit** (exponent): JPY has 0 decimal places, KWD/BHD/TND have 3,
+  most currencies have 2. The "always 2 decimal places" rule is a simplification.
+  Source: [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html).
+- `int64` minor units work for amounts, but you need overflow checks when adding/multiplying;
+  for FX/interest use `numeric`/`math/big` and an explicit rounding policy.
+- Double-entry: every transaction has equal debit and credit; the sum of entries per transaction = 0.
+  Entries are immutable; a correction is a compensating transaction.
+- Chart of accounts: account types (asset/liability/equity/revenue/expense), normal balance,
+  trial balance. Without this, "balance" is just a number.
+- A suspense account is a temporary account for unresolved amounts; not "a place where you can leave garbage".
+- Chargeback/refund/partial capture are separate states and entries, not an `UPDATE` of the original.
+- PostgreSQL: `SERIALIZABLE` uses SSI and `40001`; retry the whole transaction. `FOR UPDATE`/
+  `FOR NO KEY UPDATE` are targeted locks; `23P01` is an exclusion constraint; `40P01` is a deadlock;
+  `23505` is a unique violation.
+  Source: [Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html),
   [Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html).
-- Идемпотентность: уникальный ключ `(client_id, idempotency_key)` + хеш тела + сохранённый ответ;
-  конкурентные запросы сериализуются уникальным индексом; TTL обязателен.
-- Сверка: сравнение ledger с выпиской провайдера по `(provider_ref, amount, currency)`; расхождения
-  не «чинятся» автоматически, а попадают в отчёт/incident.
-- Аудит: кто/что/когда/request_id/версия кода; tamper-evident log (hash chain) для критичных операций;
-  retention определяется регуляторикой; PII маскируется.
-- PCI DSS — для карточных данных; PSD2/SCA — для платежей в ЕС; AML/KYC — отдельный контур.
-  Источники: [PCI DSS](https://www.pcisecuritystandards.org/), [PSD2](https://www.eba.europa.eu/regulation-and-policy/payment-services-and-electronic-money/revised-payment-services-directive-psd2).
+- Idempotency: a unique key `(client_id, idempotency_key)` + body hash + saved response;
+  concurrent requests are serialized by a unique index; a TTL is mandatory.
+- Reconciliation: comparing the ledger with the provider's statement by `(provider_ref, amount, currency)`; discrepancies
+  aren't "fixed" automatically but go into a report/incident.
+- Audit: who/what/when/request_id/code version; a tamper-evident log (hash chain) for critical operations;
+  retention is defined by regulation; PII is masked.
+- PCI DSS is for card data; PSD2/SCA is for payments in the EU; AML/KYC is a separate loop.
+  Sources: [PCI DSS](https://www.pcisecuritystandards.org/), [PSD2](https://www.eba.europa.eu/regulation-and-policy/payment-services-and-electronic-money/revised-payment-services-directive-psd2).
 
 ## Mental models
 
-- **Деньги — это тип, а не число.** Валюта, minor unit и округление — часть значения.
-- **Ledger — источник истины, баланс — производная.** Кэшированный баланс можно пересчитать.
-- **Ошибка не исправляется `UPDATE`.** Она исправляется компенсацией и аудитом.
-- **Сверка — детектор, а не автопочинка.** Расхождение — инцидент, а не routine.
+- **Money is a type, not a number.** Currency, minor unit, and rounding are part of the value.
+- **The ledger is the source of truth, the balance is derived.** A cached balance can be recomputed.
+- **An error isn't fixed with `UPDATE`.** It's fixed with a compensation and an audit.
+- **Reconciliation is a detector, not auto-repair.** A discrepancy is an incident, not routine.
 
-## Следствия для 04
+## Implications for 04
 
-- Уточнить ISO 4217: не все валюты имеют 2 знака.
-- Добавить проверку overflow и `numeric` для FX.
-- Добавить chart of accounts, normal balance, trial balance, suspense.
-- Добавить chargeback/refund/partial capture.
-- Добавить SSI/`40001`, lock-моды, `23P01`/`40P01`/`23505`.
-- Добавить конкурентную идемпотентность и TTL.
-- Добавить tamper-evident audit и retention.
+- Clarify ISO 4217: not all currencies have 2 decimal places.
+- Add overflow checks and `numeric` for FX.
+- Add chart of accounts, normal balance, trial balance, suspense.
+- Add chargeback/refund/partial capture.
+- Add SSI/`40001`, lock modes, `23P01`/`40P01`/`23505`.
+- Add concurrent idempotency and TTL.
+- Add tamper-evident audit and retention.
 
-## Заблуждения
+## Misconceptions
 
-- «Все валюты имеют 2 знака после запятой». Нет.
-- «Double-entry — это просто два UPDATE». Нет, это инвариант и неизменяемые проводки.
-- «Можно исправить баланс UPDATE'ом». Нет, только компенсацией.
-- «Сверка автоматически чинит расхождения». Нет, это incident.
-- «Антифрод можно держать в критическом пути без fallback». Нет.
+- "All currencies have 2 decimal places." No.
+- "Double-entry is just two UPDATEs." No, it's an invariant and immutable entries.
+- "You can fix a balance with an UPDATE." No, only with a compensation.
+- "Reconciliation automatically fixes discrepancies." No, it's an incident.
+- "Anti-fraud can be kept on the critical path without a fallback." No.
 
-## Источники
+## Sources
 
 - [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html)
 - [PostgreSQL: Transaction Isolation](https://www.postgresql.org/docs/current/transaction-iso.html)

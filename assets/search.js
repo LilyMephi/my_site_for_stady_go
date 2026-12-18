@@ -23,7 +23,6 @@
   function normalize(value) {
     return String(value || "")
       .toLowerCase()
-      .replace(/ё/g, "е")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -54,7 +53,7 @@
     overlay.hidden = true;
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "Поиск по сайту");
+    overlay.setAttribute("aria-label", "Search the site");
 
     dialog = document.createElement("div");
     dialog.className = "search-dialog";
@@ -64,7 +63,7 @@
 
     var label = document.createElement("label");
     label.setAttribute("for", "site-search-input");
-    label.textContent = "Поиск";
+    label.textContent = "Search";
 
     input = document.createElement("input");
     input.className = "search-input";
@@ -72,7 +71,7 @@
     input.type = "search";
     input.autocomplete = "off";
     input.spellcheck = false;
-    input.placeholder = "Тема, проект, термин…";
+    input.placeholder = "Topic, project, term…";
     input.setAttribute("aria-controls", "site-search-results");
 
     var close = document.createElement("button");
@@ -94,7 +93,7 @@
 
     var hint = document.createElement("p");
     hint.className = "search-hint";
-    hint.textContent = "↑ ↓ — выбрать · Enter — открыть";
+    hint.textContent = "↑ ↓ — select · Enter — open";
 
     dialog.appendChild(field);
     dialog.appendChild(count);
@@ -131,11 +130,11 @@
     overlay.hidden = false;
     document.body.classList.add("search-open");
     input.value = "";
-    count.textContent = "Загрузка…";
+    count.textContent = "Loading…";
     results.replaceChildren();
     input.focus();
     loadIndex().then(function () {
-      count.textContent = items.length ? "Начните вводить запрос" : "Индекс поиска недоступен";
+      count.textContent = items.length ? "Start typing a query" : "Search index is unavailable";
     });
   }
 
@@ -171,7 +170,7 @@
     selected = -1;
     results.replaceChildren();
     if (!query) {
-      count.textContent = items.length ? "Начните вводить запрос" : "Индекс поиска недоступен";
+      count.textContent = items.length ? "Start typing a query" : "Search index is unavailable";
       return;
     }
     var tokens = query.split(" ").filter(Boolean);
@@ -184,7 +183,7 @@
       return b.score - a.score || a.item.u.localeCompare(b.item.u);
     });
     matches = matches.slice(0, 25);
-    count.textContent = matches.length ? "Найдено: " + matches.length : "Ничего не найдено";
+    count.textContent = matches.length ? "Found: " + matches.length : "Nothing found";
 
     for (var j = 0; j < matches.length; j += 1) {
       results.appendChild(renderItem(matches[j].item));

@@ -1,41 +1,42 @@
 # Operator
 
-Kubernetes-оператор с CRD `AppService`: управляет Deployment, Service, ConfigMap и HPA. Плюс Helm, Terraform,
-LocalStack и GitOps через Argo CD.
+A Kubernetes operator with the `AppService` CRD: manages Deployment, Service, ConfigMap, and HPA. Plus
+Helm, Terraform, LocalStack, and GitOps via Argo CD.
 
-## Запуск
+## Getting started
 
 ```bash
 make kind-up
 make install       # CRD
-make run           # оператор локально
-make deploy        # Helm-чарт в кластер
-make demo          # пример AppService
+make run           # run the operator locally
+make deploy        # Helm chart into the cluster
+make demo          # sample AppService
 kubectl get apps
 ```
 
-## Документация
+## Documentation
 
-- **[PROJECT.md](./PROJECT.md)** — теория control loop, CRD, controller-runtime, Terraform и план.
-- **[theory.html](./theory.html)** — та же теория в виде отдельного сайта: навигация, подсветка кода, кнопка «скопировать код».
-- [Брифинг проекта](../../lessons/0006-project-operator.html) — урок с quiz.
-- [Карта стека](../../reference/stack-map.html) — место K8s и Terraform в требованиях.
+- **[PROJECT.md](./PROJECT.md)** — control loop theory, CRD, controller-runtime, Terraform, and the plan.
+- **[theory.html](./theory.html)** — the same theory as a standalone site: navigation, code highlighting, and a "copy code" button.
+- [Project briefing](../../lessons/0006-project-operator.html) — a lesson with a quiz.
+- [Stack map](../../reference/stack-map.html) — where K8s and Terraform fit in the requirements.
 
-## Стек
+## Stack
 
 Go · kubebuilder · controller-runtime · AWS SDK v2 · Kubernetes (kind) · Helm · Terraform · LocalStack · Argo CD · GitHub Actions.
 
-## Статус
+## Status
 
-- [ ] M0. Окружение
-- [ ] M1. CRD и API
+- [ ] M0. Environment
+- [ ] M1. CRD and API
 - [ ] M2. Reconciler
-- [ ] M3. Webhooks и RBAC
+- [ ] M3. Webhooks and RBAC
 - [ ] M4. Helm + Terraform
-- [ ] M5. GitOps и CI/CD
-- [ ] M6. Тесты и документация
+- [ ] M5. GitOps and CI/CD
+- [ ] M6. Tests and documentation
 
 ## Definition of Done
 
-`make kind-up && make deploy` поднимает оператор и пример CR; reconcile идемпотентен; finalizer чистит ресурсы;
-Argo CD ловит drift. Полный чек-лист — в [PROJECT.md §5](./PROJECT.md#5-definition-of-done).
+`make kind-up && make deploy` brings up the operator and a sample CR; reconcile is idempotent; the
+finalizer cleans up resources; Argo CD catches drift. The full checklist is in
+[PROJECT.md §5](./PROJECT.md#5-definition-of-done).

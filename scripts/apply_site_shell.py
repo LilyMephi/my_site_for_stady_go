@@ -94,12 +94,14 @@ def transform(rel: str, text: str) -> str:
     active_group = "course" if rel.startswith(("lessons/", "projects/")) else None
 
     if rel == "lessons/0000-course-map.html":
-        text = text.replace("| Курс</title>", "| Middle Go</title>")
+        text = re.sub(r"\| [^<|]+</title>", "| Middle Go</title>", text, count=1)
 
     if rel == "index.html":
-        description = "Middle Go — курс: маршрут из восьми проектов, теория, тесты и PostgreSQL."
+        description = "Middle Go — course: a route through eight projects, theory, tests, and PostgreSQL."
     else:
         description = extract_lede(text) or title_of(text)
+
+    text = re.sub(r'(<html\b[^>]*\blang=")ru(")', r"\1en\2", text, count=1)
 
     text = replace_meta(
         text,

@@ -42,27 +42,27 @@ BLOCKS = [
         "slug": "01-sql-basics",
         "label": "SQL",
         "projects": ["01", "04"],
-        "summary": "CRUD, NULL, keyset-пагинация, RETURNING, JOIN, CTE, агрегаты и окна.",
+        "summary": "CRUD, NULL, keyset pagination, RETURNING, JOIN, CTE, aggregates, and windows.",
 
-        "ideas": ['NULL — это «неизвестно»: сравнение с ним даёт NULL.', 'Keyset-пагинация дешевле OFFSET на глубине.', 'RETURNING убирает гонку и второй round-trip.', 'Окна не схлопывают строки, GROUP BY — схлопывает.'],        "tags": ["SELECT", "keyset", "RETURNING", "окна"],
+        "ideas": ['NULL means "unknown": comparing with it yields NULL.', 'Keyset pagination is cheaper than OFFSET at depth.', 'RETURNING removes the race and a second round-trip.', 'Windows do not collapse rows; GROUP BY does.'],        "tags": ["SELECT", "keyset", "RETURNING", "windows"],
         "quiz": [
             {
-                "q": "Что вернёт <code>NOT IN (SELECT ...)</code>, если подзапрос содержит <code>NULL</code>?",
-                "correct": "Ни одной строки: условие становится NULL",
-                "wrong": ["Все строки", "Ошибку синтаксиса", "Только NULL-строки"],
-                "why": "Сравнение с NULL даёт NULL, а WHERE пропускает только true. Используйте NOT EXISTS или позитивное условие.",
+                "q": "What does <code>NOT IN (SELECT ...)</code> return if the subquery contains <code>NULL</code>?",
+                "correct": "No rows: the condition becomes NULL",
+                "wrong": ["All rows", "A syntax error", "Only NULL rows"],
+                "why": "Comparing with NULL yields NULL, and WHERE only passes true. Use NOT EXISTS or a positive condition.",
             },
             {
-                "q": "Какой индекс нужен для keyset-пагинации <code>WHERE (created_at, id) &lt; ($1, $2) ORDER BY created_at DESC, id DESC</code>?",
-                "correct": "Составной B-tree <code>(created_at, id)</code>",
-                "wrong": ["GIN по created_at", "BRIN по id", "Hash по created_at"],
-                "why": "Row comparison использует операторы B-tree, а индекс должен повторять порядок сортировки и tiebreaker по id.",
+                "q": "Which index is needed for keyset pagination <code>WHERE (created_at, id) &lt; ($1, $2) ORDER BY created_at DESC, id DESC</code>?",
+                "correct": "Composite B-tree <code>(created_at, id)</code>",
+                "wrong": ["GIN on created_at", "BRIN on id", "Hash on created_at"],
+                "why": "Row comparison uses B-tree operators, and the index must repeat the sort order and the id tiebreaker.",
             },
             {
-                "q": "Почему <code>INSERT ... RETURNING</code> лучше пары <code>INSERT</code> + <code>SELECT</code>?",
-                "correct": "Возвращает строки этой команды в одном snapshot и без гонки",
-                "wrong": ["Сжимает WAL", "Отключает триггеры", "Не требует транзакции"],
-                "why": "RETURNING — свойство атомарности: второй SELECT мог бы увидеть уже изменённую конкурентом строку.",
+                "q": "Why is <code>INSERT ... RETURNING</code> better than a pair of <code>INSERT</code> + <code>SELECT</code>?",
+                "correct": "Returns the rows of this command in one snapshot with no race",
+                "wrong": ["Compresses WAL", "Disables triggers", "Does not require a transaction"],
+                "why": "RETURNING is a property of atomicity: a second SELECT could see a row already modified by a concurrent transaction.",
             },
         ],
     },
@@ -70,29 +70,29 @@ BLOCKS = [
         "id": "02",
         "file": "02-schema-design.md",
         "slug": "02-schema-design",
-        "label": "Схема",
+        "label": "Schema",
         "projects": ["01", "04"],
-        "summary": "Типы, ограничения, индексы от ограничений, паттерны схемы и безопасные миграции.",
+        "summary": "Types, constraints, indexes derived from constraints, schema patterns, and safe migrations.",
 
-        "ideas": ['timestamptz — для моментов времени, numeric — для денег.', 'Ограничения — контракт БД, а не комментарий.', 'FK не создаёт индекс автоматически.', 'Миграции — expand/contract и CONCURRENTLY.'],        "tags": ["DDL", "numeric", "timestamptz", "миграции"],
+        "ideas": ['timestamptz for points in time, numeric for money.', 'Constraints are a database contract, not a comment.', 'FK does not create an index automatically.', 'Migrations: expand/contract and CONCURRENTLY.'],        "tags": ["DDL", "numeric", "timestamptz", "migrations"],
         "quiz": [
             {
-                "q": "Какой тип хранить для момента времени в приложении?",
+                "q": "Which type should store a point in time in an application?",
                 "correct": "<code>timestamptz</code>",
-                "wrong": ["<code>timestamp</code> без зоны", "<code>date</code>", "<code>text</code>"],
-                "why": "timestamptz хранит UTC, а часовой пояс применяется на границе. timestamp без зоны молча игнорирует offset.",
+                "wrong": ["<code>timestamp</code> without time zone", "<code>date</code>", "<code>text</code>"],
+                "why": "timestamptz stores UTC, and the time zone is applied at the boundary. timestamp without time zone silently ignores the offset.",
             },
             {
-                "q": "Что выбрать для денег в PostgreSQL?",
-                "correct": "<code>numeric</code> или <code>bigint</code> в минорных единицах",
-                "wrong": ["<code>float8</code>", "<code>real</code>", "<code>money</code> для переносимого приложения"],
-                "why": "float теряет точность, а money зависит от lc_monetary. Точная арифметика — numeric или целые копейки.",
+                "q": "What should you choose for money in PostgreSQL?",
+                "correct": "<code>numeric</code> or <code>bigint</code> in minor units",
+                "wrong": ["<code>float8</code>", "<code>real</code>", "<code>money</code> for a portable application"],
+                "why": "float loses precision, and money depends on lc_monetary. Exact arithmetic means numeric or integer cents.",
             },
             {
-                "q": "Что даёт <code>uuidv7()</code> по сравнению с v4?",
-                "correct": "Time-ordered значения лучше ложатся в правый край B-tree",
-                "wrong": ["Гарантирует уникальность без индекса", "Шифрует идентификатор", "Заменяет primary key"],
-                "why": "v7 включает время и растёт монотонно, поэтому вставки локальнее. Уникальность всё равно обеспечивает PK/UNIQUE.",
+                "q": "What does <code>uuidv7()</code> give compared to v4?",
+                "correct": "Time-ordered values fit better at the right edge of the B-tree",
+                "wrong": ["Guarantees uniqueness without an index", "Encrypts the identifier", "Replaces the primary key"],
+                "why": "v7 includes time and grows monotonically, so inserts are more local. Uniqueness is still ensured by PK/UNIQUE.",
             },
         ],
     },
@@ -100,29 +100,29 @@ BLOCKS = [
         "id": "03",
         "file": "03-transactions-concurrency.md",
         "slug": "03-transactions-concurrency",
-        "label": "Транзакции",
+        "label": "Transactions",
         "projects": ["01", "02", "04"],
-        "summary": "ACID, уровни изоляции, FOR UPDATE, SKIP LOCKED, дедлоки и advisory locks.",
+        "summary": "ACID, isolation levels, FOR UPDATE, SKIP LOCKED, deadlocks, and advisory locks.",
 
-        "ideas": ['Read Committed по умолчанию; Serializable требует retry.', 'FOR UPDATE защищает строку, SKIP LOCKED — очередь.', 'Дедлок лечится порядком блокировок.', 'Долгая транзакция мешает VACUUM.'],        "tags": ["ACID", "SERIALIZABLE", "deadlock", "SKIP LOCKED"],
+        "ideas": ['Read Committed is the default; Serializable requires retries.', 'FOR UPDATE protects a row, SKIP LOCKED — a queue.', 'Deadlocks are fixed by lock ordering.', 'A long transaction blocks VACUUM.'],        "tags": ["ACID", "SERIALIZABLE", "deadlock", "SKIP LOCKED"],
         "quiz": [
             {
-                "q": "Какой уровень изоляции в PostgreSQL по умолчанию?",
+                "q": "What is the default isolation level in PostgreSQL?",
                 "correct": "Read Committed",
                 "wrong": ["Repeatable Read", "Serializable", "Read Uncommitted"],
-                "why": "PostgreSQL принимает Read Uncommitted в синтаксисе, но ведёт себя как Read Committed.",
+                "why": "PostgreSQL accepts Read Uncommitted syntactically but behaves like Read Committed.",
             },
             {
-                "q": "Что делать при SQLSTATE <code>40001</code> в Serializable?",
-                "correct": "Повторить всю транзакцию с нового снимка и backoff",
-                "wrong": ["Продолжить с savepoint", "Игнорировать ошибку", "Навсегда понизить изоляцию до RC"],
-                "why": "Serialization failure означает, что транзакция не применена. Повторять нужно целиком, а не отдельный запрос.",
+                "q": "What should you do on SQLSTATE <code>40001</code> in Serializable?",
+                "correct": "Retry the whole transaction from a new snapshot with backoff",
+                "wrong": ["Continue from a savepoint", "Ignore the error", "Permanently downgrade isolation to RC"],
+                "why": "A serialization failure means the transaction was not applied. Retry the entire transaction, not a single query.",
             },
             {
-                "q": "Почему <code>SKIP LOCKED</code> не подходит для денежных переводов?",
-                "correct": "Он может пропустить строку, которую уже обрабатывает другой воркер",
-                "wrong": ["Он блокирует всю таблицу", "Он не работает в транзакции", "Он требует Serializable"],
-                "why": "SKIP LOCKED создан для очередей. Для денег нужна согласованная блокировка всех участвующих строк.",
+                "q": "Why is <code>SKIP LOCKED</code> not suitable for money transfers?",
+                "correct": "It can skip a row already being processed by another worker",
+                "wrong": ["It locks the whole table", "It does not work inside a transaction", "It requires Serializable"],
+                "why": "SKIP LOCKED is designed for queues. For money, you need a consistent lock on all participating rows.",
             },
         ],
     },
@@ -130,29 +130,29 @@ BLOCKS = [
         "id": "04",
         "file": "04-idempotency-outbox.md",
         "slug": "04-idempotency-outbox",
-        "label": "Идемпотентность",
+        "label": "Idempotency",
         "projects": ["01", "02", "04"],
-        "summary": "Ключи идемпотентности, ON CONFLICT, transactional outbox, релей и очистка.",
+        "summary": "Idempotency keys, ON CONFLICT, transactional outbox, relay, and cleanup.",
 
-        "ideas": ['Ключ идемпотентности — это состояние, а не флаг.', 'ON CONFLICT атомарен; пустой RETURNING — ключ занят.', 'Outbox пишется в той же транзакции, что и бизнес-изменение.', 'Relay использует SKIP LOCKED и повторяет публикацию.'],        "tags": ["idempotency", "outbox", "ON CONFLICT", "relay"],
+        "ideas": ['An idempotency key is state, not a flag.', 'ON CONFLICT is atomic; an empty RETURNING means the key is taken.', 'Outbox is written in the same transaction as the business change.', 'The relay uses SKIP LOCKED and retries publication.'],        "tags": ["idempotency", "outbox", "ON CONFLICT", "relay"],
         "quiz": [
             {
-                "q": "<code>INSERT ... ON CONFLICT DO NOTHING RETURNING key</code> вернул 0 строк. Что это значит?",
-                "correct": "Ключ уже захвачен: нужно прочитать существующую запись",
-                "wrong": ["Транзакция отменена", "Таблица пуста", "Ключ свободен"],
-                "why": "ON CONFLICT DO NOTHING не возвращает конфликтующую строку. Пустой RETURNING — сигнал «ключ уже наш».",
+                "q": "<code>INSERT ... ON CONFLICT DO NOTHING RETURNING key</code> returned 0 rows. What does that mean?",
+                "correct": "The key is already taken: read the existing record",
+                "wrong": ["The transaction was rolled back", "The table is empty", "The key is free"],
+                "why": 'ON CONFLICT DO NOTHING does not return the conflicting row. An empty RETURNING signals "the key is already ours".',
             },
             {
-                "q": "Зачем outbox пишется в одной транзакции с бизнес-изменением?",
-                "correct": "Убирает dual write: событие и изменение фиксируются вместе",
-                "wrong": ["Ускоряет Kafka", "Заменяет консьюмера", "Гарантирует exactly-once в Kafka"],
-                "why": "Outbox не делает доставку exactly-once. Он гарантирует, что событие не потеряется и не разойдётся с БД.",
+                "q": "Why is the outbox written in the same transaction as the business change?",
+                "correct": "It removes dual write: the event and the change are committed together",
+                "wrong": ["It speeds up Kafka", "It replaces the consumer", "It guarantees exactly-once in Kafka"],
+                "why": "Outbox does not make delivery exactly-once. It guarantees that the event is not lost and does not diverge from the database.",
             },
             {
-                "q": "Что должен сделать консьюмер при повторной доставке?",
-                "correct": "Проверить id обработанного сообщения в той же транзакции",
-                "wrong": ["Всегда падать", "Удалить offset", "Очистить DLQ"],
-                "why": "At-least-once означает дубли. Идемпотентный консьюмер хранит обработанные id вместе с побочным эффектом.",
+                "q": "What should the consumer do on redelivery?",
+                "correct": "Check the processed message id in the same transaction",
+                "wrong": ["Always crash", "Delete the offset", "Clear the DLQ"],
+                "why": "At-least-once means duplicates. An idempotent consumer stores processed ids together with the side effect.",
             },
         ],
     },
@@ -160,29 +160,29 @@ BLOCKS = [
         "id": "05",
         "file": "05-performance-mvcc.md",
         "slug": "05-performance-mvcc",
-        "label": "Производительность",
+        "label": "Performance",
         "projects": ["01", "04", "05", "08"],
-        "summary": "B-tree и GIN, EXPLAIN, статистика, MVCC, VACUUM, bloat и пулинг соединений.",
+        "summary": "B-tree and GIN, EXPLAIN, statistics, MVCC, VACUUM, bloat, and connection pooling.",
 
-        "ideas": ['Индекс строится под запрос, а не «на всякий случай».', 'EXPLAIN ANALYZE показывает факт, а не оценку.', 'MVCC даёт читателям снимок, но плодит dead tuples.', 'Пул: MaxConns × инстансы < max_connections.'],        "tags": ["EXPLAIN", "GIN", "MVCC", "VACUUM", "pgxpool"],
+        "ideas": ['An index is built for a query, not "just in case".', 'EXPLAIN ANALYZE shows the actual result, not an estimate.', 'MVCC gives readers a snapshot but creates dead tuples.', 'Pool: MaxConns × instances < max_connections.'],        "tags": ["EXPLAIN", "GIN", "MVCC", "VACUUM", "pgxpool"],
         "quiz": [
             {
-                "q": "<code>Seq Scan</code> на большой таблице с сильным фильтром — что проверить первым?",
-                "correct": "Селективность и наличие подходящего индекса",
-                "wrong": ["Увеличить пул соединений", "Отключить autovacuum", "Навсегда включить <code>enable_seqscan=off</code>"],
-                "why": "Сначала план и статистика. Отключение seqscan — только диагностический приём, а не настройка продакшена.",
+                "q": "<code>Seq Scan</code> on a large table with a selective filter — what should you check first?",
+                "correct": "Selectivity and the availability of a suitable index",
+                "wrong": ["Increase the connection pool", "Disable autovacuum", "Permanently enable <code>enable_seqscan=off</code>"],
+                "why": "Start with the plan and statistics. Disabling seqscan is only a diagnostic technique, not a production setting.",
             },
             {
-                "q": "Что означает <code>Buffers: shared read</code> в EXPLAIN?",
-                "correct": "Страницы читались с диска, а не из shared buffers",
-                "wrong": ["Данные уже в кеше", "Индекс не использован", "Сортировка ушла на диск"],
-                "why": "hit — страница была в кеше, read — пришлось читать с диска. Это ключевой сигнал по I/O.",
+                "q": "What does <code>Buffers: shared read</code> mean in EXPLAIN?",
+                "correct": "Pages were read from disk, not from shared buffers",
+                "wrong": ["Data was already cached", "The index was not used", "Sorting spilled to disk"],
+                "why": "hit means the page was in cache; read means it had to be read from disk. This is a key I/O signal.",
             },
             {
-                "q": "Зачем <code>ANALYZE</code> после массовой загрузки?",
-                "correct": "Обновить статистику, чтобы планировщик точнее оценивал строки",
-                "wrong": ["Освободить место на диске", "Перестроить все индексы", "Удалить dead tuples"],
-                "why": "Без свежей статистики оценки rows расходятся с actual rows, и план выбирается неверно.",
+                "q": "Why run <code>ANALYZE</code> after a bulk load?",
+                "correct": "Update statistics so the planner estimates rows more accurately",
+                "wrong": ["Free disk space", "Rebuild all indexes", "Delete dead tuples"],
+                "why": "Without fresh statistics, estimated rows diverge from actual rows and the wrong plan is chosen.",
             },
         ],
     },
@@ -192,27 +192,27 @@ BLOCKS = [
         "slug": "06-go-ecosystem",
         "label": "Go",
         "projects": ["01", "04", "05"],
-        "summary": "pgx/v5, pgxpool, pgtype, sqlc, миграции, SQLSTATE и интеграционные тесты.",
+        "summary": "pgx/v5, pgxpool, pgtype, sqlc, migrations, SQLSTATE, and integration tests.",
 
-        "ideas": ['pgxpool — основной пул для сервиса.', 'Ошибки разбираются по SQLSTATE через errors.As.', 'rows.Close() и rows.Err() обязательны.', 'sqlc генерирует код, миграции катятся отдельно.'],        "tags": ["pgx", "pgxpool", "sqlc", "goose", "testcontainers"],
+        "ideas": ['pgxpool is the main pool for a service.', 'Errors are inspected by SQLSTATE via errors.As.', 'rows.Close() and rows.Err() are mandatory.', 'sqlc generates code; migrations are applied separately.'],        "tags": ["pgx", "pgxpool", "sqlc", "goose", "testcontainers"],
         "quiz": [
             {
-                "q": "Как достать SQLSTATE из ошибки pgx?",
-                "correct": "<code>errors.As(err, &amp;pgErr)</code> и <code>pgErr.Code</code>",
-                "wrong": ["Сравнить <code>err.Error()</code>", "Сравнить с <code>pgx.ErrNoRows</code>", "Через <code>recover()</code>"],
-                "why": "Код ошибки — структурированное поле <code>*pgconn.PgError</code>. Текст ошибки локализуем и нестабилен.",
+                "q": "How do you get SQLSTATE from a pgx error?",
+                "correct": "<code>errors.As(err, &amp;pgErr)</code> and <code>pgErr.Code</code>",
+                "wrong": ["Compare <code>err.Error()</code>", "Compare with <code>pgx.ErrNoRows</code>", "Via <code>recover()</code>"],
+                "why": "The error code is a structured field <code>*pgconn.PgError</code>. Error text is localized and unstable.",
             },
             {
-                "q": "Что обязательно после успешного <code>pool.Query</code>?",
-                "correct": "<code>defer rows.Close()</code> и проверка <code>rows.Err()</code>",
+                "q": "What is mandatory after a successful <code>pool.Query</code>?",
+                "correct": "<code>defer rows.Close()</code> and checking <code>rows.Err()</code>",
                 "wrong": ["<code>pool.Close()</code>", "<code>tx.Commit()</code>", "<code>runtime.GC()</code>"],
-                "why": "Незакрытые rows держат соединение, а ошибка итерации видна только через rows.Err().",
+                "why": "Unclosed rows hold a connection, and an iteration error is only visible via rows.Err().",
             },
             {
-                "q": "Почему нельзя держать транзакцию во время HTTP-вызова?",
-                "correct": "Долгая транзакция держит соединение и блокировки, мешает VACUUM",
-                "wrong": ["pgx запрещает HTTP", "Транзакция станет read-only", "Kafka закроет offset"],
-                "why": "Внешний вызов внутри транзакции растягивает блокировки и увеличивает риск таймаутов и deadlock.",
+                "q": "Why should you not hold a transaction during an HTTP call?",
+                "correct": "A long transaction holds a connection and locks, and blocks VACUUM",
+                "wrong": ["pgx forbids HTTP", "The transaction becomes read-only", "Kafka closes the offset"],
+                "why": "An external call inside a transaction stretches locks and increases the risk of timeouts and deadlocks.",
             },
         ],
     },
@@ -222,32 +222,32 @@ REFERENCES = [
     {
         "file": "PRACTICE.md",
         "slug": "practice",
-        "label": "Практика",
-        "title": "Практика: сквозной мини-ledger",
-        "summary": "44 задания по всем шести блокам: от CRUD и keyset до outbox, EXPLAIN и pgx.",
+        "label": "Practice",
+        "title": "Practice: end-to-end mini-ledger",
+        "summary": "44 tasks across all six blocks: from CRUD and keyset to outbox, EXPLAIN, and pgx.",
     },
     {
         "file": "CHEATSHEET.md",
         "slug": "cheatsheet",
-        "label": "Шпаргалка",
-        "title": "PostgreSQL: шпаргалка для Go-разработчика",
-        "summary": "psql, типы, keyset, блокировки, индексы, EXPLAIN, SQLSTATE, pgx и PgBouncer.",
+        "label": "Cheatsheet",
+        "title": "PostgreSQL: cheat sheet for Go developers",
+        "summary": "psql, types, keyset, locks, indexes, EXPLAIN, SQLSTATE, pgx, and PgBouncer.",
     },
     {
         "file": "RESOURCES.md",
         "slug": "resources",
-        "label": "Ресурсы",
-        "title": "Ресурсы для изучения PostgreSQL",
-        "summary": "Официальная документация, тренажёры, книги, блоги и инструменты Go-экосистемы.",
+        "label": "Resources",
+        "title": "Resources for learning PostgreSQL",
+        "summary": "Official documentation, practice tools, books, blogs, and Go ecosystem tools.",
     },
 ]
 
 TOC_TITLES = {
     "01": "SQL",
-    "02": "Схема",
-    "03": "Транзакции",
-    "04": "Идемпотентность",
-    "05": "Производительность",
+    "02": "Schema",
+    "03": "Transactions",
+    "04": "Idempotency",
+    "05": "Performance",
     "06": "Go",
 }
 
@@ -342,23 +342,23 @@ def sidebar(toc: list[tuple[str, str, int]], active: str | None) -> str:
     for block in BLOCKS:
         cls = ' class="is-active"' if block["id"] == active else ""
         chapter_links.append(
-            f'<a href="{block["slug"]}.html"{cls}>Блок {block["id"]} · {TOC_TITLES[block["id"]]}</a>'
+            f'<a href="{block["slug"]}.html"{cls}>Block {block["id"]} · {TOC_TITLES[block["id"]]}</a>'
         )
-    chapter_links.append('<a href="practice.html">Практика</a>')
-    chapter_links.append('<a href="cheatsheet.html">Шпаргалка</a>')
-    chapter_links.append('<a href="resources.html">Ресурсы</a>')
-    chapter_links.append('<a href="test.html">Тест · 18 вопросов</a>')
+    chapter_links.append('<a href="practice.html">Practice</a>')
+    chapter_links.append('<a href="cheatsheet.html">Cheatsheet</a>')
+    chapter_links.append('<a href="resources.html">Resources</a>')
+    chapter_links.append('<a href="test.html">Test · 18 questions</a>')
 
     toc_parts = []
     for anchor, label, depth in toc:
         cls = ' class="is-sub"' if depth == 3 else ""
         toc_parts.append(f'<a href="#{anchor}"{cls}>{html.escape(label)}</a>')
     toc_links = "\n        ".join(toc_parts)
-    return f"""<aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
-      <span class="toc-title">На этой странице</span>
+    return f"""<aside class="theory-toc" aria-label="PostgreSQL section contents">
+      <span class="toc-title">On this page</span>
       {toc_links}
       <div class="pg-related">
-        <span class="toc-title">Блоки PostgreSQL</span>
+        <span class="toc-title">PostgreSQL blocks</span>
         {" ".join(chapter_links)}
       </div>
     </aside>"""
@@ -391,7 +391,7 @@ def page_shell(
     if '<main id="main"' not in body:
         body = body.replace("<main", '<main id="main"', 1)
     return f"""<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -463,34 +463,34 @@ def build_chapter(block: dict) -> str:
     if not toc:
         raise SystemExit(f"No h2 sections found in {path}")
 
-    goal = meta.get("Цель", block["summary"])
-    date = meta.get("Дата", "09.12.2026")
-    projects = meta.get("Проекты курса", ", ".join(block["projects"]))
+    goal = meta.get("Goal", block["summary"])
+    date = meta.get("Date", "09.12.2026")
+    projects = meta.get("Course projects", ", ".join(block["projects"]))
     quiz = quiz_markup(block["quiz"])
 
     content = f"""<main class="wide">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок {block["id"]}</p>
-  <p class="kicker">PostgreSQL · блок {block["id"]} · {block["label"]}</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Block {block["id"]}</p>
+  <p class="kicker">PostgreSQL · block {block["id"]} · {block["label"]}</p>
   <h1>{html.escape(title)}</h1>
   <p class="lede">{sentence(inline_md(goal))}</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Блок</span><span class="value">{block["id"]} · {block["label"]}</span></div>
-    <div class="meta"><span class="label">Проекты</span><span class="value">{html.escape(projects)}</span></div>
-    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
-    <div class="meta"><span class="label">Дата сверки</span><span class="value">{html.escape(date)}</span></div>
+    <div class="meta"><span class="label">Block</span><span class="value">{block["id"]} · {block["label"]}</span></div>
+    <div class="meta"><span class="label">Projects</span><span class="value">{html.escape(projects)}</span></div>
+    <div class="meta"><span class="label">PG version</span><span class="value">19.0 · examples 18+</span></div>
+    <div class="meta"><span class="label">Last verified</span><span class="value">{html.escape(date)}</span></div>
   </div>
 
   <div class="pg-chapter-banner">
     <div>
-      <span class="label">Ключевые идеи блока</span>
+      <span class="label">Key ideas of the block</span>
       <ul class="summary-list">
         {"".join(f"<li>{inline_md(item)}</li>" for item in block["ideas"])}
       </ul>
     </div>
     <label class="pg-complete">
       <input type="checkbox" data-pg-block="{block["id"]}">
-      <span>Блок пройден</span>
+      <span>Block complete</span>
     </label>
   </div>
 
@@ -500,32 +500,32 @@ def build_chapter(block: dict) -> str:
 {body}
 
       <section id="quiz">
-        <h2>Проверь себя</h2>
-        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <h2>Test yourself</h2>
+        <p class="small">Three questions on the key decisions of the block. An explanation appears after you answer.</p>
         <div class="pg-quiz">
       {quiz}
         </div>
       </section>
 
       <section id="next">
-        <h2>Что дальше</h2>
-        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
-        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <h2>What's next</h2>
+        <p>Reinforce the block with practice and check yourself with the test. Exercises are in the <a href="practice.html">end-to-end mini-ledger</a>;
+        everyday commands are in the <a href="cheatsheet.html">cheat sheet</a>.</p>
         <div class="project-grid">
           <a class="project-card" href="practice.html">
-            <span class="num">Практика</span>
-            <h3>Задания блока</h3>
-            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+            <span class="num">Practice</span>
+            <h3>Block exercises</h3>
+            <p>Query first, then read. The checklist closes once you reproduce it.</p>
           </a>
           <a class="project-card" href="test.html">
-            <span class="num">Тест</span>
-            <h3>18 вопросов</h3>
-            <p>Все шесть блоков, объяснения и общий результат.</p>
+            <span class="num">Test</span>
+            <h3>18 questions</h3>
+            <p>All six blocks, explanations, and an overall result.</p>
           </a>
         </div>
       </section>
 
-      <nav class="lesson-nav" aria-label="Навигация по блокам">
+      <nav class="lesson-nav" aria-label="Block navigation">
         <a href="{chapter_prev(block)}">← {chapter_prev_label(block)}</a>
         <a class="next" href="{chapter_next(block)}">{chapter_next_label(block)} →</a>
       </nav>
@@ -533,10 +533,10 @@ def build_chapter(block: dict) -> str:
   </div>
 </main>
 
-{footer("PostgreSQL для Go-бэкенда · блок " + block["id"] + ". Канонический исходник: <code>reference/research/postgresql/" + block["file"] + "</code>.")}"""
+{footer("PostgreSQL for Go backends · block " + block["id"] + ". Canonical source: <code>reference/research/postgresql/" + block["file"] + "</code>.")}"""
 
     return page_shell(
-        f"{block['label']}: блок {block['id']}",
+        f"{block['label']}: block {block['id']}",
         content,
         block["id"],
         '<script src="../assets/quiz.js" defer></script>',
@@ -555,8 +555,8 @@ def chapter_prev(block: dict) -> str:
 def chapter_prev_label(block: dict) -> str:
     idx = BLOCKS.index(block)
     if idx == 0:
-        return "Раздел PostgreSQL"
-    return f'Блок {BLOCKS[idx - 1]["id"]} · {TOC_TITLES[BLOCKS[idx - 1]["id"]]}'
+        return "PostgreSQL section"
+    return f'Block {BLOCKS[idx - 1]["id"]} · {TOC_TITLES[BLOCKS[idx - 1]["id"]]}'
 
 
 def chapter_next(block: dict) -> str:
@@ -569,8 +569,8 @@ def chapter_next(block: dict) -> str:
 def chapter_next_label(block: dict) -> str:
     idx = BLOCKS.index(block)
     if idx == len(BLOCKS) - 1:
-        return "Практика"
-    return f'Блок {BLOCKS[idx + 1]["id"]} · {TOC_TITLES[BLOCKS[idx + 1]["id"]]}'
+        return "Practice"
+    return f'Block {BLOCKS[idx + 1]["id"]} · {TOC_TITLES[BLOCKS[idx + 1]["id"]]}'
 
 
 def build_reference(ref: dict) -> str:
@@ -579,49 +579,49 @@ def build_reference(ref: dict) -> str:
     body = rewrite_links(run_pandoc(body_md, path))
     toc = toc_from_body(body)
     lede = (
-        meta.get("Цель")
-        or meta.get("Правило")
-        or meta.get("Как пользоваться")
+        meta.get("Goal")
+        or meta.get("Rule")
+        or meta.get("How to use")
         or ref["summary"]
     )
-    date = meta.get("Дата") or meta.get("Дата проверки ссылок") or "09.12.2026"
+    date = meta.get("Date") or meta.get("Link check date") or "09.12.2026"
 
     toolbar = ""
     if ref["slug"] in {"cheatsheet", "resources"}:
         toolbar = f"""
   <div class="pg-toolbar">
     <label class="pg-search-label">
-      <span class="sr-only">Поиск по разделу</span>
-      <input class="qa-search" type="search" placeholder="Найти команду, тип или источник…" data-pg-filter-page>
+      <span class="sr-only">Search this section</span>
+      <input class="qa-search" type="search" placeholder="Find a command, type, or source…" data-pg-filter-page>
     </label>
     <span class="qa-count" data-pg-filter-count></span>
   </div>
-  <p class="qa-empty" data-pg-empty>Ничего не найдено. Попробуйте другой запрос.</p>"""
+  <p class="qa-empty" data-pg-empty>Nothing found. Try another query.</p>"""
 
     task_panel = ""
     if ref["slug"] == "practice":
         task_panel = """
   <section class="progress-panel pg-task-panel" data-pg-task-progress>
     <div class="progress-panel-head">
-      <div><span class="kicker">Трекер практики</span><h2 data-pg-task-title>0 из 0 заданий</h2></div>
+      <div><span class="kicker">Practice tracker</span><h2 data-pg-task-title>0 of 0 tasks</h2></div>
       <span class="progress-percent" data-pg-task-percent>0%</span>
     </div>
     <div class="progress-track"><div class="progress-fill" data-pg-task-fill></div></div>
-    <p class="progress-hint">Отмечайте задания после того, как получили результат и объяснили его. Прогресс хранится в этом браузере.</p>
-    <div class="progress-actions"><button class="button ghost" type="button" data-pg-task-reset>Сбросить практику</button></div>
+    <p class="progress-hint">Mark tasks after you get a result and explain it. Progress is stored in this browser.</p>
+    <div class="progress-actions"><button class="button ghost" type="button" data-pg-task-reset>Reset practice</button></div>
   </section>"""
 
     content = f"""<main class="wide">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>{ref["label"]}</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>{ref["label"]}</p>
   <p class="kicker">PostgreSQL · {ref["label"]}</p>
   <h1>{html.escape(title)}</h1>
   <p class="lede">{sentence(inline_md(lede))}</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Тип</span><span class="value">{ref["label"]}</span></div>
-    <div class="meta"><span class="label">Блоков</span><span class="value">6</span></div>
-    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
-    <div class="meta"><span class="label">Дата сверки</span><span class="value">{html.escape(date)}</span></div>
+    <div class="meta"><span class="label">Type</span><span class="value">{ref["label"]}</span></div>
+    <div class="meta"><span class="label">Blocks</span><span class="value">6</span></div>
+    <div class="meta"><span class="label">PG version</span><span class="value">19.0 · examples 18+</span></div>
+    <div class="meta"><span class="label">Last verified</span><span class="value">{html.escape(date)}</span></div>
   </div>
 {task_panel}{toolbar}
 
@@ -630,15 +630,15 @@ def build_reference(ref: dict) -> str:
     <div class="theory-content">
 {body}
 
-      <nav class="lesson-nav" aria-label="Навигация по разделу">
-        <a href="index.html">← Раздел PostgreSQL</a>
-        <a class="next" href="test.html">Тест · 18 вопросов →</a>
+      <nav class="lesson-nav" aria-label="Section navigation">
+        <a href="index.html">← PostgreSQL section</a>
+        <a class="next" href="test.html">Test · 18 questions →</a>
       </nav>
     </div>
   </div>
 </main>
 
-{footer("PostgreSQL для Go-бэкенда · " + ref["label"] + ". Канонический исходник: <code>reference/research/postgresql/" + ref["file"] + "</code>.")}"""
+{footer("PostgreSQL for Go backends · " + ref["label"] + ". Canonical source: <code>reference/research/postgresql/" + ref["file"] + "</code>.")}"""
 
     return page_shell(
         ref["title"],
@@ -660,12 +660,12 @@ def build_hub() -> str:
         tags = "".join(f'<span class="tag">{html.escape(tag)}</span>' for tag in block["tags"])
         cards.append(
             f"""<a class="project-card pg-card" href="{block["slug"]}.html" data-projects="{projects}" data-block="{block["id"]}" data-search="{search}">
-        <span class="num">Блок {block["id"]} · {block["label"]}</span>
+        <span class="num">Block {block["id"]} · {block["label"]}</span>
         <h3>{TOC_TITLES[block["id"]]}</h3>
         <p>{html.escape(block["summary"])}</p>
         <div class="stack">{tags}</div>
         <div class="card-progress" data-pg-card="{block["id"]}">
-          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Не начат</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
+          <div class="card-progress-meta"><span class="progress-state todo" data-pg-card-state>Not started</span><span class="card-count" data-pg-card-count>0 / 1</span></div>
           <div class="mini-track"><div class="mini-fill" data-pg-card-fill></div></div>
         </div>
       </a>"""
@@ -682,47 +682,47 @@ def build_hub() -> str:
         )
 
     content = f"""<main class="wide">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>PostgreSQL</p>
-  <p class="kicker">PostgreSQL · отдельный раздел · 6 блоков</p>
-  <h1>PostgreSQL для Go-бэкенда</h1>
-  <p class="lede">Шесть блоков от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx.
-  Материал сверен с документацией PostgreSQL 19.0; примеры совместимы с 18+. Это углубление
-  тем из проектов <a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a>,
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span>PostgreSQL</p>
+  <p class="kicker">PostgreSQL · standalone section · 6 blocks</p>
+  <h1>PostgreSQL for Go backends</h1>
+  <p class="lede">Six blocks from SQL and schema to transactions, idempotency, EXPLAIN, and pgx.
+  The material is verified against PostgreSQL 19.0 documentation; examples are compatible with 18+. This deepens
+  topics from projects <a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a>,
   <a href="../lessons/0002-project-pulse.html">02 Pulse</a>,
   <a href="../lessons/0004-project-ledger.html">04 Ledger</a>,
-  <a href="../lessons/0005-project-beacon.html">05 Beacon</a> и
+  <a href="../lessons/0005-project-beacon.html">05 Beacon</a> and
   <a href="../lessons/0008-project-sage.html">08 Sage</a>.</p>
 
   <div class="stat-grid">
-    <div class="stat"><span class="num">6</span><span class="desc">блоков: SQL → Go</span></div>
-    <div class="stat"><span class="num">44</span><span class="desc">задания в практике</span></div>
-    <div class="stat"><span class="num">18</span><span class="desc">вопросов в тесте</span></div>
-    <div class="stat"><span class="num">18+</span><span class="desc">версия PostgreSQL</span></div>
+    <div class="stat"><span class="num">6</span><span class="desc">blocks: SQL → Go</span></div>
+    <div class="stat"><span class="num">44</span><span class="desc">practice tasks</span></div>
+    <div class="stat"><span class="num">18</span><span class="desc">test questions</span></div>
+    <div class="stat"><span class="num">18+</span><span class="desc">PostgreSQL version</span></div>
   </div>
 
   <section class="progress-panel" id="pg-progress" data-pg-progress>
     <div class="progress-panel-head">
-      <div><span class="kicker">Прогресс раздела</span><h2 data-pg-title>0 из 6 блоков</h2></div>
+      <div><span class="kicker">Section progress</span><h2 data-pg-title>0 of 6 blocks</h2></div>
       <span class="progress-percent" data-pg-percent>0%</span>
     </div>
     <div class="progress-track"><div class="progress-fill" data-pg-fill></div></div>
-    <p class="progress-next" data-pg-next>Начните с блока 1: SQL и пагинация.</p>
+    <p class="progress-next" data-pg-next>Start with block 1: SQL and pagination.</p>
     <div class="progress-actions">
-      <a class="button primary" data-pg-continue href="01-sql-basics.html">Начать</a>
-      <a class="button ghost" href="test.html">Пройти тест</a>
-      <button class="button ghost" type="button" data-pg-reset>Сбросить прогресс</button>
+      <a class="button primary" data-pg-continue href="01-sql-basics.html">Start</a>
+      <a class="button ghost" href="test.html">Take the test</a>
+      <button class="button ghost" type="button" data-pg-reset>Reset progress</button>
     </div>
-    <p class="progress-hint">Отметки «блок пройден» хранятся в этом браузере. Экспорт не нужен: это дополнение к курсу.</p>
+    <p class="progress-hint">The "block complete" marks are stored in this browser. No export is needed: this is a course supplement.</p>
   </section>
 
-  <h2 id="blocks">Шесть блоков</h2>
+  <h2 id="blocks">Six blocks</h2>
   <div class="pg-toolbar">
     <label class="pg-search-label">
-      <span class="sr-only">Найти блок</span>
-      <input class="qa-search" type="search" placeholder="Найти тему: keyset, outbox, EXPLAIN…" data-pg-search>
+      <span class="sr-only">Find a block</span>
+      <input class="qa-search" type="search" placeholder="Find a topic: keyset, outbox, EXPLAIN…" data-pg-search>
     </label>
     <div class="pg-filter" data-pg-filter>
-      <button type="button" class="is-active" data-filter="all">Все</button>
+      <button type="button" class="is-active" data-filter="all">All</button>
       <button type="button" data-filter="01">01 TaskFlow</button>
       <button type="button" data-filter="02">02 Pulse</button>
       <button type="button" data-filter="04">04 Ledger</button>
@@ -733,79 +733,79 @@ def build_hub() -> str:
   <div class="project-grid pg-chapter-grid" data-pg-cards>
     {"".join(cards)}
   </div>
-  <p class="qa-empty" data-pg-empty>Ничего не найдено. Сбросьте фильтр или измените запрос.</p>
+  <p class="qa-empty" data-pg-empty>Nothing found. Reset the filter or change your query.</p>
 
-  <h2 id="how">Как устроен раздел</h2>
+  <h2 id="how">How the section works</h2>
   <div class="guide-grid">
     {"".join(ref_cards)}
     <a class="guide-card" href="test.html">
-      <span class="label">Проверка</span>
-      <strong>Тест: 18 вопросов</strong>
-      <span>Три вопроса на блок, объяснения и общий результат.</span>
+      <span class="label">Check</span>
+      <strong>Test: 18 questions</strong>
+      <span>Three questions per block, explanations, and an overall result.</span>
     </a>
   </div>
 
-  <h2 id="route">Маршрут: 6 недель по 4–6 часов</h2>
+  <h2 id="route">Route: 6 weeks at 4–6 hours each</h2>
   <div class="timeline">
-    <div class="step"><strong>Неделя 1 · SQL</strong> — CRUD, NULL, keyset-пагинация, JOIN, CTE и окна.</div>
-    <div class="step"><strong>Неделя 2 · Схема</strong> — типы, ограничения, индексы и миграции без блокировок.</div>
-    <div class="step"><strong>Неделя 3 · Транзакции</strong> — изоляция, FOR UPDATE, SKIP LOCKED, дедлоки.</div>
-    <div class="step"><strong>Неделя 4 · Идемпотентность</strong> — ключи, ON CONFLICT, outbox и релей.</div>
-    <div class="step"><strong>Неделя 5 · Производительность</strong> — индексы, EXPLAIN, MVCC, VACUUM и пул.</div>
-    <div class="step"><strong>Неделя 6 · Go</strong> — pgxpool, sqlc, goose, SQLSTATE и testcontainers.</div>
+    <div class="step"><strong>Week 1 · SQL</strong> — CRUD, NULL, keyset pagination, JOIN, CTE, and windows.</div>
+    <div class="step"><strong>Week 2 · Schema</strong> — types, constraints, indexes, and lock-free migrations.</div>
+    <div class="step"><strong>Week 3 · Transactions</strong> — isolation, FOR UPDATE, SKIP LOCKED, deadlocks.</div>
+    <div class="step"><strong>Week 4 · Idempotency</strong> — keys, ON CONFLICT, outbox, and relay.</div>
+    <div class="step"><strong>Week 5 · Performance</strong> — indexes, EXPLAIN, MVCC, VACUUM, and pooling.</div>
+    <div class="step"><strong>Week 6 · Go</strong> — pgxpool, sqlc, goose, SQLSTATE, and testcontainers.</div>
   </div>
 
-  <h2 id="start">Быстрый старт</h2>
-  <p>Поднимите PostgreSQL 18 с учебной схемой из корня репозитория:</p>
+  <h2 id="start">Quick start</h2>
+  <p>Start PostgreSQL 18 with the learning schema from the repository root:</p>
   <pre><code class="language-bash">cd reference/research/postgresql
 docker compose up -d
 docker compose exec db psql -U course -d course</code></pre>
-  <p>Если порт 5432 занят, задайте другой:</p>
+  <p>If port 5432 is taken, set another one:</p>
   <pre><code class="language-bash">POSTGRES_PORT=55432 docker compose up -d
 psql "postgres://course:course@localhost:55432/course?sslmode=disable"</code></pre>
-  <p class="small">Файлы <a href="compose.yaml">compose.yaml</a> и
-  <a href="init/01-schema.sql">init/01-schema.sql</a> скопированы в раздел для скачивания.
-  <code>sslmode=disable</code> допустим только для локального контейнера.</p>
+  <p class="small">The files <a href="compose.yaml">compose.yaml</a> and
+  <a href="init/01-schema.sql">init/01-schema.sql</a> are copied into the section for download.
+  <code>sslmode=disable</code> is acceptable only for a local container.</p>
 
-  <h2 id="projects">Связь с проектами курса</h2>
+  <h2 id="projects">Connection to course projects</h2>
   <table>
-    <thead><tr><th>Проект</th><th>Блоки</th><th>Что закрепляется</th></tr></thead>
+    <thead><tr><th>Project</th><th>Blocks</th><th>What it reinforces</th></tr></thead>
     <tbody>
-      <tr><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>1, 2, 5, 6</td><td>CRUD, пагинация, миграции, индексы, pgx</td></tr>
-      <tr><td><a href="../lessons/0002-project-pulse.html">02 Pulse</a></td><td>4</td><td>outbox, идемпотентные консьюмеры, Kafka</td></tr>
-      <tr><td><a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>3, 4</td><td>переводы, изоляция, FOR UPDATE, идемпотентность</td></tr>
-      <tr><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a></td><td>5</td><td>pg_stat_statements, планы, пул, latency</td></tr>
-      <tr><td><a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>5</td><td>GIN, JSONB; pgvector — отдельная тема</td></tr>
+      <tr><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>1, 2, 5, 6</td><td>CRUD, pagination, migrations, indexes, pgx</td></tr>
+      <tr><td><a href="../lessons/0002-project-pulse.html">02 Pulse</a></td><td>4</td><td>outbox, idempotent consumers, Kafka</td></tr>
+      <tr><td><a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>3, 4</td><td>transfers, isolation, FOR UPDATE, idempotency</td></tr>
+      <tr><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a></td><td>5</td><td>pg_stat_statements, plans, pooling, latency</td></tr>
+      <tr><td><a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>5</td><td>GIN, JSONB; pgvector is a separate topic</td></tr>
     </tbody>
   </table>
 
-  <h2 id="limits">Границы</h2>
-  <p>Раздел не покрывает репликацию, logical decoding, backup/PITR, настройку ОС и ядра,
-  шардирование, pgvector, PL/pgSQL в глубину и администрирование кластера. Это следующий трек;
-  здесь — то, что нужно Go-разработчику каждый день.</p>
+  <h2 id="limits">Scope limits</h2>
+  <p>The section does not cover replication, logical decoding, backup/PITR, OS and kernel tuning,
+  sharding, pgvector, PL/pgSQL in depth, or cluster administration. That is the next track;
+  here we cover what a Go developer needs every day.</p>
 
   <div class="callout">
-    <span class="callout-title">Канонический источник</span>
-    <p>Markdown-файлы лежат в <code>reference/research/postgresql/</code>. HTML-страницы собираются
-    командой <code>python3 scripts/build_postgresql.py</code>; если документация и текст расходятся,
-    приоритет у официальной документации PostgreSQL.</p>
+    <span class="callout-title">Canonical source</span>
+    <p>The Markdown files live in <code>reference/research/postgresql/</code>. HTML pages are built
+    with <code>python3 scripts/build_postgresql.py</code>; if the documentation and the text disagree,
+    the official PostgreSQL documentation takes precedence.</p>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по разделу">
-    <a href="../lessons/0000-course-map.html">← Маршрут курса</a>
-    <a class="next" href="01-sql-basics.html">Блок 1 · SQL →</a>
+  <nav class="lesson-nav" aria-label="Section navigation">
+    <a href="../lessons/0000-course-map.html">← Course map</a>
+    <a class="next" href="01-sql-basics.html">Block 1 · SQL →</a>
   </nav>
 </main>
 
-{footer("PostgreSQL для Go-бэкенда · отдельный раздел курса. Версия сверки: 09.12.2026.")}"""
+{footer("PostgreSQL for Go backends · standalone course section. Verified version: 09.12.2026.")}"""
 
     return page_shell(
-        "PostgreSQL для Go-бэкенда",
+        "PostgreSQL for Go backends",
         content,
         "index",
         description=(
-            "Шесть блоков от SQL и схемы до транзакций, идемпотентности, EXPLAIN и pgx. "
-            "Практика, шпаргалка и тест для Go-бэкенда."
+            "Six blocks from SQL and schema to transactions, idempotency, EXPLAIN, and pgx. "
+            "Practice, cheat sheet, and test for Go backends."
         ),
         rel_path="postgresql/index.html",
     )
@@ -836,39 +836,39 @@ def build_test() -> str:
             )
         sections.append(
             f"""<section class="test-section" id="block-{block["id"]}">
-      <h2>Блок {block["id"]} · {TOC_TITLES[block["id"]]}</h2>
-      <p class="small">Тема: <a href="{block["slug"]}.html">{html.escape(block["summary"])}</a></p>
+      <h2>Block {block["id"]} · {TOC_TITLES[block["id"]]}</h2>
+      <p class="small">Topic: <a href="{block["slug"]}.html">{html.escape(block["summary"])}</a></p>
       {"".join(questions)}
     </section>"""
         )
 
     content = f"""<main>
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Тест</p>
-  <p class="kicker">PostgreSQL · 18 вопросов · 6 блоков</p>
-  <h1>Тест по PostgreSQL</h1>
-  <p class="lede">Три вопроса на каждый блок. Отвечайте без подсказок: это retrieval practice, а не экзамен.
-  После ответа появится объяснение, в конце — общий результат.</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Test</p>
+  <p class="kicker">PostgreSQL · 18 questions · 6 blocks</p>
+  <h1>PostgreSQL test</h1>
+  <p class="lede">Three questions for each block. Answer without hints: this is retrieval practice, not an exam.
+  An explanation appears after each answer, and an overall result at the end.</p>
 
   <div class="callout tip">
-    <span class="callout-title">Как пользоваться</span>
-    <p>Сначала ответьте на все вопросы, затем разберите ошибки по ссылкам на блоки. 80% и выше —
-    уверенная база; 60–79% — вернитесь к слабым темам; ниже 60% — перечитайте конспект и повторите
-    тест через день.</p>
+    <span class="callout-title">How to use</span>
+    <p>Answer all questions first, then review your mistakes using the links to the blocks. 80% and above is
+    a solid foundation; 60–79% — revisit weak topics; below 60% — re-read the summary and retake
+    the test the next day.</p>
   </div>
 
   <div class="test-status" aria-live="polite">
     <div class="test-status-grid">
-      <div class="test-stat"><span class="label">Отвечено</span><strong data-test-answered>0 / 18</strong></div>
-      <div class="test-stat"><span class="label">Правильно</span><strong data-test-correct>0</strong></div>
-      <div class="test-stat"><span class="label">Результат</span><strong data-test-percent>0%</strong></div>
-      <span class="small" data-test-best>Лучший результат: —</span>
-      <button class="button ghost" type="button" data-test-reset>Пройти заново</button>
+      <div class="test-stat"><span class="label">Answered</span><strong data-test-answered>0 / 18</strong></div>
+      <div class="test-stat"><span class="label">Correct</span><strong data-test-correct>0</strong></div>
+      <div class="test-stat"><span class="label">Score</span><strong data-test-percent>0%</strong></div>
+      <span class="small" data-test-best>Best result: —</span>
+      <button class="button ghost" type="button" data-test-reset>Retake</button>
     </div>
     <div class="progress-track"><div class="progress-fill" data-test-fill></div></div>
   </div>
 
-  <nav class="jump-nav" aria-label="Перейти к блоку">
-    {" ".join(f'<a href="#block-{b["id"]}">Блок {b["id"]} · {TOC_TITLES[b["id"]]}</a>' for b in BLOCKS)}
+  <nav class="jump-nav" aria-label="Jump to block">
+    {" ".join(f'<a href="#block-{b["id"]}">Block {b["id"]} · {TOC_TITLES[b["id"]]}</a>' for b in BLOCKS)}
   </nav>
 
   <div data-test data-test-key="middle-go-pg-test-best-v1">
@@ -877,22 +877,22 @@ def build_test() -> str:
 
   <div class="test-result" data-test-result hidden></div>
 
-  <nav class="lesson-nav" aria-label="Навигация по разделу">
-    <a href="index.html">← Раздел PostgreSQL</a>
-    <a class="next" href="cheatsheet.html">Шпаргалка →</a>
+  <nav class="lesson-nav" aria-label="Section navigation">
+    <a href="index.html">← PostgreSQL section</a>
+    <a class="next" href="cheatsheet.html">Cheatsheet →</a>
   </nav>
 </main>
 
-{footer("PostgreSQL для Go-бэкенда · тест из 18 вопросов. Версия сверки: 09.12.2026.")}"""
+{footer("PostgreSQL for Go backends · 18-question test. Verified version: 09.12.2026.")}"""
 
     return page_shell(
-        "Тест по PostgreSQL",
+        "PostgreSQL test",
         content,
         "test",
         '<script src="../assets/test.js" defer></script>',
         description=(
-            "Три вопроса на каждый блок PostgreSQL. Ответы без подсказок, объяснения "
-            "после ответа и общий результат."
+            "Three questions for each PostgreSQL block. Answers without hints, explanations "
+            "after answering, and an overall result."
         ),
         rel_path="postgresql/test.html",
     )

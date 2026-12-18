@@ -861,7 +861,7 @@ footer.site-footer {
 }
 .aside-actions .button { justify-content: center; font-size: 0.74rem; }
 
-/* Pandoc task lists on the "Пункты исполнения" pages. */
+/* Pandoc task lists on the "Execution steps" pages. */
 .task-list {
   list-style: none;
   margin: 0.9rem 0 0;

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "docs" / "READING-TIME.md"
-WORD_RE = re.compile(r"[A-Za-zА-Яа-яЁё0-9_]+")
+WORD_RE = re.compile(r"[A-Za-z0-9_]+")
 
 
 def measure(path: Path) -> tuple[int, int, float]:
@@ -38,12 +38,12 @@ def render() -> str:
     rows.sort()
 
     lines = [
-        "# Время чтения",
+        "# Reading time",
         "",
-        "Формула: `words / 200 + 0.5 * code_blocks`, округление вверх до 0,1 мин.",
-        "Это оценка только чтения; практика и milestone'ы считаются отдельно.",
+        "Formula: `words / 200 + 0.5 * code_blocks`, rounded up to 0.1 min.",
+        "This estimates reading only; practice and milestones are counted separately.",
         "",
-        "| Документ | Слов | Блоков кода | ~Мин |",
+        "| Document | Words | Code blocks | ~Min |",
         "|---|---:|---:|---:|",
     ]
     for path, words, code_blocks, minutes in rows:

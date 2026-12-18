@@ -8,19 +8,19 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Каркас и окружение"
+        "Scaffold and environment"
       ],
       [
         "M1",
-        "HTTP-скелет"
+        "HTTP skeleton"
       ],
       [
         "M2",
-        "Схема и доступ к данным"
+        "Schema and data access"
       ],
       [
         "M3",
-        "Аутентификация и CRUD"
+        "Authentication and CRUD"
       ],
       [
         "M4",
@@ -28,11 +28,11 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M5",
-        "Тесты и CI"
+        "Tests and CI"
       ],
       [
         "M6",
-        "Документация и защита"
+        "Documentation and defense"
       ]
     ]
   },
@@ -44,7 +44,7 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Инфраструктура"
+        "Infrastructure"
       ],
       [
         "M1",
@@ -52,23 +52,23 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M2",
-        "Relay в Kafka"
+        "Relay to Kafka"
       ],
       [
         "M3",
-        "Консьюмеры"
+        "Consumers"
       ],
       [
         "M4",
-        "Redis: кэш и лимиты"
+        "Redis: cache and limits"
       ],
       [
         "M5",
-        "Наблюдаемость и тесты"
+        "Observability and tests"
       ],
       [
         "M6",
-        "Документация и защита"
+        "Documentation and defense"
       ]
     ]
   },
@@ -80,15 +80,15 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Контракты"
+        "Contracts"
       ],
       [
         "M1",
-        "Auth-сервис"
+        "Auth service"
       ],
       [
         "M2",
-        "Catalog и Orders"
+        "Catalog and Orders"
       ],
       [
         "M3",
@@ -100,11 +100,11 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M5",
-        "Observability и resilience"
+        "Observability and resilience"
       ],
       [
         "M6",
-        "Тесты и документация"
+        "Tests and documentation"
       ]
     ]
   },
@@ -116,31 +116,31 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Схема и инфраструктура"
+        "Schema and infrastructure"
       ],
       [
         "M1",
-        "Счета и двойная запись"
+        "Accounts and double-entry"
       ],
       [
         "M2",
-        "Переводы и идемпотентность"
+        "Transfers and idempotency"
       ],
       [
         "M3",
-        "Изоляция и конкурентность"
+        "Isolation and concurrency"
       ],
       [
         "M4",
-        "Антифрод и события"
+        "Antifraud and events"
       ],
       [
         "M5",
-        "Сверка и аналитика"
+        "Reconciliation and analytics"
       ],
       [
         "M6",
-        "Тесты и документация"
+        "Tests and documentation"
       ]
     ]
   },
@@ -156,27 +156,27 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M1",
-        "Метрики и SLO"
+        "Metrics and SLO"
       ],
       [
         "M2",
-        "Профилирование"
+        "Profiling"
       ],
       [
         "M3",
-        "Оптимизация"
+        "Optimization"
       ],
       [
         "M4",
-        "Трейсы и логи"
+        "Traces and logs"
       ],
       [
         "M5",
-        "Нагрузка и soak"
+        "Load and soak"
       ],
       [
         "M6",
-        "Отчёт и защита"
+        "Report and defense"
       ]
     ]
   },
@@ -188,11 +188,11 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Окружение"
+        "Environment"
       ],
       [
         "M1",
-        "CRD и API"
+        "CRD and API"
       ],
       [
         "M2",
@@ -200,7 +200,7 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M3",
-        "Webhooks и RBAC"
+        "Webhooks and RBAC"
       ],
       [
         "M4",
@@ -208,11 +208,11 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M5",
-        "GitOps и CI/CD"
+        "GitOps and CI/CD"
       ],
       [
         "M6",
-        "Тесты и документация"
+        "Tests and documentation"
       ]
     ]
   },
@@ -224,19 +224,19 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "HTTP-proxy"
+        "HTTP proxy"
       ],
       [
         "M1",
-        "TLS и PKI"
+        "TLS and PKI"
       ],
       [
         "M2",
-        "Rate limit и resilience"
+        "Rate limit and resilience"
       ],
       [
         "M3",
-        "Graceful reload и Linux"
+        "Graceful reload and Linux"
       ],
       [
         "M4",
@@ -244,11 +244,11 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M5",
-        "Security и нагрузка"
+        "Security and load"
       ],
       [
         "M6",
-        "Документация"
+        "Documentation"
       ]
     ]
   },
@@ -260,15 +260,15 @@ window.MIDDLE_GO_PROJECTS = [
     "milestones": [
       [
         "M0",
-        "Каркас"
+        "Skeleton"
       ],
       [
         "M1",
-        "Ingestion и chunking"
+        "Ingestion and chunking"
       ],
       [
         "M2",
-        "Эмбеддинги и индекс"
+        "Embeddings and index"
       ],
       [
         "M3",
@@ -276,15 +276,15 @@ window.MIDDLE_GO_PROJECTS = [
       ],
       [
         "M4",
-        "Генерация"
+        "Generation"
       ],
       [
         "M5",
-        "Eval и observability"
+        "Eval and observability"
       ],
       [
         "M6",
-        "Capstone-интеграция"
+        "Capstone integration"
       ]
     ]
   }

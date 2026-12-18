@@ -1,236 +1,236 @@
-# AI-WORKFLOW: скиллы, промпт и проверяемые примеры
+# AI-WORKFLOW: Skills, Prompt, and Verified Examples
 
-**Дата:** 09.12.2026
-**Область:** работа ИИ-агента над теорией `projects/*/PROJECT.md`, HTML-слоем, research-заметками и
-проверяемыми примерами кода.
-**Статус:** рабочий контракт. Дополняет [`STYLE-GUIDE.md`](./STYLE-GUIDE.md) и [`DOC-AUDIT.md`](./DOC-AUDIT.md).
-
----
-
-## 1. Назначение
-
-Этот документ отвечает на три вопроса:
-
-1. какие скиллы доступны агенту и какие из них реально нужны в этом репозитории;
-2. какой промпт давать агенту, чтобы он не «улучшал» текст наугад;
-3. как добавлять примеры кода, чтобы они были не иллюстрацией, а проверяемым артефактом.
-
-Правило: **скилл — не ритуал.** Если задача решается чтением `STYLE-GUIDE.md` и запуском проверок,
-скилл не нужен. Скилл подключается, когда он меняет качество решения: даёт метод, критерии или
-первоисточники.
+**Date:** 09.12.2026
+**Scope:** an AI agent's work on the theory in `projects/*/PROJECT.md`, the HTML layer, research notes, and
+verified code examples.
+**Status:** working contract. Complements [`STYLE-GUIDE.md`](./STYLE-GUIDE.md) and [`DOC-AUDIT.md`](./DOC-AUDIT.md).
 
 ---
 
-## 2. Инвентаризация скиллов
+## 1. Purpose
 
-В каталоге около 105 скиллов. Большая часть — ML-обучение, инференс, квантизация, робототехника и
-научные статьи; для курса по Go они не нужны. Ниже — полная карта по группам и вердикт для этого
-репозитория.
+This document answers three questions:
 
-### 2.1. Ядро: использовать регулярно
+1. which skills are available to the agent and which of them are actually needed in this repository;
+2. which prompt to give the agent so it doesn't "improve" the text at random;
+3. how to add code examples so they are a verified artifact rather than an illustration.
 
-| Скилл | Что даёт | Когда вызывать | Вердикт |
+Rule: **a skill is not a ritual.** If the task can be solved by reading `STYLE-GUIDE.md` and running checks,
+a skill is not needed. A skill is applied when it changes the quality of the decision: it provides a method,
+criteria, or primary sources.
+
+---
+
+## 2. Skill Inventory
+
+The catalog contains about 105 skills. Most are ML training, inference, quantization, robotics, and
+academic papers; they are not needed for a Go course. Below is the full map by group and the verdict for this
+repository.
+
+### 2.1. Core: Use Regularly
+
+| Skill | What It Provides | When to Invoke | Verdict |
 |---|---|---|---|
-| `research` | Сбор фактов из первоисточников в Markdown-заметку | Новая тема, спорное утверждение, фактчек версий и API | **Ядро** |
-| `research-paper-writing` | Структура раздела, claim-evidence, читаемость | Переписывание §3 теории, аудит аргументации | **Ядро** |
-| `karpathy-guidelines` | Минимальные хирургические правки, явные допущения, проверяемые критерии | Любая правка кода/документа | **Ядро** |
-| `opencode` | Устройство OpenCode, сессии, конфиг, инструменты, отладка харнесса | Сломался инструмент или непонятно поведение агента | Точечно |
-| `build-website` | UX, адаптивность, доступность, производительность, SEO | Правки `lessons/*.html`, `reference/*.html`, `assets/course.css` | Точечно |
-| `grilling` | Жёсткая проверка плана и решений | Перед крупным rewrite или сменой архитектуры курса | Точечно |
+| `research` | Collecting facts from primary sources into a Markdown note | New topic, controversial claim, fact-checking versions and APIs | **Core** |
+| `research-paper-writing` | Section structure, claim-evidence, readability | Rewriting §3 theory, auditing argumentation | **Core** |
+| `karpathy-guidelines` | Minimal surgical edits, explicit assumptions, verifiable criteria | Any code/doc edit | **Core** |
+| `opencode` | OpenCode internals, sessions, config, tools, harness debugging | A tool broke or agent behavior is unclear | Targeted |
+| `build-website` | UX, responsiveness, accessibility, performance, SEO | Edits to `lessons/*.html`, `reference/*.html`, `assets/course.css` | Targeted |
+| `grilling` | Rigorous review of a plan and decisions | Before a major rewrite or a change to the course architecture | Targeted |
 
-### 2.2. Research и методология: подключать по задаче
+### 2.2. Research and Methodology: Apply as Needed
 
-| Скилл | Когда полезен | Вердикт |
+| Skill | When It Is Useful | Verdict |
 |---|---|---|
-| `brainstorming-research-ideas` | Выбор нового проекта или темы для курса | Редко |
-| `creative-thinking-for-research` | Поиск неочевидного угла, если тема «выгорела» | Редко |
-| `0-autoresearch-skill` | Многоитерационный автономный research-loop | Не для одной правки |
-| `compiler` | Сборка ARA-артефакта из PDF/репозитория/логов | Только если нужен ARA |
-| `research-manager` | Провенанс research-сессии | Только для ARA-процесса |
-| `rigor-reviewer` | Эпистемическая рецензия ARA | Только для ARA-процесса |
-| `report` | Сообщить о баге OpenCode через `gh` | Только при баге инструмента |
-| `academic-plotting` | Графики для ML-статьи | Не нужен |
-| `ml-paper-writing` | Статья на ML-конференцию | Не нужен |
-| `systems-paper-writing` | Статья на OSDI/SOSP/ASPLOS | Не нужен |
-| `presenting-conference-talks` | Слайды и доклад по статье | Не нужен |
+| `brainstorming-research-ideas` | Choosing a new project or topic for the course | Rarely |
+| `creative-thinking-for-research` | Finding a non-obvious angle when a topic is "worn out" | Rarely |
+| `0-autoresearch-skill` | Multi-iteration autonomous research loop | Not for a single edit |
+| `compiler` | Building an ARA artifact from a PDF/repository/logs | Only if ARA is needed |
+| `research-manager` | Provenance of a research session | Only for the ARA process |
+| `rigor-reviewer` | Epistemic review of an ARA | Only for the ARA process |
+| `report` | Reporting an OpenCode bug via `gh` | Only on a tool bug |
+| `academic-plotting` | Plots for an ML paper | Not needed |
+| `ml-paper-writing` | A paper for an ML conference | Not needed |
+| `systems-paper-writing` | A paper for OSDI/SOSP/ASPLOS | Not needed |
+| `presenting-conference-talks` | Slides and a talk about a paper | Not needed |
 
-### 2.3. RAG/LLM: только как research-база для проекта 08
+### 2.3. RAG/LLM: Only as a Research Base for Project 08
 
-Курс пишет теорию и Go-код, а не Python-пайплайн. Эти скиллы полезны, чтобы проверить факты и
-trade-offs, но не чтобы добавлять зависимости в проект.
+The course writes theory and Go code, not a Python pipeline. These skills are useful for verifying facts and
+trade-offs, not for adding dependencies to the project.
 
-| Скилл | Что проверить в проекте 08 |
+| Skill | What to Check in Project 08 |
 |---|---|
-| `sentence-transformers` | Выбор embedding-модели, нормализация, batch |
-| `huggingface-tokenizers`, `sentencepiece` | Токены vs руны, бюджет контекста, chunk overlap |
-| `lm-evaluation-harness`, `nemo-evaluator`, `bigcode-evaluation-harness` | Метрики и воспроизводимость eval |
-| `faiss`, `qdrant`, `pinecone`, `chroma` | Сравнение ANN-индексов и фильтрации |
-| `langchain`, `llamaindex`, `dspy` | Паттерны pipeline и eval, не runtime курса |
-| `guidance`, `outlines`, `instructor` | Структурированный вывод и валидация |
-| `langsmith`, `phoenix` | Трейсинг RAG и eval |
-| `prompt-guard`, `llamaguard`, `nemo-guardrails`, `constitutional-ai` | Prompt injection и guardrails |
-| `whisper` | Аудио-ingestion и транскрипты |
-| `clip`, `blip-2`, `llava`, `segment-anything`, `stable-diffusion`, `audiocraft` | Мультимодальность, только обзор |
+| `sentence-transformers` | Embedding model selection, normalization, batching |
+| `huggingface-tokenizers`, `sentencepiece` | Tokens vs runes, context budget, chunk overlap |
+| `lm-evaluation-harness`, `nemo-evaluator`, `bigcode-evaluation-harness` | Eval metrics and reproducibility |
+| `faiss`, `qdrant`, `pinecone`, `chroma` | Comparing ANN indexes and filtering |
+| `langchain`, `llamaindex`, `dspy` | Pipeline and eval patterns, not the course runtime |
+| `guidance`, `outlines`, `instructor` | Structured output and validation |
+| `langsmith`, `phoenix` | RAG tracing and eval |
+| `prompt-guard`, `llamaguard`, `nemo-guardrails`, `constitutional-ai` | Prompt injection and guardrails |
+| `whisper` | Audio ingestion and transcripts |
+| `clip`, `blip-2`, `llava`, `segment-anything`, `stable-diffusion`, `audiocraft` | Multimodality, overview only |
 
-### 2.4. Не используются
+### 2.4. Not Used
 
-Эти группы не нужны для Go-курса; держим их в каталоге, но не подключаем:
+These groups are not needed for a Go course; we keep them in the catalog but don't apply them:
 
-- **Обучение и fine-tuning:** `axolotl`, `llama-factory`, `unsloth`, `peft`, `trl-fine-tuning`,
+- **Training and fine-tuning:** `axolotl`, `llama-factory`, `unsloth`, `peft`, `trl-fine-tuning`,
   `simpo`, `grpo-rl-training`, `verl`, `openrlhf`, `slime`, `miles`, `torchtitan`, `megatron-core`,
   `deepspeed`, `accelerate`, `pytorch-lightning`, `pytorch-fsdp2`, `ray-train`, `ray-data`,
   `skypilot`, `modal`, `lambda-labs`, `ml-training-recipes`, `nemo-curator`, `moe-training`,
   `knowledge-distillation`, `model-merging`, `model-pruning`, `torchforge`.
-- **Инференс и квантизация:** `vllm`, `sglang`, `tensorrt-llm`, `llama-cpp`, `gguf`, `awq`, `gptq`,
+- **Inference and quantization:** `vllm`, `sglang`, `tensorrt-llm`, `llama-cpp`, `gguf`, `awq`, `gptq`,
   `hqq`, `bitsandbytes`, `flash-attention`, `long-context`, `speculative-decoding`.
-- **Трекинг:** `mlflow`, `weights-and-biases`, `swanlab`, `tensorboard`.
-- **Интерпретируемость и архитектуры:** `transformer-lens`, `nnsight`, `saelens`, `pyvene`, `mamba`,
+- **Tracking:** `mlflow`, `weights-and-biases`, `swanlab`, `tensorboard`.
+- **Interpretability and architectures:** `transformer-lens`, `nnsight`, `saelens`, `pyvene`, `mamba`,
   `rwkv`, `nanogpt`, `litgpt`.
-- **Робототехника:** `openpi`, `cosmos-policy`, `openvla-oft`.
-- **Агенты:** `autogpt`, `crewai`, `a-evolve`.
+- **Robotics:** `openpi`, `cosmos-policy`, `openvla-oft`.
+- **Agents:** `autogpt`, `crewai`, `a-evolve`.
 
-### 2.5. Пробелы каталога
+### 2.5. Catalog Gaps
 
-1. **Нет Go-скилла.** Ни один скилл не знает идиомы Go, `context`, `pgx`, Kafka или gRPC. Поэтому
-   факты берём из `reference/research/` и первоисточников, а не из «памяти модели».
-2. **`teach` больше не в каталоге.** `DOC-AUDIT.md` ссылался на него; заменяем связкой
+1. **No Go skill.** No skill knows Go idioms, `context`, `pgx`, Kafka, or gRPC. Therefore
+   facts come from `reference/research/` and primary sources, not from "model memory".
+2. **`teach` is no longer in the catalog.** `DOC-AUDIT.md` referenced it; we replace it with the combination
    `research` + `STYLE-GUIDE.md`.
-3. **Нет скилла для docs-CI и проверки примеров.** Поэтому появился
-   [`scripts/check_go_examples.py`](../scripts/check_go_examples.py) и контракт из §5.
-4. **Нет отдельного technical-writing-скилла.** `research-paper-writing` покрывает структуру и
-   claim-evidence; языковую политику задаёт `STYLE-GUIDE.md`.
+3. **No skill for docs-CI and example checking.** That's why
+   [`scripts/check_go_examples.py`](../scripts/check_go_examples.py) and the contract in §5 exist.
+4. **No dedicated technical-writing skill.** `research-paper-writing` covers structure and
+   claim-evidence; the language policy is set by `STYLE-GUIDE.md`.
 
 ---
 
-## 3. Матрица «задача → скиллы»
+## 3. "Task → Skills" Matrix
 
-| Задача | Скиллы | Обязательная проверка |
+| Task | Skills | Mandatory Check |
 |---|---|---|
-| Новая тема в §3 | `research` → `research-paper-writing` → `karpathy-guidelines` | `build_theory.py`, `check_links.py` |
-| Фактчек версии/API | `research` | Ссылка на первоисточник + `CONTENT-AUDIT.md` |
-| Переписать раздел | `research-paper-writing`, `karpathy-guidelines` | `build_theory.py`, `check_reading_time` |
-| Добавить пример кода | `karpathy-guidelines` | `check_go_examples.py` + `go build`/`go test` |
-| Поправить HTML/CSS сайта | `build-website`, `opencode` (при необходимости) | `check_links.py`, `node --check` |
-| Спроектировать новый проект | `grilling`, `brainstorming-research-ideas` | Проверка на рынке: `go_middle_market.md` |
-| Разобрать инцидент инструмента | `opencode` → `report` | Воспроизводимый шаг + версия |
-| RAG-тема проекта 08 | `research` + профильный RAG-скилл из §2.3 | Первоисточник, не блог |
+| New topic in §3 | `research` → `research-paper-writing` → `karpathy-guidelines` | `build_theory.py`, `check_links.py` |
+| Version/API fact-check | `research` | Link to primary source + `CONTENT-AUDIT.md` |
+| Rewrite a section | `research-paper-writing`, `karpathy-guidelines` | `build_theory.py`, `check_reading_time` |
+| Add a code example | `karpathy-guidelines` | `check_go_examples.py` + `go build`/`go test` |
+| Fix site HTML/CSS | `build-website`, `opencode` (if needed) | `check_links.py`, `node --check` |
+| Design a new project | `grilling`, `brainstorming-research-ideas` | Market check: `go_middle_market.md` |
+| Investigate a tool incident | `opencode` → `report` | Reproducible step + version |
+| RAG topic of project 08 | `research` + a relevant RAG skill from §2.3 | Primary source, not a blog |
 
 ---
 
-## 4. Готовый промпт
+## 4. Ready-to-Use Prompt
 
-Скопируйте блок целиком и замените `<...>`. Промпт уже содержит скиллы, ограничения и критерии
-готовности; не добавляйте «сделай красиво» без проверяемого результата.
+Copy the entire block and replace `<...>`. The prompt already contains skills, constraints, and readiness
+criteria; don't add "make it pretty" without a verifiable result.
 
 ```text
-Ты — технический писатель и Go-разработчик, который ведёт курс Middle Go.
-Репозиторий: /home/chernikova/go_project.
-Канонический источник теории — projects/<id>/PROJECT.md §3; theory.html и plan.html генерируются.
+You are a technical writer and Go developer who runs the Middle Go course.
+Repository: /home/chernikova/go_project.
+The canonical source of theory is projects/<id>/PROJECT.md §3; theory.html and plan.html are generated.
 
-Загрузи скиллы (в этом порядке):
-1. research — собери первоисточники и проверь факты.
-2. research-paper-writing — структура раздела и claim-evidence.
-3. karpathy-guidelines — минимальные правки и проверяемые критерии.
+Load the skills (in this order):
+1. research — collect primary sources and verify facts.
+2. research-paper-writing — section structure and claim-evidence.
+3. karpathy-guidelines — minimal edits and verifiable criteria.
 
-Задача: <что именно изменить и в каких файлах>.
-Контекст: читатель — C++-разработчик, переходящий на Go; уровень — middle.
+Task: <what exactly to change and in which files>.
+Context: the reader is a C++ developer moving to Go; level — middle.
 
-Обязательные правила:
-- Русский учебный текст; английский код, имена, термины, команды, коммиты.
-- Следуй docs/STYLE-GUIDE.md: mental model → механика → worked example → failure modes →
-  trade-offs → «Проверь себя» → источники.
-- Новый термин сначала в GLOSSARY.md, потом в тексте.
-- Не выдумывай API, версии и цифры. Спорное — в reference/research/ с пометкой «не подтверждено».
-- Не переписывай соседние разделы «заодно». Одна задача — один дифф.
-- Пример кода — частичная реализация или минимальный usage, не полный проект.
-- Проверяемый пример: полный package main, только stdlib, первая строка
-  // verified: go build  или  // verified: go test.
-- Если примеру нужны pgx/kgo/grpc/controller-runtime, оставь его как фрагмент без маркера
-  и объясни, почему он не компилируется отдельно.
+Mandatory rules:
+- English learning text; English code, names, terms, commands, commits.
+- Follow docs/STYLE-GUIDE.md: mental model → mechanics → worked example → failure modes →
+  trade-offs → "Check Yourself" → sources.
+- A new term goes into GLOSSARY.md first, then into the text.
+- Don't invent APIs, versions, or numbers. If something is uncertain, put it in reference/research/ with a "unverified" label.
+- Don't rewrite neighboring sections "while you're at it". One task — one diff.
+- A code example is a partial implementation or minimal usage, not a full project.
+- A verified example: complete package main, only stdlib, first line
+  // verified: go build  or  // verified: go test.
+- If an example needs pgx/kgo/grpc/controller-runtime, leave it as a snippet without a marker
+  and explain why it doesn't compile standalone.
 
-Проверка (выполнить и показать результат):
+Checks (run and show the output):
 python3 scripts/check_go_examples.py
 python3 scripts/build_theory.py
-python3 scripts/build_glossary.py        # если менял GLOSSARY.md
-python3 scripts/build_progress.py        # если менял §4
+python3 scripts/build_glossary.py        # if you changed GLOSSARY.md
+python3 scripts/build_progress.py        # if you changed §4
 python3 scripts/build_reading_time.py
 python3 scripts/check_links.py
 python3 scripts/check_lessons.py
 node --check assets/*.js
 
-Готово, когда:
-- все команды выше зелёные;
-- theory.html/plan.html пересобраны и идемпотентны;
-- у каждого нового факта есть ссылка на первоисточник;
-- у каждого нового примера есть контекст, ожидаемый результат и маркер проверки;
-- в отчёте перечислены файлы, проверки и остаточные риски.
+Done when:
+- all commands above are green;
+- theory.html/plan.html are rebuilt and idempotent;
+- every new fact has a link to a primary source;
+- every new example has context, an expected result, and a verification marker;
+- the report lists the files, checks, and residual risks.
 ```
 
 ---
 
-## 5. Контракт проверяемых примеров
+## 5. Verified Examples Contract
 
-### 5.1. Маркеры
+### 5.1. Markers
 
-Маркер ставится первой строкой внутри fence:
+The marker goes on the first line inside the fence:
 
-| Маркер | Что означает | Что делает скрипт |
+| Marker | What It Means | What the Script Does |
 |---|---|---|
-| `// verified: go build` | Полный `package main`, только stdlib | `go build` + `go vet` в изолированном модуле |
-| `// verified: go test` | Полный тест/бенчмарк `package main` | `go test -run . -bench . -benchtime=1x` |
+| `// verified: go build` | Complete `package main`, stdlib only | `go build` + `go vet` in an isolated module |
+| `// verified: go test` | Complete test/benchmark `package main` | `go test -run . -bench . -benchtime=1x` |
 
-Пример без маркера — учебный фрагмент. Он может ссылаться на `srv`, `mux`, `certStore` из
-окружения и не обязан компилироваться отдельно.
+An example without a marker is a learning snippet. It may reference `srv`, `mux`, `certStore` from
+the environment and is not required to compile standalone.
 
-### 5.2. Правила
+### 5.2. Rules
 
-1. Полный файл: `package main`, все imports, все типы. Никаких «достающих» переменных.
-2. Только стандартная библиотека. `GOPROXY=off` — пример с внешним пакетом упадёт.
-3. `func main() {}` в конце для `go build`; для `go test` — тест или бенчмарк.
-4. Пример показывает **один нюанс**, а не весь проект: 20–70 строк.
-5. Рядом — что делает пример, что ожидать и почему это важно.
-6. Не маркируйте фрагмент, который зависит от `pgx`, `kgo`, `grpc` или `controller-runtime`:
-   он останется иллюстрацией, а не ложной гарантией.
+1. Complete file: `package main`, all imports, all types. No "borrowed" variables.
+2. Standard library only. With `GOPROXY=off`, an example with an external package will fail.
+3. `func main() {}` at the end for `go build`; for `go test` — a test or benchmark.
+4. An example shows **one nuance**, not the whole project: 20–70 lines.
+5. Next to it — what the example does, what to expect, and why it matters.
+6. Do not mark a snippet that depends on `pgx`, `kgo`, `grpc`, or `controller-runtime`:
+   it remains an illustration, not a false guarantee.
 
-### 5.3. Как добавить
+### 5.3. How to Add
 
 ```bash
-# 1. Вставьте fence в projects/<id>/PROJECT.md §3.
-# 2. Проверьте примеры.
+# 1. Insert the fence into projects/<id>/PROJECT.md §3.
+# 2. Check the examples.
 python3 scripts/check_go_examples.py
 
-# 3. Пересоберите HTML и метрики.
+# 3. Rebuild the HTML and metrics.
 python3 scripts/build_theory.py
 python3 scripts/build_reading_time.py
 
-# 4. Проверьте ссылки и структуру.
+# 4. Check links and structure.
 python3 scripts/check_links.py
 python3 scripts/check_lessons.py
 ```
 
-Docs-CI выполняет `check_go_examples.py` на каждом push/PR: пример без компиляции не попадёт на сайт.
+Docs-CI runs `check_go_examples.py` on every push/PR: an example that doesn't compile won't reach the site.
 
 ---
 
-## 6. Definition of Done для ИИ-правки
+## 6. Definition of Done for an AI Edit
 
-- [ ] Задача сформулирована как проверяемый результат, а не «улучшить текст».
-- [ ] Подключены только нужные скиллы; лишние не вызывались.
-- [ ] Факты подтверждены первоисточником или помечены как упрощение/мнение.
-- [ ] Термины сверены с `GLOSSARY.md`.
-- [ ] Новые примеры компилируются или явно помечены как фрагменты.
-- [ ] `theory.html` и `plan.html` пересобраны; `--check` идемпотентен.
-- [ ] `check_links.py`, `check_lessons.py`, `check_go_examples.py` зелёные.
-- [ ] В отчёте — что изменено, чем проверено, что осталось рискованным.
+- [ ] The task is stated as a verifiable result, not "improve the text".
+- [ ] Only the necessary skills were applied; no extras were invoked.
+- [ ] Facts are substantiated by a primary source or labeled as a simplification/opinion.
+- [ ] Terms are checked against `GLOSSARY.md`.
+- [ ] New examples compile or are explicitly marked as snippets.
+- [ ] `theory.html` and `plan.html` are rebuilt; `--check` is idempotent.
+- [ ] `check_links.py`, `check_lessons.py`, `check_go_examples.py` are green.
+- [ ] The report covers what changed, how it was verified, what remains risky.
 
 ---
 
-## 7. Связанные документы
+## 7. Related Documents
 
-- [STYLE-GUIDE](./STYLE-GUIDE.md) — контракт раздела теории и язык.
-- [DOC-AUDIT](./DOC-AUDIT.md) — метрики, пробелы и бэклог.
-- [CONTENT-AUDIT](../CONTENT-AUDIT.md) — история фактических исправлений.
-- [INDEX](./INDEX.md) — карта документации.
-- [RESOURCES](../RESOURCES.md) — первоисточники и сообщества.
-- [Research notes](../reference/research/index.md) — доказательная база.
-- [check_go_examples.py](../scripts/check_go_examples.py) — проверка примеров.
+- [STYLE-GUIDE](./STYLE-GUIDE.md) — theory section contract and language.
+- [DOC-AUDIT](./DOC-AUDIT.md) — metrics, gaps, and backlog.
+- [CONTENT-AUDIT](../CONTENT-AUDIT.md) — history of factual corrections.
+- [INDEX](./INDEX.md) — documentation map.
+- [RESOURCES](../RESOURCES.md) — primary sources and communities.
+- [Research notes](../reference/research/index.md) — evidence base.
+- [check_go_examples.py](../scripts/check_go_examples.py) — example verification.

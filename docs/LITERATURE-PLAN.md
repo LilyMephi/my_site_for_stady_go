@@ -1,396 +1,396 @@
-# LITERATURE-PLAN: план дополнения теории Middle Go
+# LITERATURE-PLAN: plan for expanding the Middle Go theory
 
-**Дата:** 11.12.2026
-**Статус:** рабочий план. Пополняется темами пользователя; одна тема = одна карточка.
-**Область:** `projects/01-taskflow/PROJECT.md` §3 и M0–M3, `GLOSSARY.md`, `docs/CONCEPT-MAP.md`,
-`reference/research/*.md`; при необходимости — `lessons/0010-qa.html` и
-`reference/go-cheatsheet.html` (отдельным проходом, см. §4.6).
-**Связанные документы:** [`BOOK_CONTEXT.md`](../BOOK_CONTEXT.md) (источник правды),
-[`docs/STYLE-GUIDE.md`](./STYLE-GUIDE.md) (контракт раздела),
-[`docs/AI-WORKFLOW.md`](./AI-WORKFLOW.md) (промпт и проверяемые примеры),
-[`OUTLINE.md`](../OUTLINE.md) (структура), [`GLOSSARY.md`](../GLOSSARY.md) (термины),
-[`docs/CONCEPT-MAP.md`](./CONCEPT-MAP.md) (глубина тем), [`AUDIT_REPORT.md`](../AUDIT_REPORT.md)
-(история пробелов).
+**Date:** 11.12.2026
+**Status:** working plan. Replenished with user topics; one topic = one card.
+**Scope:** `projects/01-taskflow/PROJECT.md` §3 and M0–M3, `GLOSSARY.md`, `docs/CONCEPT-MAP.md`,
+`reference/research/*.md`; if needed — `lessons/0010-qa.html` and
+`reference/go-cheatsheet.html` (in a separate pass, see §4.6).
+**Related documents:** [`BOOK_CONTEXT.md`](../BOOK_CONTEXT.md) (source of truth),
+[`docs/STYLE-GUIDE.md`](./STYLE-GUIDE.md) (section contract),
+[`docs/AI-WORKFLOW.md`](./AI-WORKFLOW.md) (prompt and verifiable examples),
+[`OUTLINE.md`](../OUTLINE.md) (structure), [`GLOSSARY.md`](../GLOSSARY.md) (terms),
+[`docs/CONCEPT-MAP.md`](./CONCEPT-MAP.md) (topic depth), [`AUDIT_REPORT.md`](../AUDIT_REPORT.md)
+(gap history).
 
 ---
 
-## 0. Быстрый старт
+## 0. Quick start
 
-1. Пользователь дописывает тему в §2.3.
-2. Агент превращает её в карточку по шаблону §7 и ставит в бэклог §5.
-3. Для запуска выбрать пакет: `A` (M0) — `L-05, L-06, L-07`; `B` (M1) — `L-03, L-04,
+1. The user adds a topic to §2.3.
+2. The agent turns it into a card using the §7 template and puts it in the §5 backlog.
+3. To start, choose a package: `A` (M0) — `L-05, L-06, L-07`; `B` (M1) — `L-03, L-04,
    L-01`; `C` (M3) — `L-02`.
-4. Вставить промпт из §8 и заменить список карточек.
-5. Принять работу по §9 и записать результат в журнал §10.
+4. Insert the prompt from §8 and replace the list of cards.
+5. Accept the work according to §9 and record the result in the §10 log.
 
-Если непонятно, с чего начать, — пакет `B`: он даёт самый заметный прирост для главы 01
+If you are unsure where to start, pick package `B`: it gives the biggest improvement for chapter 01
 (middleware, shutdown, `slog`).
 
 ---
 
-## 1. Назначение
+## 1. Purpose
 
-Этот документ — **техническое задание для исследовательского агента**, а не готовая глава.
-Пользователь добавляет тему, агент:
+This document is a **technical specification for a research agent**, not a finished chapter.
+The user adds a topic, and the agent:
 
-1. проводит ресёрч по первоисточникам;
-2. пишет research-заметку с датой и ссылками;
-3. встраивает материал в канонический Markdown главы;
-4. связывает новый текст с соседними разделами и терминами;
-5. пересобирает HTML и прогоняет проверки;
-6. возвращает отчёт: что изменено, какие источники, какие риски.
+1. conducts research using primary sources;
+2. writes a research note with a date and links;
+3. integrates the material into the chapter's canonical Markdown;
+4. links the new text with neighboring sections and terms;
+5. rebuilds the HTML and runs checks;
+6. returns a report: what changed, which sources were used, what risks exist.
 
-**Что этот план не делает:** не переписывает главу целиком, не меняет нумерацию §1–§7 и
-M0–M6, не редактирует сгенерированные `theory.html`/`plan.html` руками, не добавляет
-сущности и зависимости, которых нет в `BOOK_CONTEXT.md`.
+**What this plan does not do:** it does not rewrite the chapter wholesale, does not change the numbering of §1–§7 and
+M0–M6, does not edit the generated `theory.html`/`plan.html` by hand, and does not add
+entities or dependencies that do not exist in `BOOK_CONTEXT.md`.
 
-**Критерий успеха:** читатель после раздела может объяснить механику, воспроизвести пример,
-назвать failure modes и ответить на вопрос «почему так, а не иначе»; каждое утверждение
-подтверждено источником или помечено как упрощение.
+**Success criterion:** after reading a section, the reader can explain the mechanics, reproduce the example,
+name the failure modes, and answer the question "why this way and not otherwise"; every claim
+is backed by a source or marked as a simplification.
 
 ---
 
-## 2. Как пополнять план
+## 2. How to replenish the plan
 
-### 2.1. Минимальный вход
+### 2.1. Minimum input
 
-Пользователь может прислать тему одной строкой, например:
+The user can send a topic as a single line, for example:
 
-> «добавь про `log/slog` и кастомный handler»
+> "add something about `log/slog` and a custom handler"
 
-Агент обязан:
+The agent must:
 
-1. найти тему в бэклоге §5;
-2. если карточки нет — создать её по шаблону §7 и присвоить следующий `L-NN`;
-3. уточнить только то, без чего нельзя писать: глава, раздел, аудитория, объём;
-4. не начинать ресёрч, пока не зафиксированы «Куда» и «Acceptance».
+1. find the topic in the §5 backlog;
+2. if there is no card — create one using the §7 template and assign the next `L-NN`;
+3. clarify only what is necessary to write: chapter, section, audience, scope;
+4. not start research until "Where" and "Acceptance" are fixed.
 
-### 2.2. Правила пополнения
+### 2.2. Replenishment rules
 
-- **ID не переиспользуются.** Новая тема получает следующий свободный номер, даже если старая
-  закрыта или отменена.
-- **Одна карточка — один атомарный проход.** Если тема распадается на две (например, «JWT» и
-  «refresh/revocation»), создаются две карточки со ссылками друг на друга.
-- **Приоритет:** `P0` — блокирует milestone; `P1` — нужен для полноты главы; `P2` — улучшение.
-- **Пакет** — это набор карточек, которые правят соседние разделы и делаются за один проход,
-  чтобы не мержить конфликты: `A` (M0, инфраструктура), `B` (M1, HTTP-скелет), `C` (M3, auth).
-- **Зависимости** фиксируются явно: `L-06` зависит от `L-05`; `L-01` и `L-03` делят request ID.
-- **Статусы:** `idea` → `ready` → `in-progress` → `review` → `done` → `blocked`.
-- **Источник правды — Markdown.** HTML генерируется; правка в HTML будет потеряна.
+- **IDs are not reused.** A new topic gets the next free number, even if an old one
+  is closed or canceled.
+- **One card — one atomic pass.** If a topic splits into two (for example, "JWT" and
+  "refresh/revocation"), two cards are created with links to each other.
+- **Priority:** `P0` — blocks a milestone; `P1` — needed for chapter completeness; `P2` — improvement.
+- **Package** — a set of cards that edit neighboring sections and are done in one pass
+  to avoid merge conflicts: `A` (M0, infrastructure), `B` (M1, HTTP skeleton), `C` (M3, auth).
+- **Dependencies** are recorded explicitly: `L-06` depends on `L-05`; `L-01` and `L-03` share the request ID.
+- **Statuses:** `idea` → `ready` → `in-progress` → `review` → `done` → `blocked`.
+- **Markdown is the source of truth.** HTML is generated; edits to HTML will be lost.
 
-### 2.3. Входящие темы
+### 2.3. Incoming topics
 
-Сюда пользователь дописывает новые темы до того, как они станут карточками:
+The user adds new topics here before they become cards:
 
-| № | Тема пользователя | Дата | Статус |
+| № | User topic | Date | Status |
 |---:|---|---|---|
-| 1 | `log/slog`: методы, пример, handler, что сравнивать внутри | 11.12.2026 | → L-01 |
-| 2 | JWT: функции, назначение, методы, пример | 11.12.2026 | → L-02 |
-| 3 | Middleware помимо handler: recovery, logging и другие | 11.12.2026 | → L-03 |
-| 4 | Graceful shutdown: смысл и простой пример | 11.12.2026 | → L-04 |
-| 5 | `docker-compose.yml`: что задавать и какие параметры | 11.12.2026 | → L-05 |
-| 6 | Запуск БД: что нужно добавить | 11.12.2026 | → L-06 |
-| 7 | Заготовка GitHub Actions workflow: что это и что нужно | 11.12.2026 | → L-07 |
+| 1 | `log/slog`: methods, example, handler, what to compare inside | 11.12.2026 | → L-01 |
+| 2 | JWT: functions, purpose, methods, example | 11.12.2026 | → L-02 |
+| 3 | Middleware beyond handler: recovery, logging, and others | 11.12.2026 | → L-03 |
+| 4 | Graceful shutdown: meaning and simple example | 11.12.2026 | → L-04 |
+| 5 | `docker-compose.yml`: what to specify and which parameters | 11.12.2026 | → L-05 |
+| 6 | Starting the DB: what needs to be added | 11.12.2026 | → L-06 |
+| 7 | GitHub Actions workflow skeleton: what it is and what is needed | 11.12.2026 | → L-07 |
 
 ---
 
-## 3. Регламент работы агента
+## 3. Agent operating procedure
 
-### 3.1. Шаг 0. Прочитать канон
+### 3.1. Step 0. Read the canon
 
-Обязательно, до первой правки:
+Mandatory, before the first edit:
 
-1. `BOOK_CONTEXT.md` — стиль, стек, версии, глоссарий, сущности.
-2. `docs/STYLE-GUIDE.md` — контракт §3.x, объём, язык, claim-evidence.
-3. `OUTLINE.md` — место раздела в главе и связки с соседями.
-4. `GLOSSARY.md` — как называть термины.
-5. Целевой `projects/NN-*/PROJECT.md` — текущий текст, соседние §3.x, M-план.
-6. `docs/CONCEPT-MAP.md` — текущая глубина темы и пробелы.
+1. `BOOK_CONTEXT.md` — style, stack, versions, glossary, entities.
+2. `docs/STYLE-GUIDE.md` — §3.x contract, scope, language, claim-evidence.
+3. `OUTLINE.md` — where the section sits in the chapter and its links to neighbors.
+4. `GLOSSARY.md` — how to name terms.
+5. The target `projects/NN-*/PROJECT.md` — current text, neighboring §3.x, M-plan.
+6. `docs/CONCEPT-MAP.md` — current topic depth and gaps.
 
-Если тема уже закрыта в `AUDIT_REPORT.md` как `closed`, это не значит «не трогать»: карточка
-может требовать **углубления** (depth 2 → 3/4), а не повторного создания.
+If a topic is already closed in `AUDIT_REPORT.md` as `closed`, that does not mean "do not touch": the card
+may require **deepening** (depth 2 → 3/4) rather than re-creation.
 
-### 3.2. Шаг 1. Зафиксировать текущее состояние
+### 3.2. Step 1. Record the current state
 
-В отчёте и в research-заметке указать:
+In the report and in the research note, state:
 
-- что уже есть (абзацы, примеры, источники);
-- чего не хватает относительно карточки;
-- какие соседние разделы будут затронуты;
-- какие термины придётся добавить в глоссарий.
+- what already exists (paragraphs, examples, sources);
+- what is missing relative to the card;
+- which neighboring sections will be affected;
+- which terms will need to be added to the glossary.
 
-Это защищает от дублей: в главе 01 уже есть graceful shutdown, compose, CI и базовый JWT.
-Задача — не переписать заново, а **дополнить и связать**.
+This protects against duplicates: chapter 01 already has graceful shutdown, compose, CI, and basic JWT.
+The task is not to rewrite from scratch, but to **supplement and link**.
 
-### 3.3. Шаг 2. Ресёрч
+### 3.3. Step 2. Research
 
-1. Источники — только первоисточники: `go.dev`, `pkg.go.dev`, `rfc-editor.org`,
-   `postgresql.org`, `docs.docker.com`, `docs.github.com`, README проектов.
-2. Один факт — один источник; ссылка стоит рядом с утверждением, а не «где-то в конце».
-3. Версии фиксируются по `BOOK_CONTEXT.md` §2.1 и проверяются на дату ресёрча:
+1. Sources — primary sources only: `go.dev`, `pkg.go.dev`, `rfc-editor.org`,
+   `postgresql.org`, `docs.docker.com`, `docs.github.com`, project READMEs.
+2. One fact — one source; the link sits next to the claim, not "somewhere at the end".
+3. Versions are recorded per `BOOK_CONTEXT.md` §2.1 and checked on the research date:
    Go 1.27, PostgreSQL 19, `golang-jwt/jwt/v5`, Compose v2, GitHub Actions.
-4. Если API/флаг/поведение не подтверждается — формулировка ослабляется или удаляется.
-5. Research-заметка пишется в `reference/research/`:
-   - L-01, L-03, L-04 → раздел в `01-go-runtime.md` или `02-http-api.md`;
-   - L-02 → раздел в `02-http-api.md` (auth) или новая `11-auth-jwt.md`;
-   - L-05–L-07 → новая `12-infra-ci.md`.
-   В заметке: дата, вопрос, короткие ответы, ссылки, следствия для главы, открытые вопросы.
-   `reference/research/index.md` обновляется, если появился новый файл.
-6. Блоги-пересказы, Stack Overflow и статьи-компиляции — не источник. Они могут только
-   подсказать, что искать.
+4. If an API/flag/behavior is not confirmed — the wording is weakened or removed.
+5. The research note is written to `reference/research/`:
+   - L-01, L-03, L-04 → a section in `01-go-runtime.md` or `02-http-api.md`;
+   - L-02 → a section in `02-http-api.md` (auth) or a new `11-auth-jwt.md`;
+   - L-05–L-07 → a new `12-infra-ci.md`.
+   In the note: date, question, short answers, links, implications for the chapter, open questions.
+   `reference/research/index.md` is updated if a new file appears.
+6. Blog retellings, Stack Overflow, and compilation articles are not sources. They can only
+   suggest what to look for.
 
-#### 3.3.1. Формат research-заметки
+#### 3.3.1. Research note format
 
 ```markdown
-## <Тема>
+## <Topic>
 
-- **Дата:** DD.MM.YYYY
-- **Вопрос:** что именно проверяем.
-- **Короткий ответ:** 2–4 предложения.
-- **Детали:** сигнатуры, поведение, версии, ограничения.
-- **Следствия для главы:** что добавить, что убрать, где сослаться.
-- **Источники:** ссылка 1 (что подтверждает), ссылка 2.
-- **Открытые вопросы:** что осталось неподтверждённым.
+- **Date:** DD.MM.YYYY
+- **Question:** what exactly are we checking.
+- **Short answer:** 2–4 sentences.
+- **Details:** signatures, behavior, versions, limitations.
+- **Implications for the chapter:** what to add, what to remove, where to link.
+- **Sources:** link 1 (what it confirms), link 2.
+- **Open questions:** what remains unconfirmed.
 ```
 
-### 3.4. Шаг 3. Черновик раздела
+### 3.4. Step 3. Section draft
 
-Каждый ключевой §3.x собирается по полному шаблону `STYLE-GUIDE.md` §3.1:
+Every key §3.x is assembled using the full `STYLE-GUIDE.md` §3.1 template:
 
-1. **Зачем это знать** — проблема и место в проекте.
-2. **Mental model** — образ, по которому можно предсказать поведение.
-3. **Механика** — шаги, состояния, гарантии, ограничения.
-4. **Worked example** — вход → шаг → результат → проверка.
-5. **Failure modes** — причина → симптом → как починить.
-6. **Trade-offs** — таблица «решение / плюсы / минусы / когда выбирать».
-7. **Проверь себя** — 1–2 вопроса на retrieval.
-8. **Источники** — 1–3 аннотированных первоисточника.
+1. **Why you need to know this** — the problem and its place in the project.
+2. **Mental model** — an image you can use to predict behavior.
+3. **Mechanics** — steps, states, guarantees, limitations.
+4. **Worked example** — input → step → result → verification.
+5. **Failure modes** — cause → symptom → how to fix.
+6. **Trade-offs** — "solution / pros / cons / when to choose" table.
+7. **Check yourself** — 1–2 retrieval questions.
+8. **Sources** — 1–3 annotated primary sources.
 
-Обзорная тема — по краткому шаблону §3.2 (100–150 слов). Ключевая — 250–400 слов на
-подраздел; если не помещается, делится на два подраздела, а не сжимается механика.
+An overview topic uses the short §3.2 template (100–150 words). A key topic uses 250–400 words per
+subsection; if it does not fit, split it into two subsections rather than compressing the mechanics.
 
-### 3.5. Шаг 4. Связность
+### 3.5. Step 4. Coherence
 
-Это обязательная часть, а не «полировка»:
+This is a mandatory part, not "polish":
 
-- **Переходы.** Каждый новый подраздел начинается с одного предложения, которое объясняет,
-  почему он идёт после предыдущего (причина, контраст, следствие, ограничение). Не начинать
-  с «Теперь рассмотрим».
-- **Кросс-ссылки.** Новый текст ссылается на родственные разделы и принимает ссылки от них:
-  §3.2 (HTTP/middleware) ↔ §3.9 (auth) ↔ §3.10 (логи) ↔ §3.7 (Docker/CI).
-- **Один канонический раздел.** Если тема уже есть в другом месте, не копировать: дать ссылку
-  и короткое уточнение. Например, request ID живёт в §3.10, а middleware только вызывает
+- **Transitions.** Every new subsection starts with one sentence that explains
+  why it follows the previous one (cause, contrast, consequence, limitation). Do not start
+  with "Now let's look at".
+- **Cross-links.** New text links to related sections and accepts links from them:
+  §3.2 (HTTP/middleware) ↔ §3.9 (auth) ↔ §3.10 (logs) ↔ §3.7 (Docker/CI).
+- **One canonical section.** If a topic already exists elsewhere, do not copy it: link to it
+  and add a short clarification. For example, request ID lives in §3.10, and middleware only calls
   `slog.With`.
-- **Термины.** Новый термин определяется при первом употреблении и сверяется с `GLOSSARY.md`;
-  если его там нет — добавить строку в нужную таблицу, а не объяснять только в главе.
-- **Единые обозначения.** `handler`, `middleware`, `Handler`, `Record`, `claims`, `service`,
-  `healthcheck` — так, как в `BOOK_CONTEXT.md` §3 и существующем тексте.
-- **Без дублей кода.** Один и тот же пример не должен появляться в §3.2, §3.7 и §3.10 в трёх
-  вариантах. Выбрать дом, остальное — ссылка.
+- **Terms.** A new term is defined on first use and checked against `GLOSSARY.md`;
+  if it is not there — add a row to the relevant table rather than explaining it only in the chapter.
+- **Consistent naming.** `handler`, `middleware`, `Handler`, `Record`, `claims`, `service`,
+  `healthcheck` — as in `BOOK_CONTEXT.md` §3 and the existing text.
+- **No code duplicates.** The same example should not appear in §3.2, §3.7, and §3.10 in three
+  variants. Pick a home, and make the rest a link.
 
-### 3.6. Шаг 5. Примеры кода
+### 3.6. Step 5. Code examples
 
-- Полный `package main` только на stdlib; первая строка — `// verified: go build` или
-  `// verified: go test`. Такой пример должен собираться в `scripts/check_go_examples.py`.
-- Фрагмент с внешним пакетом (`golang-jwt`, `pgx`, `chi`, `kgo`, `grpc`,
-  `controller-runtime`) не маркируется `verified`: это иллюстрация, а не проверяемый артефакт.
-- Если для темы нужен «как это работает под капотом», можно дать stdlib-реализацию
-  (например, HS256 JWT на `crypto/hmac`), но пометить «упрощение» и объяснить, чего в ней нет.
-- Никаких выдуманных функций, флагов и полей. Если сигнатура не подтверждена — дать
-  псевдокод с пометкой или только текстовое описание.
-- Секреты — только плейсхолдеры (`<secret>`, `${JWT_SECRET}`), не реальные значения.
-- Вывод ошибок/команд — отдельным блоком `text`, с ожидаемым результатом.
+- A full `package main` using stdlib only; the first line is `// verified: go build` or
+  `// verified: go test`. Such an example must build in `scripts/check_go_examples.py`.
+- A snippet with an external package (`golang-jwt`, `pgx`, `chi`, `kgo`, `grpc`,
+  `controller-runtime`) is not marked `verified`: it is an illustration, not a verifiable artifact.
+- If a topic needs "how it works under the hood", you may give a stdlib implementation
+  (for example, HS256 JWT using `crypto/hmac`), but mark it as a "simplification" and explain what it lacks.
+- No invented functions, flags, or fields. If a signature is not confirmed — give
+  pseudocode with a note or only a textual description.
+- Secrets — placeholders only (`<secret>`, `${JWT_SECRET}`), never real values.
+- Error/command output — in a separate `text` block, with the expected result.
 
-### 3.7. Шаг 6. Сопутствующие обновления
+### 3.7. Step 6. Related updates
 
-| Документ | Когда обновлять | Что именно |
+| Document | When to update | What exactly |
 |---|---|---|
-| `GLOSSARY.md` | новый термин | строка `Термин / как пишем / определение / не путать` |
-| `BOOK_CONTEXT.md` §3.2 | новая сущность проекта | только если она реально появляется в тексте |
-| `docs/CONCEPT-MAP.md` | тема стала глубже | поднять балл глубины и убрать пробел |
-| `OUTLINE.md` | новый §3.x | добавить строку в таблицу главы (только с разрешения) |
-| `AUDIT_REPORT.md` | закрыт/углублён пробел | статус + доказательство, не удалять строки |
-| `lessons/0010-qa.html` | вопрос стал типовым | отдельным проходом; HTML не генерируется из Markdown |
-| `reference/go-cheatsheet.html` | нужен быстрый сниппет | отдельным проходом; `book-editor` не пишет в `reference/*.html` |
+| `GLOSSARY.md` | new term | row `Term / how we write it / definition / do not confuse with` |
+| `BOOK_CONTEXT.md` §3.2 | new project entity | only if it actually appears in the text |
+| `docs/CONCEPT-MAP.md` | topic became deeper | raise the depth score and remove the gap |
+| `OUTLINE.md` | new §3.x | add a row to the chapter table (only with permission) |
+| `AUDIT_REPORT.md` | gap closed/deepened | status + evidence, do not delete rows |
+| `lessons/0010-qa.html` | question became typical | separate pass; HTML is not generated from Markdown |
+| `reference/go-cheatsheet.html` | quick snippet needed | separate pass; `book-editor` does not write to `reference/*.html` |
 
-### 3.8. Шаг 7. Сборка и проверки
+### 3.8. Step 7. Build and checks
 
 ```bash
-python3 scripts/build_theory.py            # theory.html и plan.html из PROJECT.md
+python3 scripts/build_theory.py            # theory.html and plan.html from PROJECT.md
 python3 scripts/build_glossary.py          # reference/glossary.html
 python3 scripts/build_reading_time.py      # docs/READING-TIME.md
-python3 scripts/check_links.py             # локальные ссылки и якоря
-python3 scripts/check_go_examples.py       # компиляция verified-примеров
+python3 scripts/check_links.py             # local links and anchors
+python3 scripts/check_go_examples.py       # compile verified examples
 python3 scripts/build_site_meta.py         # search-index, sitemap, robots, 404
-python3 scripts/check_shell.py             # шапка, meta, один h1
+python3 scripts/check_shell.py             # header, meta, one h1
 node --check assets/*.js
 ```
 
-Если агент не имеет права запускать shell (например, `book-editor`), он обязан вынести эти
-команды в раздел «Требует проверки» отчёта, а не утверждать, что всё зелёное.
+If the agent is not allowed to run a shell (for example, `book-editor`), it must put these
+commands in the "Needs verification" section of the report rather than claim everything is green.
 
-### 3.9. Шаг 8. Отчёт
+### 3.9. Step 8. Report
 
-Формат — шесть блоков, без вступлений:
+Format — six blocks, no introductions:
 
-1. **Что сделано** — карточки, разделы, объём.
-2. **Источники** — по одному на ключевое утверждение, с датой.
-3. **Изменения** — что было → что стало, по подразделам.
-4. **Связность** — какие ссылки добавлены, какие дубли убраны.
-5. **Риски** — версии, ссылки, HTML, неподтверждённые факты.
-6. **Требует проверки** — команды и места, которые должен прогнать основной агент.
+1. **What was done** — cards, sections, scope.
+2. **Sources** — one per key claim, with a date.
+3. **Changes** — what was → what became, by subsection.
+4. **Coherence** — which links were added, which duplicates were removed.
+5. **Risks** — versions, links, HTML, unconfirmed facts.
+6. **Needs verification** — commands and places that the main agent must run.
 
 ---
 
-## 4. Канон, стиль и ограничения
+## 4. Canon, style, and constraints
 
-### 4.1. Файлы
+### 4.1. Files
 
-- **Канон:** `projects/01-taskflow/PROJECT.md` (Markdown).
-- **Генерируется:** `projects/01-taskflow/theory.html`, `plan.html` — не редактировать.
-- **Справочники:** `reference/go-cheatsheet.html`, `lessons/*.html` — ручные HTML; туда пишет
-  только тот, кому это разрешено. Для `book-editor` это запрещено (§7 его промпта).
-- **Research:** `reference/research/*.md` — можно и нужно; это доказательная база.
+- **Canon:** `projects/01-taskflow/PROJECT.md` (Markdown).
+- **Generated:** `projects/01-taskflow/theory.html`, `plan.html` — do not edit.
+- **Reference docs:** `reference/go-cheatsheet.html`, `lessons/*.html` — hand-written HTML; only
+  someone with permission writes there. For `book-editor` this is forbidden (§7 of its prompt).
+- **Research:** `reference/research/*.md` — allowed and encouraged; this is the evidence base.
 
-### 4.2. Версии
+### 4.2. Versions
 
-| Технология | Версия | Где проверить |
+| Technology | Version | Where to check |
 |---|---|---|
 | Go | 1.27 | `BOOK_CONTEXT.md` §2.1, `go.dev/dl` |
 | `log/slog` | stdlib Go 1.21+ | `pkg.go.dev/log/slog` |
-| `golang-jwt/jwt` | v5 (уточнить patch) | `pkg.go.dev/github.com/golang-jwt/jwt/v5` |
+| `golang-jwt/jwt` | v5 (confirm patch) | `pkg.go.dev/github.com/golang-jwt/jwt/v5` |
 | PostgreSQL | 19 (`postgres:19-alpine`) | `BOOK_CONTEXT.md` §2.1, Docker Hub |
 | Compose | v2, Compose Spec | `docs.docker.com/compose/compose-file/` |
-| GitHub Actions | актуальный синтаксис | `docs.github.com/en/actions` |
+| GitHub Actions | current syntax | `docs.github.com/en/actions` |
 
-Версия в тексте — только если она меняет поведение. Иначе — «текущая стабильная» и ссылка.
+Include a version in the text only if it changes behavior. Otherwise — "current stable" and a link.
 
-### 4.3. Язык и объём
+### 4.3. Language and scope
 
-- Текст — русский; код, имена, команды, конфиги — английский.
-- Один абзац — одна мысль; средняя длина предложения < 25 слов; не больше 6 предложений.
-- Глава 01 уже близка к верхней границе объёма. Поэтому:
-  - в `PROJECT.md` — mental model, механика, один worked example, failure modes, trade-offs;
-  - полные таблицы API и «шпаргалочные» списки — в `reference/go-cheatsheet.html` или в
-    research-заметку, со ссылкой из главы;
-  - не дублировать один и тот же код в трёх разделах.
-- Если новый материал не помещается в бюджет главы — предложить splitting: новый `§3.x`
-  с обновлением `OUTLINE.md`, а не «раздуть» существующий раздел.
+- Text — Russian; code, names, commands, configs — English.
+- One paragraph — one idea; average sentence length < 25 words; no more than 6 sentences.
+- Chapter 01 is already close to the upper scope limit. Therefore:
+  - in `PROJECT.md` — mental model, mechanics, one worked example, failure modes, trade-offs;
+  - full API tables and "cheat sheet" lists — in `reference/go-cheatsheet.html` or in a
+    research note, with a link from the chapter;
+  - do not duplicate the same code across three sections.
+- If new material does not fit the chapter budget — propose splitting: a new `§3.x`
+  with an `OUTLINE.md` update rather than bloating the existing section.
 
 ### 4.4. Claim-evidence
 
-| Тип утверждения | Как оформлять |
+| Claim type | How to format |
 |---|---|
-| Факт из спецификации | inline-ссылка на RFC/docs + парафраз |
-| Поведение библиотеки | `pkg.go.dev` + версия |
-| Число/бенчмарк | условия замера + источник + дата |
-| Мнение/рекомендация | пометка «мнение» + почему |
-| Упрощение курса | пометка «упрощение» + что именно упрощено |
+| Fact from a specification | inline link to RFC/docs + paraphrase |
+| Library behavior | `pkg.go.dev` + version |
+| Number/benchmark | measurement conditions + source + date |
+| Opinion/recommendation | "opinion" note + why |
+| Course simplification | "simplification" note + what exactly is simplified |
 
-Если claim нельзя подтвердить — ослабить или удалить.
+If a claim cannot be confirmed — weaken or remove it.
 
-### 4.5. Терминологическая точность
+### 4.5. Terminological precision
 
-Пользовательские формулировки могут быть неточными; агент обязан привести их к канону:
+User wording may be imprecise; the agent must bring it to the canon:
 
-- «методы помимо хендлеров» → **middleware** (обёртка вокруг `http.Handler`); recovery и
-  logging — это middleware. В gRPC аналог — **interceptor**.
-- «handler» → `http.Handler`/`HandlerFunc` (конечная точка) vs `slog.Handler` (приёмник
-  логов). Это разные интерфейсы; путать нельзя.
-- «JWT-функции» → функции сервиса (`IssueAccess`, `ParseAccess`, …) vs методы библиотеки
-  (`NewWithClaims`, `ParseWithClaims`, …). В тексте различать.
-- «заготовка workflow» → workflow-файл с job `build`, который запускается на `push` и
-  `pull_request`, но пока не содержит шагов сборки; он должен давать зелёный статус.
+- "methods besides handlers" → **middleware** (a wrapper around `http.Handler`); recovery and
+  logging are middleware. In gRPC the analogue is an **interceptor**.
+- "handler" → `http.Handler`/`HandlerFunc` (endpoint) vs `slog.Handler` (log
+  sink). These are different interfaces; do not confuse them.
+- "JWT functions" → service functions (`IssueAccess`, `ParseAccess`, …) vs library methods
+  (`NewWithClaims`, `ParseWithClaims`, …). Distinguish them in the text.
+- "workflow skeleton" → a workflow file with a `build` job that runs on `push` and
+  `pull_request` but does not yet contain build steps; it must produce a green status.
 
-### 4.6. Ограничения инструментов
+### 4.6. Tool limitations
 
-- `book-editor` умеет `webfetch` только для доменов из своего allowlist. Для L-05–L-07 нужны
-  `docs.docker.com`, `docs.github.com`, `hub.docker.com`; их нет в списке. Варианты:
-  1. расширить allowlist агента (осознанное изменение конфига);
-  2. запустить эти карточки общим агентом с `webfetch`;
-  3. собрать факты вручную и передать агенту как research-заметку.
-- `book-editor` не запускает shell. Сборку и проверки выполняет основной агент или человек.
-- Если правится `reference/go-cheatsheet.html` или `lessons/0010-qa.html`, это отдельный
-  проход с другим агентом/разрешением; в отчёте указать, что осталось.
+- `book-editor` can `webfetch` only domains from its allowlist. For L-05–L-07 you need
+  `docs.docker.com`, `docs.github.com`, `hub.docker.com`; they are not on the list. Options:
+  1. extend the agent's allowlist (a deliberate config change);
+  2. run these cards with a general agent that has `webfetch`;
+  3. collect facts manually and pass them to the agent as a research note.
+- `book-editor` does not run a shell. Builds and checks are performed by the main agent or a human.
+- If `reference/go-cheatsheet.html` or `lessons/0010-qa.html` is edited, that is a separate
+  pass with a different agent/permission; state in the report what remains.
 
 ---
 
-## 5. Бэклог
+## 5. Backlog
 
-### 5.1. Текущие карточки
+### 5.1. Current cards
 
-| ID | Тема | Куда | Приоритет | Пакет | Объём | Зависит от | Статус |
+| ID | Topic | Where | Priority | Package | Scope | Depends on | Status |
 |---|---|---|---|---|---|---|---|
-| L-01 | `log/slog`: методы, handler, примеры | 01 §3.10 | P0 | B (M1) | 700–900 слов, 2 примера | L-03 (request ID) | done |
-| L-02 | JWT: назначение, функции, API, пример | 01 §3.9 | P0 | C (M3) | 600–800 слов, 2 примера | L-03 (middleware) | done |
-| L-03 | Middleware: recovery, logging и другие | 01 §3.2 | P0 | B (M1) | 500–700 слов, 2 примера | — | done |
-| L-04 | Graceful shutdown: смысл и пример | 01 §3.2 | P1 | B (M1) | 300–450 слов, существующий пример | L-03 | done |
-| L-05 | `docker-compose.yml`: ключи и запуск | 01 §3.7 | P1 | A (M0) | 500–700 слов, 1 yaml | — | done |
-| L-06 | PostgreSQL в compose: запуск БД | 01 §3.7 + M0/M2 | P1 | A (M0) | 350–500 слов, 1 yaml | L-05 | done |
-| L-07 | GitHub Actions: заготовка и CI | 01 §3.7 + M0 | P1 | A (M0) | 400–550 слов, 1 yaml | — | done |
+| L-01 | `log/slog`: methods, handler, examples | 01 §3.10 | P0 | B (M1) | 700–900 words, 2 examples | L-03 (request ID) | done |
+| L-02 | JWT: purpose, functions, API, example | 01 §3.9 | P0 | C (M3) | 600–800 words, 2 examples | L-03 (middleware) | done |
+| L-03 | Middleware: recovery, logging, and others | 01 §3.2 | P0 | B (M1) | 500–700 words, 2 examples | — | done |
+| L-04 | Graceful shutdown: meaning and example | 01 §3.2 | P1 | B (M1) | 300–450 words, existing example | L-03 | done |
+| L-05 | `docker-compose.yml`: keys and startup | 01 §3.7 | P1 | A (M0) | 500–700 words, 1 yaml | — | done |
+| L-06 | PostgreSQL in compose: starting the DB | 01 §3.7 + M0/M2 | P1 | A (M0) | 350–500 words, 1 yaml | L-05 | done |
+| L-07 | GitHub Actions: skeleton and CI | 01 §3.7 + M0 | P1 | A (M0) | 400–550 words, 1 yaml | — | done |
 
-### 5.2. Порядок выполнения
+### 5.2. Execution order
 
-Рекомендуемые пакеты, чтобы не править одни и те же абзацы дважды:
+Recommended packages so you do not edit the same paragraphs twice:
 
-1. **Пакет A (M0, инфраструктура):** L-05 → L-06 → L-07.
-   Сначала объяснить compose, затем БД внутри него, затем workflow. Все три живут в §3.7 и
-   M0; один проход даёт согласованный пример.
-2. **Пакет B (M1, HTTP-скелет):** L-03 → L-04 → L-01.
-   Сначала middleware (место для recovery/logging), затем shutdown (жизненный цикл), затем
-   `slog` (что именно логирует middleware). Request ID пишется один раз в L-03/L-01.
-3. **Пакет C (M3, auth):** L-02.
-   JWT опирается на middleware из L-03; пример использует `slog` из L-01 (не логировать токен).
+1. **Package A (M0, infrastructure):** L-05 → L-06 → L-07.
+   First explain compose, then the DB inside it, then the workflow. All three live in §3.7 and
+   M0; one pass yields a consistent example.
+2. **Package B (M1, HTTP skeleton):** L-03 → L-04 → L-01.
+   First middleware (the place for recovery/logging), then shutdown (lifecycle), then
+   `slog` (what exactly middleware logs). Request ID is written once in L-03/L-01.
+3. **Package C (M3, auth):** L-02.
+   JWT relies on the middleware from L-03; the example uses `slog` from L-01 (do not log the token).
 
-Если пользователь хочет быстрый видимый результат — начать с L-03/L-04 (M1), затем L-01.
+If the user wants a quick visible result — start with L-03/L-04 (M1), then L-01.
 
-### 5.3. Что не входит в этот план
+### 5.3. Out of scope for this plan
 
-- Переписывание глав 02–08 (отдельные аудиты).
-- Новые зависимости в проект (chi, zap, viper, wire).
-- Замена stdlib на фреймворки.
-- Полный курс по Docker/Kubernetes/GitHub Actions: только минимум для TaskFlow.
-- Секреты, реальные ключи, production-конфиги.
+- Rewriting chapters 02–08 (separate audits).
+- New dependencies in the project (chi, zap, viper, wire).
+- Replacing stdlib with frameworks.
+- A full Docker/Kubernetes/GitHub Actions course: only the minimum for TaskFlow.
+- Secrets, real keys, production configs.
 
 ---
 
-## 6. Карточки
+## 6. Cards
 
-### L-01. `log/slog`: методы, handler и примеры
+### L-01. `log/slog`: methods, handler, and examples
 
-**Приоритет:** P0 · **Пакет:** B (M1) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.10
-«Конфиг, логи, наблюдаемость» · **Объём:** 700–900 слов, 2 примера кода.
+**Priority:** P0 · **Package:** B (M1) · **Where:** `projects/01-taskflow/PROJECT.md` §3.10
+"Config, logs, observability" · **Scope:** 700–900 words, 2 code examples.
 
-#### Сейчас
+#### Current state
 
-В §3.10 есть: JSON как режим прода, request ID через `slog.With`, PII/уровни, таблица
-trade-offs, источники. Нет:
+§3.10 has: JSON as the prod mode, request ID via `slog.With`, PII/levels, a trade-offs table,
+sources. Missing:
 
-- таблицы методов `Logger` и их назначения;
-- контракта `slog.Handler` (четыре метода, `Record`, `HandlerOptions`);
-- примера кастомного handler;
-- ответа на вопрос «что можно сравнивать внутри handler и как понять, какой метод вызвал».
+- a table of `Logger` methods and their purposes;
+- the `slog.Handler` contract (four methods, `Record`, `HandlerOptions`);
+- a custom handler example;
+- an answer to "what can be compared inside a handler, and how to tell which method was called".
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. выбрать `Debug/Info/Warn/Error/Log/LogAttrs` и понять, чем они отличаются;
-2. подключить `slog.NewJSONHandler`/`NewTextHandler` и `slog.New`;
-3. написать свой `Handler`, который фильтрует, дополняет или редактирует записи;
-4. понимать, что handler видит `Level`, `Message`, `Time`, `PC`, атрибуты — но **не имя
-   метода** `Info`/`InfoContext`;
-5. не логировать секреты и не ломать структуру атрибутов.
+1. choose `Debug/Info/Warn/Error/Log/LogAttrs` and understand how they differ;
+2. wire up `slog.NewJSONHandler`/`NewTextHandler` and `slog.New`;
+3. write their own `Handler` that filters, augments, or edits records;
+4. understand that a handler sees `Level`, `Message`, `Time`, `PC`, and attributes — but **not the
+   method name** `Info`/`InfoContext`;
+5. not log secrets and not break the attribute structure.
 
-#### Что исследовать
+#### What to research
 
-- Точный набор методов `*slog.Logger` в Go 1.27: `Debug`, `Info`, `Warn`, `Error`, `Log`,
+- The exact set of `*slog.Logger` methods in Go 1.27: `Debug`, `Info`, `Warn`, `Error`, `Log`,
   `LogAttrs`, `DebugContext`, `InfoContext`, `WarnContext`, `ErrorContext`, `With`,
   `WithGroup`, `Enabled`, `Handler`.
-- Уровни: `LevelDebug` (-4), `LevelInfo` (0), `LevelWarn` (4), `LevelError` (8);
-  `Leveler`, `LevelVar` (динамическое изменение уровня).
-- `Attr` и конструкторы: `String`, `Int`, `Int64`, `Uint64`, `Float64`, `Bool`, `Time`,
-  `Duration`, `Any`, `Group`; `LogValuer` и `Value.Resolve`.
+- Levels: `LevelDebug` (-4), `LevelInfo` (0), `LevelWarn` (4), `LevelError` (8);
+  `Leveler`, `LevelVar` (dynamic level changes).
+- `Attr` and constructors: `String`, `Int`, `Int64`, `Uint64`, `Float64`, `Bool`, `Time`,
+  `Duration`, `Any`, `Group`; `LogValuer` and `Value.Resolve`.
 - `Handler`:
 
   ```go
@@ -402,124 +402,124 @@ trade-offs, источники. Нет:
   }
   ```
 
-- `Record`: `Time`, `Message`, `Level`, `PC`; методы `Add`, `AddAttrs`, `Attrs`, `Clone`,
+- `Record`: `Time`, `Message`, `Level`, `PC`; methods `Add`, `AddAttrs`, `Attrs`, `Clone`,
   `NumAttrs`.
 - `HandlerOptions`: `AddSource`, `Level`, `ReplaceAttr`; `NewJSONHandler`, `NewTextHandler`,
   `New`, `Default`, `SetDefault`.
-- Как handler определяет источник: `Record.PC` + `runtime.CallersFrames`; `AddSource`
-  добавляет атрибут `source`. **Имя метода логирования в `Record` не передаётся.**
-- Конкурентность: `Handle` может вызываться из нескольких горутин; `WithAttrs`/`WithGroup`
-  должны возвращать новый handler, а не мутировать общий; `Record.Clone` нужен, если
-  запись сохраняется после `Handle`.
-- `ReplaceAttr` для редактирования/удаления полей (пароли, токены, `source`).
-- Ошибки: `!BADKEY`, непарные аргументы, `slog.Any` с несериализуемым значением,
-  `LogValuer` с паникой, `SetDefault` и глобальный логгер.
-- Сравнение с `log`: уровни, атрибуты, handler; с zap/zerolog — только обзор, без добавления
-  зависимости.
+- How a handler determines the source: `Record.PC` + `runtime.CallersFrames`; `AddSource`
+  adds a `source` attribute. **The logging method name is not passed in `Record`.**
+- Concurrency: `Handle` may be called from multiple goroutines; `WithAttrs`/`WithGroup`
+  must return a new handler rather than mutate the shared one; `Record.Clone` is needed if
+  the record is retained after `Handle`.
+- `ReplaceAttr` for editing/removing fields (passwords, tokens, `source`).
+- Errors: `!BADKEY`, unpaired arguments, `slog.Any` with a non-serializable value,
+  a panicking `LogValuer`, `SetDefault` and the global logger.
+- Comparison with `log`: levels, attributes, handler; with zap/zerolog — overview only, without adding
+  a dependency.
 
-#### Что добавить
+#### What to add
 
-Внутри §3.10 — три подблока (можно `####`, не меняя нумерацию §3.x):
+Inside §3.10 — three subsections (can use `####` without changing the §3.x numbering):
 
-1. **«API: Logger, Level, Attr».** Таблица «метод → что делает → когда использовать»;
-   уровни; `With`/`WithGroup`; `LogAttrs` для типизированных атрибутов; `Enabled` для
-   дорогих вычислений.
-2. **«Handler: контракт и подключение».** Схема `Logger → Handler.Enabled → Handler.Handle →
-   Writer`; четыре метода; `Record`; `HandlerOptions`; JSON vs Text; `AddSource`; кастомный
+1. **"API: Logger, Level, Attr".** A "method → what it does → when to use" table;
+   levels; `With`/`WithGroup`; `LogAttrs` for typed attributes; `Enabled` for
+   expensive computations.
+2. **"Handler: contract and wiring".** The `Logger → Handler.Enabled → Handler.Handle →
+   Writer` diagram; four methods; `Record`; `HandlerOptions`; JSON vs Text; `AddSource`; custom
    handler.
-3. **«Что видит handler».** Явно: `Level`, `Message`, `Time`, `PC`, атрибуты. Нельзя узнать
-   `Info` vs `InfoContext`; можно сравнить уровень и восстановить caller по `PC`. Если нужен
-   именно метод — оборачивать вызов на стороне кода, а не читать его в handler. Таблица:
+3. **"What a handler sees".** Explicitly: `Level`, `Message`, `Time`, `PC`, attributes. It cannot
+   tell `Info` vs `InfoContext`; it can compare the level and recover the caller from `PC`. If
+   the method itself is needed — wrap the call on the code side rather than trying to read it in the handler. Table:
 
-   | Что сравнить | Как | Зачем |
+   | What to compare | How | Why |
    |---|---|---|
-   | уровень | `r.Level == slog.LevelError`, `>= slog.LevelWarn` | фильтр, маршрутизация |
-   | сообщение | `switch r.Message`, `strings.Contains` | особые события |
-   | caller | `runtime.CallersFrames([]uintptr{r.PC})` | файл/функция/строка |
-   | атрибуты | `r.Attrs(func(a slog.Attr) bool { ... })` | редактирование, redaction |
-   | имя метода | нельзя | в `Record` не передаётся |
+   | level | `r.Level == slog.LevelError`, `>= slog.LevelWarn` | filtering, routing |
+   | message | `switch r.Message`, `strings.Contains` | special events |
+   | caller | `runtime.CallersFrames([]uintptr{r.PC})` | file/function/line |
+   | attributes | `r.Attrs(func(a slog.Attr) bool { ... })` | editing, redaction |
+   | method name | not possible | not passed in `Record` |
 
-#### Примеры кода
+#### Code examples
 
-1. **Базовый JSON-логгер** (verified, stdlib): `slog.New(slog.NewJSONHandler(os.Stdout,
+1. **Basic JSON logger** (verified, stdlib): `slog.New(slog.NewJSONHandler(os.Stdout,
    &slog.HandlerOptions{Level: slog.LevelInfo, AddSource: true}))`, `logger.With("request_id",
    id)`, `logger.WithGroup("http").Info("request", "method", r.Method, "path", r.URL.Path,
-   "status", 200)`. Показать вывод `text`-блоком.
-2. **Кастомный handler** (verified, stdlib): структура с `io.Writer` и `minLevel`;
-   `Enabled` сравнивает уровень; `Handle` проверяет `r.Level`, достаёт caller через
-   `runtime.CallersFrames([]uintptr{r.PC})`, перебирает `r.Attrs`, редактирует/скрывает
-   ключ `password`, пишет строку; `WithAttrs` и `WithGroup` возвращают копию с добавленными
-   полями. Показать, что `WithGroup` не теряет вложенность.
-3. **Опционально:** `LogValuer` для типа `Secret`, который печатает `"***"`; `ReplaceAttr`
-   для удаления `source` в проде.
+   "status", 200)`. Show the output in a `text` block.
+2. **Custom handler** (verified, stdlib): a struct with `io.Writer` and `minLevel`;
+   `Enabled` compares the level; `Handle` checks `r.Level`, gets the caller via
+   `runtime.CallersFrames([]uintptr{r.PC})`, iterates over `r.Attrs`, edits/hides
+   the `password` key, writes a line; `WithAttrs` and `WithGroup` return a copy with the added
+   fields. Show that `WithGroup` preserves nesting.
+3. **Optional:** `LogValuer` for a `Secret` type that prints `"***"`; `ReplaceAttr`
+   for removing `source` in prod.
 
-Не добавлять пример с `slog.SetDefault` в библиотеке — только в `main`, иначе тесты
-становятся зависимыми от глобального состояния.
+Do not add a `slog.SetDefault` example in library code — only in `main`, otherwise tests
+become dependent on global state.
 
-#### Связность
+#### Coherence
 
-- §3.2: middleware logging вызывает `logger.Info` с `request_id`; ссылка на L-03, не
-  дублировать middleware.
-- §3.9: не логировать `Authorization`, токены, пароли; ссылка на PII-абзац.
-- §3.7: в CI логи — JSON, чтобы их можно было парсить; ссылка на workflow L-07.
-- 03 §3.2: gRPC interceptors логируют по тем же правилам; кросс-ссылка.
-- 05 §3.8: трейсы и логи; `trace_id` — следующий уровень, не смешивать с `request_id`.
-- `GLOSSARY.md`: добавить `Handler`, `Record`, `Attr`, `LogValuer`, если они используются в
-  тексте; `slog` уже есть.
-- `docs/CONCEPT-MAP.md` §2.1: поднять глубину `slog` с 2 до 3.
+- §3.2: logging middleware calls `logger.Info` with `request_id`; link to L-03, do not
+  duplicate middleware.
+- §3.9: do not log `Authorization`, tokens, passwords; link to the PII paragraph.
+- §3.7: in CI, logs are JSON so they can be parsed; link to workflow L-07.
+- 03 §3.2: gRPC interceptors log by the same rules; cross-link.
+- 05 §3.8: traces and logs; `trace_id` is the next level, do not mix it with `request_id`.
+- `GLOSSARY.md`: add `Handler`, `Record`, `Attr`, `LogValuer` if they are used in
+  the text; `slog` is already there.
+- `docs/CONCEPT-MAP.md` §2.1: raise `slog` depth from 2 to 3.
 
-#### Источники
+#### Sources
 
 - `pkg.go.dev/log/slog` — API, `Handler`, `Record`, `HandlerOptions`.
-- `go.dev/blog/slog` — официальный обзор структурированного логирования.
-- `go.dev/doc` / release notes Go 1.21 — появление `slog`.
-- `pkg.go.dev/runtime#CallersFrames` — восстановление caller по `PC`.
+- `go.dev/blog/slog` — official overview of structured logging.
+- `go.dev/doc` / Go 1.21 release notes — introduction of `slog`.
+- `pkg.go.dev/runtime#CallersFrames` — recovering the caller from `PC`.
 
 #### Acceptance
 
-- [ ] Таблица покрывает все методы `Logger`, которые есть в Go 1.27.
-- [ ] Объяснены четыре метода `Handler` и поля `Record`.
-- [ ] Кастомный handler компилируется и не теряет атрибуты при `WithAttrs`/`WithGroup`.
-- [ ] Явно сказано: имя метода логирования handler не видит; сравнивать можно уровень,
-      сообщение, атрибуты и `PC`.
-- [ ] Нет дубля request ID middleware; есть ссылка на L-03.
-- [ ] Примеры не логируют секреты; `LogValuer`/`ReplaceAttr` упомянуты.
-- [ ] Все новые термины — в `GLOSSARY.md`.
+- [ ] The table covers all `Logger` methods present in Go 1.27.
+- [ ] The four `Handler` methods and `Record` fields are explained.
+- [ ] The custom handler compiles and does not lose attributes on `WithAttrs`/`WithGroup`.
+- [ ] It is stated explicitly: a handler does not see the logging method name; it can compare level,
+      message, attributes, and `PC`.
+- [ ] No duplicate of middleware request ID; there is a link to L-03.
+- [ ] Examples do not log secrets; `LogValuer`/`ReplaceAttr` are mentioned.
+- [ ] All new terms are in `GLOSSARY.md`.
 
 ---
 
-### L-02. JWT: назначение, функции, API и пример
+### L-02. JWT: purpose, functions, API, and example
 
-**Приоритет:** P0 · **Пакет:** C (M3) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.9
-«Аутентификация и авторизация» · **Объём:** 600–800 слов, 2 примера кода.
+**Priority:** P0 · **Package:** C (M3) · **Where:** `projects/01-taskflow/PROJECT.md` §3.9
+"Authentication and authorization" · **Scope:** 600–800 words, 2 code examples.
 
-#### Сейчас
+#### Current state
 
-В §3.9 есть: структура `header.claims.signature`, claims `sub/exp/iss/aud/kid`, белый список
-`alg`, отзыв, короткий TTL + refresh, RBAC-матрица, tenant isolation, failure modes,
-trade-offs. Нет:
+§3.9 has: the `header.claims.signature` structure, `sub/exp/iss/aud/kid` claims, the `alg`
+whitelist, revocation, short TTL + refresh, RBAC matrix, tenant isolation, failure modes,
+trade-offs. Missing:
 
-- списка функций, которые нужно реализовать в сервисе;
-- таблицы методов библиотеки `golang-jwt/jwt/v5`;
-- примера выпуска и проверки токена;
-- разбора refresh/revocation и хранения токена на клиенте.
+- a list of functions that need to be implemented in the service;
+- a table of `golang-jwt/jwt/v5` library methods;
+- an example of issuing and verifying a token;
+- a discussion of refresh/revocation and token storage on the client.
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. объяснить, зачем JWT и чем он отличается от session;
-2. реализовать `IssueAccess`, `IssueRefresh`, `ParseAccess`, `Refresh`, `Revoke` и
+1. explain why JWT exists and how it differs from a session;
+2. implement `IssueAccess`, `IssueRefresh`, `ParseAccess`, `Refresh`, `Revoke`, and
    middleware;
-3. проверить `alg`, `exp`, `iss`, `aud`, `kid` и подпись;
-4. понять, где JWT не подходит (мгновенный отзыв, длинные сессии, хранение в localStorage);
-5. не допустить `alg: none`, подмены ключа и утечки секрета.
+3. verify `alg`, `exp`, `iss`, `aud`, `kid`, and the signature;
+4. understand where JWT does not fit (instant revocation, long sessions, storage in localStorage);
+5. prevent `alg: none`, key substitution, and secret leakage.
 
-#### Что исследовать
+#### What to research
 
-- RFC 7519: структура, claims, `typ`, `alg`; base64url — это кодирование, не шифрование.
-- RFC 8725 (JWT BCP): алгоритмная путаница, `none`, key confusion, ограничения.
-- `golang-jwt/jwt/v5` (точные сигнатуры проверить на pkg.go.dev):
+- RFC 7519: structure, claims, `typ`, `alg`; base64url is encoding, not encryption.
+- RFC 8725 (JWT BCP): algorithm confusion, `none`, key confusion, limitations.
+- `golang-jwt/jwt/v5` (verify exact signatures on pkg.go.dev):
   - `NewWithClaims(method, claims, opts ...TokenOption) *Token`;
   - `Token.SignedString(key) (string, error)`;
   - `Parse(tokenString, keyFunc, opts...) (*Token, error)`;
@@ -529,171 +529,171 @@ trade-offs. Нет:
     `WithTimeFunc`, `WithoutClaimsValidation`;
   - `RegisteredClaims`, `NewNumericDate`, `SigningMethodHS256`, `SigningMethodRS256`,
     `SigningMethodEdDSA`;
-  - ошибки: `ErrTokenExpired`, `ErrTokenMalformed`, `ErrTokenSignatureInvalid`,
+  - errors: `ErrTokenExpired`, `ErrTokenMalformed`, `ErrTokenSignatureInvalid`,
     `ErrTokenNotValidYet`, `ErrTokenInvalidAudience`, `ErrTokenInvalidIssuer`,
     `ErrTokenRequiredClaimMissing`.
-- HS256 vs RS256/EdDSA: один сервис vs несколько сервисов, обмен публичным ключом,
-  `kid` и ротация.
-- Claims: `iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`; `WithLeeway` для часового
-  расхождения.
-- Отзыв: короткий TTL + refresh; stateful denylist по `jti`; таблица `sessions`/`refresh_tokens`
-  (согласовать с `BOOK_CONTEXT.md` §3.2, не выдумывать сущность).
-- Refresh: opaque-токен в БД (хеш) vs JWT-refresh; ротация при каждом refresh; reuse detection.
-- Хранение на клиенте: `Authorization: Bearer` в памяти; httpOnly+Secure cookie и CSRF;
-  почему localStorage уязвим к XSS.
-- Тестирование: фиксированное время (`jwt.WithTimeFunc`), expired/wrong alg/wrong aud/
+- HS256 vs RS256/EdDSA: one service vs multiple services, public key exchange,
+  `kid` and rotation.
+- Claims: `iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`; `WithLeeway` for clock
+  skew.
+- Revocation: short TTL + refresh; stateful denylist by `jti`; a `sessions`/`refresh_tokens` table
+  (agree with `BOOK_CONTEXT.md` §3.2, do not invent an entity).
+- Refresh: opaque token in the DB (hash) vs JWT refresh; rotation on every refresh; reuse detection.
+- Client-side storage: `Authorization: Bearer` in memory; httpOnly+Secure cookie and CSRF;
+  why localStorage is vulnerable to XSS.
+- Testing: fixed time (`jwt.WithTimeFunc`), expired/wrong alg/wrong aud/
   tampered signature; table-driven.
 
-#### Что добавить
+#### What to add
 
-1. **«Зачем и где используется».** Login выдаёт access + refresh; middleware проверяет
-   access; refresh продлевает; logout отзывает. Одна схема потока.
-2. **«Структура и claims».** Таблица claim → смысл → обязателен ли → что будет, если не
-   проверить.
-3. **«Функции сервиса».** Таблица:
+1. **"Why and where it is used".** Login issues access + refresh; middleware verifies
+   access; refresh extends; logout revokes. One flow diagram.
+2. **"Structure and claims".** Table: claim → meaning → required? → what happens if not
+   checked.
+3. **"Service functions".** Table:
 
-   | Функция | Вход | Выход | Ошибки |
+   | Function | Input | Output | Errors |
    |---|---|---|---|
-   | `IssueAccess` | user, team, role, TTL | подписанный JWT | ошибка подписи |
-   | `IssueRefresh` | user, session ID, TTL | opaque/refresh | ошибка записи |
-   | `ParseAccess` | token, ожидаемые `iss/aud` | claims | expired/invalid/malformed |
-   | `Refresh` | refresh, session ID | новая пара | revoked/expired/reuse |
+   | `IssueAccess` | user, team, role, TTL | signed JWT | signing error |
+   | `IssueRefresh` | user, session ID, TTL | opaque/refresh | write error |
+   | `ParseAccess` | token, expected `iss/aud` | claims | expired/invalid/malformed |
+   | `Refresh` | refresh, session ID | new pair | revoked/expired/reuse |
    | `Revoke` | session ID / `jti` | — | not found |
    | `AuthMiddleware` | `http.Handler` | `http.Handler` | 401 |
-   | `RequireRole` | роль | middleware | 403 |
+   | `RequireRole` | role | middleware | 403 |
 
-4. **«Библиотека: методы».** Таблица методов `golang-jwt/jwt/v5` с назначением; отдельно
-   `ParserOption`, которые включают проверки.
-5. **«Пример».** Сначала stdlib-реализация HS256 (verified) — как устроены три части,
-   подпись и проверка `exp`; затем production-пример на `golang-jwt` (не verified).
-6. **«Refresh и отзыв».** Почему access короткий; как хранить refresh; что делать при
-   компрометации; почему JWT не умеет мгновенный отзыв без состояния.
-7. **«Хранение на клиенте».** Bearer в памяти vs cookie; XSS/CSRF; не логировать токен.
+4. **"Library: methods".** A table of `golang-jwt/jwt/v5` methods with their purposes; separately,
+   the `ParserOption`s that enable checks.
+5. **"Example".** First a stdlib HS256 implementation (verified) — how the three parts,
+   signature, and `exp` check work; then a production example using `golang-jwt` (not verified).
+6. **"Refresh and revocation".** Why access is short-lived; how to store refresh; what to do on
+   compromise; why JWT cannot do instant revocation without state.
+7. **"Client-side storage".** Bearer in memory vs cookie; XSS/CSRF; do not log the token.
 
-#### Примеры кода
+#### Code examples
 
 1. **stdlib HS256 (verified, `package main`):**
    - header `{"alg":"HS256","typ":"JWT"}`;
    - claims `sub`, `exp`, `iat`, `iss`, `aud`;
-   - `base64.RawURLEncoding` для header/payload;
-   - `hmac.New(sha256.New, secret)`, `hmac.Equal` для сравнения;
-   - проверка `exp` и `alg`; вернуть ошибку.
-   Пометить «упрощение»: нет `kid`, ротации, refresh, полноценной библиотеки.
-2. **`golang-jwt/jwt/v5` (не verified):**
+   - `base64.RawURLEncoding` for header/payload;
+   - `hmac.New(sha256.New, secret)`, `hmac.Equal` for comparison;
+   - check `exp` and `alg`; return an error.
+   Mark as "simplification": no `kid`, rotation, refresh, or full library.
+2. **`golang-jwt/jwt/v5` (not verified):**
    - `jwt.NewWithClaims(jwt.SigningMethodHS256, claims)`;
    - `token.SignedString([]byte(secret))`;
    - `jwt.ParseWithClaims(raw, &Claims{}, keyFunc, jwt.WithValidMethods([]string{"HS256"}),
      jwt.WithIssuer("taskflow"), jwt.WithAudience("taskflow-api"),
      jwt.WithExpirationRequired())`;
    - `errors.Is(err, jwt.ErrTokenExpired)`;
-   - `token.Header["kid"]` и выбор ключа.
-3. **Middleware (не verified):** `Authorization: Bearer`, ровно один заголовок, `401` с
-   `WWW-Authenticate: Bearer`, claims в context, отказ при ошибке; не логировать токен.
+   - `token.Header["kid"]` and key selection.
+3. **Middleware (not verified):** `Authorization: Bearer`, exactly one header, `401` with
+   `WWW-Authenticate: Bearer`, claims in context, reject on error; do not log the token.
 
-#### Связность
+#### Coherence
 
-- §3.2 / L-03: middleware auth встаёт после recovery/request ID и до rate limit/handler;
-  ссылка на порядок.
-- §3.9 RBAC: claims `role`/`team_id` — вход для матрицы; не дублировать матрицу.
-- §3.10 / L-01: не логировать `Authorization`, `password`, `refresh_token`.
-- 03 §3.2: auth-сервис и интерсепторы; JWT как вариант между сервисами.
-- 07 §3.2: mTLS vs JWT; не смешивать транспортную и пользовательскую аутентификацию.
-- `GLOSSARY.md`: `JWT`, `access token`, `refresh token`, `claims`, `kid` — проверить и
-  дополнить определения.
-- `BOOK_CONTEXT.md` §3.2: если вводится `sessions`/`refresh_tokens`, добавить сущность
-  только с разрешения и с именем в `snake_case`.
+- §3.2 / L-03: auth middleware sits after recovery/request ID and before rate limit/handler;
+  link to the ordering.
+- §3.9 RBAC: claims `role`/`team_id` — input for the matrix; do not duplicate the matrix.
+- §3.10 / L-01: do not log `Authorization`, `password`, `refresh_token`.
+- 03 §3.2: auth service and interceptors; JWT as an option between services.
+- 07 §3.2: mTLS vs JWT; do not mix transport and user authentication.
+- `GLOSSARY.md`: `JWT`, `access token`, `refresh token`, `claims`, `kid` — check and
+  expand definitions.
+- `BOOK_CONTEXT.md` §3.2: if `sessions`/`refresh_tokens` is introduced, add the entity
+  only with permission and with a `snake_case` name.
 
-#### Источники
+#### Sources
 
 - RFC 7519 (JWT), RFC 8725 (JWT BCP).
-- `pkg.go.dev/github.com/golang-jwt/jwt/v5` — точные сигнатуры и ошибки.
+- `pkg.go.dev/github.com/golang-jwt/jwt/v5` — exact signatures and errors.
 - OWASP: JWT/authentication cheat sheets, password storage.
-- `pkg.go.dev/crypto/hmac`, `crypto/sha256`, `encoding/base64` — для stdlib-примера.
+- `pkg.go.dev/crypto/hmac`, `crypto/sha256`, `encoding/base64` — for the stdlib example.
 
 #### Acceptance
 
-- [ ] Таблица функций сервиса заполнена: вход, выход, ошибки.
-- [ ] Таблица методов библиотеки соответствует v5 (сигнатуры проверены).
-- [ ] stdlib-пример собирается и действительно проверяет подпись/`exp`.
-- [ ] Явно: `alg` из белого списка, `exp`, `iss`, `aud`, `kid`; `none` отвергается.
-- [ ] Объяснены refresh, отзыв и хранение на клиенте.
-- [ ] Нет реальных секретов; токен не попадает в логи.
-- [ ] Есть 3–5 тест-кейсов (expired, wrong alg, wrong aud, tampered, valid).
+- [ ] The service function table is filled in: input, output, errors.
+- [ ] The library method table matches v5 (signatures verified).
+- [ ] The stdlib example builds and actually verifies the signature/`exp`.
+- [ ] Explicit: `alg` from the whitelist, `exp`, `iss`, `aud`, `kid`; `none` is rejected.
+- [ ] Refresh, revocation, and client-side storage are explained.
+- [ ] No real secrets; the token does not end up in logs.
+- [ ] There are 3–5 test cases (expired, wrong alg, wrong aud, tampered, valid).
 
 ---
 
-### L-03. Middleware: recovery, logging и другие
+### L-03. Middleware: recovery, logging, and others
 
-**Приоритет:** P0 · **Пакет:** B (M1) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.2
-«HTTP-сервер, который не падает» · **Объём:** 500–700 слов, 2 примера кода.
+**Priority:** P0 · **Package:** B (M1) · **Where:** `projects/01-taskflow/PROJECT.md` §3.2
+"HTTP server that does not crash" · **Scope:** 500–700 words, 2 code examples.
 
-#### Сейчас
+#### Current state
 
-В §3.2 есть одно предложение: «Порядок: recover → request ID → logging → auth → rate limit →
-handler» и одна фраза про stack/500. Нет:
+§3.2 has one sentence: "Order: recover → request ID → logging → auth → rate limit →
+handler" and one phrase about stack/500. Missing:
 
-- определения middleware и сигнатуры;
-- списка middleware и их задач;
-- примера recovery;
-- объяснения порядка и того, что ломается при неверном порядке.
+- the middleware definition and signature;
+- a list of middleware and their tasks;
+- a recovery example;
+- an explanation of the order and what breaks with the wrong order.
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. объяснить, что handler — конечная точка, а middleware — обёртка;
-2. написать `func(http.Handler) http.Handler` и собрать цепочку;
-3. реализовать recovery, request ID, logging;
-4. выбрать порядок под задачу (per-IP vs per-user rate limit, CORS preflight);
-5. не потерять `http.Flusher`/`Hijacker` при обёртке `ResponseWriter`.
+1. explain that a handler is an endpoint and middleware is a wrapper;
+2. write `func(http.Handler) http.Handler` and assemble a chain;
+3. implement recovery, request ID, logging;
+4. choose the order for the task (per-IP vs per-user rate limit, CORS preflight);
+5. not lose `http.Flusher`/`Hijacker` when wrapping `ResponseWriter`.
 
-#### Что исследовать
+#### What to research
 
-- `http.Handler`, `http.HandlerFunc`, `ServeHTTP`; сигнатура middleware и chain-helper.
-- Стандартные обёртки: `http.StripPrefix`, `http.TimeoutHandler`, `http.MaxBytesHandler`
-  (проверить, с какой версии Go), `http.RedirectHandler`.
-- Список middleware и задача каждого:
-  - **recovery** — panic → stack в лог → 500 без деталей;
-  - **request ID** — принять/сгенерировать `X-Request-Id`, положить в context и ответ;
-  - **logging** — метод, путь, статус, длительность, байты, request ID; без тел и PII;
-  - **auth** — Bearer/JWT, claims в context;
+- `http.Handler`, `http.HandlerFunc`, `ServeHTTP`; middleware signature and chain helper.
+- Standard wrappers: `http.StripPrefix`, `http.TimeoutHandler`, `http.MaxBytesHandler`
+  (check which Go version it appeared in), `http.RedirectHandler`.
+- The middleware list and each one's task:
+  - **recovery** — panic → stack to log → 500 without details;
+  - **request ID** — accept/generate `X-Request-Id`, put it in context and the response;
+  - **logging** — method, path, status, duration, bytes, request ID; no bodies or PII;
+  - **auth** — Bearer/JWT, claims in context;
   - **rate limit** — per-IP/per-user/per-route, 429 + `Retry-After`;
   - **CORS** — preflight `OPTIONS`, allow-origin/methods/headers, credentials;
-  - **timeout** — `http.TimeoutHandler` или context deadline; помнить о буферизации;
-  - **body limit** — `MaxBytesReader` на входе;
+  - **timeout** — `http.TimeoutHandler` or context deadline; keep buffering in mind;
+  - **body limit** — `MaxBytesReader` on input;
   - **security headers** — HSTS, `X-Content-Type-Options`, CSP;
-  - **metrics/tracing** — позже, главы 03/05;
-  - **gzip** — сжатие, но не для секретов/уже сжатого.
-- Порядок и причина:
-  - recovery — снаружи, чтобы ловить паники всех внутренних;
-  - request ID — до logging, чтобы лог был коррелирован;
-  - CORS — до auth, чтобы preflight не требовал токен;
-  - auth — до rate limit, если лимит per-user; после, если per-IP;
-  - timeout — вокруг handler, не вокруг recovery;
-  - body limit — как можно раньше до чтения тела.
-- `ResponseWriter` wrapper: сохранение `WriteHeader`, `Write`, `Flush`, `Hijack`, `Push`,
-  `ReadFrom`; `http.ResponseController` для таймаутов/стриминга.
-- `http.ErrAbortHandler`: не логировать как ошибку, не писать 500.
-- Panic в отдельной горутине не ловится middleware — нужен свой recover в горутине.
-- Chi vs stdlib: `chi.Use`, группы, `middleware.Recoverer`; не добавлять зависимость без
-  объяснения.
+  - **metrics/tracing** — later, chapters 03/05;
+  - **gzip** — compression, but not for secrets/already compressed data.
+- Order and rationale:
+  - recovery — on the outside to catch panics from everything inside;
+  - request ID — before logging so logs are correlated;
+  - CORS — before auth so preflight does not require a token;
+  - auth — before rate limit if the limit is per-user; after if per-IP;
+  - timeout — around the handler, not around recovery;
+  - body limit — as early as possible, before reading the body.
+- `ResponseWriter` wrapper: preserve `WriteHeader`, `Write`, `Flush`, `Hijack`, `Push`,
+  `ReadFrom`; `http.ResponseController` for timeouts/streaming.
+- `http.ErrAbortHandler`: do not log it as an error, do not write 500.
+- A panic in a separate goroutine is not caught by middleware — you need your own recover in the goroutine.
+- Chi vs stdlib: `chi.Use`, groups, `middleware.Recoverer`; do not add a dependency without
+  justification.
 
-#### Что добавить
+#### What to add
 
-1. **«Handler и middleware: разница».** Схема «луковицы»:
+1. **"Handler and middleware: the difference".** The "onion" diagram:
    `handler = recovery(requestID(logging(auth(rateLimit(mux)))))`.
-2. **«Сигнатура и цепочка».** Пример `type Middleware func(http.Handler) http.Handler` и
+2. **"Signature and chain".** Example of `type Middleware func(http.Handler) http.Handler` and
    `chain(h, mw...)` (verified).
-3. **«Таблица middleware».** Название → задача → место в цепочке → что ломается без него.
-4. **«Recovery».** Verified-пример: `defer recover`, `debug.Stack()`, `slog.Error`,
-   `http.Error(500)`, обработка `http.ErrAbortHandler`.
-5. **«Request ID + logging».** Verified-пример: генерация ID (или приём `X-Request-Id`),
-   context key, `slog.With`, wrapper для статуса/байтов; ответ с тем же заголовком.
-6. **«Порядок».** Таблица «сценарий → правильный порядок → почему».
-7. **«Ошибки».** Двойной `WriteHeader`, потеря `Flusher`, auth после recovery, CORS после
-   auth, паника в горутине, логирование тела.
+3. **"Middleware table".** Name → task → position in the chain → what breaks without it.
+4. **"Recovery".** Verified example: `defer recover`, `debug.Stack()`, `slog.Error`,
+   `http.Error(500)`, handling `http.ErrAbortHandler`.
+5. **"Request ID + logging".** Verified example: ID generation (or accepting `X-Request-Id`),
+   context key, `slog.With`, wrapper for status/bytes; response with the same header.
+6. **"Order".** Table: "scenario → correct order → why".
+7. **"Mistakes".** Double `WriteHeader`, losing `Flusher`, auth after recovery, CORS after
+   auth, panic in a goroutine, logging the body.
 
-#### Примеры кода
+#### Code examples
 
 1. **Chain + recovery (verified):**
    ```go
@@ -721,118 +721,118 @@ handler» и одна фраза про stack/500. Нет:
        })
    }
    ```
-   Оформить как полный `package main` с импортами, чтобы пример прошёл `check_go_examples.py`.
-2. **Request ID + logging (verified):** context key, `X-Request-Id`, `slog.With`, wrapper
-   `statusWriter` с `WriteHeader`/`Write`; логирование `method`, `path`, `status`, `duration`.
-   Показать, что wrapper не ломает `http.Flusher` (или честно сказать, что для SSE нужен
+   Format it as a full `package main` with imports so the example passes `check_go_examples.py`.
+2. **Request ID + logging (verified):** context key, `X-Request-Id`, `slog.With`, `statusWriter`
+   wrapper with `WriteHeader`/`Write`; logging `method`, `path`, `status`, `duration`.
+   Show that the wrapper does not break `http.Flusher` (or honestly say that SSE needs
    `http.ResponseController`).
-3. **Опционально:** CORS preflight и rate limit — только схема/таблица, без полной
-   реализации (rate limit уже в §3.6).
+3. **Optional:** CORS preflight and rate limit — diagram/table only, without a full
+   implementation (rate limit is already in §3.6).
 
-#### Связность
+#### Coherence
 
-- §3.2: встроить вместо одного абзаца, не ломая порядок §3.2 (таймауты → HTTP-семантика →
+- §3.2: integrate in place of a single paragraph without breaking the §3.2 order (timeouts → HTTP semantics →
   routing → middleware → JSON → context → shutdown).
-- §3.6: rate limit — ссылка, не дублировать алгоритм token bucket.
-- §3.9: auth middleware — ссылка на L-02, не дублировать JWT.
-- §3.10 / L-01: logging middleware использует `slog`; один канонический request ID.
-- 03 §3.2: gRPC interceptors — та же идея, другой интерфейс; кросс-ссылка.
-- 07 §3.5: CORS/security headers — ссылка, не дублировать.
+- §3.6: rate limit — link, do not duplicate the token bucket algorithm.
+- §3.9: auth middleware — link to L-02, do not duplicate JWT.
+- §3.10 / L-01: logging middleware uses `slog`; one canonical request ID.
+- 03 §3.2: gRPC interceptors — the same idea, a different interface; cross-link.
+- 07 §3.5: CORS/security headers — link, do not duplicate.
 
-#### Источники
+#### Sources
 
 - `pkg.go.dev/net/http` — `Handler`, `HandlerFunc`, `ServeMux`, `ResponseController`,
   `ErrAbortHandler`, `MaxBytesReader`/`MaxBytesHandler`.
 - `pkg.go.dev/runtime/debug#Stack`.
-- `pkg.go.dev/log/slog` — для logging middleware.
+- `pkg.go.dev/log/slog` — for logging middleware.
 - OWASP CORS/security headers cheat sheets.
 
 #### Acceptance
 
-- [ ] Определение middleware и сигнатура даны до примеров.
-- [ ] Цепочка собирается и компилируется; recovery возвращает 500 и логирует stack.
-- [ ] Request ID есть и в логе, и в ответе; ссылка на §3.10.
-- [ ] Таблица порядка объясняет, почему auth/rate limit/CORS стоят именно так.
-- [ ] Упомянуты `Flusher`/`Hijacker`/`ResponseController` и `ErrAbortHandler`.
-- [ ] Нет дубля rate limit и JWT; только ссылки.
+- [ ] The middleware definition and signature are given before the examples.
+- [ ] The chain assembles and compiles; recovery returns 500 and logs the stack.
+- [ ] Request ID is present both in the log and in the response; link to §3.10.
+- [ ] The order table explains why auth/rate limit/CORS are positioned this way.
+- [ ] `Flusher`/`Hijacker`/`ResponseController` and `ErrAbortHandler` are mentioned.
+- [ ] No duplication of rate limit or JWT; links only.
 
 ---
 
-### L-04. Graceful shutdown: смысл и пример
+### L-04. Graceful shutdown: meaning and example
 
-**Приоритет:** P1 · **Пакет:** B (M1) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.2,
-блок «Graceful shutdown» · **Объём:** 300–450 слов, существующий verified-пример.
+**Priority:** P1 · **Package:** B (M1) · **Where:** `projects/01-taskflow/PROJECT.md` §3.2,
+"Graceful shutdown" block · **Scope:** 300–450 words, existing verified example.
 
-#### Сейчас
+#### Current state
 
-Есть полный verified-пример с `signal.NotifyContext`, `ListenAndServe`, `errCh`, `Shutdown`,
-`10*time.Second`, `os.Exit(1)` и пояснениями про `stop()`. Не хватает:
+There is a full verified example with `signal.NotifyContext`, `ListenAndServe`, `errCh`, `Shutdown`,
+`10*time.Second`, `os.Exit(1)`, and explanations about `stop()`. Missing:
 
-- явного определения «graceful vs forced»;
-- последовательности шагов и того, что происходит с in-flight запросами;
-- budget/timeout и связи с Kubernetes/Compose;
+- an explicit "graceful vs forced" definition;
+- the sequence of steps and what happens to in-flight requests;
+- budget/timeout and the connection to Kubernetes/Compose;
 - `Shutdown` vs `Close`;
-- теста и типичных ошибок.
+- a test and typical mistakes.
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. объяснить, что делает `srv.Shutdown(ctx)` и чем он отличается от `Close`;
-2. выстроить порядок: readiness → stop accepting → drain → close DB → exit;
-3. выбрать таймаут меньше, чем даёт оркестратор;
-4. написать тест на shutdown;
-5. не потерять in-flight запросы и не повесить деплой.
+1. explain what `srv.Shutdown(ctx)` does and how it differs from `Close`;
+2. lay out the order: readiness → stop accepting → drain → close DB → exit;
+3. choose a timeout shorter than what the orchestrator allows;
+4. write a shutdown test;
+5. not lose in-flight requests and not hang the deploy.
 
-#### Что исследовать
+#### What to research
 
-- `http.Server.Shutdown(ctx)`: перестаёт принимать новые соединения, закрывает idle,
-  ждёт активные; возвращает ошибку контекста при таймауте; `Close` рвёт всё сразу.
-- `http.ErrServerClosed` — нормальное завершение `ListenAndServe`.
-- `signal.NotifyContext` и `SIGINT`/`SIGTERM`; второй сигнал.
-- Порядок завершения: снять readiness, остановить listener, дождаться in-flight, закрыть
-  `pgxpool`, сбросить логи/трейсы, вернуть код 0.
-- Бюджет: HTTP shutdown 10 с; Kubernetes `terminationGracePeriodSeconds` (по умолчанию 30 с)
+- `http.Server.Shutdown(ctx)`: stops accepting new connections, closes idle ones,
+  waits for active ones; returns a context error on timeout; `Close` tears everything down at once.
+- `http.ErrServerClosed` — normal termination of `ListenAndServe`.
+- `signal.NotifyContext` and `SIGINT`/`SIGTERM`; a second signal.
+- Shutdown order: clear readiness, stop the listener, wait for in-flight requests, close
+  `pgxpool`, flush logs/traces, return exit code 0.
+- Budget: HTTP shutdown 10 s; Kubernetes `terminationGracePeriodSeconds` (default 30 s)
   + `preStop`; Compose `stop_grace_period`.
-- Долгие запросы: SSE/WebSocket/hijacked connections; `RegisterOnShutdown`;
+- Long requests: SSE/WebSocket/hijacked connections; `RegisterOnShutdown`;
   `http.ResponseController`.
-- Тест: `httptest.NewServer` или `net.Listen(":0")`, блокирующий handler, `Shutdown`,
-  проверка, что запрос завершился, а новый не принимается.
-- Ошибки: `Shutdown` без таймаута; `Close` до `Shutdown`; `os.Exit` в handler; закрытие БД
-  раньше in-flight; игнорирование ошибки `ListenAndServe`; отсутствие readiness.
+- Test: `httptest.NewServer` or `net.Listen(":0")`, blocking handler, `Shutdown`,
+  check that the request completed and a new one is not accepted.
+- Mistakes: `Shutdown` without a timeout; `Close` before `Shutdown`; `os.Exit` in a handler; closing the DB
+  before in-flight requests finish; ignoring the `ListenAndServe` error; no readiness.
 
-#### Что добавить
+#### What to add
 
-1. **Определение.** Graceful shutdown — контролируемое завершение: новые запросы не
-   принимаются, текущие доигрываются, ресурсы закрываются, процесс выходит с кодом 0.
-2. **Схема/таймлайн.** `SIGTERM → readiness=false → listener closed → drain → DB close →
-   exit 0`; при истечении бюджета — `Close` и exit 1.
-3. **Разбор существующего примера** построчно: `NotifyContext`, `errCh`, `select`,
-   `Shutdown`, `defer cancel`, почему `defer stop()` важен.
-4. **`Shutdown` vs `Close`** — таблица.
-5. **Бюджет времени** — таблица «HTTP / Compose / Kubernetes / что выбрать».
-6. **Что добавить в код в реальном сервисе:** `pool.Close()` после `Shutdown`, readiness
-   flip, `RegisterOnShutdown` для фоновых задач.
-7. **Тест** — описание кейса, без большого кода.
-8. **Failure modes** — причина → симптом → фикс.
+1. **Definition.** Graceful shutdown — controlled termination: new requests are not
+   accepted, current ones finish, resources are closed, and the process exits with code 0.
+2. **Diagram/timeline.** `SIGTERM → readiness=false → listener closed → drain → DB close →
+   exit 0`; when the budget expires — `Close` and exit 1.
+3. **Line-by-line walkthrough of the existing example:** `NotifyContext`, `errCh`, `select`,
+   `Shutdown`, `defer cancel`, why `defer stop()` matters.
+4. **`Shutdown` vs `Close`** — table.
+5. **Time budget** — "HTTP / Compose / Kubernetes / what to choose" table.
+6. **What to add to the code in a real service:** `pool.Close()` after `Shutdown`, readiness
+   flip, `RegisterOnShutdown` for background tasks.
+7. **Test** — a case description, without a lot of code.
+8. **Failure modes** — cause → symptom → fix.
 
-#### Примеры кода
+#### Code examples
 
-- Сохранить существующий verified-пример без изменения семантики; добавить комментарии
-  только там, где объясняют шаг.
-- Если добавляется `pool.Close()`, показать фрагмент отдельно (не ломая `package main`),
-  с пометкой, что это иллюстрация с `pgxpool`.
-- Не дублировать пример в `reference/go-cheatsheet.html`; там уже есть краткий вариант.
+- Keep the existing verified example without changing its semantics; add comments
+  only where they explain a step.
+- If `pool.Close()` is added, show the snippet separately (without breaking `package main`),
+  noting that it is an illustration using `pgxpool`.
+- Do not duplicate the example in `reference/go-cheatsheet.html`; a short version is already there.
 
-#### Связность
+#### Coherence
 
-- §3.6: health/readiness — ссылка; readiness должен стать false до `Shutdown`.
-- §3.7 / L-05: `stop_grace_period` в Compose; `docker compose down` не должен рвать запросы.
-- 03 §3.2: `GracefulStop()` gRPC — та же идея; сравнение.
-- 07 §3.7: graceful reload — не путать с shutdown (reload не завершает процесс).
-- `lessons/0010-qa.html` уже содержит короткий ответ; не дублировать, а сослаться.
+- §3.6: health/readiness — link; readiness must become false before `Shutdown`.
+- §3.7 / L-05: `stop_grace_period` in Compose; `docker compose down` must not sever requests.
+- 03 §3.2: gRPC `GracefulStop()` — the same idea; comparison.
+- 07 §3.7: graceful reload — do not confuse it with shutdown (reload does not terminate the process).
+- `lessons/0010-qa.html` already contains a short answer; do not duplicate it, link to it instead.
 
-#### Источники
+#### Sources
 
 - `pkg.go.dev/net/http#Server.Shutdown`, `#Server.Close`, `#Server.RegisterOnShutdown`.
 - `pkg.go.dev/os/signal#NotifyContext`.
@@ -841,256 +841,256 @@ handler» и одна фраза про stack/500. Нет:
 
 #### Acceptance
 
-- [ ] Определение и таймлайн даны до кода.
-- [ ] `Shutdown` vs `Close` — явно.
-- [ ] Пример остаётся `// verified: go build`.
-- [ ] Объяснён бюджет и связь с K8s/Compose.
-- [ ] Есть тест-кейс и failure modes.
-- [ ] Нет дубля с cheatsheet/Q&A.
+- [ ] The definition and timeline are given before the code.
+- [ ] `Shutdown` vs `Close` — explicit.
+- [ ] The example stays `// verified: go build`.
+- [ ] The budget and the connection to K8s/Compose are explained.
+- [ ] There is a test case and failure modes.
+- [ ] No duplication with the cheatsheet/Q&A.
 
 ---
 
-### L-05. `docker-compose.yml`: ключи и запуск
+### L-05. `docker-compose.yml`: keys and startup
 
-**Приоритет:** P1 · **Пакет:** A (M0) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.7
-«Docker и CI» · **Объём:** 500–700 слов, 1 yaml.
+**Priority:** P1 · **Package:** A (M0) · **Where:** `projects/01-taskflow/PROJECT.md` §3.7
+"Docker and CI" · **Scope:** 500–700 words, 1 yaml.
 
-#### Сейчас
+#### Current state
 
-Есть полный compose-пример: `postgres`, one-shot `migrate`, `api`, `healthcheck`,
-`depends_on`, volume, комментарий про `${DATABASE_URL}`. Нет:
+There is a full compose example: `postgres`, one-shot `migrate`, `api`, `healthcheck`,
+`depends_on`, a volume, and a comment about `${DATABASE_URL}`. Missing:
 
-- объяснения структуры файла и ключей;
-- минимального скелета;
-- `.env` и интерполяции;
-- команд `up/ps/logs/exec/down/config`;
+- an explanation of the file structure and keys;
+- a minimal skeleton;
+- `.env` and interpolation;
+- the `up/ps/logs/exec/down/config` commands;
 - `restart`, `profiles`, `stop_grace_period`, `init`;
-- типичных ошибок (порт, volume, `localhost`, секреты).
+- typical mistakes (port, volume, `localhost`, secrets).
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. прочитать и объяснить существующий compose-файл;
-2. написать минимальный `docker-compose.yml` для одного сервиса;
-3. подключить `.env`, healthcheck, volume, depends_on;
-4. запускать и диагностировать (`config`, `ps`, `logs`, `exec`, `down`);
-5. не коммитить секреты и не путать имя сервиса с `localhost`.
+1. read and explain the existing compose file;
+2. write a minimal `docker-compose.yml` for a single service;
+3. wire up `.env`, healthcheck, volume, depends_on;
+4. run and diagnose (`config`, `ps`, `logs`, `exec`, `down`);
+5. not commit secrets and not confuse the service name with `localhost`.
 
-#### Что исследовать
+#### What to research
 
-- Compose Spec: `version` устарел в Compose v2; `name`, `services`, `networks`, `volumes`,
+- Compose Spec: `version` is deprecated in Compose v2; `name`, `services`, `networks`, `volumes`,
   `secrets`, `configs`.
-- Ключи сервиса: `image`, `build` (`context`, `dockerfile`, `args`, `target`), `command`,
+- Service keys: `image`, `build` (`context`, `dockerfile`, `args`, `target`), `command`,
   `entrypoint`, `environment`, `env_file`, `ports`, `expose`, `volumes`, `depends_on`,
   `healthcheck`, `restart`, `networks`, `profiles`, `deploy.resources`, `logging`,
   `stop_grace_period`, `init`, `user`, `working_dir`, `platform`, `read_only`.
 - `healthcheck`: `test`, `interval`, `timeout`, `retries`, `start_period`, `start_interval`,
   `disable`.
-- `depends_on`: короткая форма vs long с `condition` (`service_started`, `service_healthy`,
+- `depends_on`: short form vs long form with `condition` (`service_started`, `service_healthy`,
   `service_completed_successfully`).
-- Интерполяция: `${VAR}`, `${VAR:-default}`, `${VAR:?error}`, `$$`; `.env` по умолчанию,
-  `--env-file`, приоритет shell > `.env`.
-- `volumes`: named vs bind; `:ro`; где хранятся данные; `down -v` удаляет.
-- Сеть: сервисы видят друг друга по имени; `localhost` внутри контейнера — это сам контейнер.
-- Секреты: `.env` + `.env.example`; не коммитить; Docker secrets — не в standalone Compose
-  без Swarm.
-- Команды: `docker compose config`, `up -d`, `ps`, `logs -f`, `exec`, `down`, `down -v`,
+- Interpolation: `${VAR}`, `${VAR:-default}`, `${VAR:?error}`, `$$`; `.env` by default,
+  `--env-file`, precedence shell > `.env`.
+- `volumes`: named vs bind; `:ro`; where data is stored; `down -v` deletes it.
+- Network: services see each other by name; `localhost` inside a container is the container itself.
+- Secrets: `.env` + `.env.example`; do not commit; Docker secrets — not in standalone Compose
+  without Swarm.
+- Commands: `docker compose config`, `up -d`, `ps`, `logs -f`, `exec`, `down`, `down -v`,
   `pull`, `build`, `restart`.
-- `restart: unless-stopped` и почему `always` не всегда нужен.
-- `init: true` и `stop_grace_period` для корректного SIGTERM.
-- `profiles` для опциональных сервисов (adminer, pgadmin, load test).
+- `restart: unless-stopped` and why `always` is not always needed.
+- `init: true` and `stop_grace_period` for proper SIGTERM.
+- `profiles` for optional services (adminer, pgadmin, load test).
 
-#### Что добавить
+#### What to add
 
-1. **«Зачем compose».** Один файл = сеть, тома, порядок запуска, healthcheck.
-2. **«Минимальный скелет».** Один сервис `postgres` (или `api`), 10–15 строк, с комментариями.
-3. **«Ключи».** Таблица: ключ → зачем → значение по умолчанию/пример.
-4. **«Разбор существующего файла».** Ссылки на строки/сервисы, не переписывать пример
-   целиком; объяснить `migrate`, `depends_on`, `healthcheck`, volume.
-5. **«`.env` и интерполяция».** Пример `.env.example`, предупреждение про `${...}` в
-   `command` и подстановку на хосте.
-6. **«Команды».** Таблица «команда → что делает → когда».
-7. **«Ошибки».** Порт занят, старый volume, пароль меняется только при первом init,
-   `localhost` вместо имени сервиса, `depends_on` без healthcheck, секрет в git, `latest`.
-8. **«Compose vs локальная установка vs K8s».** Краткая таблица trade-offs.
+1. **"Why compose".** One file = network, volumes, startup order, healthcheck.
+2. **"Minimal skeleton".** One service `postgres` (or `api`), 10–15 lines, with comments.
+3. **"Keys".** Table: key → why → default/example value.
+4. **"Walkthrough of the existing file".** References to lines/services, do not rewrite the example
+   wholesale; explain `migrate`, `depends_on`, `healthcheck`, volume.
+5. **"`.env` and interpolation".** An `.env.example` example, a warning about `${...}` in
+   `command` and host-side substitution.
+6. **"Commands".** Table: "command → what it does → when".
+7. **"Mistakes".** Port in use, old volume, password only changes on first init,
+   `localhost` instead of the service name, `depends_on` without healthcheck, secret in git, `latest`.
+8. **"Compose vs local install vs K8s".** A brief trade-offs table.
 
-#### Примеры кода
+#### Code examples
 
-- Минимальный `docker-compose.yml` (yaml) с `services`, `image`, `environment`, `ports`,
+- A minimal `docker-compose.yml` (yaml) with `services`, `image`, `environment`, `ports`,
   `healthcheck`, `volumes`.
-- `.env.example` (bash/text) с `POSTGRES_*`, `DATABASE_URL`, `JWT_SECRET` (плейсхолдер).
-- Существующий полный пример не дублировать; дать ссылку на §3.7 и объяснить отличия.
-- Все YAML-блоки — с языком `yaml`.
+- `.env.example` (bash/text) with `POSTGRES_*`, `DATABASE_URL`, `JWT_SECRET` (placeholder).
+- Do not duplicate the existing full example; link to §3.7 and explain the differences.
+- All YAML blocks use the `yaml` language.
 
-#### Связность
+#### Coherence
 
-- L-06: БД внутри compose — следующий шаг; не дублировать `postgres`-сервис, а расширить.
-- §3.7 Dockerfile: multi-stage, distroless, non-root; ссылка.
-- §3.5 testcontainers: альтернатива compose для тестов; ссылка.
-- 02/04: многокомпонентный compose (Kafka/Redis/ClickHouse); ссылка на паттерн.
-- §3.2 / L-04: `stop_grace_period` и SIGTERM.
-- `reference/go-cheatsheet.html`: есть Dockerfile, нет compose; вынести туда краткий
-  скелет отдельным проходом (не `book-editor`).
+- L-06: the DB inside compose is the next step; do not duplicate the `postgres` service, extend it.
+- §3.7 Dockerfile: multi-stage, distroless, non-root; link.
+- §3.5 testcontainers: an alternative to compose for tests; link.
+- 02/04: multi-component compose (Kafka/Redis/ClickHouse); link to the pattern.
+- §3.2 / L-04: `stop_grace_period` and SIGTERM.
+- `reference/go-cheatsheet.html`: has a Dockerfile, no compose; move a short
+  skeleton there in a separate pass (not `book-editor`).
 
-#### Источники
+#### Sources
 
-- `docs.docker.com/compose/compose-file/` — спецификация.
-- `docs.docker.com/compose/how-tos/environment-variables/` — `.env`, интерполяция.
-- `docs.docker.com/reference/cli/docker/compose/` — команды.
-- `hub.docker.com/_/postgres` — переменные образа (для L-06).
+- `docs.docker.com/compose/compose-file/` — specification.
+- `docs.docker.com/compose/how-tos/environment-variables/` — `.env`, interpolation.
+- `docs.docker.com/reference/cli/docker/compose/` — commands.
+- `hub.docker.com/_/postgres` — image variables (for L-06).
 
 #### Acceptance
 
-- [ ] Объяснены все ключи, которые есть в примере §3.7.
-- [ ] Минимальный скелет валиден и запускается.
-- [ ] Есть `.env.example` и предупреждение о секретах.
-- [ ] Есть команды диагностики, а не только `up`.
-- [ ] Нет дубля полного compose-примера; текст ссылается на него.
-- [ ] Ошибки описаны триадой «причина → симптом → фикс».
+- [ ] All keys present in the §3.7 example are explained.
+- [ ] The minimal skeleton is valid and runs.
+- [ ] There is a `.env.example` and a warning about secrets.
+- [ ] Diagnostic commands are present, not just `up`.
+- [ ] No duplication of the full compose example; the text links to it.
+- [ ] Mistakes are described as "cause → symptom → fix".
 
 ---
 
-### L-06. PostgreSQL в compose: запуск БД
+### L-06. PostgreSQL in compose: starting the DB
 
-**Приоритет:** P1 · **Пакет:** A (M0) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.7 и
-M0/M2 · **Объём:** 350–500 слов, 1 yaml.
+**Priority:** P1 · **Package:** A (M0) · **Where:** `projects/01-taskflow/PROJECT.md` §3.7 and
+M0/M2 · **Scope:** 350–500 words, 1 yaml.
 
-#### Сейчас
+#### Current state
 
-В compose-примере есть `postgres:19-alpine`, `POSTGRES_*`, `ports`, `healthcheck` с
-`pg_isready`, volume. В M0 — «`docker-compose.yml` с PostgreSQL 19», acceptance — «`docker
-compose up -d` поднимает БД». В M2 — `pgxpool` и `DATABASE_URL`. Нет отдельного объяснения:
+The compose example has `postgres:19-alpine`, `POSTGRES_*`, `ports`, `healthcheck` with
+`pg_isready`, and a volume. In M0 — "`docker-compose.yml` with PostgreSQL 19", acceptance — "`docker
+compose up -d` starts the DB". In M2 — `pgxpool` and `DATABASE_URL`. Missing a separate explanation:
 
-- какие env обязательны и когда они применяются;
-- как проверить готовность БД;
-- почему `localhost` внутри `api` не работает;
-- как связаны миграции и старт API;
-- что делать с существующим volume.
+- which env vars are required and when they are applied;
+- how to check DB readiness;
+- why `localhost` inside `api` does not work;
+- how migrations and API startup are related;
+- what to do with an existing volume.
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. поднять PostgreSQL одной командой и проверить готовность;
-2. подключиться к нему из `api` по имени сервиса;
-3. понять, когда применяются `POSTGRES_*` и почему смена пароля не работает на старом volume;
-4. накатить миграции один раз до старта API;
-5. не публиковать БД в интернет и не коммитить пароль.
+1. start PostgreSQL with one command and check readiness;
+2. connect to it from `api` by service name;
+3. understand when `POSTGRES_*` are applied and why changing the password does not work on an old volume;
+4. apply migrations once before starting the API;
+5. not expose the DB to the internet and not commit the password.
 
-#### Что исследовать
+#### What to research
 
-- Официальный образ `postgres`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`,
-  `POSTGRES_INITDB_ARGS`, `PGDATA`; init-скрипты в `/docker-entrypoint-initdb.d`.
-- `pg_isready` и healthcheck: `interval`, `timeout`, `retries`, `start_period`.
-- Volume: named volume, данные переживают `down`, но не `down -v`; bind mount и права.
-- Порты: `5432:5432` vs `127.0.0.1:5432:5432`; конфликт с локальным PostgreSQL.
-- DSN: `postgres://user:pass@postgres:5432/db?sslmode=disable`; хост = имя сервиса;
-  `sslmode` локально vs прод.
-- Миграции: one-shot `goose up`; `service_completed_successfully`; advisory lock; почему
-  не из каждой реплики API.
-- Readiness: `/readyz` пингует БД с таймаутом; `/healthz` не зависит от БД.
-- Секреты: `.env`, не коммитить; `POSTGRES_PASSWORD` применяется только при инициализации.
-- Альтернатива для тестов: testcontainers; ссылка на §3.5.
+- The official `postgres` image: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`,
+  `POSTGRES_INITDB_ARGS`, `PGDATA`; init scripts in `/docker-entrypoint-initdb.d`.
+- `pg_isready` and healthcheck: `interval`, `timeout`, `retries`, `start_period`.
+- Volume: named volume, data survives `down` but not `down -v`; bind mount and permissions.
+- Ports: `5432:5432` vs `127.0.0.1:5432:5432`; conflict with a local PostgreSQL.
+- DSN: `postgres://user:pass@postgres:5432/db?sslmode=disable`; host = service name;
+  `sslmode` locally vs prod.
+- Migrations: one-shot `goose up`; `service_completed_successfully`; advisory lock; why
+  not from every API replica.
+- Readiness: `/readyz` pings the DB with a timeout; `/healthz` does not depend on the DB.
+- Secrets: `.env`, do not commit; `POSTGRES_PASSWORD` is applied only during initialization.
+- Alternative for tests: testcontainers; link to §3.5.
 
-#### Что добавить
+#### What to add
 
-1. **«Минимум для БД».** YAML-скелет только `postgres` + volume + healthcheck.
-2. **«Env».** Таблица переменных: обязательна/опциональна, что делает, когда применяется.
-3. **«Готовность».** `pg_isready`, `depends_on: condition: service_healthy`, `start_period`.
-4. **«DSN и сеть».** Схема `api → postgres:5432`; почему не `localhost`; `sslmode`.
-5. **«Миграции».** One-shot `migrate`; порядок `postgres healthy → migrate completed → api`;
-   почему не в API.
-6. **«Проверка».** Команды: `docker compose up -d postgres`, `docker compose ps`,
+1. **"DB minimum".** A YAML skeleton with only `postgres` + volume + healthcheck.
+2. **"Env".** A variables table: required/optional, what it does, when it is applied.
+3. **"Readiness".** `pg_isready`, `depends_on: condition: service_healthy`, `start_period`.
+4. **"DSN and network".** The `api → postgres:5432` diagram; why not `localhost`; `sslmode`.
+5. **"Migrations".** One-shot `migrate`; order `postgres healthy → migrate completed → api`;
+   why not inside the API.
+6. **"Verification".** Commands: `docker compose up -d postgres`, `docker compose ps`,
    `docker compose exec postgres pg_isready -U taskflow`, `psql`.
-7. **«Ошибки».** `connection refused`, `password authentication failed`, старый volume,
-   порт занят, миграция из двух реплик, `down -v` удалил данные.
+7. **"Mistakes".** `connection refused`, `password authentication failed`, old volume,
+   port in use, migration from two replicas, `down -v` deleted the data.
 
-#### Примеры кода
+#### Code examples
 
-- YAML: `postgres`-сервис с `image: postgres:19-alpine`, env, `ports`, `healthcheck`,
+- YAML: the `postgres` service with `image: postgres:19-alpine`, env, `ports`, `healthcheck`,
   `volumes`.
-- Bash: команды проверки.
-- Если показывается `DATABASE_URL`, использовать плейсхолдеры и `sslmode=disable` только
-  для локального запуска.
+- Bash: verification commands.
+- If `DATABASE_URL` is shown, use placeholders and `sslmode=disable` only
+  for local runs.
 
-#### Связность
+#### Coherence
 
-- L-05: синтаксис compose — там; здесь только БД и wiring.
-- §3.4: `pgxpool`, `MaxConns`, `23505`; ссылка.
-- §3.7: полный пример с `migrate`; не дублировать.
-- M0: acceptance «`docker compose up -d` поднимает БД» — уточнить, что проверяется
-  `pg_isready`, а не только `ps`.
-- M2: `DATABASE_URL` и пул — ссылка.
-- `reference/research/postgresql/README.md` — практика на Docker; ссылка.
+- L-05: compose syntax is there; here only the DB and wiring.
+- §3.4: `pgxpool`, `MaxConns`, `23505`; link.
+- §3.7: full example with `migrate`; do not duplicate.
+- M0: acceptance "`docker compose up -d` starts the DB" — clarify that `pg_isready` is what is checked,
+  not just `ps`.
+- M2: `DATABASE_URL` and the pool — link.
+- `reference/research/postgresql/README.md` — Docker practice; link.
 
-#### Источники
+#### Sources
 
 - `hub.docker.com/_/postgres` — env, init scripts, PGDATA.
 - `postgresql.org/docs/current/app-pg-isready.html`.
 - `docs.docker.com/compose/compose-file/` — healthcheck/depends_on/volumes.
-- `github.com/pressly/goose` — CLI и переменные.
+- `github.com/pressly/goose` — CLI and variables.
 
 #### Acceptance
 
-- [ ] Минимальный YAML поднимает БД и проходит healthcheck.
-- [ ] Объяснено, когда применяются `POSTGRES_*`.
-- [ ] DSN использует имя сервиса, не `localhost`.
-- [ ] Показан порядок миграций и почему one-shot.
-- [ ] Есть команды проверки и failure modes.
-- [ ] Секреты не в git.
+- [ ] The minimal YAML starts the DB and passes healthcheck.
+- [ ] It is explained when `POSTGRES_*` are applied.
+- [ ] The DSN uses the service name, not `localhost`.
+- [ ] The migration order is shown and why it is one-shot.
+- [ ] Verification commands and failure modes are present.
+- [ ] Secrets are not in git.
 
 ---
 
-### L-07. GitHub Actions: заготовка и первый CI
+### L-07. GitHub Actions: skeleton and first CI
 
-**Приоритет:** P1 · **Пакет:** A (M0) · **Куда:** `projects/01-taskflow/PROJECT.md` §3.7 и
-M0 · **Объём:** 400–550 слов, 1 yaml.
+**Priority:** P1 · **Package:** A (M0) · **Where:** `projects/01-taskflow/PROJECT.md` §3.7 and
+M0 · **Scope:** 400–550 words, 1 yaml.
 
-#### Сейчас
+#### Current state
 
-В §3.7 есть полный CI YAML: `test` (checkout, setup-go, vet, lint, test, coverage) и `build`
-(needs test, buildx, build-push). В M0 — «Заготовка GitHub Actions workflow: job `build` на
-`push` и `pull_request`, без шагов сборки». Нет:
+§3.7 has a full CI YAML: `test` (checkout, setup-go, vet, lint, test, coverage) and `build`
+(needs test, buildx, build-push). In M0 — "GitHub Actions workflow skeleton: a `build` job on
+`push` and `pull_request`, without build steps". Missing:
 
-- объяснения, что такое workflow/job/step/runner;
-- где лежит файл и как он валидируется;
-- минимальной заготовки, соответствующей M0;
-- перехода от заготовки к полному CI;
-- security-правил и кэша.
+- an explanation of what workflow/job/step/runner is;
+- where the file lives and how it is validated;
+- a minimal skeleton matching M0;
+- the transition from the skeleton to full CI;
+- security rules and caching.
 
-#### Цель
+#### Goal
 
-Читатель должен уметь:
+The reader should be able to:
 
-1. объяснить, что такое workflow, job, step, runner, trigger;
-2. создать `.github/workflows/ci.yml` с job `build` на `push`/`pull_request`;
-3. понять, почему пустой job — это нормальная заготовка, дающая зелёный статус;
-4. постепенно добавить checkout, setup-go, vet, lint, test, build;
-5. не слить секреты и не дать лишние permissions.
+1. explain what a workflow, job, step, runner, and trigger are;
+2. create `.github/workflows/ci.yml` with a `build` job on `push`/`pull_request`;
+3. understand why a job without build steps is a normal skeleton that yields a green status;
+4. gradually add checkout, setup-go, vet, lint, test, build;
+5. not leak secrets and not grant excess permissions.
 
-#### Что исследовать
+#### What to research
 
-- Синтаксис workflow: `name`, `on`, `permissions`, `env`, `defaults`, `concurrency`,
+- Workflow syntax: `name`, `on`, `permissions`, `env`, `defaults`, `concurrency`,
   `jobs`, `runs-on`, `steps`, `uses`, `run`, `with`, `needs`, `strategy.matrix`,
   `services`, `timeout-minutes`, `if`.
-- Триггеры: `push` (branches/paths), `pull_request`, `workflow_dispatch`, `schedule`.
+- Triggers: `push` (branches/paths), `pull_request`, `workflow_dispatch`, `schedule`.
 - `actions/checkout@v4`, `actions/setup-go@v5` (`go-version`, `go-version-file`, `cache`).
-- Заготовка: job `build`, `runs-on: ubuntu-latest`, один `checkout`, без сборки; зелёный
-  статус и место для будущих шагов.
-- Полный CI: vet, golangci-lint, `go test -race -count=1`, coverage gate, build image.
-- Кэш: `setup-go` cache, Docker GHA cache (`cache-from: type=gha`, `cache-to: type=gha,mode=max`).
-- Security: `permissions: contents: read`; pin third-party actions to SHA; не использовать
-  `pull_request_target` с недоверенным кодом; fork PR не получает секреты; `GITHUB_TOKEN`
-  минимальные права; environment protection для deploy.
-- YAML-грабли: отступы, `on` как ключ, `${{ }}`, `run: |`, `working-directory`.
-- Локальная проверка: `act` (опционально), `actionlint`, `yamllint`; не путать с `go test`.
+- Skeleton: a `build` job, `runs-on: ubuntu-latest`, one `checkout`, no build; a green
+  status and a place for future steps.
+- Full CI: vet, golangci-lint, `go test -race -count=1`, coverage gate, build image.
+- Cache: `setup-go` cache, Docker GHA cache (`cache-from: type=gha`, `cache-to: type=gha,mode=max`).
+- Security: `permissions: contents: read`; pin third-party actions to SHA; do not use
+  `pull_request_target` with untrusted code; a fork PR does not receive secrets; `GITHUB_TOKEN`
+  minimal permissions; environment protection for deploy.
+- YAML pitfalls: indentation, `on` as a key, `${{ }}`, `run: |`, `working-directory`.
+- Local validation: `act` (optional), `actionlint`, `yamllint`; do not confuse with `go test`.
 
-#### Что добавить
+#### What to add
 
-1. **«Зачем CI».** Воспроизводимость, branch protection, раннее обнаружение.
-2. **«Модель».** event → workflow → job → runner → step; схема.
-3. **«Заготовка M0».** Полный минимальный YAML:
+1. **"Why CI".** Reproducibility, branch protection, early detection.
+2. **"Model".** event → workflow → job → runner → step; diagram.
+3. **"M0 skeleton".** Full minimal YAML:
 
    ```yaml
    name: ci
@@ -1107,32 +1107,32 @@ M0 · **Объём:** 400–550 слов, 1 yaml.
          - uses: actions/checkout@v4
    ```
 
-   Пояснить: job зелёный, шагов сборки нет; это место для следующих шагов. В полном CI
-   (существующий YAML в §3.7) `build` — уже сборка образа; в M0 это только заготовка.
-4. **«Анатомия».** Таблица ключей: `name`, `on`, `permissions`, `jobs`, `runs-on`, `steps`,
+   Explain: the job is green, there are no build steps; this is a place for the next steps. In full CI
+   (the existing YAML in §3.7), `build` is already building the image; in M0 it is only a skeleton.
+4. **"Anatomy".** A key table: `name`, `on`, `permissions`, `jobs`, `runs-on`, `steps`,
    `uses`, `run`, `with`, `needs`.
-5. **«От заготовки к CI».** Добавить setup-go, vet, lint, test; показать, что полный YAML
-   уже есть в §3.7, и не дублировать его.
-6. **«Кэш и матрица».** Зачем `cache: true`; когда нужна матрица Go/OS.
-7. **«Security».** Минимальные permissions, пиннинг, секреты, fork PR.
-8. **«Ошибки».** Отступы, неверный `on`, нет checkout, нет кэша, секрет в YAML, `latest`,
-   тесты без `-count=1`, job `build` не запускается.
+5. **"From skeleton to CI".** Add setup-go, vet, lint, test; show that the full YAML
+   already exists in §3.7 and do not duplicate it.
+6. **"Cache and matrix".** Why `cache: true`; when a Go/OS matrix is needed.
+7. **"Security".** Minimal permissions, pinning, secrets, fork PRs.
+8. **"Mistakes".** Indentation, wrong `on`, no checkout, no cache, secret in YAML, `latest`,
+   tests without `-count=1`, the `build` job not running.
 
-#### Примеры кода
+#### Code examples
 
-- YAML заготовки (полный файл).
-- Фрагмент полного CI — только ссылка на существующий блок §3.7, не копировать целиком.
-- Bash/текст: как проверить YAML локально (`actionlint`, `act` — опционально).
+- The skeleton YAML (full file).
+- A snippet of full CI — just a link to the existing §3.7 block, do not copy it wholesale.
+- Bash/text: how to validate YAML locally (`actionlint`, `act` — optional).
 
-#### Связность
+#### Coherence
 
-- §3.7: полный CI уже есть; заготовка — его начало, не альтернатива.
-- M0: checklist и acceptance; после карточки они должны совпадать с текстом.
-- `DEPLOY.md`: workflow деплоя сайта; не путать с CI приложения.
-- 06 §3.8: GitOps/Argo CD — CI собирает, CD доставляет; ссылка.
-- `reference/go-cheatsheet.html`: есть фрагмент CI; обновить отдельным проходом.
+- §3.7: full CI already exists; the skeleton is its beginning, not an alternative.
+- M0: checklist and acceptance; after the card they must match the text.
+- `DEPLOY.md`: the site deploy workflow; do not confuse it with the application CI.
+- 06 §3.8: GitOps/Argo CD — CI builds, CD delivers; link.
+- `reference/go-cheatsheet.html`: has a CI snippet; update in a separate pass.
 
-#### Источники
+#### Sources
 
 - `docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions`.
 - `docs.github.com/en/actions/security-guides/security-hardening-for-github-actions`.
@@ -1142,60 +1142,60 @@ M0 · **Объём:** 400–550 слов, 1 yaml.
 
 #### Acceptance
 
-- [ ] Заготовка ровно соответствует M0: job `build`, `push`/`pull_request`, без сборки.
-- [ ] Объяснены workflow/job/step/runner/trigger.
-- [ ] Полный CI не дублируется; есть ссылка на §3.7.
-- [ ] Есть `permissions` и security-правила.
-- [ ] Упомянуты кэш и `-count=1`.
-- [ ] YAML валиден; ошибки описаны.
+- [ ] The skeleton exactly matches M0: `build` job, `push`/`pull_request`, without a build.
+- [ ] workflow/job/step/runner/trigger are explained.
+- [ ] Full CI is not duplicated; there is a link to §3.7.
+- [ ] `permissions` and security rules are present.
+- [ ] Cache and `-count=1` are mentioned.
+- [ ] YAML is valid; mistakes are described.
 
 ---
 
-## 7. Шаблон новой карточки
+## 7. New card template
 
-Скопировать в §6 и заполнить. Если данных нет — оставить `TBD` и вернуться после ресёрча.
+Copy into §6 and fill out. If data is missing — leave `TBD` and come back after research.
 
 ```markdown
-### L-NN. <Тема одной строкой>
+### L-NN. <Topic in one line>
 
-**Приоритет:** P0/P1/P2 · **Пакет:** A/B/C · **Куда:** `projects/NN-*/PROJECT.md` §X.Y ·
-**Объём:** N–M слов, K примеров.
+**Priority:** P0/P1/P2 · **Package:** A/B/C · **Where:** `projects/NN-*/PROJECT.md` §X.Y ·
+**Scope:** N–M words, K examples.
 
-#### Сейчас
+#### Current state
 
-Что уже есть в главе: абзацы, примеры, источники. Чего не хватает.
+What already exists in the chapter: paragraphs, examples, sources. What is missing.
 
-#### Цель
+#### Goal
 
-3–5 умений читателя после раздела. Начинать с «Читатель должен уметь…».
+3–5 reader skills after the section. Start with "The reader should be able to…".
 
-#### Что исследовать
+#### What to research
 
-- Вопросы к первоисточникам (API, поведение, версии, ограничения).
-- Спорные места и что считать доказательством.
-- Что проверить в `BOOK_CONTEXT.md` / `GLOSSARY.md`.
+- Questions for primary sources (API, behavior, versions, limitations).
+- Disputed points and what counts as evidence.
+- What to check in `BOOK_CONTEXT.md` / `GLOSSARY.md`.
 
-#### Что добавить
+#### What to add
 
-1. Подраздел/абзац.
+1. Subsection/paragraph.
 2. ...
 3. ...
 
-#### Примеры кода
+#### Code examples
 
-- verified stdlib / не verified иллюстрация / YAML / bash.
-- Что показать на входе и выходе.
+- verified stdlib / non-verified illustration / YAML / bash.
+- What to show on input and output.
 
-#### Связность
+#### Coherence
 
-- Соседние §3.x и ссылки.
-- Термины в `GLOSSARY.md`.
-- Что не дублировать.
+- Neighboring §3.x and links.
+- Terms in `GLOSSARY.md`.
+- What not to duplicate.
 
-#### Источники
+#### Sources
 
-- Первоисточник 1.
-- Первоисточник 2.
+- Primary source 1.
+- Primary source 2.
 
 #### Acceptance
 
@@ -1205,99 +1205,99 @@ M0 · **Объём:** 400–550 слов, 1 yaml.
 
 ---
 
-## 8. Промпт запуска агента
+## 8. Agent launch prompt
 
-Скопировать целиком, заменить `<...>`.
+Copy in full, replace `<...>`.
 
 ```text
-Ты — исследователь и технический редактор книги «Middle Go: восемь production-like проектов».
-Работай по плану docs/LITERATURE-PLAN.md.
+You are a researcher and technical editor of the book "Middle Go: Eight production-like projects".
+Work according to the plan docs/LITERATURE-PLAN.md.
 
-Прочитай до первой правки:
-- BOOK_CONTEXT.md (стиль, стек, версии, глоссарий);
-- docs/STYLE-GUIDE.md (контракт §3.x);
-- docs/AI-WORKFLOW.md (проверяемые примеры);
-- OUTLINE.md (место раздела);
+Read before the first edit:
+- BOOK_CONTEXT.md (style, stack, versions, glossary);
+- docs/STYLE-GUIDE.md (§3.x contract);
+- docs/AI-WORKFLOW.md (verifiable examples);
+- OUTLINE.md (where the section goes);
 - GLOSSARY.md;
-- целевой projects/01-taskflow/PROJECT.md.
+- the target projects/01-taskflow/PROJECT.md.
 
-Возьми карточки: <L-03, L-04, L-01>.
-Для каждой:
-1. зафиксируй текущее состояние раздела;
-2. проведи ресёрч по первоисточникам (go.dev, pkg.go.dev, rfc-editor.org, postgresql.org,
-   docs.docker.com, docs.github.com и README проектов);
-3. напиши research-заметку в reference/research/ с датой и ссылками;
-4. встрой материал в канонический Markdown по шаблону «Зачем → Mental model → Механика →
-   Worked example → Failure modes → Trade-offs → Проверь себя → Источники»;
-5. свяжи с соседними разделами, убери дубли, добавь термины в GLOSSARY.md;
-6. проверь примеры: stdlib-only — с `// verified: go build`; внешние библиотеки — без маркера;
-7. не редактируй theory.html/plan.html руками; не меняй нумерацию §3.x и M0–M6 без
-   разрешения.
+Take the cards: <L-03, L-04, L-01>.
+For each one:
+1. record the current state of the section;
+2. research using primary sources (go.dev, pkg.go.dev, rfc-editor.org, postgresql.org,
+   docs.docker.com, docs.github.com, and project READMEs);
+3. write a research note in reference/research/ with a date and links;
+4. integrate the material into the canonical Markdown using the template "Why → Mental model → Mechanics →
+   Worked example → Failure modes → Trade-offs → Check yourself → Sources";
+5. link with neighboring sections, remove duplicates, add terms to GLOSSARY.md;
+6. verify examples: stdlib-only — with `// verified: go build`; external libraries — without the marker;
+7. do not edit theory.html/plan.html by hand; do not change the §3.x and M0–M6 numbering without
+   permission.
 
-Ограничения:
-- не выдумывай API, флаги, поля и поведение; если не подтверждено — ослабь формулировку;
-- версии — по BOOK_CONTEXT.md §2.1; числа — с условиями и источником;
-- секреты — только плейсхолдеры;
-- объём: ключевой подраздел 250–400 слов; полные таблицы — в research/cheatsheet, не в главу.
+Constraints:
+- do not invent APIs, flags, fields, or behavior; if unconfirmed — weaken the wording;
+- versions — per BOOK_CONTEXT.md §2.1; numbers — with conditions and a source;
+- secrets — placeholders only;
+- scope: a key subsection is 250–400 words; full tables — in research/cheatsheet, not in the chapter.
 
-В конце верни отчёт из шести блоков: что сделано, источники, изменения, связность, риски,
-требует проверки (команды).
+At the end, return a six-block report: what was done, sources, changes, coherence, risks,
+needs verification (commands).
 ```
 
-Если нужен только один пакет, заменить список карточек на `L-05, L-06, L-07` (A),
-`L-03, L-04, L-01` (B) или `L-02` (C).
+If only one package is needed, replace the card list with `L-05, L-06, L-07` (A),
+`L-03, L-04, L-01` (B), or `L-02` (C).
 
 ---
 
 ## 9. Definition of Done
 
-Карточка считается закрытой, когда выполнено всё:
+A card is considered closed when everything is complete:
 
-- [ ] Research-заметка существует, датирована, содержит ссылки и выводы.
-- [ ] Текст встроен в канонический Markdown, а не в сгенерированный HTML.
-- [ ] Раздел собран по шаблону: зачем, mental model, механика, worked example, failure
-      modes, trade-offs, проверь себя, источники.
-- [ ] Каждое ключевое утверждение подтверждено или помечено «мнение»/«упрощение».
-- [ ] Код: stdlib-пример компилируется и маркирован `// verified: go build`; внешние
-      библиотеки — без маркера.
-- [ ] Добавлены переходы и кросс-ссылки; дублей с соседними разделами нет.
-- [ ] Новые термины добавлены в `GLOSSARY.md`; глубина в `docs/CONCEPT-MAP.md` обновлена.
-- [ ] M0–M6 и acceptance не противоречат тексту.
+- [ ] A research note exists, is dated, and contains links and conclusions.
+- [ ] The text is integrated into the canonical Markdown, not the generated HTML.
+- [ ] The section is assembled per the template: why, mental model, mechanics, worked example, failure
+      modes, trade-offs, check yourself, sources.
+- [ ] Every key claim is confirmed or marked "opinion"/"simplification".
+- [ ] Code: the stdlib example compiles and is marked `// verified: go build`; external
+      libraries — without the marker.
+- [ ] Transitions and cross-links are added; there are no duplicates with neighboring sections.
+- [ ] New terms are added to `GLOSSARY.md`; depth in `docs/CONCEPT-MAP.md` is updated.
+- [ ] M0–M6 and acceptance do not contradict the text.
 - [ ] `python3 scripts/build_theory.py`, `build_glossary.py`, `check_links.py`,
-      `check_go_examples.py` проходят (или вынесены в «требует проверки» с причиной).
-- [ ] Отчёт из шести блоков приложен.
-- [ ] Нет секретов, реальных токенов и паролей.
+      `check_go_examples.py` pass (or are listed under "needs verification" with a reason).
+- [ ] The six-block report is attached.
+- [ ] There are no secrets, real tokens, or passwords.
 
 ---
 
-## 10. Журнал выполнения
+## 10. Execution log
 
-| Дата | Карточка | Агент | Что сделано | Проверки | Заметки |
+| Date | Card | Agent | What was done | Checks | Notes |
 |---|---|---|---|---|---|
-| 11.12.2026 | — | — | План создан, 7 карточек | — | Ожидает запуска |
-| 11.12.2026 | L-01–L-07 | DeepSeek | §3.2 (middleware, shutdown), §3.7 (compose, PostgreSQL, Actions), §3.9 (JWT), §3.10 (`slog`); GLOSSARY, CONCEPT-MAP, research 01/02/11/12; M0/M3 | `build_theory`, `build_glossary`, `build_reading_time`, `build_site_meta`, `check_links`, `check_shell`, `check_lessons`, `check_go_examples` (21/21), JS | Глава 01: 12 490 слов, 40 блоков кода, ~82,5 мин чтения |
+| 11.12.2026 | — | — | Plan created, 7 cards | — | Awaiting launch |
+| 11.12.2026 | L-01–L-07 | DeepSeek | §3.2 (middleware, shutdown), §3.7 (compose, PostgreSQL, Actions), §3.9 (JWT), §3.10 (`slog`); GLOSSARY, CONCEPT-MAP, research 01/02/11/12; M0/M3 | `build_theory`, `build_glossary`, `build_reading_time`, `build_site_meta`, `check_links`, `check_shell`, `check_lessons`, `check_go_examples` (21/21), JS | Chapter 01: 12 490 words, 40 code blocks, ~82.5 min read |
 | | | | | | |
 
 ---
 
-## 11. Риски и открытые вопросы
+## 11. Risks and open questions
 
-| Риск | Вероятность | Что делать |
+| Risk | Likelihood | What to do |
 |---|---|---|
-| Глава 01 выйдет за бюджет 4 000 слов | средняя | Полные таблицы — в research/cheatsheet; в главе — только механика и один пример |
-| `book-editor` не имеет доступа к `docs.docker.com`/`docs.github.com` | высокая | Расширить allowlist или запустить L-05–L-07 общим агентом |
-| `book-editor` не запускает shell | высокая | Сборку и проверки вынести в «требует проверки»; прогнать основным агентом |
-| Версии `golang-jwt`/Compose/Actions устареют | средняя | Фиксировать дату ресёрча; проверять `pkg.go.dev` и docs перед публикацией |
-| Дублирование request ID/логов в §3.2, §3.7, §3.10 | высокая | Один канонический дом: §3.10 для `slog`, §3.2 для middleware; остальное — ссылки |
-| JWT-пример на stdlib примут за production-код | средняя | Пометить «упрощение» и явно перечислить, чего нет |
-| Compose-пример с секретами попадёт в git | низкая | Только `.env.example` и плейсхолдеры; проверка в acceptance |
-| Новый §3.x сломает ссылки/нумерацию | низкая | По умолчанию не добавлять §3.x; если нужно — обновить OUTLINE и проверить якоря |
+| Chapter 01 exceeds the 4,000-word budget | medium | Full tables — in research/cheatsheet; in the chapter — only mechanics and one example |
+| `book-editor` has no access to `docs.docker.com`/`docs.github.com` | high | Extend the allowlist or run L-05–L-07 with the general agent |
+| `book-editor` does not run a shell | high | Move build and checks to "needs verification"; run them with the main agent |
+| `golang-jwt`/Compose/Actions versions go stale | medium | Record the research date; check `pkg.go.dev` and docs before publishing |
+| Duplication of request ID/logs in §3.2, §3.7, §3.10 | high | One canonical home: §3.10 for `slog`, §3.2 for middleware; the rest — links |
+| The stdlib JWT example is mistaken for production code | medium | Mark as "simplification" and explicitly list what is missing |
+| A Compose example with secrets ends up in git | low | Only `.env.example` and placeholders; check in acceptance |
+| A new §3.x breaks links/numbering | low | By default do not add §3.x; if needed — update OUTLINE and check anchors |
 
-**Открытые вопросы к пользователю:**
+**Open questions for the user:**
 
-1. Нужны ли полные таблицы API в главе или достаточно компактной таблицы + research-заметка?
-2. Можно ли расширить allowlist `book-editor` на `docs.docker.com`, `docs.github.com`,
+1. Do full API tables belong in the chapter, or is a compact table + research note enough?
+2. Can the `book-editor` allowlist be extended to `docs.docker.com`, `docs.github.com`,
    `hub.docker.com`?
-3. Нужно ли обновлять `reference/go-cheatsheet.html` и `lessons/0010-qa.html` в этом же
-   проходе или отдельным?
-4. Какой объём главы 01 считать предельным: 4 000 слов (как в OUTLINE) или можно 4 500?
+3. Should `reference/go-cheatsheet.html` and `lessons/0010-qa.html` be updated in the same
+   pass or a separate one?
+4. What should be considered the maximum scope of chapter 01: 4,000 words (as in OUTLINE) or is 4,500 acceptable?

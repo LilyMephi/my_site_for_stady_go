@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskFlow — задание проекта 01 | Middle Go</title>
+<title>TaskFlow — project 01 assignment | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta name="description" content="Project 01 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/task.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="TaskFlow — задание проекта 01 | Middle Go">
-<meta property="og:description" content="Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:title" content="TaskFlow — project 01 assignment | Middle Go">
+<meta property="og:description" content="Project 01 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/task.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,256 +53,583 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>Задание</p>
-  <p class="kicker">Проект 01 · задание</p>
-  <h1>TaskFlow: задание</h1>
-  <p class="lede">Описание проекта 01 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Project 01</a><span>/</span>Assignment</p>
+  <p class="kicker">Project 01 · assignment</p>
+  <h1>TaskFlow: assignment</h1>
+  <p class="lede">Project 01 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="theory.html">Теория</a>
-    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
-    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="theory.html">Theory</a>
+    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">Production-ready CRUD API</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">Go · PostgreSQL · pgx · Docker</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">HTTP · SQL · errors · tests</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">GitHub-репозиторий + OpenAPI</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">Production-ready CRUD API</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">Go · PostgreSQL · pgx · Docker</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">HTTP · SQL · errors · tests</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">GitHub repository + OpenAPI</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание задания">
-      <span class="toc-title">На этой странице</span>
-      <a href="#goal">Описание проекта</a>
-      <a href="#skills">Что вы освоите</a>
-      <a href="#ideas">Ключевые идеи</a>
-      <a href="#deliverables">Что сдать</a>
-      <a href="#criteria">Критерии приёмки</a>
+    <aside class="theory-toc" aria-label="Assignment contents">
+      <span class="toc-title">On this page</span>
+      <a href="#goal">Project description</a>
+      <a href="#skills">What you will learn</a>
+      <a href="#ideas">Key ideas</a>
+      <a href="#deliverables">What to deliver</a>
+      <a href="#criteria">Acceptance criteria</a>
       <div class="aside-actions">
-      <a class="button primary" href="steps.html">Пункты исполнения</a>
-      <a class="button" href="theory.html">Теория</a>
+      <a class="button primary" href="steps.html">Execution steps</a>
+      <a class="button" href="theory.html">Theory</a>
       <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Бриф урока</a>
+      <a class="button ghost" href="../../lessons/0001-project-taskflow.html">Lesson brief</a>
       </div>
     </aside>
 
     <div class="theory-content">
-      <h2 id="goal">Описание проекта</h2>
-<p>Собрать <strong>TaskFlow</strong> — API для командного трекера задач:
-пользователи, команды, задачи, комментарии, статусы. Не «todo на
-выходные», а сервис, который запускается одной командой, имеет миграции,
-тесты, CI и runbook.</p>
-<p>Зачем это рынку: в анализе <code>go_middle_market.md</code>
-PostgreSQL встречается в <strong>43%</strong> вакансий РФ и
-<strong>44%</strong> зарубежных, Docker — в 29% и 25%, а
-«отказоустойчивость и выдерживаемые нагрузки» — прямая цитата из
-вакансии Ozon. Почти каждое собеседование Middle Go начинается с HTTP,
-SQL и тестов. TaskFlow закрывает этот минимум одним артефактом.</p>
-<p><strong>Главный win:</strong> после проекта вы можете с нуля поднять
-сервис с БД, объяснить каждое решение и показать его в GitHub.</p>
-<p><strong>Что это такое.</strong> TaskFlow — многопользовательский REST
-API командного трекера задач. Пользователь регистрируется, создаёт
-команду или вступает в неё, внутри команды заводит задачи и комментарии.
-Команда — это tenant: данные одной команды не видны другой. Сервис не
-хранит UI и не заменяет Jira; это production-like backend, на котором
-видно HTTP, SQL, транзакции, авторизацию и эксплуатацию.</p>
-<p>Модель: <code>users</code> (email, password_hash),
-<code>teams</code>, <code>team_members</code> (user_id, team_id, role),
-<code>tasks</code> (team_id, title, description, status, assignee_id,
-version), <code>comments</code> (task_id, author_id, body). Полная схема
-и индексы — §3.4.</p>
-<p><strong>Что нужно сделать.</strong> Собрать сервис, который
-поднимается одной командой и проходит M0–M6:</p>
+      <h2 id="goal">Project description</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>TaskFlow is a production-ready REST API for a team task tracker. The service owns five domain entities: <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, and <code>comments</code>. Users register and log in, create or join teams, create tasks, assign team members, add comments, and close tasks. Every request after authentication is scoped by <code>team_id</code> carried in the JWT, so teams are tenant-isolated: a user can only see and modify data belonging to their own teams.</p>
+<p>The theory supports milestones M0–M6:</p>
 <ul>
-<li>REST API: регистрация и логин, команды и участники, задачи,
-комментарии.</li>
-<li>PostgreSQL: схема, миграции goose, repo на pgxpool, индексы,
-транзакции, keyset-пагинация.</li>
-<li>Auth: bcrypt/argon2id, JWT, RBAC, tenant isolation.</li>
-<li>Надёжность: таймауты, graceful shutdown, идемпотентный
-<code>POST</code>, rate limit, optimistic locking, лимит тела
-запроса.</li>
-<li>Тесты: unit service, <code>httptest</code>, testcontainers,
-<code>-race</code>, покрытие service ≥70%.</li>
-<li>Поставка: multi-stage Docker, compose, CI (lint, vet, tests, image),
-OpenAPI 3.1, README, runbook, бенчмарк списка задач.</li>
+<li><strong>M0–M1 (skeleton):</strong> Go HTTP server, <code>pgxpool</code>, goose migrations, <code>/healthz</code> and <code>/readyz</code>, structured <code>slog</code> logging, graceful shutdown, Docker Compose.</li>
+<li><strong>M2 (schema + data access):</strong> tables, FKs, indexes, repository methods, testcontainers integration tests.</li>
+<li><strong>M3 (auth + CRUD):</strong> registration/login, bcrypt/argon2id, JWT, RBAC, tenant isolation, task/comment CRUD, <code>application/problem+json</code> errors.</li>
+<li><strong>M4 (hardening):</strong> idempotency keys, rate limiting, keyset pagination, optimistic locking on <code>version</code>, retry with backoff.</li>
+<li><strong>M5 (tests + CI):</strong> unit, <code>httptest</code>, testcontainers, <code>go test -race</code>, coverage ≥ 70%, <code>golangci-lint</code>, Docker image build.</li>
+<li><strong>M6 (docs + defense):</strong> OpenAPI 3.1, contract tests, README, runbook.</li>
 </ul>
-<p><strong>Правила бизнес-логики.</strong> Правила живут в service и
-проверяются тестами; handler отвечает за транспорт, repo — за SQL.</p>
-<ol type="1">
-<li><strong>Tenant isolation.</strong> Каждый запрос к команде, задаче и
-комментарию ограничен <code>team_id</code> из JWT. <code>team_id</code>
-из тела или query не принимается. Чужой <code>id</code> возвращает
-<code>404</code>, а не <code>403</code>: сервис не раскрывает
-существование ресурса.</li>
-<li><strong>Роли.</strong> <code>owner</code> удаляет команду и
-управляет участниками; <code>admin</code> управляет участниками и
-задачами; <code>member</code> создаёт и правит задачи. Матрица прав —
-§3.9.</li>
-<li><strong>Членство.</strong> Создатель команды становится
-<code>owner</code>. Пользователь может состоять в нескольких командах.
-Исполнитель задачи — только участник этой команды.</li>
-<li><strong>Жизненный цикл задачи.</strong> Статусы: <code>todo</code>,
-<code>doing</code>, <code>done</code>. Создать задачу в
-<code>done</code> или перевести в <code>done</code> без исполнителя
-нельзя: service возвращает <code>409</code>.</li>
-<li><strong>Конкурентное обновление.</strong> <code>PATCH</code> задачи
-несёт <code>version</code> или <code>If-Match</code>. SQL обновляет
-строку только при совпадении версии и <code>team_id</code>; 0 строк →
-<code>409</code>, устаревший <code>If-Match</code> → <code>412</code>.
-Успешное обновление увеличивает <code>version</code> на 1.</li>
-<li><strong>Идемпотентность.</strong> <code>POST /api/v1/tasks</code>
-принимает <code>Idempotency-Key</code>. Тот же ключ и то же тело →
-сохранённый ответ; тот же ключ и другое тело → <code>409</code>;
-конкурентный повтор → <code>409</code> + <code>Retry-After</code>. Ключ
-занимается в БД до выполнения операции.</li>
-<li><strong>Валидация.</strong> <code>title</code> — 1–200 символов,
-<code>description</code> — строка (может быть пустой),
-<code>status</code> — только <code>todo|doing|done</code>, email
-уникален (<code>citext</code>). Семантическая ошибка → <code>422</code>
-в <code>application/problem+json</code>.</li>
-<li><strong>Комментарии.</strong> Комментарий принадлежит задаче и
-автору; автор — пользователь из JWT; доступ — только участникам команды.
-Удаление команды каскадно удаляет её задачи
-(<code>on delete cascade</code>).</li>
-<li><strong>Лимиты.</strong> Логин и создание задач ограничены;
-превышение → <code>429</code> с <code>Retry-After</code>.</li>
-<li><strong>Коды.</strong> <code>401</code> — нет или протух токен;
-<code>403</code> — роль не позволяет; <code>404</code> — нет ресурса или
-чужой tenant; <code>409</code> — конфликт версии, идемпотентности или
-закрытие без исполнителя; <code>422</code> — валидация; <code>429</code>
-— лимит.</li>
+<p>Key terms and mental model:</p>
+<ul>
+<li><strong>Tenant isolation:</strong> <code>team_id</code> comes only from the JWT; the client may never supply it. A foreign <code>team_id</code> or foreign resource <code>id</code> returns <code>404</code>, never <code>403</code>, so existence is hidden.</li>
+<li><strong>Optimistic locking:</strong> every <code>tasks</code> row carries a <code>version</code> column; <code>PATCH /tasks/{id}</code> requires <code>If-Match</code>/<code>version</code> and the update is <code>UPDATE ... WHERE id = $1 AND version = $2 AND team_id = $3</code>. Zero rows affected means <code>409</code> (conflict) or <code>412</code> (precondition failed).</li>
+<li><strong>Idempotency:</strong> <code>POST /tasks</code> accepts an <code>Idempotency-Key</code> header. The key plus a body hash is reserved in an <code>idempotency_keys</code> table before the operation runs; repeating the same key with the same body replays the stored response.</li>
+<li><strong>Keyset pagination:</strong> <code>GET /api/v1/tasks?cursor&amp;limit</code> paginates on <code>(created_at DESC, id DESC)</code> so deep pages stay fast.</li>
+</ul>
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>Registration and login.</strong> A new user sends <code>POST /api/v1/auth/register</code> with <code>{email, password}</code>. The handler validates the email (unique via <code>citext</code>) and password, hashes the password with bcrypt/argon2id, inserts the <code>users</code> row, and returns <code>201</code>. Login sends <code>POST /api/v1/auth/login</code>; the handler looks up the user by email, verifies the password hash, issues a JWT with <code>exp</code>, <code>iss</code>, <code>aud</code>, and <code>sub</code> claims (access TTL 15–30 min), and returns <code>200 {token}</code>.</p>
+<p><strong>Authenticated flow.</strong> The client sends the JWT in <code>Authorization: Bearer &lt;token&gt;</code>. The JWT middleware verifies signature, algorithm allowlist, <code>exp</code>, <code>iss</code>, and <code>aud</code>, extracts <code>sub</code> (user id), and sets <code>team_id</code> on the request context from the JWT. Every subsequent handler reads <code>team_id</code> from context, never from body or query.</p>
+<p><strong>Team and task lifecycle.</strong> After login, the user creates a team (<code>POST /api/v1/teams</code>); the creator becomes <code>owner</code>. The user creates tasks (<code>POST /api/v1/tasks</code>) scoped to their team, optionally with an <code>Idempotency-Key</code>. Tasks start in <code>todo</code>. A task can move <code>todo → doing → done</code>; <code>done</code> requires an <code>assignee_id</code> that is a member of the task's team. Comments (<code>POST /api/v1/tasks/{id}/comments</code>) belong to a task and an author (the JWT user); only team members may read or write them.</p>
+<p><strong>Data flow end to end.</strong> Client → HTTP handler (validation) → service layer (business rules, transaction) → repository (SQL via <code>pgxpool</code>) → PostgreSQL. Writes open a transaction in the service layer; reads use a read-only context. Isolation is Read Committed by default; optimistic locking via <code>version</code> handles concurrent updates.</p>
+<p><strong>Health and readiness.</strong> <code>/healthz</code> returns <code>200 {"status":"up"}</code> when the process is alive and does not touch the DB. <code>/readyz</code> returns <code>200 {"status":"ready"}</code> only when <code>pool.Ping(ctx)</code> succeeds and migrations are applied; otherwise <code>503</code>. During shutdown, readiness flips to <code>false</code> before the listener stops.</p>
+<p><strong>Graceful shutdown.</strong> On <code>SIGTERM</code>/<code>SIGINT</code>: mark readiness down, stop accepting new connections, drain in-flight requests (up to 10 s), close <code>pgxpool</code>, exit 0. <code>Close()</code> is a fallback only if <code>Shutdown()</code> exceeds its deadline.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 scaffold.</strong> <code>go mod init</code>, create <code>cmd/api/main.go</code>, <code>internal/</code>, <code>migrations/</code>, <code>Makefile</code>, <code>docker-compose.yml</code>, <code>.env.example</code>, <code>.gitignore</code>. Add a CI workflow stub.</li>
+<li><strong>M1 HTTP skeleton.</strong> <code>internal/config/config.go</code> parses env with defaults and validation. <code>internal/middleware/</code> adds recovery, request ID (<code>X-Request-Id</code>), structured JSON <code>slog</code> logging, body limit. <code>internal/health/</code> implements <code>/healthz</code> and <code>/readyz</code>. Wire pool → router → middleware → handlers by hand in <code>main.go</code> (manual DI). Add server timeouts and graceful shutdown.</li>
+<li><strong>M2 schema and data access.</strong> Write goose migrations creating <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, <code>comments</code> with FKs and <code>ON DELETE CASCADE</code>. Add indexes: <code>(team_id, created_at DESC, id DESC)</code>, <code>(team_id, status, created_at DESC, id DESC)</code>, partial on <code>assignee_id</code>. Implement repo methods for task create/get/list/update/delete using <code>pgxpool</code>. Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> on two key queries and record output in README.</li>
+<li><strong>M3 auth and CRUD.</strong> Add registration/login with bcrypt/argon2id and JWT. Add JWT middleware. Implement team/member CRUD, task CRUD, status transitions, assignee checks, comments, and <code>application/problem+json</code> (RFC 9457) error bodies.</li>
+<li><strong>M4 hardening.</strong> Add <code>Idempotency-Key</code> handling on <code>POST /tasks</code> (reserve key in DB before the operation). Add rate limiting for login and task creation (<code>429</code> + <code>Retry-After</code>). Add keyset pagination and filters. Add optimistic locking on <code>version</code> (<code>409</code>/<code>412</code>). Add a retry helper with backoff (4xx not retried). Keep structured logs free of PII; body limit 1 MiB via <code>MaxBytesReader</code>.</li>
+<li><strong>M5 tests and CI.</strong> Write service unit tests (table-driven), handler tests via <code>httptest</code>, integration tests with testcontainers. Run <code>go test -race -count=1 ./...</code>; service coverage ≥ 70%. Add <code>golangci-lint</code> + <code>go vet</code> and Docker image build to CI.</li>
+<li><strong>M6 docs and defense.</strong> Write OpenAPI 3.1 for all endpoints; add 5 curl contract tests in CI. Update README with startup, <code>.env.example</code>, curl examples, and an architecture diagram. Write a runbook (500, unreachable DB, secret/PII leak).</li>
 </ol>
+<p><strong>Minimal runnable example (M1 server):</strong></p>
+<pre><code class="language-go">package main
 
+import (
+    &quot;context&quot;
+    &quot;errors&quot;
+    &quot;log/slog&quot;
+    &quot;net/http&quot;
+    &quot;os&quot;
+    &quot;os/signal&quot;
+    &quot;syscall&quot;
+    &quot;time&quot;
+)
 
-      <h2 id="skills">Что вы освоите</h2>
+func run() error {
+    mux := http.NewServeMux()
+    mux.HandleFunc(&quot;/healthz&quot;, func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        w.WriteHeader(http.StatusOK)
+        _, _ = w.Write([]byte(`{&quot;status&quot;:&quot;up&quot;}`))
+    })
+    srv := &amp;http.Server{
+        Addr:              &quot;:8080&quot;,
+        Handler:           mux,
+        ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       10 * time.Second,
+        WriteTimeout:      20 * time.Second,
+        IdleTimeout:       60 * time.Second,
+    }
+
+    ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+    defer stop()
+
+    errCh := make(chan error, 1)
+    go func() {
+        if err := srv.ListenAndServe(); err != nil &amp;&amp; !errors.Is(err, http.ErrServerClosed) {
+            errCh &lt;- err
+        }
+    }()
+
+    var runErr error
+    select {
+    case runErr = &lt;-errCh:
+        slog.Error(&quot;server&quot;, &quot;err&quot;, runErr)
+    case &lt;-ctx.Done():
+    }
+
+    shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+    _ = srv.Shutdown(shutdownCtx)
+    return runErr
+}
+
+func main() {
+    if err := run(); err != nil {
+        os.Exit(1)
+    }
+}
+</code></pre>
+<p><em>What it does:</em> boots an HTTP server with timeouts, handles <code>/healthz</code>, and shuts down gracefully on signals.<br />
+<em>Where it belongs:</em> <code>cmd/api/main.go</code>.<br />
+<em>Verify after implementing:</em> <code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl -i localhost:8080/healthz</code> → <code>200</code>.</p>
+<p>Production hardening (separate, after the simple version works): add <code>pgxpool</code> tuning (<code>MaxConns=10</code>, <code>MinConns=2</code>, <code>MaxConnLifetime=1h</code>, <code>MaxConnIdleTime=30m</code>, <code>HealthCheckPeriod=1m</code>), <code>/readyz</code> DB + migration check, recovery middleware, request ID, JSON logging, body limit.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Go: структуры, интерфейсы, композиция</td>
-<td>§3.1</td>
-<td>слои и DI без фреймворка</td>
-<td><code>internal/</code> пакеты</td>
+<tr>
+<td>Tenant isolation</td>
+<td><code>team_id</code> only from JWT; client-supplied <code>team_id</code> rejected; foreign <code>id</code> → <code>404</code></td>
+<td>Prevent cross-team data leaks</td>
+<td>Application (service layer)</td>
+<td>Data leak / unauthorized access</td>
+<td><code>GET /api/v1/tasks/{foreign-id}</code> → <code>404</code></td>
 </tr>
-<tr class="even">
-<td>Ошибки</td>
-<td>§3.3</td>
-<td><code>%w</code>, <code>errors.Is/As</code>, маппинг в HTTP</td>
-<td>таблица ошибок</td>
+<tr>
+<td>Roles</td>
+<td><code>owner</code> deletes team + manages members; <code>admin</code> manages members + tasks; <code>member</code> creates/edits tasks</td>
+<td>Least privilege</td>
+<td>Application (service layer)</td>
+<td>Unauthorized action → <code>403</code></td>
+<td><code>PATCH /teams/{id}</code> as member → <code>403</code></td>
 </tr>
-<tr class="odd">
-<td>Context</td>
-<td>§3.2</td>
-<td>таймауты, отмена, shutdown</td>
-<td><code>main.go</code></td>
+<tr>
+<td>Task assignee membership</td>
+<td>Assignee must be a member of the task's team</td>
+<td>Data consistency</td>
+<td>Application + DB FK</td>
+<td>Invalid assignment → <code>400</code>/<code>422</code></td>
+<td>Assign non-member → error</td>
 </tr>
-<tr class="even">
-<td><code>net/http</code></td>
-<td>§3.2</td>
-<td>роутер, middleware, JSON</td>
-<td>handlers</td>
+<tr>
+<td>Task lifecycle</td>
+<td><code>todo → doing → done</code>; <code>done</code> requires <code>assignee_id</code>; cannot create in <code>done</code></td>
+<td>Valid state machine</td>
+<td>Service</td>
+<td>Illegal transition → <code>409</code></td>
+<td>Close task without assignee → <code>409</code></td>
 </tr>
-<tr class="odd">
-<td>PostgreSQL</td>
-<td>§3.4</td>
-<td>схема, индексы, EXPLAIN, транзакции</td>
-<td><code>migrations/</code>, <code>repo.go</code></td>
+<tr>
+<td>Optimistic locking</td>
+<td><code>UPDATE ... WHERE id=$1 AND version=$2 AND team_id=$3</code>; 0 rows → <code>409</code>; stale <code>If-Match</code> → <code>412</code>; success increments <code>version</code></td>
+<td>Lost-update prevention</td>
+<td>Repo + service</td>
+<td>Concurrent clobber → <code>409</code>/<code>412</code></td>
+<td>Two concurrent PATCHes → one <code>409</code></td>
 </tr>
-<tr class="even">
-<td>Тесты</td>
-<td>§3.5</td>
-<td>table-driven, <code>httptest</code>, testcontainers</td>
-<td><code>*_test.go</code></td>
+<tr>
+<td>Idempotency</td>
+<td><code>Idempotency-Key</code> reserved in <code>idempotency_keys</code> before operation; same key+same body replays response; same key+diff body → <code>409</code></td>
+<td>Safe retries</td>
+<td>Service + DB unique constraint</td>
+<td>Duplicate side effects → <code>409</code></td>
+<td>Repeat POST with same key → no duplicate</td>
 </tr>
-<tr class="odd">
-<td>Надёжность</td>
-<td>§3.6</td>
-<td>idempotency, rate limit, retries</td>
-<td>middleware</td>
+<tr>
+<td>Validation</td>
+<td><code>title</code> 1–200 chars; <code>status</code> ∈ {todo, doing, done}; email unique (<code>citext</code>); error body RFC 9457 <code>application/problem+json</code></td>
+<td>Input integrity</td>
+<td>Handler + DB CHECK</td>
+<td>Bad input → <code>422</code></td>
+<td>Empty title → <code>422</code> with Problem Details</td>
 </tr>
-<tr class="even">
-<td>Docker/CI</td>
-<td>§3.7</td>
-<td>multi-stage, GitHub Actions</td>
-<td><code>Dockerfile</code>, workflow</td>
+<tr>
+<td>HTTP codes</td>
+<td><code>401</code> missing/expired token; <code>403</code> role not allowed; <code>404</code> no resource/foreign tenant; <code>409</code> conflict; <code>422</code> validation; <code>429</code> rate limit</td>
+<td>Consistent API contract</td>
+<td>Middleware + handlers</td>
+<td>Wrong status → test failure</td>
+<td>Status-code assertions in <code>httptest</code></td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>Login per IP; task creation per user (JWT sub); exceeded → <code>429</code> + <code>Retry-After</code></td>
+<td>Abuse protection</td>
+<td>Middleware</td>
+<td>Over limit → <code>429</code></td>
+<td>Burst login attempts → <code>429</code></td>
+</tr>
+<tr>
+<td>Body limit</td>
+<td>1 MiB via <code>MaxBytesReader</code> → <code>413</code></td>
+<td>DoS protection</td>
+<td>Handler</td>
+<td>Oversized body → <code>413</code></td>
+<td>POST body &gt; 1 MiB → <code>413</code></td>
+</tr>
+<tr>
+<td>Timeouts</td>
+<td>Server <code>ReadHeaderTimeout</code>/<code>ReadTimeout</code>/<code>WriteTimeout</code>; per-endpoint context timeouts</td>
+<td>Bound slow clients</td>
+<td>Server + service</td>
+<td>Hung connections</td>
+<td>Slow client → timeout error</td>
 </tr>
 </tbody>
 </table>
-
-
-      <h2 id="ideas">Ключевые идеи</h2>
-      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
-      <ul class="checklist">
-        <li>Слои внутрь, интерфейс — у потребителя, DI руками.</li>
-        <li>Таймауты сервера + context от запроса + graceful shutdown.</li>
-        <li>Ошибки — значения: sentinel, <code>%w</code>, <code>errors.Is/As</code>, честный HTTP-код.</li>
-        <li>Индекс под запрос, keyset-пагинация, optimistic locking по <code>version</code>.</li>
-        <li>Тесты: unit + <code>httptest</code> + testcontainers, обязательно <code>-race</code>.</li>
-        <li>Идемпотентность, rate limit и раздельные <code>/healthz</code> и <code>/readyz</code>.</li>
-      </ul>
-      <div class="button-row">
-        <a class="button primary" href="theory.html">Читать теорию проекта</a>
-        <a class="button ghost" href="steps.html">Пункты исполнения</a>
-      </div>
-
-      <h2 id="deliverables">Что сдать</h2>
-      <p>Работа разбита на 7 milestone'ов и 44 задач — это примерно 50 часов.
-      У каждого шага свой результат и acceptance-критерий:</p>
-      <div class="button-list">
-      <a class="button" href="steps.html#m0"><strong>M0</strong> · Каркас и окружение <span class="button-meta">4 ч</span></a>
-      <a class="button" href="steps.html#m1"><strong>M1</strong> · HTTP-скелет <span class="button-meta">6 ч</span></a>
-      <a class="button" href="steps.html#m2"><strong>M2</strong> · Схема и доступ к данным <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m3"><strong>M3</strong> · Аутентификация и CRUD <span class="button-meta">10 ч</span></a>
-      <a class="button" href="steps.html#m4"><strong>M4</strong> · Production hardening <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m5"><strong>M5</strong> · Тесты и CI <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m6"><strong>M6</strong> · Документация и защита <span class="button-meta">6 ч</span></a>
-      </div>
-
-      <h2 id="criteria">Критерии приёмки</h2>
-      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
 <ul>
-<li><code>docker compose up</code> поднимает API и БД; миграции
-применяются автоматически.</li>
-<li>Все тесты проходят с <code>-race</code>; CI зелёный.</li>
-<li>Нет секретов в репозитории; <code>.env.example</code> описывает
-переменные.</li>
-<li>OpenAPI совпадает с реализацией; контрактный тест (5 curl-примеров
-§3.3) прогоняется в CI.</li>
-<li>README содержит архитектурную схему и 5 curl-примеров.</li>
-<li>Логи структурированы, есть request ID; 500 не раскрывает
-внутренности.</li>
-<li>Есть тест на graceful shutdown и на идемпотентность.</li>
-<li>Есть демо-сценарий на 5 минут: создать команду → задачу →
-комментарий → закрыть задачу.</li>
+<li><strong>Lost updates.</strong> Two users PATCH the same task concurrently without <code>version</code> → one overwrite is silently lost. <em>Prevention:</em> optimistic locking with <code>version</code>/<code>If-Match</code>; test with concurrent requests and <code>-race</code>.</li>
+<li><strong>Client-supplied <code>team_id</code>.</strong> Trusting <code>team_id</code> from body/query breaks tenant isolation. <em>Prevention:</em> reject client <code>team_id</code>; derive only from JWT. <em>Test:</em> send <code>team_id</code> in body → <code>400</code>/<code>422</code>.</li>
+<li><strong>Foreign ID leaking existence.</strong> Returning <code>403</code> for a foreign resource tells an attacker the resource exists. <em>Prevention:</em> always <code>404</code> for foreign tenant. <em>Test:</em> <code>GET /api/v1/teams/{other-team-id}</code> → <code>404</code>.</li>
+<li><strong><code>done</code> without assignee.</strong> Closing a task with no assignee violates the invariant. <em>Prevention:</em> service rejects transition → <code>409</code>. <em>Test:</em> PATCH status=done with no assignee → <code>409</code>.</li>
+<li><strong>Duplicate task creation on retry.</strong> Network retry of <code>POST /tasks</code> without idempotency key creates duplicates. <em>Prevention:</em> <code>Idempotency-Key</code> reserved in DB before operation. <em>Test:</em> repeat POST with same key → one task, replayed <code>201</code>.</li>
+<li><strong>Idempotency key reuse with different body.</strong> Same key, different payload must not silently succeed. <em>Prevention:</em> store body hash; mismatch → <code>409</code>. <em>Test:</em> same key, different body → <code>409</code>.</li>
+<li><strong>Rate limit false positives.</strong> In-memory rate limiters don't work across instances. <em>Prevention:</em> note Redis for distributed deploy; per-IP/per-user token bucket for single instance. <em>Test:</em> burst → <code>429</code> + <code>Retry-After</code>.</li>
+<li><strong>Connection pool exhaustion.</strong> <code>MaxConns=10</code> under load; requests queue and time out. <em>Prevention:</em> tune pool, add timeouts, monitor <code>pgxpool</code> metrics. <em>Test:</em> load test with <code>k6</code>, watch <code>pool</code> stats.</li>
+<li><strong>Graceful shutdown hangs.</strong> <code>Shutdown()</code> exceeding deadline leaves connections open. <em>Prevention:</em> 10 s drain deadline; <code>Close()</code> fallback. <em>Test:</em> send <code>SIGTERM</code> during active requests → clean exit within deadline.</li>
+<li><strong>NULL <code>assignee_id</code>.</strong> Nullable FK column; queries must handle NULL. <em>Prevention:</em> explicit NULL handling in SQL and Go. <em>Test:</em> list tasks with and without assignee.</li>
+<li><strong>Pagination ties.</strong> Keyset pagination on <code>(created_at DESC, id DESC)</code>; equal <code>created_at</code> values need <code>id</code> as tiebreaker. <em>Prevention:</em> always include <code>id</code> in the cursor. <em>Test:</em> page through many tasks created in the same second.</li>
+<li><strong>PII in logs.</strong> Logging request bodies or <code>Authorization</code> headers leaks secrets. <em>Prevention:</em> log method, path, status, duration, request ID only; never body or <code>Authorization</code>. <em>Test:</em> inspect log output for secrets.</li>
+</ul>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Scaffold</td>
+<td>§1 Overview, §3 Implementation (M0), §4 Rules</td>
+<td><code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl /healthz</code> → <code>200</code>; <code>go vet ./...</code> passes</td>
+</tr>
+<tr>
+<td>M1 HTTP skeleton</td>
+<td>§2 Health/readiness/shutdown, §3 Implementation (M1), §4 HTTP codes</td>
+<td><code>curl /healthz</code> → <code>200</code>; <code>SIGTERM</code> drains ≤ 10 s; logs contain request ID; recovery → <code>500</code></td>
+</tr>
+<tr>
+<td>M2 Schema + data access</td>
+<td>§2 Data flow, §3 Implementation (M2), §4 Indexes</td>
+<td>Migrations apply from scratch; testcontainers repo test passes; <code>EXPLAIN (ANALYZE, BUFFERS)</code> in README</td>
+</tr>
+<tr>
+<td>M3 Auth + CRUD</td>
+<td>§2 Auth flow, §4 Roles/tenant isolation/lifecycle</td>
+<td>e2e: register → login → team → task → assign → comment → close; <code>401</code> on missing token; <code>404</code> on foreign id</td>
+</tr>
+<tr>
+<td>M4 Hardening</td>
+<td>§4 Idempotency/rate limit/optimistic locking</td>
+<td>Repeat POST same key → no duplicate; concurrent PATCH → <code>409</code>; limit burst → <code>429</code> + <code>Retry-After</code></td>
+</tr>
+<tr>
+<td>M5 Tests + CI</td>
+<td>§7 Test Coverage</td>
+<td><code>go test -race -count=1 ./...</code>; coverage ≥ 70%; <code>golangci-lint</code> + <code>go vet</code> in CI; Docker image builds</td>
+</tr>
+<tr>
+<td>M6 Docs + defense</td>
+<td>§6 Verification, §8 Additional material</td>
+<td>Fresh clone: <code>cp .env.example .env &amp;&amp; docker compose up -d</code>; <code>curl /healthz</code> → <code>200</code>; 5 curl contract tests pass</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests map to business rules, contracts, milestones, and acceptance criteria — they are part of acceptance, not an afterthought.</p>
+<p><strong>What to test and why (not just which tools):</strong></p>
+<ul>
+<li><strong>Unit tests</strong> (service layer): domain logic, validation, state transitions (<code>todo → doing → done</code>), error mapping to HTTP status, optimistic-locking outcomes. <em>Why:</em> fast, deterministic, covers every branch of business rules.</li>
+<li><strong>Handler/API tests</strong> with <code>httptest</code>: status codes, response schemas, error format (<code>application/problem+json</code>), <code>ETag</code>, <code>Location</code> headers. <em>Why:</em> proves the HTTP contract without a running server.</li>
+<li><strong>Integration tests</strong> with testcontainers (real PostgreSQL): migrations from scratch, repository methods, transactions, FK constraints, indexes. <em>Why:</em> catches schema/SQL issues unit tests miss.</li>
+<li><strong>End-to-end tests:</strong> full workflows (register → login → team → task → assign → comment → close). <em>Why:</em> verifies the complete request path end to end.</li>
+<li><strong>Negative tests:</strong> invalid input, unauthorized access (<code>403</code>), forbidden actions, tenant isolation violations (<code>404</code> on foreign id), not found, conflicts (<code>409</code>), duplicate idempotency keys, rate limits (<code>429</code>), body limits (<code>413</code>).</li>
+<li><strong>Boundary and edge cases:</strong> empty values, max sizes, invalid IDs, malformed JSON, NULLs, time/money edge cases (timestamps), pagination boundaries, ordering ties.</li>
+<li><strong>Failure scenarios:</strong> DB unavailable, timeout, cancellation, retry, duplicate delivery, partial failure, rollback, graceful shutdown.</li>
+<li><strong>Concurrency tests:</strong> parallel requests, race conditions (<code>-race</code>), optimistic/pessimistic locking, idempotency under concurrency.</li>
+<li><strong>Observability assertions:</strong> logs contain request ID; no PII; health/readiness behavior.</li>
+</ul>
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// Service unit test: task lifecycle
+func TestTaskStatusTransition(t *testing.T) {
+    tests := []struct {
+        name     string
+        from, to string
+        assignee *uuid.UUID
+        wantErr  bool
+    }{
+        {&quot;todo → doing&quot;, &quot;todo&quot;, &quot;doing&quot;, nil, false},
+        {&quot;doing → done with assignee&quot;, &quot;doing&quot;, &quot;done&quot;, uuidPtr(uuid.New()), false},
+        {&quot;done without assignee&quot;, &quot;todo&quot;, &quot;done&quot;, nil, true},
+    }
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            err := svc.Transition(ctx, taskID, tt.to, tt.assignee)
+            if (err != nil) != tt.wantErr {
+                t.Fatalf(&quot;unexpected error: %v&quot;, err)
+            }
+        })
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/service/...</code></p>
+<pre><code class="language-go">// Handler test: foreign team id → 404
+func TestGetForeignTeamReturns404(t *testing.T) {
+    rr := httptest.NewRecorder()
+    req := httptest.NewRequest(http.MethodGet, &quot;/api/v1/teams/foreign-id&quot;, nil)
+    req.Header.Set(&quot;Authorization&quot;, &quot;Bearer &quot;+validToken)
+    handler.ServeHTTP(rr, req)
+    if rr.Code != http.StatusNotFound {
+        t.Fatalf(&quot;got %d, want 404&quot;, rr.Code)
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/handler/...</code></p>
+<p><strong>Test environment:</strong> Docker/testcontainers for PostgreSQL; env vars <code>DATABASE_URL</code>, <code>POSTGRES_PASSWORD</code>, <code>JWT_SECRET</code>; fixtures loaded in <code>TestMain</code>; cleanup via <code>t.Cleanup</code>. Make assertions deterministic (fixed timestamps, seeded data, no reliance on wall clock).</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-unit         # go test -race -count=1 ./internal/...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> service packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions.</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] Tests run with <code>-race</code> and pass.<br />
+- [ ] No PII in logs; no secrets in repo.<br />
+- [ ] <code>go vet ./...</code> and <code>golangci-lint</code> clean.<br />
+- [ ] <code>curl</code> contract examples verified against a fresh clone.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>pg_isready -d "$DATABASE_URL"</code> — DB reachability.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS)</code> — slow query diagnosis.<br />
+- <code>slog</code> structured logs with request ID — trace a request end to end.<br />
+- <code>docker compose logs</code> — container output.<br />
+- <code>go test -race -v</code> — race detection and verbose test output.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- In-memory rate limiting works for a single instance; use Redis for a cluster.<br />
+- Read Committed is sufficient with optimistic locking; Serializable adds overhead for little gain here.<br />
+- <code>pgxpool</code> over <code>database/sql</code> for PostgreSQL-specific features and performance.<br />
+- Manual DI (no framework) keeps dependencies explicit and easy to test.</p>
+<p><strong>Self-check questions:</strong><br />
+1. Where does <code>team_id</code> come from on an authenticated request?<br />
+2. What HTTP status does a foreign <code>team_id</code> return, and why?<br />
+3. How does optimistic locking use <code>version</code> and <code>If-Match</code>?<br />
+4. What happens when the same <code>Idempotency-Key</code> is sent twice with the same body?<br />
+5. What is the difference between <code>/healthz</code> and <code>/readyz</code>?</p>
+<p><strong>Optional extensions:</strong> OAuth2/OIDC login, real-time notifications (WebSockets), full-text search, file attachments, audit log table.</p>
+<p><strong>Authoritative sources:</strong> RFC 9457 (Problem Details), RFC 7519 (JWT), PostgreSQL docs, <code>pgx</code> documentation, Go <code>net/http</code> and <code>context</code> docs.</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
+<ul>
+<li><strong>Distributed transactions / Saga pattern:</strong> useful when TaskFlow later calls other services (e.g., notifications) and needs consistency across service boundaries.</li>
+<li><strong>Event sourcing / outbox pattern:</strong> relevant to Project 02 (Pulse); reliable event publishing alongside DB writes.</li>
+<li><strong>gRPC and service mesh:</strong> Project 03 (Mesh); inter-service communication with deadlines and retries.</li>
+<li><strong>Double-entry bookkeeping and Serializable isolation:</strong> Project 04 (Ledger); financial correctness and write-skew prevention.</li>
+<li><strong>Go performance profiling (pprof, k6):</strong> Project 05 (Beacon); finding allocation and CPU hot paths.</li>
+<li><strong>Kubernetes operators and CRDs:</strong> Project 06 (Operator); declarative infrastructure management.</li>
+<li><strong>TLS/PKI and mTLS:</strong> Project 07 (Gate); transport security and zero-trust networking.</li>
+<li><strong>RAG, embeddings, pgvector:</strong> Project 08 (Sage); AI-backed search over your own data.</li>
 </ul>
 
+      <h2 id="skills">What you will learn</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
+<ul>
+<li><code>users</code> (id bigserial PK, email citext unique, password_hash text, created_at timestamptz).</li>
+<li><code>teams</code> (id bigserial PK, name text, created_at timestamptz).</li>
+<li><code>team_members</code> (id, user_id → users, team_id → teams on delete cascade, role owner|admin|member, unique(user_id, team_id)).</li>
+<li><code>tasks</code> (id, team_id → teams on delete cascade, title 1–200 chars, description text, status todo|doing|done, assignee_id → users nullable, version bigint default 1, created_at, updated_at).</li>
+<li><code>comments</code> (id, task_id → tasks on delete cascade, author_id → users, body text, created_at).</li>
+</ul>
+<p>Invariant: a task's assignee must be a member of the task's team; comment author is the JWT user; team data is tenant-isolated.</p>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
+<ul>
+<li>Register → login (JWT) → create/join team → create task → assign member → add comment → close task (done requires assignee).</li>
+<li>Task status transitions: <code>todo → doing → done</code>; <code>done</code> requires <code>assignee_id</code> set.</li>
+</ul>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
+<ol>
+<li><strong>Tenant isolation.</strong> Every team/task/comment request is scoped by <code>team_id</code> from the JWT. <code>team_id</code> from body/query is rejected. A foreign <code>id</code> returns <code>404</code>, not <code>403</code> (existence is hidden). Enforced by the application (service layer).</li>
+<li><strong>Roles.</strong> <code>owner</code> deletes the team and manages members; <code>admin</code> manages members and tasks; <code>member</code> creates and edits tasks. Enforced by the application.</li>
+<li><strong>Membership.</strong> Team creator becomes <code>owner</code>. A user can belong to multiple teams. A task assignee must be a member of that team. Enforced by the application + DB FK.</li>
+<li><strong>Task lifecycle.</strong> <code>todo</code>, <code>doing</code>, <code>done</code>. Cannot create in <code>done</code>; cannot move to <code>done</code> without an assignee → <code>409</code>. Enforced by the service.</li>
+<li><strong>Concurrent update.</strong> <code>PATCH /tasks/{id}</code> carries <code>version</code> or <code>If-Match</code>. <code>UPDATE ... WHERE id = $1 AND version = $2 AND team_id = $3</code>; 0 rows → <code>409</code>; stale <code>If-Match</code> → <code>412</code>. Success increments <code>version</code>. Enforced by the repo + service (optimistic locking).</li>
+<li><strong>Idempotency.</strong> <code>POST /tasks</code> accepts <code>Idempotency-Key</code>. Same key + same body → stored response replayed (<code>201</code>); same key + different body → <code>409</code>; concurrent repeat → <code>409</code> + <code>Retry-After</code>. Key reserved in DB (<code>idempotency_keys</code>) before the operation. Enforced by the service + DB unique constraint.</li>
+<li><strong>Validation.</strong> <code>title</code> 1–200 chars; <code>description</code> string (may be empty); <code>status</code> ∈ {todo, doing, done}; email unique (citext). Semantic error → <code>422</code> <code>application/problem+json</code> (RFC 9457). Enforced by the handler + DB CHECK.</li>
+<li><strong>Comments.</strong> Belong to a task and an author (JWT user); access limited to team members. Deleting a team cascades to tasks (<code>on delete cascade</code>). Enforced by the service + DB FK.</li>
+<li><strong>Rate limits.</strong> Login and task creation rate-limited; exceeded → <code>429</code> with <code>Retry-After</code>. Enforced by middleware.</li>
+<li><strong>HTTP codes.</strong> <code>401</code> missing/expired token; <code>403</code> role not allowed; <code>404</code> no resource or foreign tenant; <code>409</code> version/idempotency/close-without-assignee; <code>422</code> validation; <code>429</code> rate limit.</li>
+</ol>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>HTTP (REST):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Body</th>
+<th>Success</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/register</code></td>
+<td><code>{email, password}</code></td>
+<td><code>201</code> User</td>
+<td><code>400/409/422</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/login</code></td>
+<td><code>{email, password}</code></td>
+<td><code>200</code> <code>{token}</code></td>
+<td><code>401/422/429</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/teams</code></td>
+<td><code>{name}</code></td>
+<td><code>201</code> Team</td>
+<td><code>401/422/429</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/teams/{id}</code></td>
+<td>—</td>
+<td><code>200</code> Team</td>
+<td><code>401/404</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/teams/{id}/members</code></td>
+<td><code>{user_id, role}</code></td>
+<td><code>201</code> Member</td>
+<td><code>401/403/404/422</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/tasks</code></td>
+<td><code>{title, description?, status?}</code> + <code>Idempotency-Key</code></td>
+<td><code>201</code> Task + <code>Location</code></td>
+<td><code>401/409/422/429</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/tasks?cursor&amp;limit</code></td>
+<td>—</td>
+<td><code>200</code> <code>{items, next_cursor}</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/v1/tasks/{id}</code></td>
+<td><code>{title?, status?, version?}</code> + <code>If-Match</code></td>
+<td><code>200</code> Task + <code>ETag</code></td>
+<td><code>401/403/404/409/412/422</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/tasks/{id}/comments</code></td>
+<td><code>{body}</code></td>
+<td><code>201</code> Comment</td>
+<td><code>401/403/404/422</code></td>
+</tr>
+</tbody>
+</table>
+<p>Error body: RFC 9457 Problem Details <code>{type, title, status, detail, instance}</code>.</p>
+<p><strong>Pagination, filtering, ordering, limits:</strong> keyset pagination on <code>(created_at desc, id desc)</code>; <code>limit</code> default 20, max 100; body limit 1 MiB; <code>MaxBytesReader</code> → <code>413</code>.</p>
+<p><strong>Transaction boundaries:</strong> write operations open a transaction in the service layer; reads use a read-only context. Isolation: Read Committed (default); optimistic locking via <code>version</code>.</p>
+<h3 id="idempotency-rules-retries-timeouts-rate-limits">Idempotency rules, retries, timeouts, rate limits</h3>
+<ul>
+<li>Idempotency key stored with body hash + response code/body; TTL 24 h.</li>
+<li>Retry only idempotent methods; no retry on 4xx.</li>
+<li>Per-endpoint timeouts via request context; <code>ReadHeaderTimeout</code>/<code>ReadTimeout</code>/<code>WriteTimeout</code> bound slow clients.</li>
+<li>Rate limit: token bucket per IP for login, per user (JWT sub) for task creation.</li>
+</ul>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
+<p>Not applicable (no money). Timestamps use <code>timestamptz</code>; <code>created_at</code>/<code>updated_at</code> default <code>now()</code>.</p>
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
+<ul>
+<li>No UI / frontend; API only.</li>
+<li>No gRPC, no Kafka, no Redis, no ClickHouse (those belong to later projects).</li>
+<li>No OAuth / social login; email/password only.</li>
+<li>No file attachments, no real-time notifications, no search.</li>
+</ul>
+<hr />
+
+      <h2 id="ideas">Key ideas</h2>
+      <p>Five or six ideas the project rests on. Full explanation with code and trade-offs is in the theory.</p>
+      <ul class="checklist">
+        <li>Layers inward, interface at the consumer, manual DI.</li>
+        <li>Server timeouts + request context + graceful shutdown.</li>
+        <li>Errors are values: sentinel, <code>%w</code>, <code>errors.Is/As</code>, honest HTTP status.</li>
+        <li>Index for the query, keyset pagination, optimistic locking on <code>version</code>.</li>
+        <li>Tests: unit + <code>httptest</code> + testcontainers, always <code>-race</code>.</li>
+        <li>Idempotency, rate limit, and separate <code>/healthz</code> and <code>/readyz</code>.</li>
+      </ul>
+      <div class="button-row">
+        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button ghost" href="steps.html">Execution steps</a>
+      </div>
+
+      <h2 id="deliverables">What to deliver</h2>
+      <p>The work is split into 7 milestones and 53 tasks — about 50 hours.
+      Each step has its own deliverable and acceptance criterion:</p>
+      <div class="button-list">
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Scaffold and environment <span class="button-meta">4 h</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · HTTP skeleton <span class="button-meta">6 h</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Schema and data access <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Authentication and CRUD <span class="button-meta">10 h</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Production hardening <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Tests and CI <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Documentation and defense <span class="button-meta">6 h</span></a>
+      </div>
+
+      <h2 id="criteria">Acceptance criteria</h2>
+      <p>The project is accepted when every item of the Definition of Done is complete:</p>
+<ul>
+<li>[ ] <code>docker compose up</code> brings up API + DB; migrations applied automatically.</li>
+<li>[ ] All tests pass with <code>-race</code>; CI green.</li>
+<li>[ ] No secrets in repo; <code>.env.example</code> documents variables.</li>
+<li>[ ] OpenAPI matches implementation; contract test runs in CI.</li>
+<li>[ ] README has architecture diagram + 5 curl examples.</li>
+<li>[ ] Structured logs with request ID; <code>500</code> does not reveal internals.</li>
+<li>[ ] Tests for graceful shutdown and idempotency exist.</li>
+<li>[ ] 5-minute demo: create team → task → comment → close task.</li>
+</ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+  <nav class="lesson-nav" aria-label="Navigation: project assignments">
     <span class="button is-disabled" aria-hidden="true">←</span> <a class="button" rel="next" href="../../projects/02-pulse/task.html">02 Pulse →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 01, задание. Канонический исходник: <code>PROJECT.md</code>;
-  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 01, assignment. Canonical source: <code>PROJECT.md</code>;
+  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
 </footer>
-
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
 </body>
 </html>

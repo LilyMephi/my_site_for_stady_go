@@ -1,9 +1,9 @@
 /* Quiz widget: immediate feedback, keyboard-friendly, printable.
    Markup:
    <div class="quiz" data-explanation="...">
-     <p class="quiz-q">Вопрос</p>
+     <p class="quiz-q">Question</p>
      <div class="quiz-options">
-       <button data-correct="true">Ответ</button>
+       <button data-correct="true">Answer</button>
      </div>
      <p class="quiz-feedback" aria-live="polite"></p>
    </div>
@@ -50,7 +50,7 @@
         if (!isCorrect) button.classList.add("is-wrong");
 
         if (feedback) {
-          feedback.textContent = (isCorrect ? "Верно. " : "Неверно. ") + explanation;
+          feedback.textContent = (isCorrect ? "Correct. " : "Incorrect. ") + explanation;
           feedback.className = "quiz-feedback " + (isCorrect ? "ok" : "bad");
         }
       });
@@ -59,7 +59,7 @@
     var reset = document.createElement("button");
     reset.type = "button";
     reset.className = "quiz-reset";
-    reset.textContent = "Пройти заново";
+    reset.textContent = "Retake";
     reset.addEventListener("click", function () {
       resetQuiz(quiz);
       quiz.scrollIntoView({ block: "nearest", behavior: "smooth" });

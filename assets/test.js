@@ -64,7 +64,7 @@
 
     function renderBest() {
       if (bestEl) {
-        bestEl.textContent = best > 0 ? "Лучший результат: " + best + " из " + total : "Лучший результат: —";
+        bestEl.textContent = best > 0 ? "Best result: " + best + " of " + total : "Best result: —";
       }
     }
 
@@ -93,13 +93,13 @@
         var message;
         if (correctPercent >= 80) {
           resultEl.classList.add("is-good");
-          message = "Отлично: " + correct + " из " + total + ". Можно переходить к mock-интервью.";
+          message = "Excellent: " + correct + " of " + total + ". You can move on to mock interviews.";
         } else if (correctPercent >= 60) {
           resultEl.classList.add("is-good");
-          message = "Хорошо: " + correct + " из " + total + ". Вернитесь к темам, где были ошибки.";
+          message = "Good: " + correct + " of " + total + ". Review the topics where you made mistakes.";
         } else {
           resultEl.classList.add("is-bad");
-          message = "Пока " + correct + " из " + total + ". Перечитайте теорию по слабым темам и пройдите тест снова.";
+          message = "So far " + correct + " of " + total + ". Re-read the theory on weak topics and take the test again.";
         }
         resultEl.innerHTML = "<strong>" + message + "</strong>";
 
@@ -135,7 +135,7 @@
           if (!isCorrect) button.classList.add("is-wrong");
 
           if (feedback) {
-            feedback.textContent = (isCorrect ? "Верно. " : "Неверно. ") + explanation;
+            feedback.textContent = (isCorrect ? "Correct. " : "Incorrect. ") + explanation;
             feedback.className = "quiz-feedback " + (isCorrect ? "ok" : "bad");
           }
 

@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Схема: блок 02 | Middle Go</title>
+<title>Schema: block 02 | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="научиться выбирать типы и ограничения так, чтобы корректность обеспечивала база, а не код на Go. После блока вы должны уметь спроектировать таблицу с…">
+<meta name="description" content="learn to choose types and constraints so that correctness is enforced by the database rather than Go code. After this block you should be able to design a table…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/postgresql/02-schema-design.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Схема: блок 02 | Middle Go">
-<meta property="og:description" content="научиться выбирать типы и ограничения так, чтобы корректность обеспечивала база, а не код на Go. После блока вы должны уметь спроектировать таблицу с…">
+<meta property="og:title" content="Schema: block 02 | Middle Go">
+<meta property="og:description" content="learn to choose types and constraints so that correctness is enforced by the database rather than Go code. After this block you should be able to design a table…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/postgresql/02-schema-design.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
@@ -24,139 +24,139 @@
 <link rel="stylesheet" href="../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger is-active">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
   </div>
 </header>
 <main id="main" class="wide">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Блок 02</p>
-  <p class="kicker">PostgreSQL · блок 02 · Схема</p>
-  <h1>Проектирование схемы: типы, ограничения, индексы, миграции</h1>
-  <p class="lede">Научиться выбирать типы и ограничения так, чтобы корректность обеспечивала база, а не код на Go. После блока вы должны уметь спроектировать таблицу с аудит-колонками, объяснить разницу <code>timestamptz</code>/<code>timestamp</code> и <code>numeric</code>/<code>float</code>, и провести миграцию без блокировки продакшена.</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span><a href="index.html">PostgreSQL</a><span>/</span>Block 02</p>
+  <p class="kicker">PostgreSQL · block 02 · Schema</p>
+  <h1>Schema Design: Types, Constraints, Indexes, Migrations</h1>
+  <p class="lede">Learn to choose types and constraints so that correctness is enforced by the database rather than Go code. After this block you should be able to design a table with audit columns, explain the difference between <code>timestamptz</code>/<code>timestamp</code> and <code>numeric</code>/<code>float</code>, and run a migration without locking production.</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Блок</span><span class="value">02 · Схема</span></div>
-    <div class="meta"><span class="label">Проекты</span><span class="value">01 TaskFlow (схема, миграции), 04 Ledger (деньги, версионирование)</span></div>
-    <div class="meta"><span class="label">Версия PG</span><span class="value">19.0 · примеры 18+</span></div>
-    <div class="meta"><span class="label">Дата сверки</span><span class="value">09.12.2026</span></div>
+    <div class="meta"><span class="label">Block</span><span class="value">02 · Schema</span></div>
+    <div class="meta"><span class="label">Projects</span><span class="value">01 TaskFlow (schema, migrations), 04 Ledger (money, versioning)</span></div>
+    <div class="meta"><span class="label">PG version</span><span class="value">19.0 · examples 18+</span></div>
+    <div class="meta"><span class="label">Last verified</span><span class="value">09.12.2026</span></div>
   </div>
 
   <div class="pg-chapter-banner">
     <div>
-      <span class="label">Ключевые идеи блока</span>
+      <span class="label">Key ideas of the block</span>
       <ul class="summary-list">
-        <li>timestamptz — для моментов времени, numeric — для денег.</li><li>Ограничения — контракт БД, а не комментарий.</li><li>FK не создаёт индекс автоматически.</li><li>Миграции — expand/contract и CONCURRENTLY.</li>
+        <li>timestamptz for points in time, numeric for money.</li><li>Constraints are a database contract, not a comment.</li><li>FK does not create an index automatically.</li><li>Migrations: expand/contract and CONCURRENTLY.</li>
       </ul>
     </div>
     <label class="pg-complete">
       <input type="checkbox" data-pg-block="02">
-      <span>Блок пройден</span>
+      <span>Block complete</span>
     </label>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание раздела PostgreSQL">
-      <span class="toc-title">На этой странице</span>
-      <a href="#что-нужно-освоить-карта-темы">Что нужно освоить (карта темы)</a>
-        <a href="#теория">Теория</a>
-        <a href="#uuid-генерация-и-хранение" class="is-sub">1. uuid: генерация и хранение</a>
+    <aside class="theory-toc" aria-label="PostgreSQL section contents">
+      <span class="toc-title">On this page</span>
+      <a href="#what-you-need-to-master-topic-map">What you need to master (topic map)</a>
+        <a href="#theory">Theory</a>
+        <a href="#uuid-generation-and-storage" class="is-sub">1. uuid: generation and storage</a>
         <a href="#timestamptz-vs-timestamp" class="is-sub">2. timestamptz vs timestamp</a>
-        <a href="#numeric-vs-float-и-почему-не-money" class="is-sub">3. numeric vs float (и почему не money)</a>
+        <a href="#numeric-vs-float-and-why-not-money" class="is-sub">3. numeric vs float (and why not money)</a>
         <a href="#jsonb-vs-json" class="is-sub">4. jsonb vs json</a>
-        <a href="#массивы" class="is-sub">5. Массивы</a>
-        <a href="#enum-vs-check-vs-lookup-таблица" class="is-sub">6. enum vs CHECK vs lookup-таблица</a>
+        <a href="#arrays" class="is-sub">5. Arrays</a>
+        <a href="#enum-vs-check-vs-lookup-table" class="is-sub">6. enum vs CHECK vs lookup table</a>
         <a href="#identity-vs-serial" class="is-sub">7. Identity vs serial</a>
         <a href="#generated-columns" class="is-sub">8. Generated columns</a>
-        <a href="#ограничения-constraints" class="is-sub">9. Ограничения (constraints)</a>
-        <a href="#паттерны-схемы" class="is-sub">11. Паттерны схемы</a>
-        <a href="#миграции" class="is-sub">12. Миграции</a>
-        <a href="#соответствие-канонической-схеме-главы-04">Соответствие канонической схеме главы 04</a>
-        <a href="#примеры-sql">Примеры SQL</a>
-        <a href="#пример-на-go-pgxv5">Пример на Go (pgx/v5)</a>
-        <a href="#подводные-камни">Подводные камни</a>
-        <a href="#практика-46-заданий">Практика (4–6 заданий)</a>
-        <a href="#чек-лист-самопроверки">Чек-лист самопроверки</a>
-        <a href="#источники">Источники</a>
+        <a href="#constraints" class="is-sub">9. Constraints</a>
+        <a href="#schema-patterns" class="is-sub">11. Schema patterns</a>
+        <a href="#migrations" class="is-sub">12. Migrations</a>
+        <a href="#sql-examples">SQL examples</a>
+        <a href="#go-example-pgxv5">Go example (pgx/v5)</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#practice-46-exercises">Practice (4–6 exercises)</a>
+        <a href="#self-check-checklist">Self-check checklist</a>
+        <a href="#sources">Sources</a>
       <div class="pg-related">
-        <span class="toc-title">Блоки PostgreSQL</span>
-        <a href="01-sql-basics.html">Блок 01 · SQL</a> <a href="02-schema-design.html" class="is-active">Блок 02 · Схема</a> <a href="03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a href="04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a href="05-performance-mvcc.html">Блок 05 · Производительность</a> <a href="06-go-ecosystem.html">Блок 06 · Go</a> <a href="practice.html">Практика</a> <a href="cheatsheet.html">Шпаргалка</a> <a href="resources.html">Ресурсы</a> <a href="test.html">Тест · 18 вопросов</a>
+        <span class="toc-title">PostgreSQL blocks</span>
+        <a href="01-sql-basics.html">Block 01 · SQL</a> <a href="02-schema-design.html" class="is-active">Block 02 · Schema</a> <a href="03-transactions-concurrency.html">Block 03 · Transactions</a> <a href="04-idempotency-outbox.html">Block 04 · Idempotency</a> <a href="05-performance-mvcc.html">Block 05 · Performance</a> <a href="06-go-ecosystem.html">Block 06 · Go</a> <a href="practice.html">Practice</a> <a href="cheatsheet.html">Cheatsheet</a> <a href="resources.html">Resources</a> <a href="test.html">Test · 18 questions</a>
       </div>
     </aside>
     <div class="theory-content">
-<section id="что-нужно-освоить-карта-темы" class="level2">
-<h2>Что нужно освоить (карта темы)</h2>
+<section id="what-you-need-to-master-topic-map" class="level2">
+<h2>What you need to master (topic map)</h2>
 <ul>
-<li><strong>Типы</strong>: <code>uuid</code>, <code>timestamptz</code>
+<li><strong>Types</strong>: <code>uuid</code>, <code>timestamptz</code>
 vs <code>timestamp</code>, <code>numeric</code> vs <code>float</code>,
-<code>jsonb</code> vs <code>json</code>, массивы, <code>enum</code> vs
-<code>CHECK</code> vs lookup-таблица, generated columns, identity vs
+<code>jsonb</code> vs <code>json</code>, arrays, <code>enum</code> vs
+<code>CHECK</code> vs lookup table, generated columns, identity vs
 serial, <code>text</code> vs <code>varchar(n)</code>.</li>
-<li><strong>Ограничения</strong>: <code>PRIMARY KEY</code>,
+<li><strong>Constraints</strong>: <code>PRIMARY KEY</code>,
 <code>FOREIGN KEY</code> + <code>ON DELETE</code>,
-<code>DEFERRABLE</code>, <code>NOT NULL</code>, <code>UNIQUE</code> (и
-NULL внутри уникальности), <code>CHECK</code>, <code>EXCLUDE</code>;
-именование ограничений.</li>
-<li><strong>Индексы от ограничений</strong>: PK/UNIQUE создают B-tree;
-FK индекс <strong>не</strong> создаёт.</li>
-<li><strong>Паттерны</strong>: нормализация vs денормализация, soft
-delete + partial unique index, аудит-колонки, оптимистичная версия.</li>
-<li><strong>Миграции</strong>: forward-only, expand/contract,
-транзакционность DDL, <code>CREATE INDEX CONCURRENTLY</code>, блокировки
-<code>ALTER TABLE</code>, инструменты goose / golang-migrate /
+<code>DEFERRABLE</code>, <code>NOT NULL</code>, <code>UNIQUE</code> (and
+NULL within uniqueness), <code>CHECK</code>, <code>EXCLUDE</code>;
+constraint naming.</li>
+<li><strong>Indexes from constraints</strong>: PK/UNIQUE create a
+B-tree; FK does <strong>not</strong> create an index.</li>
+<li><strong>Patterns</strong>: normalization vs denormalization, soft
+delete + partial unique index, audit columns, optimistic version.</li>
+<li><strong>Migrations</strong>: forward-only, expand/contract, DDL
+transactionality, <code>CREATE INDEX CONCURRENTLY</code>,
+<code>ALTER TABLE</code> locks, tools goose / golang-migrate /
 atlas.</li>
-<li><strong>Go-слой</strong>: сканирование
-<code>uuid</code>/<code>timestamptz</code>/<code>numeric</code>/<code>jsonb</code>/массивов
-в pgx/v5, встраивание миграций.</li>
+<li><strong>Go layer</strong>: scanning
+<code>uuid</code>/<code>timestamptz</code>/<code>numeric</code>/<code>jsonb</code>/arrays
+in pgx/v5, embedding migrations.</li>
 </ul>
 </section>
-<section id="теория" class="level2">
-<h2>Теория</h2>
-<section id="uuid-генерация-и-хранение" class="level3">
-<h3>1. <code>uuid</code>: генерация и хранение</h3>
-<p>Правило: <code>uuid</code> — 128-битный идентификатор по RFC 9562; в
-PostgreSQL 19 есть встроенные генераторы
-<code>uuidv4()</code>/<code>gen_random_uuid()</code> (случайный) и
+<section id="theory" class="level2">
+<h2>Theory</h2>
+<section id="uuid-generation-and-storage" class="level3">
+<h3>1. <code>uuid</code>: generation and storage</h3>
+<p>Rule: <code>uuid</code> is a 128-bit identifier per RFC 9562;
+PostgreSQL 19 has built-in generators
+<code>uuidv4()</code>/<code>gen_random_uuid()</code> (random) and
 <code>uuidv7()</code> (time-ordered) [2][3].</p>
 <pre class="sql"><code class="language-sql">SELECT gen_random_uuid();   -- v4
-SELECT uuidv7();            -- v7, время + случайность</code></pre>
-<p>Что важно знать про историю и экосистему:</p>
+SELECT uuidv7();            -- v7, time + randomness</code></pre>
+<p>What’s important to know about history and the ecosystem:</p>
 <ul>
-<li><code>gen_random_uuid()</code> теперь <strong>ядровая</strong>
-функция; одноимённая функция в <code>pgcrypto</code> помечена как
-«Obsolete, this function internally calls the core function of the same
-name» [4]. То есть расширение <code>pgcrypto</code> для UUID больше не
-нужно.</li>
-<li>Модуль <code>uuid-ossp</code> по-прежнему предоставляет «additional
-functions that implement other standard algorithms» [3] — он нужен
-только если вам зачем-то v1/v3/v5-генерация в БД.</li>
-<li><code>uuidv7()</code> появился как штатная функция;
-<code>uuid_extract_timestamp()</code> умеет вытащить время из v1/v7
+<li><code>gen_random_uuid()</code> is now a <strong>core</strong>
+function; the same-named function in <code>pgcrypto</code> is marked as
+“Obsolete, this function internally calls the core function of the same
+name” [4]. That is, the <code>pgcrypto</code> extension is no longer
+needed for UUIDs.</li>
+<li>The <code>uuid-ossp</code> module still provides “additional
+functions that implement other standard algorithms” [3] — you need it
+only if for some reason you want v1/v3/v5 generation in the
+database.</li>
+<li><code>uuidv7()</code> appeared as a standard function;
+<code>uuid_extract_timestamp()</code> can extract the time from v1/v7
 [3].</li>
 </ul>
-<p>Правило выбора места генерации:</p>
+<p>Rule for choosing where to generate:</p>
 <table>
 <colgroup>
 <col class="col-33" />
@@ -165,145 +165,148 @@ functions that implement other standard algorithms» [3] — он нужен
 </colgroup>
 <thead>
 <tr class="header">
-<th>Где генерируем</th>
-<th>Плюсы</th>
-<th>Минусы</th>
+<th>Where we generate</th>
+<th>Pros</th>
+<th>Cons</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>В БД (<code>DEFAULT uuidv7()</code>)</td>
-<td>одна точка правды, id есть в <code>RETURNING</code></td>
-<td>id неизвестен до <code>INSERT</code></td>
+<td>In the database (<code>DEFAULT uuidv7()</code>)</td>
+<td>single source of truth, id is available in
+<code>RETURNING</code></td>
+<td>id is unknown before <code>INSERT</code></td>
 </tr>
 <tr class="even">
-<td>В приложении</td>
-<td>id известен заранее (идемпотентность, ретраи, batch)</td>
-<td>нужна дисциплина: формат и версия на клиенте</td>
+<td>In the application</td>
+<td>id is known in advance (idempotency, retries, batching)</td>
+<td>requires discipline: format and version on the client</td>
 </tr>
 </tbody>
 </table>
-<p>Практическое следствие для v7: значения монотонно растут во времени,
-поэтому вставки идут в правый край B-tree, а не в случайные страницы,
-как у v4. Это влияние на локальность индекса, а не документированная
-гарантия PostgreSQL.</p>
+<p>Practical consequence for v7: values grow monotonically over time, so
+inserts go to the right edge of the B-tree rather than into random pages
+as with v4. This is an impact on index locality, not a documented
+PostgreSQL guarantee.</p>
 </section>
 <section id="timestamptz-vs-timestamp" class="level3">
 <h3>2. <code>timestamptz</code> vs <code>timestamp</code></h3>
-<p>Правило: для моментов времени в приложении — <strong>всегда</strong>
-<code>timestamptz</code>.</p>
-<p>Что говорит документация:</p>
+<p>Rule: for points in time in an application, <strong>always</strong>
+use <code>timestamptz</code>.</p>
+<p>What the documentation says:</p>
 <ul>
-<li><code>timestamp with time zone</code> и
-<code>timestamp without time zone</code> занимают по 8 байт [5];</li>
-<li>для <code>timestamptz</code> ввод с указанием зоны конвертируется в
-UTC; если зона не указана — берётся <code>TimeZone</code> сессии; «the
-value is stored internally as UTC. The originally stated or assumed time
-zone is not retained and cannot be retrieved later» [5];</li>
-<li>на выводе значение конвертируется из UTC в текущую
-<code>TimeZone</code> сессии [5];</li>
-<li>у <code>timestamp without time zone</code> любой указанный при вводе
-offset <strong>молча игнорируется</strong> [5].</li>
+<li><code>timestamp with time zone</code> and
+<code>timestamp without time zone</code> both occupy 8 bytes [5];</li>
+<li>for <code>timestamptz</code>, input with a zone is converted to UTC;
+if no zone is specified, the session’s <code>TimeZone</code> is used;
+“the value is stored internally as UTC. The originally stated or assumed
+time zone is not retained and cannot be retrieved later” [5];</li>
+<li>on output, the value is converted from UTC to the session’s current
+<code>TimeZone</code> [5];</li>
+<li>for <code>timestamp without time zone</code>, any offset specified
+on input is <strong>silently ignored</strong> [5].</li>
 </ul>
-<p>Отсюда два практических правила:</p>
+<p>Hence two practical rules:</p>
 <ol type="1">
-<li>Храните UTC (<code>timestamptz</code>), а часовой пояс применяйте на
-границе: в API/UI. «Часовой пояс, в котором пользователь ввёл время» —
-это отдельная колонка (например <code>timezone text</code>), если он вам
-реально нужен, потому что <code>timestamptz</code> его не помнит
-[5].</li>
-<li>Не полагайтесь на <code>TimeZone</code> сервера: он влияет на
-текстовый вывод, а не на хранимое значение [5]. В приложении фиксируйте
-зону явно (<code>SET TIME ZONE 'UTC'</code> на сессии или конвертация в
-Go).</li>
+<li>Store UTC (<code>timestamptz</code>), and apply the time zone at the
+boundary: in the API/UI. “The time zone in which the user entered the
+time” is a separate column (for example <code>timezone text</code>), if
+you really need it, because <code>timestamptz</code> does not remember
+it [5].</li>
+<li>Do not rely on the server’s <code>TimeZone</code>: it affects
+textual output, not the stored value [5]. In the application, fix the
+zone explicitly (<code>SET TIME ZONE 'UTC'</code> on the session or
+conversion in Go).</li>
 </ol>
-<p>В pgx: <code>time.Time</code> соответствует
+<p>In pgx: <code>time.Time</code> maps to
 <code>date</code>/<code>timestamp</code>/<code>timestamptz</code> [22];
-для nullable-колонок — <code>pgtype.Timestamptz{Time, Valid}</code>
-[22]. Отдельная ловушка: <code>pgtype.Timestamp</code> (без зоны)
-документирован как «Time zone will be ignored when encoding to
-PostgreSQL» [22] — то есть перепутать тип легко и молча.</p>
+for nullable columns use <code>pgtype.Timestamptz{Time, Valid}</code>
+[22]. A separate trap: <code>pgtype.Timestamp</code> (without zone) is
+documented as “Time zone will be ignored when encoding to PostgreSQL”
+[22] — so mixing up the types is easy and silent.</p>
 </section>
-<section id="numeric-vs-float-и-почему-не-money" class="level3">
-<h3>3. <code>numeric</code> vs <code>float</code> (и почему не
+<section id="numeric-vs-float-and-why-not-money" class="level3">
+<h3>3. <code>numeric</code> vs <code>float</code> (and why not
 <code>money</code>)</h3>
-<p>Правило: деньги и любые точные десятичные величины —
+<p>Rule: money and any exact decimal quantities —
 <code>numeric</code>.</p>
 <ul>
-<li><code>numeric</code> хранит точное значение с заданными
-precision/scale; «especially recommended for storing monetary amounts
-and other quantities where exactness is required» [6];</li>
-<li><code>real</code>/<code>double precision</code> — inexact IEEE 754:
-«If you require exact storage and calculations (such as for monetary
-amounts), use the numeric type instead» [6];</li>
-<li>вычисления на <code>numeric</code> заметно медленнее целочисленных и
-float — это осознанный размен точности на скорость [6];</li>
-<li><code>numeric(12,2)</code> округлит лишние дробные знаки и упадёт,
-если целая часть не влезает в <code>precision - scale</code> [6];
-максимум явной precision — 1000, scale — от -1000 до 1000 [6].</li>
+<li><code>numeric</code> stores an exact value with the specified
+precision/scale; “especially recommended for storing monetary amounts
+and other quantities where exactness is required” [6];</li>
+<li><code>real</code>/<code>double precision</code> are inexact IEEE
+754: “If you require exact storage and calculations (such as for
+monetary amounts), use the numeric type instead” [6];</li>
+<li>calculations on <code>numeric</code> are noticeably slower than on
+integers and floats — a deliberate trade of speed for exactness
+[6];</li>
+<li><code>numeric(12,2)</code> rounds extra fractional digits and fails
+if the integer part does not fit into <code>precision - scale</code>
+[6]; the maximum explicit precision is 1000, scale is from -1000 to 1000
+[6].</li>
 </ul>
-<p>Про <code>money</code>: тип существует, но его дробная точность
-определяется <code>lc_monetary</code>, а вывод локале-зависим, из-за
-чего дампы переносимы только между БД с одинаковой локалью;
-преобразование <code>float8 -&gt; money</code> документация называет не
-рекомендуемым [7]. <strong>Важно:</strong> в документации
-<code>money</code> не объявлен deprecated — утверждение «money
-официально устарел» я проверить не смог (<strong>не проверено</strong>).
-Корректная формулировка: <code>money</code> не рекомендуется для
-переносимых приложений, официальная рекомендация — <code>numeric</code>
-[6][7].</p>
-<p>Альтернатива для денег: целые копейки (<code>bigint</code>). Тогда
-<code>numeric</code> не нужен вовсе, арифметика точная и быстрая, а
-форматирование — задача представления.</p>
+<p>About <code>money</code>: the type exists, but its fractional
+precision is determined by <code>lc_monetary</code>, and output is
+locale-dependent, which makes dumps portable only between databases with
+the same locale; the documentation calls <code>float8 -&gt; money</code>
+conversion not recommended [7]. <strong>Important:</strong>
+<code>money</code> is not declared deprecated in the documentation — the
+claim “money is officially deprecated” could not be verified
+(<strong>not verified</strong>). The correct formulation:
+<code>money</code> is not recommended for portable applications; the
+official recommendation is <code>numeric</code> [6][7].</p>
+<p>An alternative for money: integer cents (<code>bigint</code>). Then
+<code>numeric</code> is not needed at all, arithmetic is exact and fast,
+and formatting is a presentation concern.</p>
 </section>
 <section id="jsonb-vs-json" class="level3">
 <h3>4. <code>jsonb</code> vs <code>json</code></h3>
-<p>Правило: по умолчанию <code>jsonb</code>; <code>json</code> — только
-если нужен точный исходный текст.</p>
-<p>Разница по документации: <code>json</code> хранит точную копию ввода
-и перепарсивает её при каждом обращении; <code>jsonb</code> хранит
-разобранный бинарный формат, медленнее на входе, быстрее на обработке и
-<strong>поддерживает индексы</strong>; <code>jsonb</code> не сохраняет
-пробелы и порядок ключей и отбрасывает дубликаты ключей (остаётся
-последний) [8].</p>
-<p>Индексация: GIN-индекс по <code>jsonb</code> поддерживает операторы
-существования ключа (<code>?</code>, <code>?|</code>,
-<code>?&amp;</code>), containment (<code>@&gt;</code>) и jsonpath
-(<code>@?</code>, <code>@@</code>); альтернативный opclass
-<code>jsonb_path_ops</code> меньше и быстрее для <code>@&gt;</code>, но
-не поддерживает операторы существования ключа [8].</p>
+<p>Rule: use <code>jsonb</code> by default; use <code>json</code> only
+if you need the exact original text.</p>
+<p>Difference per documentation: <code>json</code> stores an exact copy
+of the input and reparses it on every access; <code>jsonb</code> stores
+a parsed binary format, is slower on input, faster on processing, and
+<strong>supports indexes</strong>; <code>jsonb</code> does not preserve
+whitespace or key order and drops duplicate keys (the last one wins)
+[8].</p>
+<p>Indexing: a GIN index on <code>jsonb</code> supports key existence
+operators (<code>?</code>, <code>?|</code>, <code>?&amp;</code>),
+containment (<code>@&gt;</code>), and jsonpath (<code>@?</code>,
+<code>@@</code>); the alternative <code>jsonb_path_ops</code> opclass is
+smaller and faster for <code>@&gt;</code>, but does not support key
+existence operators [8].</p>
 <pre class="sql"><code class="language-sql">CREATE INDEX articles_meta_gin ON articles USING GIN (meta);
 SELECT id FROM articles WHERE meta @&gt; &#39;{&quot;lang&quot;: &quot;ru&quot;}&#39;;</code></pre>
-<p>Дисциплина: «Although storing large documents is practicable, keep in
-mind that any update acquires a row-level lock on the whole row» — то
-есть обновление одного ключа переписывает всю строку; документация
-советует держать документы разумного размера [8]. Правило:
-<code>jsonb</code> — для действительно schema-less атрибутов, а не как
-способ не проектировать таблицы.</p>
+<p>Discipline: “Although storing large documents is practicable, keep in
+mind that any update acquires a row-level lock on the whole row” — that
+is, updating one key rewrites the entire row; the documentation advises
+keeping documents of a reasonable size [8]. Rule: <code>jsonb</code> is
+for truly schema-less attributes, not a way to avoid designing
+tables.</p>
 </section>
-<section id="массивы" class="level3">
-<h3>5. Массивы</h3>
-<p>Правило: массив — это денормализация; берите его, когда элементы не
-нужно запрашивать по отдельности.</p>
+<section id="arrays" class="level3">
+<h3>5. Arrays</h3>
+<p>Rule: an array is denormalization; use it when elements do not need
+to be queried individually.</p>
 <ul>
-<li>размер и число измерений в объявлении <strong>не
-проверяются</strong> — <code>integer[3][3]</code> ведёт себя как массив
-без ограничений [9];</li>
-<li>нумерация с 1; выход за границы возвращает <code>NULL</code>, а не
-ошибку [9];</li>
-<li>поиск по элементам: <code>= ANY(arr)</code>, пересечение
-<code>&amp;&amp;</code> (индексируется GIN) [9];</li>
-<li>прямая рекомендация документации: «Arrays are not sets; searching
-for specific array elements can be a sign of database misdesign» — лучше
-отдельная таблица [9].</li>
+<li>declared size and number of dimensions are <strong>not
+checked</strong> — <code>integer[3][3]</code> behaves like an
+unrestricted array [9];</li>
+<li>numbering starts at 1; out-of-bounds access returns
+<code>NULL</code>, not an error [9];</li>
+<li>searching elements: <code>= ANY(arr)</code>, overlap
+<code>&amp;&amp;</code> (indexed by GIN) [9];</li>
+<li>a direct documentation recommendation: “Arrays are not sets;
+searching for specific array elements can be a sign of database
+misdesign” — a separate table is better [9].</li>
 </ul>
-<p>Практика: <code>text[]</code> для тегов/меток, где выборка идёт
-«целиком», — нормально. Если нужны «все статьи с тегом X» и статистика
-по тегам — нужна таблица <code>tags</code> +
+<p>Practice: <code>text[]</code> for tags/labels that are fetched “as a
+whole” is fine. If you need “all articles with tag X” and tag
+statistics, you need a <code>tags</code> table +
 <code>article_tags</code>.</p>
 </section>
-<section id="enum-vs-check-vs-lookup-таблица" class="level3">
-<h3>6. <code>enum</code> vs <code>CHECK</code> vs lookup-таблица</h3>
+<section id="enum-vs-check-vs-lookup-table" class="level3">
+<h3>6. <code>enum</code> vs <code>CHECK</code> vs lookup table</h3>
 <table>
 <colgroup>
 <col class="col-33" />
@@ -312,77 +315,75 @@ for specific array elements can be a sign of database misdesign» — лучше
 </colgroup>
 <thead>
 <tr class="header">
-<th>Подход</th>
-<th>Когда</th>
-<th>Ограничения</th>
+<th>Approach</th>
+<th>When to use</th>
+<th>Limitations</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>enum</code></td>
-<td>закрытый, стабильный набор (дни недели, пол)</td>
-<td>значения нельзя удалить и нельзя изменить порядок, только
-добавить/переименовать [10]</td>
+<td>a closed, stable set (days of the week, gender)</td>
+<td>values cannot be deleted and order cannot be changed, only
+added/renamed [10]</td>
 </tr>
 <tr class="even">
 <td><code>CHECK (col IN (...))</code></td>
-<td>набор меняется миграцией, но остаётся «в коде»</td>
-<td>изменение = <code>ALTER TABLE ... DROP/ADD CONSTRAINT</code></td>
+<td>the set changes by migration but stays “in code”</td>
+<td>change = <code>ALTER TABLE ... DROP/ADD CONSTRAINT</code></td>
 </tr>
 <tr class="odd">
-<td>lookup-таблица</td>
-<td>набор данных, нужны метаданные, переводы, сортировка, FK</td>
+<td>lookup table</td>
+<td>data set needs metadata, translations, sorting, FK</td>
 <td>+1 join</td>
 </tr>
 </tbody>
 </table>
-<p>Факты по <code>enum</code>: значение занимает 4 байта, порядок
-сравнения — порядок объявления, метки регистрозависимы, длина метки
-ограничена <code>NAMEDATALEN</code> (обычно 63 байта) [10]; добавить
-значение можно <code>ALTER TYPE ... ADD VALUE</code>, удалить
-существующее — нельзя [10].</p>
-<p>Правило для курса: статусы (<code>draft/published/archived</code>) —
-<code>text</code> + <code>CHECK</code> (просто менять) либо
-<code>enum</code> (жёстче типизация). Справочники с атрибутами
-(<code>categories</code>) — отдельная таблица с FK.</p>
+<p>Facts about <code>enum</code>: a value occupies 4 bytes, comparison
+order is declaration order, labels are case-sensitive, label length is
+limited by <code>NAMEDATALEN</code> (usually 63 bytes) [10]; you can add
+a value with <code>ALTER TYPE ... ADD VALUE</code>, but you cannot
+delete an existing one [10].</p>
+<p>Course rule: statuses (<code>draft/published/archived</code>) —
+<code>text</code> + <code>CHECK</code> (easy to change) or
+<code>enum</code> (stricter typing). Reference tables with attributes
+(<code>categories</code>) — a separate table with FK.</p>
 </section>
 <section id="identity-vs-serial" class="level3">
 <h3>7. Identity vs serial</h3>
-<p>Правило: новые таблицы — <code>GENERATED ... AS IDENTITY</code>, не
+<p>Rule: for new tables use <code>GENERATED ... AS IDENTITY</code>, not
 <code>serial</code>.</p>
 <ul>
-<li><code>serial</code> — не тип, а «notational convenience»: создаётся
-последовательность + <code>DEFAULT nextval(...)</code> +
+<li><code>serial</code> is not a type but a “notational convenience”: it
+creates a sequence + <code>DEFAULT nextval(...)</code> +
 <code>NOT NULL</code> [6];</li>
-<li>identity-колонка использует неявную последовательность,
-автоматически <code>NOT NULL</code>, но <strong>не гарантирует
-уникальность</strong> — уникальность обеспечивается
+<li>an identity column uses an implicit sequence and is automatically
+<code>NOT NULL</code>, but <strong>does not guarantee
+uniqueness</strong> — uniqueness is enforced by
 <code>PRIMARY KEY</code>/<code>UNIQUE</code> [12];</li>
-<li><code>GENERATED ALWAYS</code> запрещает вставлять своё значение без
-<code>OVERRIDING SYSTEM VALUE</code>, <code>BY DEFAULT</code> —
-разрешает [12];</li>
-<li>и serial, и identity могут иметь «дыры»: значение из
-последовательности считается использованным, даже если транзакция
-откатилась [6].</li>
+<li><code>GENERATED ALWAYS</code> forbids inserting your own value
+without <code>OVERRIDING SYSTEM VALUE</code>; <code>BY DEFAULT</code>
+allows it [12];</li>
+<li>both serial and identity can have “gaps”: a sequence value is
+considered used even if the transaction rolls back [6].</li>
 </ul>
-<p>Про переполнение: <code>serial</code> — это <code>integer</code> (до
-2 147 483 647); если ожидается больше идентификаторов за жизнь таблицы,
-нужен <code>bigserial</code>/<code>bigint</code> [6]. На практике
-<code>bigint</code> дешевле, чем инцидент.</p>
+<p>On overflow: <code>serial</code> is <code>integer</code> (up to
+2,147,483,647); if more identifiers are expected over the table’s
+lifetime, use <code>bigserial</code>/<code>bigint</code> [6]. In
+practice <code>bigint</code> is cheaper than an incident.</p>
 </section>
 <section id="generated-columns" class="level3">
 <h3>8. Generated columns</h3>
-<p>Правило: вычисляемое значение, которое должно быть всегда
-согласовано, — generated column; значение, зависящее от
-времени/случайности, — нет.</p>
+<p>Rule: a computed value that must always be consistent should be a
+generated column; a value depending on time/randomness should not.</p>
 <ul>
-<li>в PostgreSQL 19 generated column <strong>по умолчанию
-виртуальная</strong> (<code>VIRTUAL</code>); чтобы значение хранилось на
-диске, указывайте <code>STORED</code> [13];</li>
-<li>генерационное выражение может использовать только immutable-функции,
-не может содержать подзапросы, ссылаться на другие generated-колонки и
-на system columns кроме <code>tableoid</code> [13];</li>
-<li>писать в generated-колонку напрямую нельзя, но можно указать
+<li>in PostgreSQL 19 a generated column is <strong>virtual by
+default</strong> (<code>VIRTUAL</code>); to store the value on disk,
+specify <code>STORED</code> [13];</li>
+<li>the generation expression can use only immutable functions, cannot
+contain subqueries, reference other generated columns, or reference
+system columns other than <code>tableoid</code> [13];</li>
+<li>you cannot write to a generated column directly, but you can specify
 <code>DEFAULT</code> [13].</li>
 </ul>
 <pre class="sql"><code class="language-sql">CREATE TABLE order_items (
@@ -392,25 +393,24 @@ for specific array elements can be a sign of database misdesign» — лучше
     total    numeric(14,2) GENERATED ALWAYS AS (qty * price) STORED
 );</code></pre>
 </section>
-<section id="ограничения-constraints" class="level3">
-<h3>9. Ограничения (constraints)</h3>
-<p><strong><code>PRIMARY KEY</code></strong> — уникальность +
-<code>NOT NULL</code>; автоматически создаёт уникальный B-tree индекс;
-таблица может иметь только один PK [14].</p>
-<p><strong><code>UNIQUE</code></strong> — тоже создаёт уникальный B-tree
-индекс [14]. Ключевой нюанс: по умолчанию два <code>NULL</code>
-<strong>не считаются равными</strong>, поэтому в уникальной колонке
-может быть много <code>NULL</code>; поведение меняется на
+<section id="constraints" class="level3">
+<h3>9. Constraints</h3>
+<p><strong><code>PRIMARY KEY</code></strong> — uniqueness +
+<code>NOT NULL</code>; automatically creates a unique B-tree index; a
+table can have only one PK [14].</p>
+<p><strong><code>UNIQUE</code></strong> — also creates a unique B-tree
+index [14]. Key nuance: by default two <code>NULL</code>s are
+<strong>not considered equal</strong>, so a unique column can contain
+many <code>NULL</code>s; the behavior changes with
 <code>UNIQUE NULLS NOT DISTINCT</code> [14].</p>
-<pre class="sql"><code class="language-sql">-- разрешает несколько NULL, но не несколько одинаковых email
+<pre class="sql"><code class="language-sql">-- allows multiple NULLs, but not multiple identical emails
 ALTER TABLE users ADD CONSTRAINT users_email_key UNIQUE (email);
 
--- запрещает более одного NULL в col
+-- forbids more than one NULL in col
 CREATE TABLE t (col integer UNIQUE NULLS NOT DISTINCT);</code></pre>
-<p><strong><code>FOREIGN KEY</code></strong> — значения должны
-существовать в referenced-таблице; ссылаться можно на PK,
-<code>UNIQUE</code> или колонки non-partial unique index [14]. Действия
-при удалении:</p>
+<p><strong><code>FOREIGN KEY</code></strong> — values must exist in the
+referenced table; you can reference a PK, <code>UNIQUE</code>, or
+columns of a non-partial unique index [14]. Delete actions:</p>
 <table>
 <colgroup>
 <col class="col-50" />
@@ -418,196 +418,199 @@ CREATE TABLE t (col integer UNIQUE NULLS NOT DISTINCT);</code></pre>
 </colgroup>
 <thead>
 <tr class="header">
-<th>Действие</th>
-<th>Поведение</th>
+<th>Action</th>
+<th>Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>NO ACTION</code> (default)</td>
-<td>удаление разрешено, но constraint проверяется (может быть отложено,
-если deferrable)</td>
+<td>deletion is allowed, but the constraint is checked (can be deferred
+if deferrable)</td>
 </tr>
 <tr class="even">
 <td><code>RESTRICT</code></td>
-<td>удаление запрещено сразу; отложить нельзя</td>
+<td>deletion is forbidden immediately; cannot be deferred</td>
 </tr>
 <tr class="odd">
 <td><code>CASCADE</code></td>
-<td>удалить ссылающиеся строки</td>
+<td>delete referencing rows</td>
 </tr>
 <tr class="even">
 <td><code>SET NULL</code> / <code>SET DEFAULT</code></td>
-<td>обнулить/выставить default в ссылающихся строках</td>
+<td>null out/set default in referencing rows</td>
 </tr>
 </tbody>
 </table>
-<p><code>RESTRICT</code> строже <code>NO ACTION</code>: последний
-допускает «починку» ссылок внутри транзакции, если constraint объявлен
-<code>DEFERRABLE</code> [14].
-<code>SET NULL</code>/<code>SET DEFAULT</code> не освобождают от
-соблюдения остальных ограничений — операция упадёт, если результат их
-нарушает [14].</p>
-<p>Важнейший практический факт: <strong>FK не создаёт индекс на
-ссылающихся колонках</strong> — «the declaration of a foreign key
-constraint does not automatically create an index on the referencing
-columns», и документация советует индексировать их вручную, потому что
-<code>DELETE</code>/<code>UPDATE</code> в родителе требует сканирования
-дочерней таблицы [14].</p>
-<p><strong><code>DEFERRABLE</code>.</strong> По умолчанию ограничение
-<code>IMMEDIATE</code> (проверяется в конце оператора).
-<code>DEFERRABLE INITIALLY DEFERRED</code> проверяется на коммите;
-переключать можно через <code>SET CONSTRAINTS</code> [18]. Отложить
-можно только <code>UNIQUE</code>, <code>PRIMARY KEY</code>,
-<code>REFERENCES</code>, <code>EXCLUDE</code>; <code>NOT NULL</code> и
-<code>CHECK</code> всегда проверяются сразу [18].</p>
+<p><code>RESTRICT</code> is stricter than <code>NO ACTION</code>: the
+latter allows “fixing” references inside a transaction if the constraint
+is declared <code>DEFERRABLE</code> [14].
+<code>SET NULL</code>/<code>SET DEFAULT</code> do not exempt you from
+other constraints — the operation fails if the result violates them
+[14].</p>
+<p>The most important practical fact: <strong>an FK does not create an
+index on the referencing columns</strong> — “the declaration of a
+foreign key constraint does not automatically create an index on the
+referencing columns”, and the documentation advises indexing them
+manually because <code>DELETE</code>/<code>UPDATE</code> on the parent
+requires scanning the child table [14].</p>
+<p><strong><code>DEFERRABLE</code>.</strong> By default a constraint is
+<code>IMMEDIATE</code> (checked at the end of the statement).
+<code>DEFERRABLE INITIALLY DEFERRED</code> is checked at commit; it can
+be toggled via <code>SET CONSTRAINTS</code> [18]. Only
+<code>UNIQUE</code>, <code>PRIMARY KEY</code>, <code>REFERENCES</code>,
+<code>EXCLUDE</code> can be deferred; <code>NOT NULL</code> and
+<code>CHECK</code> are always checked immediately [18].</p>
 <pre class="sql"><code class="language-sql">ALTER TABLE articles
   ADD CONSTRAINT articles_author_fk FOREIGN KEY (author_id) REFERENCES users (id)
   DEFERRABLE INITIALLY IMMEDIATE;</code></pre>
-<p><strong><code>CHECK</code>.</strong> Выполнен, если выражение дало
-<code>true</code> <strong>или</strong> <code>NULL</code>; поэтому
-<code>CHECK (price &gt; 0)</code> не запрещает <code>NULL</code> — для
-этого нужен <code>NOT NULL</code> [14]. <code>CHECK</code> не может
-ссылаться на другие строки/таблицы; для межстрочных правил —
+<p><strong><code>CHECK</code>.</strong> Satisfied if the expression
+yields <code>true</code> <strong>or</strong> <code>NULL</code>;
+therefore <code>CHECK (price &gt; 0)</code> does not forbid
+<code>NULL</code> — <code>NOT NULL</code> is needed for that [14].
+<code>CHECK</code> cannot reference other rows/tables; for cross-row
+rules use
 <code>UNIQUE</code>/<code>EXCLUDE</code>/<code>FOREIGN KEY</code> [14].
-<code>CHECK</code>, ссылающийся на пользовательскую функцию, ломает
-предположение о неизменности выражения при изменении функции [14].</p>
-<p><strong><code>EXCLUDE</code></strong> — обобщение уникальности:
-«любые две строки не должны пересекаться по заданному оператору»,
-например запрет пересекающихся интервалов аренды; автоматически создаёт
-индекс указанного метода [14]. Для курса достаточно знать, что такой
-инструмент есть.</p>
-<p><strong>Именование.</strong> Правило: всегда задавайте имена
+A <code>CHECK</code> referencing a user-defined function breaks the
+assumption that the expression is immutable when the function changes
+[14].</p>
+<p><strong><code>EXCLUDE</code></strong> — a generalization of
+uniqueness: “no two rows must overlap according to a given operator”,
+for example forbidding overlapping rental intervals; it automatically
+creates an index of the specified method [14]. For the course it is
+enough to know that such a tool exists.</p>
+<p><strong>Naming.</strong> Rule: always specify names
 (<code>CONSTRAINT &lt;table&gt;_&lt;cols&gt;_&lt;kind&gt;</code>).
-Причины: имя фигурирует в ошибках, на него ссылаются
-<code>ALTER TABLE ... DROP CONSTRAINT</code>, и сервер отдаёт его
-отдельным полем в протоколе ошибки — приложение может отличить нарушение
-конкретного ограничения, не разбирая локализованный текст [21][24]. В
-<code>pgconn.PgError</code> для этого есть поля <code>Code</code> и
-<code>ConstraintName</code> [24], а коды класса 23 — <code>23505</code>
-(unique_violation), <code>23503</code> (foreign_key_violation),
-<code>23514</code> (check_violation) [21].</p>
+Reasons: the name appears in errors,
+<code>ALTER TABLE ... DROP CONSTRAINT</code> references it, and the
+server reports it in a separate field in the error protocol — an
+application can distinguish a specific constraint violation without
+parsing localized text [21][24]. In <code>pgconn.PgError</code> there
+are fields <code>Code</code> and <code>ConstraintName</code> for this
+[24], and class 23 codes are <code>23505</code> (unique_violation),
+<code>23503</code> (foreign_key_violation), <code>23514</code>
+(check_violation) [21].</p>
 </section>
-<section id="индексы-которые-появляются-сами-и-те-которых-не-хватает"
+<section id="indexes-that-appear-on-their-own-and-ones-that-are-missing"
 class="level3">
-<h3>10. Индексы, которые появляются «сами», и те, которых не
-хватает</h3>
+<h3>10. Indexes that appear “on their own” and ones that are
+missing</h3>
 <ul>
-<li>PK и UNIQUE → уникальный B-tree [14];</li>
-<li>EXCLUDE → индекс указанного метода [14];</li>
-<li>FK → <strong>ничего</strong> на дочерней стороне [14];</li>
-<li>partial unique index → уникальность только для подмножества строк
+<li>PK and UNIQUE → unique B-tree [14];</li>
+<li>EXCLUDE → index of the specified method [14];</li>
+<li>FK → <strong>nothing</strong> on the child side [14];</li>
+<li>partial unique index → uniqueness only for a subset of rows
 [15].</li>
 </ul>
-<p>Правило: после проектирования схемы выпишите все FK и проверьте, что
-для каждого есть индекс, покрывающий колонки соединения в правильном
-порядке.</p>
+<p>Rule: after designing the schema, list all FKs and verify that each
+has an index covering the join columns in the right order.</p>
 </section>
-<section id="паттерны-схемы" class="level3">
-<h3>11. Паттерны схемы</h3>
-<p><strong>Нормализация vs денормализация.</strong> Нормализуйте по
-умолчанию: одна сущность — одна таблица, связи — через FK.
-Денормализуйте осознанно, когда есть измеренная проблема чтения
-(счётчики, материализованные агрегаты) — и тогда продумайте, кто и когда
-обновляет копию.</p>
-<p><strong>Soft delete.</strong> Вместо <code>DELETE</code> —
-<code>deleted_at timestamptz</code>. Тогда:</p>
+<section id="schema-patterns" class="level3">
+<h3>11. Schema patterns</h3>
+<p><strong>Normalization vs denormalization.</strong> Normalize by
+default: one entity — one table, relationships via FK. Denormalize
+deliberately when there is a measured read problem (counters,
+materialized aggregates) — and then think through who updates the copy
+and when.</p>
+<p><strong>Soft delete.</strong> Instead of <code>DELETE</code> —
+<code>deleted_at timestamptz</code>. Then:</p>
 <ul>
-<li>все запросы обязаны фильтровать
-<code>WHERE deleted_at IS NULL</code> (лучше — через view);</li>
-<li>уникальность должна действовать только на живые строки, иначе
-удалённая запись блокирует повторное создание. Решение — <strong>partial
-unique index</strong> [15]:</li>
+<li>all queries must filter with <code>WHERE deleted_at IS NULL</code>
+(better yet, via a view);</li>
+<li>uniqueness must apply only to live rows, otherwise a deleted record
+blocks re-creation. The solution is a <strong>partial unique
+index</strong> [15]:</li>
 </ul>
 <pre class="sql"><code class="language-sql">CREATE UNIQUE INDEX articles_slug_active_key
     ON articles (slug)
     WHERE deleted_at IS NULL;</code></pre>
-<p>Это ровно тот приём, который документация описывает как «unique index
-over a subset of a table» [15].</p>
-<p><strong>Аудит-колонки.</strong>
-<code>created_at</code>/<code>updated_at</code> с
-<code>DEFAULT now()</code>. <code>now()</code> — время начала транзакции
-[5], поэтому все строки одной транзакции получат одинаковую метку: это
-удобно для согласованности, но не является «временем последнего
-изменения строки» в смысле физического момента. <code>updated_at</code>
-обновляйте в приложении или триггером; автоматического «on update» в
-PostgreSQL нет.</p>
-<p><strong>Оптимистичная блокировка.</strong> Колонка
-<code>version integer NOT NULL DEFAULT 1</code>; обновление через
-сравнение:</p>
+<p>This is exactly the technique the documentation describes as “unique
+index over a subset of a table” [15].</p>
+<p><strong>Audit columns.</strong>
+<code>created_at</code>/<code>updated_at</code> with
+<code>DEFAULT now()</code>. <code>now()</code> is the transaction start
+time [5], so all rows of one transaction get the same timestamp: this is
+convenient for consistency, but it is not the “time the row was last
+modified” in the sense of the physical moment. Update
+<code>updated_at</code> in the application or with a trigger; PostgreSQL
+has no automatic “on update”.</p>
+<p><strong>Optimistic locking.</strong> Column
+<code>version integer NOT NULL DEFAULT 1</code>; update via
+comparison:</p>
 <pre class="sql"><code class="language-sql">UPDATE articles
 SET title = $1, version = version + 1, updated_at = now()
 WHERE id = $2 AND version = $3
 RETURNING version;</code></pre>
-<p>Ноль строк в <code>RETURNING</code> = конфликт версий (в Go это
-<code>pgx.ErrNoRows</code>) [22]. Это дешевле, чем
-<code>SELECT ... FOR UPDATE</code>, и не держит блокировку на время
-«подумать».</p>
+<p>Zero rows in <code>RETURNING</code> = version conflict (in Go this is
+<code>pgx.ErrNoRows</code>) [22]. This is cheaper than
+<code>SELECT ... FOR UPDATE</code> and does not hold a lock while you
+“think”.</p>
 </section>
-<section id="миграции" class="level3">
-<h3>12. Миграции</h3>
-<p><strong>Forward-only.</strong> Правило: миграции — только вперёд;
-down-миграции в продакшене не выполняются (они полезны локально и в
-тестах). Причина практическая: rollback схемы почти всегда теряет
-данные, а «откатить» уже применённый к данным DDL нельзя.</p>
-<p><strong>Транзакционность DDL.</strong> goose по умолчанию выполняет
-каждую миграцию внутри транзакции [25]. Поэтому всё, что PostgreSQL
-запрещает в блоке транзакции, ломает обычную миграцию:
-<code>CREATE INDEX CONCURRENTLY</code> «cannot be performed within a
-transaction block» [17]. Для таких файлов в goose есть
+<section id="migrations" class="level3">
+<h3>12. Migrations</h3>
+<p><strong>Forward-only.</strong> Rule: migrations go forward only; down
+migrations are not executed in production (they are useful locally and
+in tests). The reason is practical: rolling back a schema almost always
+loses data, and you cannot “roll back” DDL that has already been applied
+to data.</p>
+<p><strong>DDL transactionality.</strong> goose runs each migration
+inside a transaction by default [25]. Therefore anything PostgreSQL
+forbids in a transaction block breaks a normal migration:
+<code>CREATE INDEX CONCURRENTLY</code> “cannot be performed within a
+transaction block” [17]. For such files goose has
 <code>-- +goose NO TRANSACTION</code> [25].</p>
-<p><strong>Expand / contract</strong> (паттерн, не возможность
-PostgreSQL). Безопасная последовательность для «переименовать/заменить
-колонку»:</p>
+<p><strong>Expand / contract</strong> (a pattern, not a PostgreSQL
+feature). A safe sequence for “rename/replace a column”:</p>
 <ol type="1">
-<li><em>expand</em>: добавить новую nullable-колонку.
-<code>ADD COLUMN</code> с неволатильным <code>DEFAULT</code> не
-переписывает таблицу [16].</li>
-<li>Двойная запись: приложение пишет и в старую, и в новую.</li>
-<li>Бэкфилл батчами (вне схемной миграции).</li>
-<li><em>contract</em>: переключить чтение на новую, затем удалить старую
-(помните: <code>DROP COLUMN</code> не освобождает место сразу
+<li><em>expand</em>: add a new nullable column. <code>ADD COLUMN</code>
+with a non-volatile <code>DEFAULT</code> does not rewrite the table
+[16].</li>
+<li>Dual write: the application writes to both the old and the new
+column.</li>
+<li>Backfill in batches (outside the schema migration).</li>
+<li><em>contract</em>: switch reads to the new column, then drop the old
+one (remember: <code>DROP COLUMN</code> does not free space immediately
 [16]).</li>
 </ol>
-<p><strong>Блокировки <code>ALTER TABLE</code>.</strong> По умолчанию
-<code>ALTER TABLE</code> берёт <code>ACCESS EXCLUSIVE</code> — «An
-ACCESS EXCLUSIVE lock is acquired unless explicitly noted» [16]; этот
-режим конфликтует со всеми, включая <code>SELECT</code> [19]. Что
-смягчает ситуацию:</p>
+<p><strong><code>ALTER TABLE</code> locks.</strong> By default
+<code>ALTER TABLE</code> acquires <code>ACCESS EXCLUSIVE</code> — “An
+ACCESS EXCLUSIVE lock is acquired unless explicitly noted” [16]; this
+mode conflicts with everything, including <code>SELECT</code> [19]. What
+mitigates the situation:</p>
 <ul>
-<li><code>ADD COLUMN</code> с неволатильным default — без перезаписи;
-волатильный default, <code>STORED</code> generated, identity —
-перезапись всей таблицы [16];</li>
-<li><code>ADD CONSTRAINT ... NOT VALID</code> не сканирует таблицу,
-затем <code>VALIDATE CONSTRAINT</code> берёт только
-<code>SHARE UPDATE EXCLUSIVE</code> и не блокирует запись [16];</li>
-<li><code>CREATE INDEX</code> (без <code>CONCURRENTLY</code>) берёт
-<code>SHARE</code>, блокируя запись, но не чтение;
-<code>CONCURRENTLY</code> не блокирует запись, но делает два
-сканирования, ждёт завершения транзакций и при сбое оставляет
-<strong>INVALID</strong> индекс [17][19];</li>
-<li><code>SET lock_timeout</code> ограничивает ожидание лока: «Abort any
+<li><code>ADD COLUMN</code> with a non-volatile default — no rewrite; a
+volatile default, <code>STORED</code> generated, identity — rewrites the
+whole table [16];</li>
+<li><code>ADD CONSTRAINT ... NOT VALID</code> does not scan the table,
+then <code>VALIDATE CONSTRAINT</code> acquires only
+<code>SHARE UPDATE EXCLUSIVE</code> and does not block writes [16];</li>
+<li><code>CREATE INDEX</code> (without <code>CONCURRENTLY</code>)
+acquires <code>SHARE</code>, blocking writes but not reads;
+<code>CONCURRENTLY</code> does not block writes, but does two scans,
+waits for transactions to finish, and on failure leaves an
+<strong>INVALID</strong> index [17][19];</li>
+<li><code>SET lock_timeout</code> limits lock waiting: “Abort any
 statement that waits longer than the specified amount of time while
-attempting to acquire a lock» [20]. Практика: в миграционной сессии
-ставить <code>lock_timeout</code> (например <code>'3s'</code>), чтобы не
-выстроить очередь за блокировкой.</li>
+attempting to acquire a lock” [20]. Practice: set
+<code>lock_timeout</code> in the migration session (for example
+<code>'3s'</code>) so you do not build up a queue behind a lock.</li>
 </ul>
-<p>Шаблон безопасной миграции:</p>
+<p>Safe migration template:</p>
 <pre class="sql"><code class="language-sql">SET lock_timeout = &#39;3s&#39;;
 SET statement_timeout = &#39;30s&#39;;
 
 ALTER TABLE articles ADD COLUMN IF NOT EXISTS summary text;
 ALTER TABLE articles ADD CONSTRAINT articles_summary_len
     CHECK (char_length(summary) &lt;= 500) NOT VALID;</code></pre>
-<p><strong>Инструменты.</strong></p>
+<p><strong>Tools.</strong></p>
 <p><em>goose</em> [25]:</p>
 <pre class="bash"><code class="language-bash">go install github.com/pressly/goose/v3/cmd/goose@latest
 goose -dir migrations postgres &quot;$DATABASE_URL&quot; status
 goose -dir migrations postgres &quot;$DATABASE_URL&quot; up
 goose -dir migrations create add_articles sql</code></pre>
-<p>Файл миграции — аннотации <code>-- +goose Up</code> /
-<code>-- +goose Down</code>; Down опционален, Up обязателен и должен
-идти первым [25]. Встраивание в бинарь:</p>
+<p>A migration file uses <code>-- +goose Up</code> /
+<code>-- +goose Down</code> annotations; Down is optional, Up is
+required and must come first [25]. Embedding into a binary:</p>
 <pre class="go"><code class="language-go">//go:embed migrations/*.sql
 var migrationsFS embed.FS
 
@@ -618,17 +621,17 @@ func Migrate(db *sql.DB) error {
     }
     return goose.Up(db, &quot;migrations&quot;)
 }</code></pre>
-<p><code>Up(db, "migrations")</code> — именно с каталогом, потому что
-embed сохраняет структуру директорий [25]. Для команд вне транзакции —
-<code>-- +goose NO TRANSACTION</code> в начале файла [25]. В CI goose
-рекомендует прогонять <code>fix</code>, чтобы превратить
-timestamp-версии в последовательные [25].</p>
+<p><code>Up(db, "migrations")</code> — with the directory, because embed
+preserves the directory structure [25]. For commands outside a
+transaction — <code>-- +goose NO TRANSACTION</code> at the start of the
+file [25]. In CI, goose recommends running <code>fix</code> to convert
+timestamp versions into sequential ones [25].</p>
 <p><em>golang-migrate</em> [26]:</p>
 <pre class="bash"><code class="language-bash">migrate -source file://migrations -database &quot;$DATABASE_URL&quot; up
 migrate -source file://migrations -database &quot;$DATABASE_URL&quot; down 1</code></pre>
-<p>Файлы парные: <code>&lt;version&gt;_&lt;name&gt;.up.sql</code> и
-<code>&lt;version&gt;_&lt;name&gt;.down.sql</code> [26]. Из Go:
-<code>migrate.New(...)</code>, затем <code>m.Up()</code> или
+<p>Files come in pairs: <code>&lt;version&gt;_&lt;name&gt;.up.sql</code>
+and <code>&lt;version&gt;_&lt;name&gt;.down.sql</code> [26]. From Go:
+<code>migrate.New(...)</code>, then <code>m.Up()</code> or
 <code>m.Steps(2)</code> [26].</p>
 <p><em>atlas</em> [27][28]:</p>
 <pre class="bash"><code class="language-bash">curl -sSf https://atlasgo.sh | sh
@@ -636,21 +639,24 @@ atlas migrate diff add_articles \
   --to file://schema.sql \
   --dev-url &quot;docker://postgres/17/dev?search_path=public&quot;
 atlas migrate apply --env local</code></pre>
-<p>Atlas предлагает два workflow: declarative (диф текущего состояния БД
-с желаемым) и versioned (каталог миграций как source of truth) [27]. В
-versioned-режиме <code>migrate diff</code> генерирует SQL по
-<code>schema.sql</code>, а <code>atlas.sum</code> защищает каталог от
-изменения уже применённых файлов [28]. Проверка миграций (в том числе
-деструктивных изменений и блокировок) встраивается в CI [27].</p>
+<p>Atlas offers two workflows: declarative (diffing the current database
+state against the desired one) and versioned (the migrations directory
+as source of truth) [27]. In versioned mode, <code>migrate diff</code>
+generates SQL from <code>schema.sql</code>, and <code>atlas.sum</code>
+protects the directory from modification of already applied files [28].
+Migration checks (including destructive changes and locks) are embedded
+in CI [27].</p>
 </section>
 </section>
-<section id="соответствие-канонической-схеме-главы-04" class="level2">
-<h2>Соответствие канонической схеме главы 04</h2>
-<p>Мини-ledger в <a
-href="init/01-schema.sql"><code>init/01-schema.sql</code></a> —
-упрощённая модель для SQL-практики, а не копия схемы
-<code>projects/04-ledger/PROJECT.md</code>. Ниже — соответствие по
-каждому полю: по нему запросы переносятся в обе стороны без догадок.</p>
+<section id="alignment-with-the-canonical-schema-of-chapter-04"
+class="level2">
+<h2>Alignment with the canonical schema of chapter 04</h2>
+<p>The mini-ledger in <a
+href="init/01-schema.sql"><code>init/01-schema.sql</code></a> is a
+simplified model for SQL practice, not a copy of the
+<code>projects/04-ledger/PROJECT.md</code> schema. Below is the
+correspondence field by field: queries can be transferred in both
+directions without guesswork.</p>
 <table>
 <colgroup>
 <col class="col-33" />
@@ -659,59 +665,59 @@ href="init/01-schema.sql"><code>init/01-schema.sql</code></a> —
 </colgroup>
 <thead>
 <tr class="header">
-<th>Глава 04</th>
-<th>Мини-ledger</th>
-<th>Правило переноса</th>
+<th>Chapter 04</th>
+<th>Mini-ledger</th>
+<th>Transfer rule</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>accounts.id</code></td>
 <td><code>accounts.id</code></td>
-<td>surrogate key; в 04 <code>bigserial</code>, здесь identity</td>
+<td>surrogate key; in 04 <code>bigserial</code>, here identity</td>
 </tr>
 <tr class="even">
 <td><code>accounts.owner_id</code></td>
 <td><code>accounts.user_id</code></td>
-<td>клиент главы 04 → пользователь мини-ledger</td>
+<td>chapter 04 client → mini-ledger user</td>
 </tr>
 <tr class="odd">
 <td><code>accounts.kind</code></td>
 <td>—</td>
-<td>в мини-ledger только пользовательские счета;
-<code>external</code>/<code>suspense</code> не моделируются</td>
+<td>only user accounts in the mini-ledger;
+<code>external</code>/<code>suspense</code> are not modeled</td>
 </tr>
 <tr class="even">
 <td><code>accounts.account_type</code></td>
 <td>—</td>
-<td>chart of accounts вне охвата мини-ledger</td>
+<td>chart of accounts is outside the mini-ledger scope</td>
 </tr>
 <tr class="odd">
 <td><code>accounts.currency char(3)</code></td>
 <td><code>accounts.currency text</code> +
 <code>CHECK (~ '^[A-Z]{3}$')</code></td>
-<td>одно и то же значение</td>
+<td>the same value</td>
 </tr>
 <tr class="even">
 <td><code>accounts.balance_minor bigint</code></td>
 <td><code>accounts.balance numeric(20,2)</code></td>
-<td>умножить или разделить на 100 (exponent 2); в 04 minor units, здесь
-точный decimal</td>
+<td>multiply or divide by 100 (exponent 2); in 04 minor units, here
+exact decimal</td>
 </tr>
 <tr class="odd">
 <td><code>accounts.version</code></td>
 <td><code>accounts.version</code></td>
-<td>optimistic locking, семантика та же</td>
+<td>optimistic locking, same semantics</td>
 </tr>
 <tr class="even">
 <td><code>accounts.status</code></td>
 <td>—</td>
-<td>закрытие счёта — задание 2.1</td>
+<td>account closure — exercise 2.1</td>
 </tr>
 <tr class="odd">
 <td>—</td>
 <td><code>accounts.created_at</code></td>
-<td>дополнительная колонка мини-ledger</td>
+<td>additional mini-ledger column</td>
 </tr>
 <tr class="even">
 <td><code>transfers.id</code></td>
@@ -721,44 +727,43 @@ href="init/01-schema.sql"><code>init/01-schema.sql</code></a> —
 <tr class="odd">
 <td><code>transfers.created_at</code></td>
 <td><code>transfers.created_at</code></td>
-<td>то же</td>
+<td>same</td>
 </tr>
 <tr class="even">
 <td><code>transfers.client_id</code></td>
-<td><code>accounts.user_id</code> через
-<code>from_account_id</code></td>
-<td>клиент вычисляется</td>
+<td><code>accounts.user_id</code> via <code>from_account_id</code></td>
+<td>client is derived</td>
 </tr>
 <tr class="odd">
 <td><code>transfers.provider_ref</code>, <code>response</code></td>
 <td>—</td>
-<td>интеграция с провайдером вне мини-ledger</td>
+<td>provider integration is outside the mini-ledger</td>
 </tr>
 <tr class="even">
 <td><code>transfers.status</code>:
 <code>pending/posted/settled/failed/reversed</code></td>
 <td><code>pending/completed/failed</code></td>
-<td><code>posted</code> и <code>settled</code> свёрнуты в
-<code>completed</code>; <code>reversed</code> не моделируется</td>
+<td><code>posted</code> and <code>settled</code> are collapsed into
+<code>completed</code>; <code>reversed</code> is not modeled</td>
 </tr>
 <tr class="odd">
 <td><code>ledger_transactions.id</code>, <code>kind</code>,
 <code>ref_tx_id</code>, <code>status</code></td>
 <td>—</td>
-<td>один перевод = одна ledger-транзакция, её роль играет
-<code>transfers</code>; fee/fx/refund/chargeback/reversal не
-моделируются</td>
+<td>one transfer = one ledger transaction, its role is played by
+<code>transfers</code>; fee/fx/refund/chargeback/reversal are not
+modeled</td>
 </tr>
 <tr class="even">
 <td><code>entries.tx_id</code></td>
 <td><code>ledger_entries.transfer_id</code></td>
-<td>FK напрямую на <code>transfers</code>, без промежуточной
-таблицы</td>
+<td>FK directly to <code>transfers</code>, without an intermediate
+table</td>
 </tr>
 <tr class="odd">
 <td><code>entries.account_id</code></td>
 <td><code>ledger_entries.account_id</code></td>
-<td>то же</td>
+<td>same</td>
 </tr>
 <tr class="even">
 <td><code>entries.id</code></td>
@@ -768,76 +773,79 @@ href="init/01-schema.sql"><code>init/01-schema.sql</code></a> —
 <tr class="odd">
 <td><code>entries.amount_minor bigint</code></td>
 <td><code>ledger_entries.amount numeric(20,2)</code></td>
-<td>×100; знак сохраняется</td>
+<td>×100; sign is preserved</td>
 </tr>
 <tr class="even">
 <td><code>entries.currency</code></td>
 <td><code>accounts.currency</code></td>
-<td>валюта выводится из счёта; одна валюта на счёт</td>
+<td>currency is derived from the account; one currency per account</td>
 </tr>
 <tr class="odd">
 <td><code>entries.created_at</code></td>
 <td><code>ledger_entries.created_at</code></td>
-<td>то же</td>
+<td>same</td>
 </tr>
 <tr class="even">
 <td><code>idempotency_keys (client_id, key)</code></td>
 <td><code>idempotency_keys.key</code> + <code>user_id</code></td>
-<td>в 04 составной ключ, здесь глобальный ключ плюс <code>user_id</code>
-в запросах; альтернатива — <code>UNIQUE (user_id, key)</code></td>
+<td>in 04 a composite key, here a global key plus <code>user_id</code>
+in queries; an alternative is <code>UNIQUE (user_id, key)</code></td>
 </tr>
 <tr class="odd">
 <td><code>idempotency_keys.response_code/body</code></td>
-<td>те же + <code>response_headers</code>, <code>updated_at</code></td>
-<td>заголовки и <code>updated_at</code> — расширение мини-ledger</td>
+<td>the same + <code>response_headers</code>,
+<code>updated_at</code></td>
+<td>headers and <code>updated_at</code> are a mini-ledger extension</td>
 </tr>
 <tr class="even">
 <td><code>idempotency_keys.expires_at</code></td>
 <td><code>expires_at</code></td>
-<td>TTL только на ключах; <code>transfers</code> не очищается</td>
+<td>TTL only on keys; <code>transfers</code> is not cleaned up</td>
 </tr>
 <tr class="odd">
 <td><code>transfers.idempotency_key</code></td>
 <td><code>transfers.idempotency_key UNIQUE</code></td>
-<td>упрощение мини-ledger: альтернатива отдельной таблице; TTL к журналу
-не применяется, канон — <code>idempotency_keys</code></td>
+<td>mini-ledger simplification: an alternative to a separate table; TTL
+does not apply to the journal, the canonical form is
+<code>idempotency_keys</code></td>
 </tr>
 <tr class="even">
 <td><code>outbox</code></td>
 <td><code>outbox</code></td>
-<td>те же <code>aggregate_type</code>, <code>aggregate_id</code>,
+<td>the same <code>aggregate_type</code>, <code>aggregate_id</code>,
 <code>event_type</code>, <code>payload</code>,
 <code>published_at</code></td>
 </tr>
 <tr class="odd">
 <td><code>audit_log</code>, ClickHouse</td>
 <td>—</td>
-<td>аудит и аналитика вне мини-ledger</td>
+<td>audit and analytics are outside the mini-ledger</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Инварианты.</strong></p>
+<p><strong>Invariants.</strong></p>
 <ul>
-<li>Сумма проводок по переводу равна нулю — в обеих моделях.</li>
-<li><code>accounts.balance = sum(entries)</code> — в главе 04 с opening
-entry; в мини-ledger <code>balance</code> включает начальный остаток,
-поэтому <code>balance - opening = SUM(ledger_entries.amount)</code>.
-Задание 1.6 как раз показывает, зачем нужна проводка открытия, а не
-«магическое» число в колонке.</li>
-<li>В главе 04 одна валюта на ledger-транзакцию; в мини-ledger — одна
-валюта на счёт.</li>
+<li>The sum of entries for a transfer is zero — in both models.</li>
+<li><code>accounts.balance = sum(entries)</code> — in chapter 04 with an
+opening entry; in the mini-ledger <code>balance</code> includes the
+opening balance, so
+<code>balance - opening = SUM(ledger_entries.amount)</code>. Exercise
+1.6 specifically shows why an opening entry is needed rather than a
+“magical” number in the column.</li>
+<li>In chapter 04, one currency per ledger transaction; in the
+mini-ledger, one currency per account.</li>
 </ul>
-<p><strong>Что канон.</strong> Для денег, состояний и аудита канон —
-глава 04: <code>bigint</code> minor units, отдельная
-<code>idempotency_keys</code>, <code>ledger_transactions</code> со
-ссылкой на исходную операцию. Мини-ledger остаётся полигоном для SQL:
-<code>numeric</code>, простые переводы, один слой проводок. При переносе
-запроса сначала примените правила из таблицы, потом проверьте инвариант
-на данных.</p>
+<p><strong>What is canonical.</strong> For money, states, and audit,
+chapter 04 is canonical: <code>bigint</code> minor units, a separate
+<code>idempotency_keys</code>, <code>ledger_transactions</code>
+referencing the original operation. The mini-ledger remains a testing
+ground for SQL: <code>numeric</code>, simple transfers, a single layer
+of entries. When transferring a query, first apply the rules from the
+table, then verify the invariant on the data.</p>
 </section>
-<section id="примеры-sql" class="level2">
-<h2>Примеры SQL</h2>
-<pre class="sql"><code class="language-sql">-- users: UUID PK, аудит, оптимистичная версия
+<section id="sql-examples" class="level2">
+<h2>SQL examples</h2>
+<pre class="sql"><code class="language-sql">-- users: UUID PK, audit columns, optimistic version
 CREATE TABLE users (
     id         uuid PRIMARY KEY DEFAULT uuidv7(),
     email      text        NOT NULL,
@@ -849,7 +857,7 @@ CREATE TABLE users (
     CONSTRAINT users_email_key UNIQUE (email)
 );
 
--- articles: FK с RESTRICT, numeric для денег, jsonb, массив, частичный уникальный индекс
+-- articles: FK with RESTRICT, numeric for money, jsonb, array, partial unique index
 CREATE TABLE articles (
     id         uuid PRIMARY KEY DEFAULT uuidv7(),
     author_id  uuid        NOT NULL,
@@ -868,48 +876,47 @@ CREATE TABLE articles (
     CONSTRAINT articles_status_valid CHECK (status IN (&#39;draft&#39;,&#39;published&#39;,&#39;archived&#39;))
 );
 
--- FK без индекса на дочерней стороне — добавляем руками
+-- FK without an index on the child side — add it by hand
 CREATE INDEX articles_author_idx ON articles (author_id);
 
--- уникальность slug только среди живых строк (soft delete)
+-- slug uniqueness only among live rows (soft delete)
 CREATE UNIQUE INDEX articles_slug_active_key ON articles (slug) WHERE deleted_at IS NULL;
 
--- GIN по jsonb и по массиву тегов
+-- GIN on jsonb and on the tags array
 CREATE INDEX articles_meta_gin ON articles USING GIN (meta);
 CREATE INDEX articles_tags_gin ON articles USING GIN (tags);
 
--- уникальность с NULL-политикой
+-- uniqueness with NULL policy
 CREATE TABLE invites (
     id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email text,
     CONSTRAINT invites_email_key UNIQUE NULLS NOT DISTINCT (email)
 );</code></pre>
-<p>Проверка ограничений:</p>
-<pre class="sql"><code class="language-sql">-- упадёт: 23514 (check_violation)
+<p>Constraint checks:</p>
+<pre class="sql"><code class="language-sql">-- fails: 23514 (check_violation)
 INSERT INTO articles (author_id, slug, title, price)
 VALUES ((SELECT id FROM users LIMIT 1), &#39;a&#39;, &#39;A&#39;, -1);
 
--- упадёт: 23503 (foreign_key_violation)
+-- fails: 23503 (foreign_key_violation)
 INSERT INTO articles (author_id, slug, title, price)
 VALUES (gen_random_uuid(), &#39;b&#39;, &#39;B&#39;, 10);
 
--- упадёт: 23505 (unique_violation) на articles_slug_active_key
+-- fails: 23505 (unique_violation) on articles_slug_active_key
 INSERT INTO articles (author_id, slug, title, price)
 VALUES ((SELECT id FROM users LIMIT 1), &#39;a&#39;, &#39;A2&#39;, 10);</code></pre>
 </section>
-<section id="пример-на-go-pgxv5" class="level2">
-<h2>Пример на Go (pgx/v5)</h2>
-<p>Соответствия типов проверены по <code>pgtype</code> [22]:
+<section id="go-example-pgxv5" class="level2">
+<h2>Go example (pgx/v5)</h2>
+<p>Type mappings verified against <code>pgtype</code> [22]:
 <code>uuid</code> →
 <code>pgtype.UUID{Bytes [16]byte, Valid bool}</code>,
 <code>timestamptz</code> →
 <code>time.Time</code>/<code>pgtype.Timestamptz</code>,
 <code>numeric</code> →
-<code>pgtype.Numeric{Int *big.Int, Exp int32, Valid bool}</code>,
-массивы сканируются в Go-слайс [23],
-<code>json</code>/<code>jsonb</code> — в структуру через
-<code>encoding/json</code>-теги (пример <code>Json</code> в документации
-pgtype) [22].</p>
+<code>pgtype.Numeric{Int *big.Int, Exp int32, Valid bool}</code>, arrays
+are scanned into a Go slice [23], <code>json</code>/<code>jsonb</code>
+into a struct via <code>encoding/json</code> tags (the <code>Json</code>
+example in the pgtype documentation) [22].</p>
 <pre class="go"><code class="language-go">package repo
 
 import (
@@ -933,7 +940,7 @@ type Article struct {
     UpdatedAt time.Time      `db:&quot;updated_at&quot;`
 }
 
-// Meta — обычная Go-структура: pgx сканирует jsonb в неё через encoding/json.
+// Meta is a regular Go struct: pgx scans jsonb into it via encoding/json.
 type Meta struct {
     Lang     string   `json:&quot;lang&quot;`
     Keywords []string `json:&quot;keywords&quot;`
@@ -953,7 +960,7 @@ func GetArticle(ctx context.Context, conn *pgx.Conn, id pgtype.UUID) (Article, e
     return a, err
 }
 
-// Publish — оптимистичная блокировка: 0 строк =&gt; pgx.ErrNoRows.
+// Publish — optimistic locking: 0 rows =&gt; pgx.ErrNoRows.
 func Publish(ctx context.Context, conn *pgx.Conn, id pgtype.UUID, version int32) (int32, error) {
     var next int32
     err := conn.QueryRow(ctx, `
@@ -964,23 +971,23 @@ func Publish(ctx context.Context, conn *pgx.Conn, id pgtype.UUID, version int32)
     ).Scan(&amp;next)
     return next, err
 }</code></pre>
-<p>Тонкости:</p>
+<p>Nuances:</p>
 <ul>
-<li>UUID из домена в <code>pgtype.UUID</code> конвертируется через
-<code>copy(u.Bytes[:], raw[:])</code> — поле <code>Bytes</code>
-фиксированной длины <code>[16]byte</code> [22];</li>
-<li><code>pgtype.Numeric</code> не является <code>float64</code>: чтобы
-не потерять точность, форматируйте его на выходе
-(<code>MarshalJSON</code> у типа есть) [22], а не приводите к
+<li>a UUID from the domain is converted to <code>pgtype.UUID</code> via
+<code>copy(u.Bytes[:], raw[:])</code> — the <code>Bytes</code> field has
+fixed length <code>[16]byte</code> [22];</li>
+<li><code>pgtype.Numeric</code> is not <code>float64</code>: to avoid
+losing precision, format it on output (the type has
+<code>MarshalJSON</code>) [22] rather than converting to
 <code>float64</code>;</li>
-<li><code>[]string</code> для <code>text[]</code> — штатное сканирование
-массивов [23]; для <code>NULL</code>-массивов используйте
-<code>pgtype.Array[string]</code> с <code>Valid</code> [22];</li>
-<li><code>jsonb</code> в структуру работает для чтения; для записи
-передавайте структуру параметром — кодек JSON есть в pgtype [22].</li>
+<li><code>[]string</code> for <code>text[]</code> is standard array
+scanning [23]; for <code>NULL</code> arrays use
+<code>pgtype.Array[string]</code> with <code>Valid</code> [22];</li>
+<li><code>jsonb</code> into a struct works for reading; for writing,
+pass the struct as a parameter — the JSON codec is in pgtype [22].</li>
 </ul>
-<p>Миграции в <code>main</code> (goose, embed — по документации goose
-[25]; импорты опущены):</p>
+<p>Migrations in <code>main</code> (goose, embed — per goose
+documentation [25]; imports omitted):</p>
 <pre class="go"><code class="language-go">//go:embed migrations/*.sql
 var migrationsFS embed.FS
 
@@ -992,204 +999,205 @@ func runMigrations(db *sql.DB) error {
     return goose.Up(db, &quot;migrations&quot;)
 }</code></pre>
 </section>
-<section id="подводные-камни" class="level2">
-<h2>Подводные камни</h2>
+<section id="pitfalls" class="level2">
+<h2>Pitfalls</h2>
 <ol type="1">
-<li><strong><code>timestamp</code> вместо
-<code>timestamptz</code>.</strong> Ввод с offset молча теряет зону [5],
-а <code>pgtype.Timestamp</code> при кодировании игнорирует зону [22].
-Симптом: «в проде время сдвинуто на 3 часа».</li>
-<li><strong><code>float</code> для денег.</strong> Документация прямо не
-рекомендует; используйте <code>numeric</code> или целые копейки
+<li><strong><code>timestamp</code> instead of
+<code>timestamptz</code>.</strong> Input with an offset silently loses
+the zone [5], and <code>pgtype.Timestamp</code> ignores the zone when
+encoding [22]. Symptom: “in prod the time is shifted by 3 hours”.</li>
+<li><strong><code>float</code> for money.</strong> The documentation
+explicitly advises against it; use <code>numeric</code> or integer cents
 [6].</li>
-<li><strong><code>money</code>.</strong> Локаль-зависимый вывод и
-<code>lc_monetary</code> ломают переносимость дампов [7]. Официального
-статуса «deprecated» нет — не утверждайте его (<strong>не
-проверено</strong>).</li>
-<li><strong><code>jsonb</code> вместо схемы.</strong> Любое обновление
-одного ключа блокирует всю строку [8]; плюс невозможны FK и
-<code>CHECK</code> на вложенные поля.</li>
-<li><strong><code>varchar(n)</code> «на всякий случай».</strong>
-Ограничение вызывает ошибку при превышении [11], а выигрыша в
-производительности нет: «There is no performance difference among these
-three types» [11]. Берите <code>text</code> + <code>CHECK</code>, если
-нужен предел по смыслу.</li>
-<li><strong>Нет индекса на FK.</strong>
-<code>ON DELETE CASCADE</code>/<code>RESTRICT</code> будет сканировать
-дочернюю таблицу [14].</li>
-<li><strong>Переполнение <code>serial</code>.</strong>
-<code>serial</code> — это <code>integer</code> [6]; для долгоживущих
-таблиц — <code>bigint</code>/identity.</li>
-<li><strong>Уникальность и <code>NULL</code>.</strong> По умолчанию
-несколько <code>NULL</code> допустимы [14]; если это не то, что нужно, —
-<code>NULLS NOT DISTINCT</code>.</li>
-<li><strong>Soft delete без partial unique index.</strong> Удалённая
-строка держит <code>slug</code>/<code>email</code> занятыми; partial
-unique index решает это [15].</li>
-<li><strong><code>ALTER TABLE</code> без
+<li><strong><code>money</code>.</strong> Locale-dependent output and
+<code>lc_monetary</code> break dump portability [7]. There is no
+official “deprecated” status — do not claim it (<strong>not
+verified</strong>).</li>
+<li><strong><code>jsonb</code> instead of a schema.</strong> Any update
+of one key locks the whole row [8]; plus FKs and <code>CHECK</code> on
+nested fields are impossible.</li>
+<li><strong><code>varchar(n)</code> “just in case”.</strong> The limit
+raises an error when exceeded [11], and there is no performance benefit:
+“There is no performance difference among these three types” [11]. Use
+<code>text</code> + <code>CHECK</code> if you need a semantic
+limit.</li>
+<li><strong>No index on an FK.</strong>
+<code>ON DELETE CASCADE</code>/<code>RESTRICT</code> will scan the child
+table [14].</li>
+<li><strong><code>serial</code> overflow.</strong> <code>serial</code>
+is <code>integer</code> [6]; for long-lived tables use
+<code>bigint</code>/identity.</li>
+<li><strong>Uniqueness and <code>NULL</code>.</strong> By default
+multiple <code>NULL</code>s are allowed [14]; if that’s not what you
+want, use <code>NULLS NOT DISTINCT</code>.</li>
+<li><strong>Soft delete without a partial unique index.</strong> A
+deleted row keeps <code>slug</code>/<code>email</code> occupied; a
+partial unique index solves this [15].</li>
+<li><strong><code>ALTER TABLE</code> without
 <code>lock_timeout</code>.</strong> <code>ACCESS EXCLUSIVE</code>
-конфликтует даже с <code>SELECT</code> [19]; миграция встанет в очередь
-и заблокирует чтения.</li>
-<li><strong><code>CREATE INDEX CONCURRENTLY</code> внутри
-транзакции.</strong> Нельзя [17]; при сбое остаётся INVALID-индекс,
-который нужно удалить и пересоздать [17].</li>
-<li><strong>Часовой пояс «в приложении» vs «в БД».</strong>
-<code>timestamptz</code> не хранит исходную зону [5]. Если бизнес-логика
-зависит от локального времени пользователя — храните зону отдельной
-колонкой.</li>
-<li><strong><code>now()</code> — это начало транзакции</strong>, а не
-момент выполнения оператора [5]. Для «времени события» используйте
-<code>clock_timestamp()</code> осознанно.</li>
+conflicts even with <code>SELECT</code> [19]; the migration will queue
+and block reads.</li>
+<li><strong><code>CREATE INDEX CONCURRENTLY</code> inside a
+transaction.</strong> Not allowed [17]; on failure an INVALID index
+remains, which must be dropped and recreated [17].</li>
+<li><strong>Time zone “in the application” vs “in the
+database”.</strong> <code>timestamptz</code> does not store the original
+zone [5]. If business logic depends on the user’s local time, store the
+zone in a separate column.</li>
+<li><strong><code>now()</code> is the transaction start</strong>, not
+the moment the statement executes [5]. For “event time”, use
+<code>clock_timestamp()</code> deliberately.</li>
 </ol>
 </section>
-<section id="практика-46-заданий" class="level2">
-<h2>Практика (4–6 заданий)</h2>
+<section id="practice-46-exercises" class="level2">
+<h2>Practice (4–6 exercises)</h2>
 <ol type="1">
-<li><strong>Типы под задачу.</strong> Спроектируйте таблицу
-<code>payments</code>: UUID PK, сумма, валюта, статус, время
-создания/обновления, мягкое удаление. Обоснуйте каждый тип одной
-строкой: почему <code>uuidv7</code>, почему <code>numeric(12,2)</code>,
-почему <code>timestamptz</code>, почему статус —
-<code>text + CHECK</code>, а не <code>enum</code>.</li>
-<li><strong>Ограничения и их имена.</strong> Для <code>articles</code>
-добавьте: FK на <code>users</code> с <code>ON DELETE RESTRICT</code>,
-<code>CHECK</code> на длину <code>title</code>, <code>CHECK</code> на
-допустимые статусы, partial unique index на <code>slug</code> среди
-живых строк. Все ограничения — с явными именами. Затем вызовите каждое
-нарушение и проверьте <code>SQLSTATE</code> (23503/23514/23505).</li>
-<li><strong>Мягкое удаление.</strong> Реализуйте «удалить статью» как
-<code>UPDATE ... SET deleted_at = now()</code>. Докажите, что после
-удаления можно создать статью с тем же <code>slug</code>, и что
-повторное создание с <code>slug</code> живой статьи падает.</li>
-<li><strong>Аудит и версия.</strong> Добавьте <code>version</code> и
-<code>updated_at</code>. Напишите <code>UPDATE</code> с оптимистичной
-блокировкой и обработайте в Go случай «0 строк» как конфликт (не как
+<li><strong>Types for the task.</strong> Design a <code>payments</code>
+table: UUID PK, amount, currency, status, creation/update time, soft
+delete. Justify each type in one line: why <code>uuidv7</code>, why
+<code>numeric(12,2)</code>, why <code>timestamptz</code>, why status is
+<code>text + CHECK</code> rather than <code>enum</code>.</li>
+<li><strong>Constraints and their names.</strong> For
+<code>articles</code>, add: an FK to <code>users</code> with
+<code>ON DELETE RESTRICT</code>, a <code>CHECK</code> on
+<code>title</code> length, a <code>CHECK</code> on allowed statuses, a
+partial unique index on <code>slug</code> among live rows. All
+constraints with explicit names. Then trigger each violation and check
+<code>SQLSTATE</code> (23503/23514/23505).</li>
+<li><strong>Soft delete.</strong> Implement “delete an article” as
+<code>UPDATE ... SET deleted_at = now()</code>. Prove that after
+deletion you can create an article with the same <code>slug</code>, and
+that re-creating with the <code>slug</code> of a live article
+fails.</li>
+<li><strong>Audit and version.</strong> Add <code>version</code> and
+<code>updated_at</code>. Write an <code>UPDATE</code> with optimistic
+locking and handle the “0 rows” case in Go as a conflict (not as a
 500).</li>
-<li><strong>Безопасная миграция.</strong> Напишите миграцию, добавляющую
-в <code>articles</code> колонку <code>summary text</code> с
-<code>CHECK (char_length(summary) &lt;= 500)</code>: сначала
-<code>NOT VALID</code>, затем отдельной миграцией
-<code>VALIDATE CONSTRAINT</code>. В первой миграции выставьте
-<code>lock_timeout</code>. Объясните, почему <code>VALIDATE</code> не
-блокирует запись.</li>
-<li><strong>Инструменты.</strong> Настройте каталог миграций (goose или
-golang-migrate), встройте его в Go-бинарь и прогоните <code>up</code> на
-чистой БД в CI. Отдельной миграцией создайте индекс с
-<code>CONCURRENTLY</code>, убедившись, что она помечена как
-не-транзакционная.</li>
+<li><strong>Safe migration.</strong> Write a migration that adds to
+<code>articles</code> a <code>summary text</code> column with
+<code>CHECK (char_length(summary) &lt;= 500)</code>: first
+<code>NOT VALID</code>, then a separate migration with
+<code>VALIDATE CONSTRAINT</code>. Set <code>lock_timeout</code> in the
+first migration. Explain why <code>VALIDATE</code> does not block
+writes.</li>
+<li><strong>Tools.</strong> Set up a migrations directory (goose or
+golang-migrate), embed it in the Go binary, and run <code>up</code> on a
+clean database in CI. In a separate migration, create an index with
+<code>CONCURRENTLY</code>, making sure it is marked as
+non-transactional.</li>
 </ol>
 </section>
-<section id="чек-лист-самопроверки" class="level2">
-<h2>Чек-лист самопроверки</h2>
+<section id="self-check-checklist" class="level2">
+<h2>Self-check checklist</h2>
 <ul class="task-list">
 <li><input type="checkbox" disabled="" />
-Я выбираю <code>timestamptz</code> для моментов времени и могу
-объяснить, что зона не сохраняется.</li>
+I choose <code>timestamptz</code> for points in time and can explain
+that the zone is not stored.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, что <code>timestamp</code> молча игнорирует offset при вводе, а
-<code>pgtype.Timestamp</code> — при кодировании.</li>
+I know that <code>timestamp</code> silently ignores the offset on input,
+and <code>pgtype.Timestamp</code> does so when encoding.</li>
 <li><input type="checkbox" disabled="" />
-Я использую <code>numeric</code> (или целые копейки) для денег и не
-использую <code>float</code>.</li>
+I use <code>numeric</code> (or integer cents) for money and do not use
+<code>float</code>.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, почему <code>money</code> не рекомендуется, и не называю его
-«официально deprecated».</li>
+I know why <code>money</code> is not recommended, and I do not call it
+“officially deprecated”.</li>
 <li><input type="checkbox" disabled="" />
-Я выбираю <code>jsonb</code> осознанно и помню, что апдейт ключа
-блокирует всю строку.</li>
+I choose <code>jsonb</code> deliberately and remember that updating a
+key locks the whole row.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, что массивы не проверяют размер и что поиск по элементам —
-сигнал денормализации.</li>
+I know that arrays do not check size and that searching by elements is a
+sign of denormalization.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, чем <code>enum</code> хуже/лучше <code>CHECK</code> и
-lookup-таблицы, и что значения enum нельзя удалять.</li>
+I know how <code>enum</code> is worse/better than <code>CHECK</code> and
+a lookup table, and that enum values cannot be deleted.</li>
 <li><input type="checkbox" disabled="" />
-Я использую identity-колонки и <code>bigint</code> там, где возможен
-рост.</li>
+I use identity columns and <code>bigint</code> where growth is
+possible.</li>
 <li><input type="checkbox" disabled="" />
-Я понимаю, что <code>UNIQUE</code> по умолчанию допускает несколько
-<code>NULL</code>.</li>
+I understand that <code>UNIQUE</code> by default allows multiple
+<code>NULL</code>s.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, что FK не создаёт индекс на дочерней стороне, и добавляю его
-вручную.</li>
+I know that an FK does not create an index on the child side, and I add
+it manually.</li>
 <li><input type="checkbox" disabled="" />
-Я умею сделать уникальность только для живых строк через partial unique
+I can enforce uniqueness only for live rows via a partial unique
 index.</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, что <code>DEFERRABLE</code> работает только для
+I know that <code>DEFERRABLE</code> works only for
 UNIQUE/PK/FK/EXCLUDE.</li>
 <li><input type="checkbox" disabled="" />
-Я могу назвать минимум три способа снизить влияние
+I can name at least three ways to reduce the impact of
 <code>ALTER TABLE</code> (NOT VALID, lock_timeout,
 CONCURRENTLY/expand-contract).</li>
 <li><input type="checkbox" disabled="" />
-Я знаю, что <code>CREATE INDEX CONCURRENTLY</code> нельзя выполнять в
-транзакции и что при сбое остаётся INVALID-индекс.</li>
+I know that <code>CREATE INDEX CONCURRENTLY</code> cannot be run in a
+transaction and that on failure an INVALID index remains.</li>
 <li><input type="checkbox" disabled="" />
-Я умею сканировать <code>uuid</code>, <code>timestamptz</code>,
-<code>numeric</code>, <code>jsonb</code> и массивы в pgx/v5 без потери
-точности.</li>
+I can scan <code>uuid</code>, <code>timestamptz</code>,
+<code>numeric</code>, <code>jsonb</code>, and arrays in pgx/v5 without
+losing precision.</li>
 <li><input type="checkbox" disabled="" />
-Я умею встроить миграции в бинарь и прогнать их в CI.</li>
+I can embed migrations into a binary and run them in CI.</li>
 </ul>
 </section>
-<section id="источники" class="level2">
-<h2>Источники</h2>
+<section id="sources" class="level2">
+<h2>Sources</h2>
 <ol type="1">
-<li>PostgreSQL 19.0 Documentation (титульная страница, версия и дата
-релиза) — https://www.postgresql.org/docs/current/</li>
-<li>PostgreSQL 19. 8.12. UUID Type (128 бит, RFC 9562, версии UUID) —
+<li>PostgreSQL 19.0 Documentation (title page, version and release date)
+— https://www.postgresql.org/docs/current/</li>
+<li>PostgreSQL 19. 8.12. UUID Type (128 bits, RFC 9562, UUID versions) —
 https://www.postgresql.org/docs/current/datatype-uuid.html</li>
 <li>PostgreSQL 19. 9.15. UUID Functions (gen_random_uuid, uuidv4,
 uuidv7, uuid_extract_timestamp, uuid-ossp) —
 https://www.postgresql.org/docs/current/functions-uuid.html</li>
-<li>PostgreSQL 19. F.26. pgcrypto (gen_random_uuid помечен Obsolete,
-вызывает ядровую функцию) —
+<li>PostgreSQL 19. F.26. pgcrypto (gen_random_uuid marked Obsolete,
+calls the core function) —
 https://www.postgresql.org/docs/current/pgcrypto.html</li>
-<li>PostgreSQL 19. 8.5. Date/Time Types (хранение в UTC, потеря зоны,
-timestamp без зоны, now()) —
+<li>PostgreSQL 19. 8.5. Date/Time Types (UTC storage, zone loss,
+timestamp without time zone, now()) —
 https://www.postgresql.org/docs/current/datatype-datetime.html</li>
-<li>PostgreSQL 19. 8.1. Numeric Types (numeric для денег,
+<li>PostgreSQL 19. 8.1. Numeric Types (numeric for money,
 precision/scale, float inexact, serial) —
 https://www.postgresql.org/docs/current/datatype-numeric.html</li>
-<li>PostgreSQL 19. 8.2. Monetary Types (lc_monetary, локаль-зависимый
-вывод, не рекомендован float→money) —
+<li>PostgreSQL 19. 8.2. Monetary Types (lc_monetary, locale-dependent
+output, float→money not recommended) —
 https://www.postgresql.org/docs/current/datatype-money.html</li>
 <li>PostgreSQL 19. 8.14. JSON Types (json vs jsonb, GIN, jsonb_path_ops,
-блокировка строки) —
+row lock) —
 https://www.postgresql.org/docs/current/datatype-json.html</li>
-<li>PostgreSQL 19. 8.15. Arrays (размеры не проверяются, нумерация с 1,
-ANY/&amp;&amp;, «arrays are not sets») —
+<li>PostgreSQL 19. 8.15. Arrays (sizes not checked, numbering from 1,
+ANY/&amp;&amp;, “arrays are not sets”) —
 https://www.postgresql.org/docs/current/arrays.html</li>
-<li>PostgreSQL 19. 8.7. Enumerated Types (порядок, ALTER TYPE,
-ограничения, 4 байта) —
+<li>PostgreSQL 19. 8.7. Enumerated Types (order, ALTER TYPE,
+limitations, 4 bytes) —
 https://www.postgresql.org/docs/current/datatype-enum.html</li>
-<li>PostgreSQL 19. 8.3. Character Types (text/varchar/char, отсутствие
-разницы в производительности) —
+<li>PostgreSQL 19. 8.3. Character Types (text/varchar/char, no
+performance difference) —
 https://www.postgresql.org/docs/current/datatype-character.html</li>
 <li>PostgreSQL 19. 5.3. Identity Columns (GENERATED ALWAYS/BY DEFAULT,
-NOT NULL, отсутствие гарантии уникальности) —
+NOT NULL, no uniqueness guarantee) —
 https://www.postgresql.org/docs/current/ddl-identity-columns.html</li>
-<li>PostgreSQL 19. 5.4. Generated Columns (VIRTUAL по умолчанию, STORED,
-immutable-выражения) —
+<li>PostgreSQL 19. 5.4. Generated Columns (VIRTUAL by default, STORED,
+immutable expressions) —
 https://www.postgresql.org/docs/current/ddl-generated-columns.html</li>
 <li>PostgreSQL 19. 5.5. Constraints (PK/UNIQUE/NULLS NOT DISTINCT/FK
-actions/CHECK/EXCLUDE, отсутствие индекса для FK) —
+actions/CHECK/EXCLUDE, no index for FK) —
 https://www.postgresql.org/docs/current/ddl-constraints.html</li>
-<li>PostgreSQL 19. 11.8. Partial Indexes (partial unique index для
-подмножества строк) —
+<li>PostgreSQL 19. 11.8. Partial Indexes (partial unique index for a
+subset of rows) —
 https://www.postgresql.org/docs/current/indexes-partial.html</li>
-<li>PostgreSQL 19. ALTER TABLE (ACCESS EXCLUSIVE по умолчанию,
-перезапись таблицы, NOT VALID/VALIDATE, DROP COLUMN) —
+<li>PostgreSQL 19. ALTER TABLE (ACCESS EXCLUSIVE by default, table
+rewrite, NOT VALID/VALIDATE, DROP COLUMN) —
 https://www.postgresql.org/docs/current/sql-altertable.html</li>
-<li>PostgreSQL 19. CREATE INDEX (CONCURRENTLY, два сканирования,
-INVALID-индекс, запрет в транзакции) —
+<li>PostgreSQL 19. CREATE INDEX (CONCURRENTLY, two scans, INVALID index,
+prohibited in a transaction) —
 https://www.postgresql.org/docs/current/sql-createindex.html</li>
-<li>PostgreSQL 19. SET CONSTRAINTS (DEFERRABLE, какие типы ограничений
-откладываются) —
+<li>PostgreSQL 19. SET CONSTRAINTS (DEFERRABLE, which constraint types
+can be deferred) —
 https://www.postgresql.org/docs/current/sql-set-constraints.html</li>
-<li>PostgreSQL 19. 13.3. Explicit Locking (режимы блокировок, ACCESS
-EXCLUSIVE, SHARE для CREATE INDEX) —
+<li>PostgreSQL 19. 13.3. Explicit Locking (lock modes, ACCESS EXCLUSIVE,
+SHARE for CREATE INDEX) —
 https://www.postgresql.org/docs/current/explicit-locking.html</li>
 <li>PostgreSQL 19. 19.11.1. Statement Behavior (lock_timeout,
 statement_timeout) —
@@ -1198,60 +1206,60 @@ https://www.postgresql.org/docs/current/runtime-config-client.html</li>
 23514, 40001) —
 https://www.postgresql.org/docs/current/errcodes-appendix.html</li>
 <li>pgtype v5.13.0. Package documentation
-(UUID/Timestamptz/Numeric/Array, маппинг time.Time, Example Json) —
+(UUID/Timestamptz/Numeric/Array, time.Time mapping, Example Json) —
 https://pkg.go.dev/github.com/jackc/pgx/v5/pgtype</li>
-<li>pgx v5.13.0. Package documentation (сканирование массивов в
-Go-слайс, CollectRows, ErrNoRows) —
+<li>pgx v5.13.0. Package documentation (scanning arrays into a Go slice,
+CollectRows, ErrNoRows) —
 https://pkg.go.dev/github.com/jackc/pgx/v5</li>
 <li>pgconn v5.13.0. Package documentation (PgError: Code,
 ConstraintName) — https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn</li>
-<li>pressly/goose. README (install, аннотации Up/Down, NO TRANSACTION,
-embed, fix в CI) — https://github.com/pressly/goose</li>
-<li>golang-migrate/migrate. README (CLI, up/down файлы,
+<li>pressly/goose. README (install, Up/Down annotations, NO TRANSACTION,
+embed, fix in CI) — https://github.com/pressly/goose</li>
+<li>golang-migrate/migrate. README (CLI, up/down files,
 migrate.New/Up/Steps) — https://github.com/golang-migrate/migrate</li>
-<li>Atlas Documentation (declarative и versioned workflow, установка,
-проверки в CI) — https://atlasgo.io/docs</li>
+<li>Atlas Documentation (declarative and versioned workflow,
+installation, CI checks) — https://atlasgo.io/docs</li>
 <li>Atlas. Introduction to Versioned Migrations (migrate diff, –dev-url,
 atlas.sum, migrate apply) — https://atlasgo.io/versioned/intro</li>
-<li>PostgreSQL 18. 9.14. UUID Functions (uuidv4/uuidv7 доступны в 18) —
-https://www.postgresql.org/docs/18/functions-uuid.html</li>
-<li>PostgreSQL 18. 5.4. Generated Columns (VIRTUAL по умолчанию в 18) —
+<li>PostgreSQL 18. 9.14. UUID Functions (uuidv4/uuidv7 available in 18)
+— https://www.postgresql.org/docs/18/functions-uuid.html</li>
+<li>PostgreSQL 18. 5.4. Generated Columns (VIRTUAL by default in 18) —
 https://www.postgresql.org/docs/18/ddl-generated-columns.html</li>
 </ol>
 </section>
 
 
       <section id="quiz">
-        <h2>Проверь себя</h2>
-        <p class="small">Три вопроса на ключевые решения блока. После ответа появится объяснение.</p>
+        <h2>Test yourself</h2>
+        <p class="small">Three questions on the key decisions of the block. An explanation appears after you answer.</p>
         <div class="pg-quiz">
-      <div class="quiz" data-quiz data-explanation="timestamptz хранит UTC, а часовой пояс применяется на границе. timestamp без зоны молча игнорирует offset.">
-        <p class="quiz-q"><span class="test-num">01</span> Какой тип хранить для момента времени в приложении?</p>
+      <div class="quiz" data-quiz data-explanation="timestamptz stores UTC, and the time zone is applied at the boundary. timestamp without time zone silently ignores the offset.">
+        <p class="quiz-q"><span class="test-num">01</span> Which type should store a point in time in an application?</p>
         <div class="quiz-options">
-          <button type="button" data-correct="false"><code>timestamp</code> без зоны</button>
+          <button type="button" data-correct="false"><code>timestamp</code> without time zone</button>
           <button type="button" data-correct="false"><code>date</code></button>
           <button type="button" data-correct="false"><code>text</code></button>
           <button type="button" data-correct="true"><code>timestamptz</code></button>
         </div>
         <p class="quiz-feedback" aria-live="polite"></p>
       </div>
-      <div class="quiz" data-quiz data-explanation="float теряет точность, а money зависит от lc_monetary. Точная арифметика — numeric или целые копейки.">
-        <p class="quiz-q"><span class="test-num">02</span> Что выбрать для денег в PostgreSQL?</p>
+      <div class="quiz" data-quiz data-explanation="float loses precision, and money depends on lc_monetary. Exact arithmetic means numeric or integer cents.">
+        <p class="quiz-q"><span class="test-num">02</span> What should you choose for money in PostgreSQL?</p>
         <div class="quiz-options">
           <button type="button" data-correct="false"><code>real</code></button>
-          <button type="button" data-correct="false"><code>money</code> для переносимого приложения</button>
-          <button type="button" data-correct="true"><code>numeric</code> или <code>bigint</code> в минорных единицах</button>
+          <button type="button" data-correct="false"><code>money</code> for a portable application</button>
+          <button type="button" data-correct="true"><code>numeric</code> or <code>bigint</code> in minor units</button>
           <button type="button" data-correct="false"><code>float8</code></button>
         </div>
         <p class="quiz-feedback" aria-live="polite"></p>
       </div>
-      <div class="quiz" data-quiz data-explanation="v7 включает время и растёт монотонно, поэтому вставки локальнее. Уникальность всё равно обеспечивает PK/UNIQUE.">
-        <p class="quiz-q"><span class="test-num">03</span> Что даёт <code>uuidv7()</code> по сравнению с v4?</p>
+      <div class="quiz" data-quiz data-explanation="v7 includes time and grows monotonically, so inserts are more local. Uniqueness is still ensured by PK/UNIQUE.">
+        <p class="quiz-q"><span class="test-num">03</span> What does <code>uuidv7()</code> give compared to v4?</p>
         <div class="quiz-options">
-          <button type="button" data-correct="false">Заменяет primary key</button>
-          <button type="button" data-correct="true">Time-ordered значения лучше ложатся в правый край B-tree</button>
-          <button type="button" data-correct="false">Гарантирует уникальность без индекса</button>
-          <button type="button" data-correct="false">Шифрует идентификатор</button>
+          <button type="button" data-correct="false">Replaces the primary key</button>
+          <button type="button" data-correct="true">Time-ordered values fit better at the right edge of the B-tree</button>
+          <button type="button" data-correct="false">Guarantees uniqueness without an index</button>
+          <button type="button" data-correct="false">Encrypts the identifier</button>
         </div>
         <p class="quiz-feedback" aria-live="polite"></p>
       </div>
@@ -1259,33 +1267,33 @@ https://www.postgresql.org/docs/18/ddl-generated-columns.html</li>
       </section>
 
       <section id="next">
-        <h2>Что дальше</h2>
-        <p>Закрепите блок практикой и проверьте себя тестом. Задания — в <a href="practice.html">сквозном мини-ledger</a>;
-        команды на каждый день — в <a href="cheatsheet.html">шпаргалке</a>.</p>
+        <h2>What's next</h2>
+        <p>Reinforce the block with practice and check yourself with the test. Exercises are in the <a href="practice.html">end-to-end mini-ledger</a>;
+        everyday commands are in the <a href="cheatsheet.html">cheat sheet</a>.</p>
         <div class="project-grid">
           <a class="project-card" href="practice.html">
-            <span class="num">Практика</span>
-            <h3>Задания блока</h3>
-            <p>Сначала запрос, потом чтение. Чек-лист закрывается после воспроизведения.</p>
+            <span class="num">Practice</span>
+            <h3>Block exercises</h3>
+            <p>Query first, then read. The checklist closes once you reproduce it.</p>
           </a>
           <a class="project-card" href="test.html">
-            <span class="num">Тест</span>
-            <h3>18 вопросов</h3>
-            <p>Все шесть блоков, объяснения и общий результат.</p>
+            <span class="num">Test</span>
+            <h3>18 questions</h3>
+            <p>All six blocks, explanations, and an overall result.</p>
           </a>
         </div>
       </section>
 
-      <nav class="lesson-nav" aria-label="Навигация по блокам">
-        <a href="01-sql-basics.html">← Блок 01 · SQL</a>
-        <a class="next" href="03-transactions-concurrency.html">Блок 03 · Транзакции →</a>
+      <nav class="lesson-nav" aria-label="Block navigation">
+        <a href="01-sql-basics.html">← Block 01 · SQL</a>
+        <a class="next" href="03-transactions-concurrency.html">Block 03 · Transactions →</a>
       </nav>
     </div>
   </div>
 </main>
 
 <footer class="site-footer">
-  <p>PostgreSQL для Go-бэкенда · блок 02. Канонический исходник: <code>reference/research/postgresql/02-schema-design.md</code>.</p>
+  <p>PostgreSQL for Go backends · block 02. Canonical source: <code>reference/research/postgresql/02-schema-design.md</code>.</p>
 </footer>
 <script src="../assets/highlight.min.js" defer></script>
 <script src="../assets/code.js" defer></script>

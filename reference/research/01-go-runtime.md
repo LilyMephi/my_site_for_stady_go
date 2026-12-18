@@ -1,141 +1,141 @@
-# Research: Go, runtime и память
+# Research: Go, runtime, and memory
 
-**Дата:** 08.12.2026
-**Проекты:** 01 (база), 05 (performance)
-**Статус:** draft
-**Версия Go:** 1.27.4 (10.11.2026), см. `https://go.dev/doc/devel/release`.
+**Date:** 08.12.2026
+**Projects:** 01 (basics), 05 (performance)
+**Status:** draft
+**Go version:** 1.27.4 (10.11.2026), see `https://go.dev/doc/devel/release`.
 
-## Вопросы
+## Questions
 
-1. Где живут значения Go и когда включается GC?
-2. Что такое GMP-модель и что реально задаёт `GOMAXPROCS`?
-3. Как `GOGC` и `GOMEMLIMIT` влияют на CPU/память?
-4. Что гарантирует memory model и как ловить data race?
-5. Какие паттерны `context` и `errors` нужны в проекте 01?
-6. Какие настройки `net/http` и `database/sql`/`pgx` обязательны?
+1. Where do Go values live and when does GC kick in?
+2. What is the GMP model and what does `GOMAXPROCS` actually set?
+3. How do `GOGC` and `GOMEMLIMIT` affect CPU/memory?
+4. What does the memory model guarantee, and how do you catch data races?
+5. Which `context` and `errors` patterns are needed in project 01?
+6. Which `net/http` and `database/sql`/`pgx` settings are mandatory?
 
-## Факты
+## Facts
 
-### Память и GC
+### Memory and GC
 
-- Go использует **трассирующий mark-sweep GC**; GC не перемещает объекты (non-moving).
-  Источник: [A Guide to the Go Garbage Collector](https://go.dev/doc/gc-guide).
-- Значения, чей lifetime неизвестен компилятору, **escape to the heap**; остальные могут жить на стеке.
-  Escape analysis — функция контекста и компилятора, а не «правило языка».
-  Источник: GC Guide, раздел “Where Go Values Live”.
-- GC-цикл состоит из фаз mark/sweep/off; во время mark GC работает конкурентно с приложением.
-  Источник: GC Guide, “The GC cycle”, “Latency”.
-- `GOGC` задаёт целевой рост heap: `Target heap = Live heap + (Live heap + roots) * GOGC / 100`.
-  Удвоение `GOGC` примерно удваивает memory overhead и примерно вдвое снижает GC CPU.
-  Источник: GC Guide, “GOGC”.
-- `GOMEMLIMIT` — **мягкий** лимит на память runtime; он не гарантирует отсутствие OOM и может
-  привести к thrashing, если выставлен слишком низко. Для контейнера рекомендуют оставлять 5–10% headroom.
-  Источник: GC Guide, “Memory limit”.
-- Во время mark-фазы GC может забирать около 25% CPU; при memory limit есть ограничение примерно 50% CPU,
-  чтобы избежать thrashing. Источник: GC Guide, “Latency”, “Memory limit”.
-- `runtime.AddCleanup`, `weak.Pointer`, `runtime.SetFinalizer` позволяют реагировать на смерть объекта,
-  но это низкоуровневые инструменты; для файлов/сокетов нужен явный `Close`.
-  Источник: GC Guide, “Finalizers, cleanups, and weak pointers”.
+- Go uses a **tracing mark-sweep GC**; GC does not move objects (non-moving).
+  Source: [A Guide to the Go Garbage Collector](https://go.dev/doc/gc-guide).
+- Values whose lifetime is unknown to the compiler **escape to the heap**; others can live on the stack.
+  Escape analysis is a function of context and compiler, not a "language rule".
+  Source: GC Guide, "Where Go Values Live" section.
+- The GC cycle consists of mark/sweep/off phases; during mark, GC runs concurrently with the application.
+  Source: GC Guide, "The GC cycle", "Latency".
+- `GOGC` sets the target heap growth: `Target heap = Live heap + (Live heap + roots) * GOGC / 100`.
+  Doubling `GOGC` roughly doubles memory overhead and roughly halves GC CPU.
+  Source: GC Guide, "GOGC".
+- `GOMEMLIMIT` is a **soft** limit on runtime memory; it does not guarantee the absence of OOM and can
+  cause thrashing if set too low. For a container, it is recommended to leave 5–10% headroom.
+  Source: GC Guide, "Memory limit".
+- During the mark phase, GC may take about 25% of CPU; with a memory limit there is a cap of about 50% CPU
+  to avoid thrashing. Source: GC Guide, "Latency", "Memory limit".
+- `runtime.AddCleanup`, `weak.Pointer`, and `runtime.SetFinalizer` let you react to an object's death,
+  but these are low-level tools; files/sockets need an explicit `Close`.
+  Source: GC Guide, "Finalizers, cleanups, and weak pointers".
 
-### GMP и планировщик
+### GMP and the scheduler
 
-- G — goroutine, M — OS thread, P — processor с локальной очередью. `GOMAXPROCS` задаёт число P,
-  а не число горутин. Источник: [runtime package](https://pkg.go.dev/runtime),
+- G is a goroutine, M is an OS thread, P is a processor with a local queue. `GOMAXPROCS` sets the number of P,
+  not the number of goroutines. Source: [runtime package](https://pkg.go.dev/runtime),
   [runtime/proc.go](https://github.com/golang/go/blob/master/src/runtime/proc.go).
-- Планировщик использует work-stealing: простаивающий P забирает работу у других P.
-  Источник: `runtime/proc.go` (комментарии к scheduler), [runtime package](https://pkg.go.dev/runtime).
-- Сетевые операции уходят в netpoller; блокирующие syscall могут создавать новый M.
-  Источник: `runtime/proc.go`, `runtime/netpoll.go`.
+- The scheduler uses work-stealing: an idle P takes work from other Ps.
+  Source: `runtime/proc.go` (scheduler comments), [runtime package](https://pkg.go.dev/runtime).
+- Network operations go to the netpoller; a blocking syscall can create a new M.
+  Source: `runtime/proc.go`, `runtime/netpoll.go`.
 
-### Memory model и race
+### Memory model and races
 
-- Go memory model задаёт **happens-before**: без синхронизации одновременный доступ к памяти,
-  где хотя бы одна операция — запись, является data race. Источник: [Go Memory Model](https://go.dev/ref/mem).
-- `sync/atomic` и каналы создают happens-before; `-race` ловит data race во время тестов.
-  Источник: [Go Memory Model](https://go.dev/ref/mem), [Race Detector](https://go.dev/doc/articles/race_detector).
+- The Go memory model defines **happens-before**: without synchronization, concurrent access to memory
+  where at least one operation is a write is a data race. Source: [Go Memory Model](https://go.dev/ref/mem).
+- `sync/atomic` and channels establish happens-before; `-race` catches data races during tests.
+  Source: [Go Memory Model](https://go.dev/ref/mem), [Race Detector](https://go.dev/doc/articles/race_detector).
 
 ### Context
 
-- `context.Context` несёт отмену, дедлайн и request-scoped значения; значения — исключение, не DI.
-  Источник: [context package](https://pkg.go.dev/context).
-- `WithCancelCause`, `Cause`, `WithoutCancel`, `AfterFunc` появились в Go 1.21+ и полезны для
-  управляемой отмены. Источник: [context package](https://pkg.go.dev/context).
+- `context.Context` carries cancellation, a deadline, and request-scoped values; values are the exception, not DI.
+  Source: [context package](https://pkg.go.dev/context).
+- `WithCancelCause`, `Cause`, `WithoutCancel`, `AfterFunc` appeared in Go 1.21+ and are useful for
+  controlled cancellation. Source: [context package](https://pkg.go.dev/context).
 
 ### Errors
 
-- Ошибка — значение. `%w` создаёт цепочку, `errors.Is/As` проверяют её, `errors.Join` объединяет.
-  Источник: [errors package](https://pkg.go.dev/errors), [Go blog: Working with Errors](https://go.dev/blog/error-handling-and-go).
+- An error is a value. `%w` creates a chain, `errors.Is/As` inspect it, `errors.Join` combines errors.
+  Source: [errors package](https://pkg.go.dev/errors), [Go blog: Working with Errors](https://go.dev/blog/error-handling-and-go).
 
 ### `log/slog`
 
-- `slog` появился в Go 1.21 как структурированный логгер из stdlib: `Logger` + `Handler`.
-  Источник: [log/slog](https://pkg.go.dev/log/slog), [Go 1.21 release notes](https://go.dev/doc/go1.21).
-- `Logger` имеет `Debug/Info/Warn/Error`, `Log`, `LogAttrs`, `*Context`-варианты, `With`,
-  `WithGroup`, `Enabled`, `Handler`. Источник: [log/slog#Logger](https://pkg.go.dev/log/slog#Logger).
-- `Handler` — четыре метода: `Enabled`, `Handle`, `WithAttrs`, `WithGroup`. `Record` хранит
-  `Time`, `Message`, `Level`, `PC` и атрибуты; имени метода логирования в `Record` нет.
-  Источник: [log/slog#Handler](https://pkg.go.dev/log/slog#Handler), [log/slog#Record](https://pkg.go.dev/log/slog#Record).
-- `HandlerOptions` задаёт `Level`, `AddSource`, `ReplaceAttr`; `NewJSONHandler`/`NewTextHandler`
-  покрывают большинство случаев. `LogValuer` позволяет кастомно представить значение (redaction).
-  Источник: [log/slog#HandlerOptions](https://pkg.go.dev/log/slog#HandlerOptions), [log/slog#LogValuer](https://pkg.go.dev/log/slog#LogValuer).
-- `LevelDebug=-4`, `LevelInfo=0`, `LevelWarn=4`, `LevelError=8`; `LevelVar` меняет уровень на лету.
-  Источник: [log/slog#Level](https://pkg.go.dev/log/slog#Level), [log/slog#LevelVar](https://pkg.go.dev/log/slog#LevelVar).
+- `slog` appeared in Go 1.21 as a structured logger from the stdlib: `Logger` + `Handler`.
+  Source: [log/slog](https://pkg.go.dev/log/slog), [Go 1.21 release notes](https://go.dev/doc/go1.21).
+- `Logger` has `Debug/Info/Warn/Error`, `Log`, `LogAttrs`, `*Context` variants, `With`,
+  `WithGroup`, `Enabled`, `Handler`. Source: [log/slog#Logger](https://pkg.go.dev/log/slog#Logger).
+- `Handler` has four methods: `Enabled`, `Handle`, `WithAttrs`, `WithGroup`. `Record` stores
+  `Time`, `Message`, `Level`, `PC`, and attributes; there is no logging method name in `Record`.
+  Source: [log/slog#Handler](https://pkg.go.dev/log/slog#Handler), [log/slog#Record](https://pkg.go.dev/log/slog#Record).
+- `HandlerOptions` sets `Level`, `AddSource`, `ReplaceAttr`; `NewJSONHandler`/`NewTextHandler`
+  cover most cases. `LogValuer` lets you represent a value customarily (redaction).
+  Source: [log/slog#HandlerOptions](https://pkg.go.dev/log/slog#HandlerOptions), [log/slog#LogValuer](https://pkg.go.dev/log/slog#LogValuer).
+- `LevelDebug=-4`, `LevelInfo=0`, `LevelWarn=4`, `LevelError=8`; `LevelVar` changes the level on the fly.
+  Source: [log/slog#Level](https://pkg.go.dev/log/slog#Level), [log/slog#LevelVar](https://pkg.go.dev/log/slog#LevelVar).
 
-### HTTP и SQL-пул
+### HTTP and SQL pool
 
-- `http.Server` требует явных таймаутов: `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`,
-  `IdleTimeout`, `MaxHeaderBytes`; `Shutdown` ждёт in-flight запросы.
-  Источник: [net/http package](https://pkg.go.dev/net/http#Server).
-- `database/sql` пул настраивается `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`,
-  `SetConnMaxIdleTime`. Источник: [database/sql](https://pkg.go.dev/database/sql#DB).
-- `pgxpool` имеет собственные `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`,
-  `HealthCheckPeriod`. Источник: [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config).
+- `http.Server` requires explicit timeouts: `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`,
+  `IdleTimeout`, `MaxHeaderBytes`; `Shutdown` waits for in-flight requests.
+  Source: [net/http package](https://pkg.go.dev/net/http#Server).
+- The `database/sql` pool is configured with `SetMaxOpenConns`, `SetMaxIdleConns`, `SetConnMaxLifetime`,
+  `SetConnMaxIdleTime`. Source: [database/sql](https://pkg.go.dev/database/sql#DB).
+- `pgxpool` has its own `MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`,
+  `HealthCheckPeriod`. Source: [pgxpool](https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config).
 
 ## Mental models
 
-- **Стек vs куча:** стек — быстрый и освобождается автоматически; куча — для значений, которые
-  переживают функцию или чей размер неизвестен. Escape analysis — не «оптимизация ради оптимизации»,
-  а объяснение, почему аллокации появляются.
-- **GC — не бесплатный:** это trade-off CPU ↔ память. `GOGC` двигает точку, `GOMEMLIMIT` задаёт
-  верхнюю границу, но не отменяет GC.
-- **GMP:** P — это «право выполнять Go-код», M — поток ОС, G — задача. Блокирующий syscall освобождает P,
-  поэтому тысячи горутин не равны тысячам потоков.
-- **Context:** это дерево отмены, а не мешок для зависимостей.
-- **Ошибки:** sentinel — для ожидаемых исходов, wrap — для контекста, typed — для деталей.
+- **Stack vs heap:** the stack is fast and freed automatically; the heap is for values that
+  outlive the function or whose size is unknown. Escape analysis is not "optimization for optimization's sake",
+  but an explanation of why allocations appear.
+- **GC is not free:** it's a CPU ↔ memory trade-off. `GOGC` moves the point, `GOMEMLIMIT` sets
+  an upper bound, but doesn't eliminate GC.
+- **GMP:** P is the "right to execute Go code", M is an OS thread, G is a task. A blocking syscall frees P,
+  so thousands of goroutines don't equal thousands of threads.
+- **Context:** it's a cancellation tree, not a bag for dependencies.
+- **Errors:** sentinel for expected outcomes, wrap for context, typed for details.
 
-## Следствия для проектов
+## Implications for projects
 
 ### 01 TaskFlow
 
-- Объяснить, почему `context` идёт первым аргументом и почему `context.Background()` в handler ломает отмену.
-- Показать три уровня ошибок и таблицу HTTP-маппинга.
-- Добавить в §3.4 пул соединений: `MaxConns`, `MaxConnLifetime`, `MaxConnIdleTime`.
-- В §3.2 объяснить таймауты сервера и что `WriteTimeout` ломает долгий streaming.
-- В §3.10 объяснить `slog`: методы `Logger`, контракт `Handler`, `Record`, кастомный handler.
-- В §3.5 добавить `-race`, `t.Cleanup`, table-driven, `httptest`, testcontainers.
+- Explain why `context` is the first argument and why `context.Background()` in a handler breaks cancellation.
+- Show three levels of errors and an HTTP mapping table.
+- Add connection pool settings to §3.4: `MaxConns`, `MaxConnLifetime`, `MaxConnIdleTime`.
+- In §3.2 explain server timeouts and that `WriteTimeout` breaks long streaming.
+- In §3.10 explain `slog`: `Logger` methods, the `Handler` contract, `Record`, a custom handler.
+- In §3.5 add `-race`, `t.Cleanup`, table-driven, `httptest`, testcontainers.
 
 ### 05 Beacon
 
-- Углубить GC: `GOGC`, `GOMEMLIMIT`, `runtime/metrics`, `debug.SetGCPercent`, `debug.SetMemoryLimit`.
-- Добавить pprof labels, `runtime/trace`, `go tool trace`, `GODEBUG=gctrace=1`.
-- Объяснить, что `GOMEMLIMIT` — soft limit, а не замена cgroups.
+- Go deeper on GC: `GOGC`, `GOMEMLIMIT`, `runtime/metrics`, `debug.SetGCPercent`, `debug.SetMemoryLimit`.
+- Add pprof labels, `runtime/trace`, `go tool trace`, `GODEBUG=gctrace=1`.
+- Explain that `GOMEMLIMIT` is a soft limit, not a replacement for cgroups.
 
-## Заблуждения
+## Misconceptions
 
-- «`GOMAXPROCS` — число горутин». Нет, это число P.
-- «`GOMEMLIMIT` — жёсткий лимит». Нет, soft; OOM всё равно возможен.
-- «GC останавливает весь мир». В Go GC в основном конкурентный; есть короткие STW-паузы.
-- «`runtime.GC()` делает сборку детерминированной». Нет, он лишь запускает цикл.
-- «Канал — это очередь с гарантией доставки». Нет, канал не переживает рестарт и не даёт at-least-once.
-- «Context можно использовать для DI». Нет, это антипаттерн.
+- "`GOMAXPROCS` is the number of goroutines." No, it's the number of P.
+- "`GOMEMLIMIT` is a hard limit." No, it's soft; OOM is still possible.
+- "GC stops the whole world." In Go, GC is mostly concurrent; there are short STW pauses.
+- "`runtime.GC()` makes collection deterministic." No, it only starts a cycle.
+- "A channel is a queue with a delivery guarantee." No, a channel doesn't survive restarts and doesn't provide at-least-once.
+- "Context can be used for DI." No, that's an anti-pattern.
 
-## Открытые вопросы
+## Open questions
 
-- Как в Go 1.27 влияет Green Tea GC на latency/throughput? Нужна отдельная проверка по release notes.
-- Какие метрики `runtime/metrics` наиболее полезны для SLO в проекте 05?
-- Нужно ли в курсе затрагивать `arena`/`unique`/`weak` или достаточно `AddCleanup`?
+- How does Green Tea GC affect latency/throughput in Go 1.27? A separate check against the release notes is needed.
+- Which `runtime/metrics` metrics are most useful for the SLO in project 05?
+- Should the course touch on `arena`/`unique`/`weak`, or is `AddCleanup` enough?
 
-## Источники
+## Sources
 
 - [A Guide to the Go Garbage Collector](https://go.dev/doc/gc-guide)
 - [Go Memory Model](https://go.dev/ref/mem)

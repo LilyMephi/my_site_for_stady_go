@@ -24,31 +24,31 @@ SOURCE = ROOT / "GLOSSARY.md"
 TARGET = ROOT / "reference" / "glossary.html"
 
 GROUP_IDS = {
-    "Go и конкурентность": "go",
-    "Данные и SQL": "data",
-    "Финтех и деньги": "fintech",
-    "Распределённые системы": "distributed",
-    "Инфраструктура и эксплуатация": "infra",
+    "Go and concurrency": "go",
+    "Data and SQL": "data",
+    "Fintech and money": "fintech",
+    "Distributed systems": "distributed",
+    "Infrastructure and operations": "infra",
     "AI / RAG": "ai",
 }
 
 PG_TERMS = {
-    "N+1 запрос": "01-sql-basics.html",
-    "Уровень изоляции (isolation level)": "03-transactions-concurrency.html",
+    "N+1 query": "01-sql-basics.html",
+    "Isolation level": "03-transactions-concurrency.html",
     "MVCC (multiversion concurrency control)": "05-performance-mvcc.html",
     "SSI (serializable snapshot isolation)": "03-transactions-concurrency.html",
     "Write skew": "03-transactions-concurrency.html",
-    "Идемпотентность (idempotency)": "04-idempotency-outbox.html",
+    "Idempotency": "04-idempotency-outbox.html",
     "Outbox": "04-idempotency-outbox.html",
     "EXPLAIN": "05-performance-mvcc.html",
 }
 
 PAGE = """<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Словарь терминов | Middle Go</title>
+<title>Glossary | Middle Go</title>
 {meta_block}
 <link rel="stylesheet" href="../assets/course.css">
 </head>
@@ -56,26 +56,26 @@ PAGE = """<!doctype html>
 {header}
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Словарь</p>
-  <p class="kicker">Reference · язык курса</p>
-  <h1>Словарь терминов</h1>
-  <p class="lede">Один термин — одно значение. Этот словарь фиксирует язык курса, чтобы уроки, код и code review
-  говорили об одном и том же. Стартовый набор задаёт язык; термин считается освоенным после практики.</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span>Glossary</p>
+  <p class="kicker">Reference · course language</p>
+  <h1>Glossary</h1>
+  <p class="lede">One term — one meaning. This glossary fixes the language of the course so lessons, code and code review
+  speak about the same things. The starter set defines the language; a term is considered learned after practice.</p>
 
   <div class="callout tip">
-    <span class="callout-title">Как пользоваться</span>
-    <p>Не читайте словарь подряд. Открывайте его, когда встретили термин в проекте, и возвращайтесь к определению
-    после того, как применили его в коде. Канонический список для правок — <code>GLOSSARY.md</code> в корне.</p>
+    <span class="callout-title">How to use</span>
+    <p>Do not read the glossary from start to finish. Open it when you encounter a term in a project, and return to the definition
+    after you have applied it in code. The canonical list for edits is <code>GLOSSARY.md</code> in the repository root.</p>
   </div>
 
 {groups}
-  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту курса</a> или к
-  <a href="stack-map.html">карте стека</a>.</p>
+  <p class="small">Return to the <a href="../lessons/0000-course-map.html">course route</a> or to the
+  <a href="stack-map.html">stack map</a>.</p>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · практический курс. Страница сгенерирована из <code>GLOSSARY.md</code>;
-  пересборка: <code>python3 scripts/build_glossary.py</code>.</p>
+  <p>Middle Go · practical course. This page is generated from <code>GLOSSARY.md</code>;
+  rebuild: <code>python3 scripts/build_glossary.py</code>.</p>
 </footer>
 </body>
 </html>
@@ -102,7 +102,7 @@ def parse_terms(text: str):
         if name is None:
             return
         raw = "\n".join(body).strip()
-        marker = "_Не путать_:"
+        marker = "_Not to be confused with_:"
         if marker in raw:
             definition, avoid = raw.split(marker, 1)
         else:
@@ -127,7 +127,7 @@ def parse_terms(text: str):
 
 
 def split_name(name: str) -> tuple[str, str]:
-    """Split 'Горутина (goroutine)' into ('Горутина', 'goroutine')."""
+    """Split 'Goroutine (goroutine)' into ('Goroutine', 'goroutine')."""
     match = re.match(r"^(.*?)\s*\((.+)\)$", name)
     if match:
         return match.group(1).strip(), match.group(2).strip()
@@ -163,10 +163,10 @@ def render() -> str:
             slug = PG_TERMS.get(name)
             if slug:
                 card.append(
-                    f'      <p class="avoid"><a href="../postgresql/{slug}">Раздел PostgreSQL →</a></p>'
+                    f'      <p class="avoid"><a href="../postgresql/{slug}">PostgreSQL section →</a></p>'
                 )
             if avoid:
-                card.append(f'      <p class="avoid">Не путать: {inline(avoid)}</p>')
+                card.append(f'      <p class="avoid">Not to be confused with: {inline(avoid)}</p>')
             card.append("    </article>")
             cards.append("\n".join(card))
         blocks.append(
@@ -176,9 +176,9 @@ def render() -> str:
             + "\n  </div>"
         )
     meta_block = shell.head_meta(
-        "Словарь терминов | Middle Go",
-        "Один термин — одно значение. Словарь фиксирует язык курса, чтобы уроки, код "
-        "и code review говорили об одном и том же.",
+        "Glossary | Middle Go",
+        "One term — one meaning. The glossary fixes the language of the course so lessons, code "
+        "and code review speak about the same things.",
         "reference/glossary.html",
         1,
     )

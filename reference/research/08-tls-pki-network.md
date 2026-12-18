@@ -1,75 +1,75 @@
-# Research: TLS, PKI, proxy и Linux
+# Research: TLS, PKI, proxies, and Linux
 
-**Дата:** 08.12.2026
-**Проекты:** 07 (Gate), 03/06 (частично)
-**Статус:** draft
+**Date:** 08.12.2026
+**Projects:** 07 (Gate), 03/06 (partially)
+**Status:** draft
 
-## Вопросы
+## Questions
 
-1. Чем TLS 1.2 отличается от 1.3 и что важно для handshake?
-2. Как проверять сертификаты и отзыв в Go?
-3. Какие поля `tls.Config`/`x509.VerifyOptions` обязательны?
-4. Какие настройки `http.Transport`/`ReverseProxy` важны?
-5. Какие требования у eBPF и что реально проверять?
+1. How does TLS 1.2 differ from 1.3 and what matters for the handshake?
+2. How to verify certificates and revocation in Go?
+3. Which fields of `tls.Config`/`x509.VerifyOptions` are required?
+4. Which settings of `http.Transport`/`ReverseProxy` matter?
+5. What are the requirements of eBPF and what should actually be checked?
 
-## Факты
+## Facts
 
-- TLS 1.3: 1-RTT handshake, forward secrecy по умолчанию, меньше cipher suites; 0-RTT ускоряет
-  повторное соединение, но допускает replay — не для неидемпотентных запросов.
-  Источник: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html).
-- TLS 1.2: явный выбор cipher suites/curves; всё ещё нужен для старых клиентов.
-- Цепочка: leaf → intermediate → root; сервер отдаёт leaf+intermediate, root — в trust store клиента.
-  SAN — обязательный identity; CN устарел. Источник: [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
-- Отзыв: CRL/OCSP; TLS handshake сам по себе не гарантирует проверку отзыва. В Go нужен
-  `VerifyConnection`/`VerifyPeerCertificate` + `x509.ParseRevocationList` или короткоживущие сертификаты.
-  Источник: [crypto/x509](https://pkg.go.dev/crypto/x509).
+- TLS 1.3: 1-RTT handshake, forward secrecy by default, fewer cipher suites; 0-RTT speeds up
+  reconnection, but allows replay — not for non-idempotent requests.
+  Source: [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446.html).
+- TLS 1.2: explicit choice of cipher suites/curves; still needed for older clients.
+- Chain: leaf → intermediate → root; the server sends leaf+intermediate, the root lives in the client's trust store.
+  SAN is the required identity; CN is deprecated. Source: [RFC 5280](https://www.rfc-editor.org/rfc/rfc5280).
+- Revocation: CRL/OCSP; the TLS handshake itself does not guarantee revocation checking. In Go you need
+  `VerifyConnection`/`VerifyPeerCertificate` + `x509.ParseRevocationList` or short-lived certificates.
+  Source: [crypto/x509](https://pkg.go.dev/crypto/x509).
 - `x509.VerifyOptions`: `DNSName`, `Intermediates`, `Roots`, `CurrentTime`, `KeyUsages`, `MaxConstraintComparisions`.
-  Источник: [x509.VerifyOptions](https://pkg.go.dev/crypto/x509#VerifyOptions).
+  Source: [x509.VerifyOptions](https://pkg.go.dev/crypto/x509#VerifyOptions).
 - `tls.Config`: `MinVersion`, `MaxVersion`, `CipherSuites`, `CurvePreferences`, `NextProtos`,
   `GetCertificate`, `GetConfigForClient`, `VerifyConnection`, `VerifyPeerCertificate`, `ClientAuth`,
   `ClientCAs`, `RootCAs`, `SessionTicketsDisabled`, `KeyLogWriter`.
-  Источник: [crypto/tls](https://pkg.go.dev/crypto/tls#Config).
+  Source: [crypto/tls](https://pkg.go.dev/crypto/tls#Config).
 - PKI: path length constraints, name constraints, key usage/extended key usage, policy constraints;
-  CSR; ACME/cert-manager/step-ca; SPIFFE/SPIRE для workload identity; HSM/KMS для ключей.
+  CSR; ACME/cert-manager/step-ca; SPIFFE/SPIRE for workload identity; HSM/KMS for keys.
 - `http.Transport` defaults: `MaxIdleConnsPerHost=2`, `IdleConnTimeout=90s`, `TLSHandshakeTimeout=10s`,
-  `ExpectContinueTimeout=1s`; для нагрузки увеличьте `MaxIdleConnsPerHost`, задайте `ResponseHeaderTimeout`.
-  Источник: [net/http Transport](https://pkg.go.dev/net/http#Transport).
+  `ExpectContinueTimeout=1s`; under load, increase `MaxIdleConnsPerHost` and set `ResponseHeaderTimeout`.
+  Source: [net/http Transport](https://pkg.go.dev/net/http#Transport).
 - `ReverseProxy`: `Rewrite` (Go 1.20+), `SetURL`, `SetXForwarded`, `FlushInterval`, `ErrorHandler`,
-  `ModifyResponse`, `Transport`; не доверяйте `X-Forwarded-For` от клиента.
-  Источник: [httputil.ReverseProxy](https://pkg.go.dev/net/http/httputil#ReverseProxy).
-- HTTP/2: `MaxConcurrentStreams`, `InitialWindowSize`, keepalive, `GOAWAY`; для прокси важны
-  `ForceAttemptHTTP2`, `TLSClientConfig`, `http2.Transport`.
+  `ModifyResponse`, `Transport`; do not trust the client's `X-Forwarded-For`.
+  Source: [httputil.ReverseProxy](https://pkg.go.dev/net/http/httputil#ReverseProxy).
+- HTTP/2: `MaxConcurrentStreams`, `InitialWindowSize`, keepalive, `GOAWAY`; for a proxy,
+  `ForceAttemptHTTP2`, `TLSClientConfig`, `http2.Transport` matter.
 - Linux: `ss`, `tcpdump`, `strace`, `lsof`, `ulimit`, `sysctl net.core.somaxconn`, `conntrack`,
-  `TIME_WAIT`, ephemeral ports; `SO_REUSEPORT`/systemd socket activation для zero-downtime.
-- eBPF: `cilium/ebpf` README говорит >=4.4 should work; CO-RE требует BTF (обычно 5.2+);
-  права `CAP_BPF`/root; `bpf2go`, maps, ringbuf, verifier.
-  Источник: [cilium/ebpf](https://github.com/cilium/ebpf).
+  `TIME_WAIT`, ephemeral ports; `SO_REUSEPORT`/systemd socket activation for zero-downtime.
+- eBPF: the `cilium/ebpf` README says >=4.4 should work; CO-RE requires BTF (usually 5.2+);
+  `CAP_BPF`/root privileges; `bpf2go`, maps, ringbuf, verifier.
+  Source: [cilium/ebpf](https://github.com/cilium/ebpf).
 
 ## Mental models
 
-- **TLS — это аутентификация канала, не авторизация пользователя.** mTLS говорит «кто», RBAC — «что можно».
-- **Сертификат — это identity + ключ + подпись.** Проверяйте SAN, цепочку, срок, usage.
-- **Отзыв — отдельный механизм.** Handshake не обязан ходить в OCSP/CRL.
-- **Прокси — это таймауты и лимиты.** Без них upstream вешает gateway.
+- **TLS is channel authentication, not user authorization.** mTLS says "who", RBAC says "what is allowed".
+- **A certificate is identity + key + signature.** Check SAN, chain, validity, usage.
+- **Revocation is a separate mechanism.** The handshake is not required to hit OCSP/CRL.
+- **A proxy is timeouts and limits.** Without them, an upstream hangs the gateway.
 
-## Следствия для 07
+## Implications for 07
 
-- Добавить TLS 1.2 vs 1.3, 0-RTT replay, CT/OCSP stapling/ECH.
-- Добавить `x509.VerifyOptions` и поля `tls.Config`.
-- Добавить PKI constraints, SPIFFE/SPIRE, HSM.
-- Добавить `http.Transport` defaults, `ReverseProxy` поля, request smuggling.
-- Исправить eBPF: >=4.4, CO-RE/BTF 5.2+, не «4.19+ для kprobe».
-- Добавить `SO_REUSEPORT`/systemd, Linux tools.
+- Add TLS 1.2 vs 1.3, 0-RTT replay, CT/OCSP stapling/ECH.
+- Add `x509.VerifyOptions` and `tls.Config` fields.
+- Add PKI constraints, SPIFFE/SPIRE, HSM.
+- Add `http.Transport` defaults, `ReverseProxy` fields, request smuggling.
+- Fix eBPF: >=4.4, CO-RE/BTF 5.2+, not "4.19+ for kprobe".
+- Add `SO_REUSEPORT`/systemd, Linux tools.
 
-## Заблуждения
+## Misconceptions
 
-- «TLS handshake проверяет отзыв». Нет.
-- «CN достаточно». Нет, нужен SAN.
-- «0-RTT безопасен для платежей». Нет, replay.
-- «mTLS = авторизация». Нет, только аутентификация.
-- «eBPF работает на любом ядре». Нет, нужны возможности/BTF.
+- "The TLS handshake checks revocation." No.
+- "CN is enough." No, SAN is needed.
+- "0-RTT is safe for payments." No, replay.
+- "mTLS = authorization." No, authentication only.
+- "eBPF works on any kernel." No, capabilities/BTF are required.
 
-## Источники
+## Sources
 
 - [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)
 - [RFC 5280: X.509 PKI](https://www.rfc-editor.org/rfc/rfc5280)

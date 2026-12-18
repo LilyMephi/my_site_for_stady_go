@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pulse — задание проекта 02 | Middle Go</title>
+<title>Pulse — project 02 assignment | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Описание проекта 02 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta name="description" content="Project 02 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/02-pulse/task.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Pulse — задание проекта 02 | Middle Go">
-<meta property="og:description" content="Описание проекта 02 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:title" content="Pulse — project 02 assignment | Middle Go">
+<meta property="og:description" content="Project 02 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/02-pulse/task.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,172 +53,521 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0002-project-pulse.html">Проект 02</a><span>/</span>Задание</p>
-  <p class="kicker">Проект 02 · задание</p>
-  <h1>Pulse: задание</h1>
-  <p class="lede">Описание проекта 02 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0002-project-pulse.html">Project 02</a><span>/</span>Assignment</p>
+  <p class="kicker">Project 02 · assignment</p>
+  <h1>Pulse: assignment</h1>
+  <p class="lede">Project 02 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="theory.html">Теория</a>
-    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
-    <a class="button ghost" href="../../lessons/0002-project-pulse.html">Бриф урока</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="theory.html">Theory</a>
+    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0002-project-pulse.html">Lesson brief</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">Надёжный event pipeline</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">Kafka · Postgres · Redis · ClickHouse</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">Outbox · идемпотентность · lag</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">Pipeline + дашборд + runbook</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">Reliable event pipeline</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">Kafka · Postgres · Redis · ClickHouse</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">Outbox · idempotency · lag</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">Pipeline + dashboard + runbook</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание задания">
-      <span class="toc-title">На этой странице</span>
-      <a href="#goal">Описание проекта</a>
-      <a href="#skills">Что вы освоите</a>
-      <a href="#ideas">Ключевые идеи</a>
-      <a href="#deliverables">Что сдать</a>
-      <a href="#criteria">Критерии приёмки</a>
+    <aside class="theory-toc" aria-label="Assignment contents">
+      <span class="toc-title">On this page</span>
+      <a href="#goal">Project description</a>
+      <a href="#skills">What you will learn</a>
+      <a href="#ideas">Key ideas</a>
+      <a href="#deliverables">What to deliver</a>
+      <a href="#criteria">Acceptance criteria</a>
       <div class="aside-actions">
-      <a class="button primary" href="steps.html">Пункты исполнения</a>
-      <a class="button" href="theory.html">Теория</a>
+      <a class="button primary" href="steps.html">Execution steps</a>
+      <a class="button" href="theory.html">Theory</a>
       <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0002-project-pulse.html">Бриф урока</a>
+      <a class="button ghost" href="../../lessons/0002-project-pulse.html">Lesson brief</a>
       </div>
     </aside>
 
     <div class="theory-content">
-      <h2 id="goal">Описание проекта</h2>
-<p>Построить <strong>Pulse</strong> — пайплайн продуктовой аналитики:
-клиент присылает события (<code>page_view</code>, <code>signup</code>,
-<code>purchase</code>), сервис надёжно принимает их, публикует в Kafka,
-считает агрегаты и складывает сырые события в ClickHouse.</p>
-<p>Зачем это рынку: Kafka упоминается в <strong>43%</strong> вакансий РФ
-и <strong>21%</strong> зарубежных, event-driven — в 25% зарубежных,
-ClickHouse — в 21% РФ. Но главное — это первый проект, где появляется
-<strong>распределённая система</strong>: два хранилища, брокер, кэш и
-несколько процессов, которые могут падать независимо.</p>
-<p><strong>Главный win:</strong> вы умеете доставлять события без потерь
-и дублей и объяснять, почему «exactly-once» — это про идемпотентность, а
-не про волшебную настройку брокера.</p>
-
-
-      <h2 id="skills">Что вы освоите</h2>
+      <h2 id="goal">Project description</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>Pulse is an event-driven ingest and processing pipeline. Clients send events (<code>POST /v1/events</code>) which are written to PostgreSQL (<code>events</code> + <code>outbox</code> tables) in one transaction, then published to Kafka via a relay, then consumed to build daily aggregates in PostgreSQL and push raw events to ClickHouse. Every event is keyed by <code>user_id</code> so ordering is guaranteed per user only. The system targets at-least-once delivery from Kafka plus an idempotent consumer, which together give exactly-once effect.</p>
+<p>The theory supports milestones M0–M6:</p>
+<ul>
+<li><strong>M0 (infrastructure):</strong> Kafka (KRaft), PostgreSQL, Redis, ClickHouse in Docker Compose; all four clients connect.</li>
+<li><strong>M1 (ingest API + outbox):</strong> <code>POST /v1/events</code>, validation, <code>events</code> + <code>outbox</code> in one transaction, idempotency by <code>event_id</code>.</li>
+<li><strong>M2 (relay to Kafka):</strong> poll outbox with <code>FOR UPDATE SKIP LOCKED</code>, publish with key <code>user_id</code>, backoff and retry.</li>
+<li><strong>M3 (consumers):</strong> daily aggregates, dedup via <code>processed_events</code>, manual offset commit, retry/DLQ, raw sink to ClickHouse in batches.</li>
+<li><strong>M4 (Redis cache + limits):</strong> cache-aside with TTL+jitter+singleflight, rate limit via Redis Lua token bucket, distributed lock.</li>
+<li><strong>M5 (observability + tests):</strong> Prometheus metrics, testcontainers integration tests, <code>-race</code>, load test.</li>
+<li><strong>M6 (docs + defense):</strong> architecture diagram, runbook, replay procedure, README.</li>
+</ul>
+<p>Key terms and mental model:</p>
+<ul>
+<li><strong>Outbox pattern:</strong> instead of dual-writing to PostgreSQL and Kafka (which can diverge), write the event to an <code>outbox</code> table in the same DB transaction as the business effect, then a relay polls the outbox and publishes to Kafka. This eliminates the dual-write problem.</li>
+<li><strong>At-least-once + idempotent consumer = exactly-once effect:</strong> Kafka redelivers on failure; the consumer dedupes via <code>processed_events</code> so the business effect (aggregate) is applied once.</li>
+<li><strong><code>FOR UPDATE SKIP LOCKED</code>:</strong> lets multiple relay instances claim different outbox rows without colliding; locked rows are skipped by other instances.</li>
+<li><strong>Partition key:</strong> <code>user_id</code> is the Kafka key, so all events for one user land in the same partition and preserve per-user ordering.</li>
+</ul>
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>Ingest.</strong> A client sends <code>POST /v1/events</code> with <code>{event_type, user_id, occurred_at, payload}</code>. The handler validates <code>event_type ∈ {page_view, signup, purchase}</code>, <code>user_id &gt; 0</code>, and <code>occurred_at</code> not in the future. On invalid input → <code>400</code>/<code>422</code>. The service opens one PostgreSQL transaction and inserts into both <code>events</code> (source of truth) and <code>outbox</code> (reliable queue), then commits. Idempotency: if the same <code>event_id</code> was already processed, the row already exists and the handler replays the stored response instead of inserting again.</p>
+<p><strong>Relay.</strong> A long-running poller runs <code>SELECT ... FROM outbox WHERE available_at &lt;= now() AND published_at IS NULL ORDER BY available_at FOR UPDATE SKIP LOCKED LIMIT N</code>. Each claimed row is published to Kafka topic <code>events</code> with key = <code>user_id</code> (string) and <code>acks=all</code>. On success the relay sets <code>published_at</code>. On failure it increments <code>attempts</code>, records <code>last_error</code>, and sets <code>available_at = now() + 2^attempts</code> (capped at 256 s) for backoff. After <code>maxAttempts</code> the row is routed to the <code>events-dlq</code> topic.</p>
+<p><strong>Consumer.</strong> A consumer group <code>pulse-consumer</code> reads Kafka with manual offset commit. For each record it inserts into <code>processed_events</code> (unique <code>(consumer, event_id)</code>) inside the same DB transaction where it applies the effect: upsert <code>daily_aggregates</code> and write the raw event to ClickHouse in batches. Only after the DB commit does it commit the Kafka offset. On conflict (already processed) it rolls back, commits the offset, and exits — guaranteeing exactly-once effect.</p>
+<p><strong>Failure handling.</strong> Retries cover only transient errors (network, 5xx, timeout) with exponential backoff + jitter, max 5 attempts, then DLQ. <code>4xx</code> is never retried. Poison messages land in <code>events-dlq</code>; an alert fires on <code>dlq_size &gt; 0</code>; a replay procedure moves DLQ records back to <code>events</code> with the same key for reprocessing.</p>
+<p><strong>Connectivity (skeleton).</strong> <code>/healthz</code> → <code>200</code> when the process is alive (no dependency touch). <code>/readyz</code> → <code>200</code> only when PostgreSQL <code>Ping</code>, Kafka metadata list, Redis <code>PING</code>, and ClickHouse ping all succeed; otherwise <code>503</code>. Graceful shutdown on <code>SIGTERM</code>/<code>SIGINT</code>: readiness down, stop accepting connections, drain ≤ 10 s, close all clients and the pool, exit 0.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 scaffold.</strong> <code>go mod init</code>, create <code>cmd/ingest/main.go</code>, <code>internal/</code>, <code>migrations/</code>, <code>docker-compose.yml</code>, <code>Makefile</code>, <code>.env.example</code>. Docker Compose starts Kafka (KRaft), PostgreSQL, Redis, ClickHouse. Add CI stub.</li>
+<li><strong>M1 ingest API + outbox.</strong> <code>internal/config/config.go</code> parses env. <code>internal/middleware/</code> adds recovery, request ID, structured JSON <code>slog</code> logging. Migrations create <code>events</code>, <code>outbox</code>, <code>processed_events</code>. Implement <code>POST /v1/events</code> with validation and one-transaction write to <code>events</code> + <code>outbox</code>. Idempotency by <code>event_id</code> (unique constraint; same <code>event_id</code> → no duplicate row).</li>
+<li><strong>M2 relay to Kafka.</strong> Implement the poller with <code>FOR UPDATE SKIP LOCKED</code>, franz-go producer with key <code>user_id</code> and <code>acks=all</code>, backoff (<code>attempts</code>, <code>last_error</code>, <code>available_at</code>), mark <code>published_at</code>. Metric <code>outbox_unpublished</code>. Test that two relay instances never take the same rows.</li>
+<li><strong>M3 consumers.</strong> Aggregator computes <code>daily_aggregates</code>. Dedup via <code>processed_events</code> in one transaction. Manual offset commit. Retry with backoff, DLQ after N attempts. Raw sink to ClickHouse in batches (never one row at a time). Test: <code>kill -9</code> of the consumer loses no events; redelivery does not double the aggregate; malformed message → DLQ.</li>
+<li><strong>M4 Redis cache + limits.</strong> Cache-aside for top events and daily aggregates with TTL+jitter and <code>singleflight</code> on misses. Rate limit on ingest via Redis Lua token bucket (<code>429</code> + <code>Retry-After</code>). Distributed lock for background jobs via DB lease (<code>locked_until</code>, <code>locked_by</code>, <code>version</code> + heartbeat). Endpoint <code>GET /v1/stats/top?window=1d</code>.</li>
+<li><strong>M5 observability + tests.</strong> Prometheus metrics (ingest, lag, processed, DLQ, duration). Integration tests with testcontainers for Postgres, Kafka, Redis, ClickHouse. Tests for duplicate, DLQ, consumer restart. <code>go test -race</code>, linter, CI. Load test 1k events/s with lag measurement.</li>
+<li><strong>M6 docs + defense.</strong> Architecture diagram and flow description. Runbook: lag grows, DLQ grows, relay lags, ClickHouse unavailable. Replay procedure from DLQ. README with curl examples. Mock interview.</li>
+</ol>
+<p><strong>Minimal runnable example (relay poll loop):</strong></p>
+<pre><code class="language-go">func pollOnce(ctx context.Context, db *sqlpool.Pool, prod kafka.Producer) error {
+    rows, err := db.Query(ctx,
+        `SELECT id, topic, aggregate_id, payload FROM outbox
+         WHERE available_at &lt;= now() AND published_at IS NULL
+         ORDER BY available_at FOR UPDATE SKIP LOCKED LIMIT 10`)
+    if err != nil {
+        return err
+    }
+    defer rows.Close()
+    for rows.Next() {
+        var id int64
+        var topic, aggregateID string
+        var payload []byte
+        if err := rows.Scan(&amp;id, &amp;topic, &amp;aggregateID, &amp;payload); err != nil {
+            return err
+        }
+        if _, err := prod.Produce(ctx, &amp;kafka.Message{
+            Topic: topic, Key: []byte(aggregateID), Value: payload,
+        }); err != nil {
+            // backoff: bump attempts, set available_at
+            return err
+        }
+        if _, err := db.Exec(ctx, `UPDATE outbox SET published_at = now() WHERE id = $1`, id); err != nil {
+            return err
+        }
+    }
+    return nil
+}
+</code></pre>
+<p><em>What it does:</em> claims outbox rows without colliding with other relay instances, publishes to Kafka, marks published.<br />
+<em>Where it belongs:</em> <code>internal/relay/relay.go</code>.<br />
+<em>Verify after implementing:</em> two relay instances running simultaneously must not claim the same <code>outbox.id</code>; when Kafka stops, the outbox grows.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Kafka</td>
-<td>§3.1</td>
-<td>producer, consumer group, partitions</td>
-<td><code>internal/ingest</code></td>
+<tr>
+<td>One-transaction ingest</td>
+<td><code>events</code> + <code>outbox</code> written in a single DB transaction</td>
+<td>No dual-write divergence</td>
+<td>Service (repo)</td>
+<td>Lost event or orphaned outbox row</td>
+<td><code>POST /v1/events</code> → row in both tables; rollback on failure</td>
 </tr>
-<tr class="even">
-<td>Гарантии доставки</td>
-<td>§3.2</td>
-<td>manual commit, dedupe table</td>
-<td><code>processed_events</code></td>
+<tr>
+<td>Idempotency</td>
+<td><code>processed_events</code> unique <code>(consumer, event_id)</code>; effect + dedup in one transaction</td>
+<td>Exactly-once effect under redelivery</td>
+<td>Consumer + DB unique constraint</td>
+<td>Duplicate aggregate → wrong stats</td>
+<td>Same event processed twice → aggregate incremented once</td>
 </tr>
-<tr class="odd">
-<td>Outbox</td>
-<td>§3.3</td>
-<td>relay с <code>SKIP LOCKED</code></td>
-<td><code>outbox</code></td>
+<tr>
+<td>Outbox claim</td>
+<td><code>FOR UPDATE SKIP LOCKED</code>; <code>available_at &lt;= now()</code>, <code>published_at IS NULL</code></td>
+<td>Multiple relay instances without collision</td>
+<td>Relay poller</td>
+<td>Two instances take same row → duplicate publish</td>
+<td>Two relays → disjoint row sets</td>
 </tr>
-<tr class="even">
-<td>Retry/DLQ</td>
-<td>§3.4</td>
-<td>backoff, poison messages</td>
-<td><code>dlq</code></td>
+<tr>
+<td>Partition key</td>
+<td>Kafka key = <code>user_id</code></td>
+<td>Per-user ordering only</td>
+<td>Producer</td>
+<td>Cross-user ordering assumed → bug</td>
+<td>Events for one user in one partition</td>
 </tr>
-<tr class="odd">
-<td>Redis</td>
-<td>§3.5</td>
-<td>cache-aside, singleflight, rate limit</td>
-<td><code>internal/cache</code></td>
+<tr>
+<td>Delivery guarantee</td>
+<td>At-least-once Kafka + idempotent consumer</td>
+<td>Reliable delivery without exactly-once Kafka txns</td>
+<td>Kafka + consumer</td>
+<td>Message lost → gap in aggregates</td>
+<td><code>kill -9</code> consumer → no lost events on restart</td>
 </tr>
-<tr class="even">
-<td>ClickHouse</td>
-<td>§3.6</td>
-<td>MergeTree, агрегаты</td>
-<td><code>internal/sink</code></td>
+<tr>
+<td>Retry policy</td>
+<td>Transient only; exponential backoff + jitter; max 5; then DLQ</td>
+<td>Avoid amplifying failures</td>
+<td>Consumer/relay</td>
+<td>Retry on 4xx → waste / infinite loop</td>
+<td><code>4xx</code> never retried; DLQ after N</td>
 </tr>
-<tr class="odd">
-<td>Observability</td>
-<td>§3.7</td>
-<td>lag, events/sec, DLQ depth</td>
-<td>Prometheus</td>
+<tr>
+<td>DLQ</td>
+<td><code>events-dlq</code> topic; alert on <code>dlq_size &gt; 0</code>; replay with same key</td>
+<td>Handle poison messages</td>
+<td>Relay + ops</td>
+<td>Poison blocks the partition</td>
+<td>Malformed message → DLQ; alert fires</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>Token bucket per user/IP via Redis Lua; <code>429</code> + <code>Retry-After</code></td>
+<td>Abuse protection</td>
+<td>Middleware</td>
+<td>No limit → DB/Kafka overload</td>
+<td>Burst → <code>429</code></td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>TTL + jitter; singleflight on misses</td>
+<td>Reduce DB load; avoid thundering herd</td>
+<td>Service + Redis</td>
+<td>100 misses → 100 DB hits</td>
+<td>100 concurrent misses → 1 DB hit</td>
+</tr>
+<tr>
+<td>Timeouts</td>
+<td>Per-operation context timeouts; no retry on 4xx</td>
+<td>Bound slow clients</td>
+<td>All components</td>
+<td>Hung connection</td>
+<td>Slow client → timeout</td>
 </tr>
 </tbody>
 </table>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
+<ul>
+<li><strong>Dual-write divergence.</strong> Writing to PostgreSQL and Kafka separately can leave them out of sync. <em>Prevention:</em> outbox pattern — write to <code>outbox</code> in the same DB transaction as the event. <em>Test:</em> kill the process mid-transaction → neither table has a partial row.</li>
+<li><strong>Duplicate aggregate.</strong> Consumer redelivers the same Kafka record after a crash before offset commit. <em>Prevention:</em> dedup via <code>processed_events</code> in the same transaction as the effect. <em>Test:</em> replay the same event → aggregate incremented once.</li>
+<li><strong>Relay collision.</strong> Two relay instances poll and claim the same outbox row → duplicate Kafka publish. <em>Prevention:</em> <code>FOR UPDATE SKIP LOCKED</code>. <em>Test:</em> run two relays → disjoint <code>outbox.id</code> sets.</li>
+<li><strong>Outbox growth during Kafka outage.</strong> If Kafka is down, <code>published_at</code> is never set and the outbox grows. <em>Prevention:</em> monitor <code>outbox_unpublished</code>; alert; drain after recovery. <em>Test:</em> stop Kafka → outbox grows; restart → rows publish.</li>
+<li><strong>Poison message blocks partition.</strong> A malformed record that always fails blocks the consumer. <em>Prevention:</em> max attempts → DLQ; continue with next partition. <em>Test:</em> send malformed message → it lands in DLQ; partition continues.</li>
+<li><strong>Offset committed before effect.</strong> If the consumer commits the offset but crashes before applying the effect, the event is lost. <em>Prevention:</em> commit offset only after DB commit. <em>Test:</em> kill -9 after DB commit but before offset commit → redelivery applies effect once (dedup).</li>
+<li><strong>ClickHouse one-row inserts.</strong> Inserting raw events one at a time is slow and inefficient. <em>Prevention:</em> batch inserts. <em>Test:</em> 1k events/s → batches observed in ClickHouse.</li>
+<li><strong>Redis rate limit split-brain.</strong> In-memory rate limiters don't work across instances. <em>Prevention:</em> Redis Lua token bucket. <em>Test:</em> two instances → shared counter; burst → <code>429</code>.</li>
+<li><strong>Cache stampede.</strong> 100 concurrent misses for one key hit the DB 100 times. <em>Prevention:</em> <code>singleflight</code>. <em>Test:</em> 100 concurrent misses → 1 DB hit.</li>
+<li><strong>Backoff too aggressive / too gentle.</strong> <code>2^attempts</code> can overwhelm a recovering dependency or delay recovery too long. <em>Prevention:</em> cap at 256 s, add jitter, monitor <code>outbox_unpublished</code>. <em>Test:</em> Kafka restart → outbox drains within expected time.</li>
+<li><strong>Kafka retention vs dedup TTL.</strong> <code>processed_events</code> retention must exceed Kafka retention + safety margin (dedup 9–10 days vs Kafka 7 days). <em>Prevention:</em> size <code>processed_events</code> retention accordingly. <em>Test:</em> old redelivery after Kafka retention → still deduped.</li>
+<li><strong><code>occurred_at</code> in the future.</strong> Bad client clocks create future timestamps. <em>Prevention:</em> validation rejects future <code>occurred_at</code>. <em>Test:</em> future timestamp → <code>422</code>.</li>
+</ul>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Infrastructure</td>
+<td>§1 Overview, §3 Implementation (M0), §4 Rules</td>
+<td><code>make up</code>; <code>make topics</code> creates <code>events</code>/<code>events-dlq</code>; <code>curl /readyz</code> → <code>200</code>; all four containers healthy</td>
+</tr>
+<tr>
+<td>M1 Ingest API + outbox</td>
+<td>§2 Ingest, §3 Implementation (M1), §4 One-transaction ingest</td>
+<td><code>POST /v1/events</code> → row in <code>events</code> + <code>outbox</code>; same <code>event_id</code> → no duplicate row</td>
+</tr>
+<tr>
+<td>M2 Relay to Kafka</td>
+<td>§2 Relay, §4 Outbox claim / delivery guarantee</td>
+<td>Two relay instances → disjoint rows; Kafka stop → outbox grows; <code>outbox_unpublished</code> metric</td>
+</tr>
+<tr>
+<td>M3 Consumers</td>
+<td>§2 Consumer / failure handling, §4 Idempotency</td>
+<td><code>kill -9</code> → no lost events; redelivery → no double aggregate; malformed → DLQ</td>
+</tr>
+<tr>
+<td>M4 Redis + limits</td>
+<td>§2 Cache/rate limit, §4 Cache/rate limit rules</td>
+<td>100 misses → 1 DB hit; burst → <code>429</code> + <code>Retry-After</code>; two workers → one background job</td>
+</tr>
+<tr>
+<td>M5 Observability + tests</td>
+<td>§5 Failure scenarios, §7 Test Coverage</td>
+<td><code>go test -race</code>; testcontainers integration tests pass; load test 1k events/s with lag dashboard</td>
+</tr>
+<tr>
+<td>M6 Docs + defense</td>
+<td>§6 Verification, §8 Additional material</td>
+<td>Runbook lets another engineer diagnose lag; replay procedure from DLQ works</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests are part of acceptance, not an afterthought.</p>
+<p><strong>What to test and why:</strong></p>
+<ul>
+<li><strong>Unit tests:</strong> validation logic (<code>event_type</code>, <code>user_id</code>, <code>occurred_at</code>), idempotency outcomes, backoff calculation, dedup logic. <em>Why:</em> fast and deterministic for business rules.</li>
+<li><strong>Handler/API tests with <code>httptest</code>:</strong> status codes (<code>201</code>, <code>400</code>, <code>422</code>, <code>429</code>), idempotent replay. <em>Why:</em> proves the ingest contract.</li>
+<li><strong>Integration tests with testcontainers</strong> (real PostgreSQL, Kafka, Redis, ClickHouse): migrations from scratch, repository methods, outbox claim, end-to-end ingest→Kafka→aggregate. <em>Why:</em> catches cross-service and SQL issues.</li>
+<li><strong>End-to-end tests:</strong> <code>POST /v1/events</code> → Kafka → consumer → <code>daily_aggregates</code> + ClickHouse. <em>Why:</em> verifies the complete pipeline.</li>
+<li><strong>Negative tests:</strong> invalid <code>event_type</code>, <code>user_id &lt;= 0</code>, future <code>occurred_at</code>, malformed JSON, duplicate <code>event_id</code>, rate limit <code>429</code>.</li>
+<li><strong>Failure scenarios:</strong> Kafka unavailable, ClickHouse unavailable, DB unavailable, consumer crash (<code>kill -9</code>), DLQ after max attempts, graceful shutdown.</li>
+<li><strong>Concurrency tests:</strong> two relay instances, parallel ingest requests, <code>-race</code>, idempotency under concurrency.</li>
+<li><strong>Observability assertions:</strong> metrics exposed, logs contain request ID, health/readiness behavior.</li>
+</ul>
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// Idempotency: same event_id → no duplicate row
+func TestIngestIdempotent(t *testing.T) {
+    body := `{&quot;event_type&quot;:&quot;page_view&quot;,&quot;user_id&quot;:1,&quot;occurred_at&quot;:&quot;2026-01-01T00:00:00Z&quot;,&quot;payload&quot;:{}}`
+    req1 := httptest.NewRequest(http.MethodPost, &quot;/v1/events&quot;, strings.NewReader(body))
+    req1.Header.Set(&quot;Idempotency-Key&quot;, &quot;key-1&quot;)
+    rr1 := httptest.NewRecorder()
+    handler.ServeHTTP(rr1, req1)
+    if rr1.Code != http.StatusCreated {
+        t.Fatalf(&quot;first POST: %d&quot;, rr1.Code)
+    }
+    req2 := httptest.NewRequest(http.MethodPost, &quot;/v1/events&quot;, strings.NewReader(body))
+    req2.Header.Set(&quot;Idempotency-Key&quot;, &quot;key-1&quot;)
+    rr2 := httptest.NewRecorder()
+    handler.ServeHTTP(rr2, req2)
+    if rr2.Code != http.StatusCreated {
+        t.Fatalf(&quot;replay POST: %d&quot;, rr2.Code)
+    }
+    var count int
+    db.QueryRow(ctx, `SELECT count(*) FROM events WHERE payload = $1`, body).Scan(&amp;count)
+    if count != 1 {
+        t.Fatalf(&quot;expected 1 event, got %d&quot;, count)
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/handler/...</code></p>
+<pre><code class="language-go">// Outbox claim: two pollers must not take the same row
+func TestOutboxClaimNoCollision(t *testing.T) {
+    // insert 20 outbox rows, run two pollers concurrently, assert disjoint id sets
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/relay/...</code></p>
+<p><strong>Test environment:</strong> Docker/testcontainers for PostgreSQL, Kafka, Redis, ClickHouse; env vars <code>DATABASE_URL</code>, <code>KAFKA_BROKERS</code>, <code>REDIS_ADDR</code>, <code>CLICKHOUSE_ADDR</code>; fixtures in <code>TestMain</code>; cleanup via <code>t.Cleanup</code>. Deterministic assertions: fixed timestamps, seeded data, no wall-clock reliance.</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> service + relay packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions.</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] Tests run with <code>-race</code> and pass.<br />
+- [ ] Outbox claim tested with two concurrent pollers.<br />
+- [ ] DLQ and lag visible in metrics.<br />
+- [ ] No PII in logs; no secrets in repo.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>kafka-topics --list</code> — verify topics exist.<br />
+- <code>redis-cli ping</code> → <code>PONG</code>; <code>redis-cli get &lt;key&gt;</code> — inspect rate-limit counters.<br />
+- <code>pg_isready</code> / <code>pg_isready -d "$DATABASE_URL"</code> — PostgreSQL reachability.<br />
+- <code>docker compose logs</code> — container output.<br />
+- <code>go test -race -v</code> — race detection and verbose tests.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS)</code> — slow outbox poll query diagnosis.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- KRaft Kafka (no Zookeeper) simplifies ops but requires Kafka 4.x.<br />
+- Read Committed is sufficient; no distributed transactions (outbox instead).<br />
+- <code>singleflight</code> on cache misses prevents thundering herd; TTL+jitter prevents stampede expiry.<br />
+- In-memory rate limiting does not work in a cluster; use Redis Lua.</p>
+<p><strong>Self-check questions:</strong><br />
+1. Why write to <code>outbox</code> instead of publishing to Kafka directly from the handler?<br />
+2. What does <code>FOR UPDATE SKIP LOCKED</code> buy the relay?<br />
+3. How does the consumer guarantee exactly-once effect?<br />
+4. Where does the partition key come from, and what does it guarantee?<br />
+5. What happens to a message after <code>maxAttempts</code> failures?</p>
+<p><strong>Optional extensions:</strong> schema registry (Protobuf), Debezium CDC, exactly-once Kafka transactions, multi-tenant isolation, exactly-once consumer with Kafka transactions.</p>
+<p><strong>Authoritative sources:</strong> Apache Kafka docs (KRaft, idempotent producer), <code>franz-go</code> documentation, PostgreSQL <code>FOR UPDATE SKIP LOCKED</code>, Redis Lua scripting, "Designing Data-Intensive Applications" (outbox pattern, idempotent consumers).</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
+<ul>
+<li><strong>Exactly-once semantics via Kafka transactions:</strong> relevant when Pulse needs stronger guarantees than idempotent consumers.</li>
+<li><strong>Debezium CDC:</strong> an alternative to the outbox pattern for capturing DB changes.</li>
+<li><strong>Schema registry / Protobuf:</strong> schema evolution for events, used in production pipelines.</li>
+<li><strong>Stream processing (ksqlDB, Flink):</strong> complex event processing beyond simple aggregation.</li>
+<li><strong>ClickHouse MergeTree and materialized views:</strong> analytics-scale rollups (Project 04 Ledger uses ClickHouse too).</li>
+<li><strong>Distributed tracing across services:</strong> OTel propagation through Kafka (Project 03 Mesh covers traces).</li>
+<li><strong>Rate limiting algorithms:</strong> token bucket vs leaky bucket vs fixed window (Project 07 Gate covers rate limiting).</li>
+</ul>
+<hr />
 
+      <h2 id="skills">What you will learn</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
+<ul>
+<li><code>events</code> (event_id uuid PK, event_type text, user_id bigint, payload jsonb, occurred_at timestamptz, created_at timestamptz).</li>
+<li><code>outbox</code> (id bigserial PK, topic text, aggregate_id text, payload jsonb, created_at timestamptz, available_at timestamptz, attempts int default 0, last_error text, locked_at timestamptz, published_at timestamptz).</li>
+<li><code>processed_events</code> (consumer text, event_id uuid, processed_at timestamptz, PK(consumer, event_id)).</li>
+<li><code>daily_aggregates</code> (day date, user_id bigint, event_type text, count bigint, PK(day, user_id, event_type)).</li>
+</ul>
+<p>Invariant: <code>processed_events</code> dedup and the business effect are in the same transaction; <code>outbox</code> rows are claimed with <code>FOR UPDATE SKIP LOCKED</code>.</p>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
+<ul>
+<li>Client <code>POST /v1/events</code> → write <code>events</code> + <code>outbox</code> in one DB transaction → <code>201</code>.</li>
+<li>Relay claims <code>outbox</code> rows (<code>available_at &lt;= now()</code>, <code>published_at IS NULL</code>, <code>FOR UPDATE SKIP LOCKED</code>) → publish to Kafka with key <code>user_id</code> → mark <code>published_at</code>.</li>
+<li>Consumer reads Kafka (manual commit after processing) → dedupe via <code>processed_events</code> in one transaction → apply effect (daily aggregate in PostgreSQL + raw event to ClickHouse in batches) → commit offset.</li>
+<li>On failure after N attempts → route to <code>events-dlq</code>.</li>
+</ul>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
+<ul>
+<li>No authentication in MVP; events are keyed by <code>user_id</code> from the payload.</li>
+<li><code>aggregate_id</code> (= <code>user_id</code>) is the Kafka partition key: ordering guaranteed per user only.</li>
+<li>Access control is out of scope for Pulse; tenant isolation belongs to later projects.</li>
+</ul>
+<h3 id="validation-rules-and-edge-cases">Validation rules and edge cases</h3>
+<ul>
+<li><code>event_type</code> ∈ {page_view, signup, purchase}; <code>user_id</code> &gt; 0; <code>occurred_at</code> not in the future.</li>
+<li>Malformed events → <code>400</code>; invalid payload → <code>422</code>.</li>
+<li>Duplicate <code>event_id</code> (same client) → idempotent replay; different body with same <code>event_id</code> → <code>409</code>.</li>
+</ul>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>HTTP (ingest API):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Body</th>
+<th>Success</th>
+<th>Errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/events</code></td>
+<td><code>{event_type, user_id, occurred_at, payload}</code></td>
+<td><code>201</code></td>
+<td><code>400/422/429</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/stats/top?window=1d</code></td>
+<td>—</td>
+<td><code>200</code></td>
+<td><code>400</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Database:</strong></p>
+<ul>
+<li><code>events</code> — source of truth for raw events.</li>
+<li><code>outbox</code> — reliable event queue (eliminates dual write).</li>
+<li><code>processed_events</code> — idempotency dedup table.</li>
+<li><code>daily_aggregates</code> — precomputed rollups.</li>
+</ul>
+<p><strong>Kafka contracts:</strong></p>
+<ul>
+<li>Topic <code>events</code>: key = <code>user_id</code> (string), value = JSON event. <code>acks=all</code>, idempotent producer (default in franz-go).</li>
+<li>Topic <code>events-dlq</code>: key = original record key, value = original record.</li>
+</ul>
+<p><strong>Consumer contracts:</strong></p>
+<ul>
+<li>Consumer group <code>pulse-consumer</code>; manual offset commit after processing.</li>
+<li><code>CooperativeStickyBalancer</code>; <code>DisableAutoCommit</code>.</li>
+<li>Offset committed only for successfully processed records; per-partition monotonic offsets.</li>
+</ul>
+<h3 id="idempotency-rules-retries-timeouts-rate-limits">Idempotency rules, retries, timeouts, rate limits</h3>
+<ul>
+<li><strong>Idempotency:</strong> <code>processed_events</code> insert + effect in one DB transaction; unique index on <code>(consumer, event_id)</code>. On conflict → roll back, commit offset, exit.</li>
+<li><strong>Retries:</strong> only transient errors (network, 5xx, timeout); exponential backoff + jitter; max 5 attempts; then DLQ.</li>
+<li><strong>DLQ:</strong> <code>events-dlq</code> topic; alert on <code>dlq_size &gt; 0</code>; replay procedure moves DLQ records back to <code>events</code> with the same key.</li>
+<li><strong>Backpressure:</strong> bounded buffer; <code>PollRecords(ctx, N)</code>; batch by row count or timer.</li>
+<li><strong>Rate limit:</strong> token bucket per user/IP via Redis Lua; <code>429</code> + <code>Retry-After</code>.</li>
+</ul>
+<h3 id="transaction-boundaries-locking-isolation-level-consistency">Transaction boundaries, locking, isolation level, consistency</h3>
+<ul>
+<li>Ingest: one PostgreSQL transaction writes <code>events</code> + <code>outbox</code> (Read Committed).</li>
+<li>Consumer: one transaction inserts <code>processed_events</code> + applies effect; offset committed <em>after</em> DB commit.</li>
+<li>Relay: claim with <code>FOR UPDATE SKIP LOCKED</code>; publish outside the transaction; mark <code>published_at</code> after success.</li>
+<li>Isolation: Read Committed; no cross-service distributed transactions (outbox pattern instead).</li>
+</ul>
+<h3 id="event-contracts-partition-keys-delivery-guarantees-outbox-relay-retries-dlq">Event contracts, partition keys, delivery guarantees, outbox/relay, retries, DLQ</h3>
+<ul>
+<li><strong>Delivery guarantee:</strong> at-least-once (Kafka) + idempotent consumer (DB dedup) = exactly-once effect.</li>
+<li><strong>Partition key:</strong> <code>user_id</code> → ordering per user; partition count = 6 (upper bound on consumer parallelism).</li>
+<li><strong>Outbox:</strong> polled by relay; <code>SKIP LOCKED</code> allows multiple relay instances; <code>available_at</code> implements backoff; <code>locked_at</code> handles stuck rows (5-minute lease).</li>
+<li><strong>DLQ:</strong> poison messages after <code>maxAttempts</code>; replay with dedup retention &gt;= Kafka retention + safety margin (dedup 9–10 days vs Kafka 7 days).</li>
+<li><strong>Retry/backoff:</strong> <code>attempts</code>, <code>last_error</code>, <code>available_at = now() + 2^attempts seconds</code> (capped at 256 s).</li>
+</ul>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
+<p>Not applicable (no money). Timestamps use <code>timestamptz</code> (PostgreSQL) and <code>DateTime64(3)</code> (ClickHouse).</p>
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
+<ul>
+<li>No authentication/authorization (belongs to TaskFlow/Mesh).</li>
+<li>No exactly-once via Kafka transactions (idempotent consumer instead).</li>
+<li>No schema registry in MVP (JSON events; Protobuf optional).</li>
+<li>No Debezium CDC (outbox polling instead).</li>
+<li>No multi-tenant isolation.</li>
+</ul>
+<hr />
 
-      <h2 id="ideas">Ключевые идеи</h2>
-      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <h2 id="ideas">Key ideas</h2>
+      <p>Five or six ideas the project rests on. Full explanation with code and trade-offs is in the theory.</p>
       <ul class="checklist">
-        <li>Kafka — лог; порядок только внутри партиции, ключ задаёт партицию.</li>
-        <li>At-least-once + идемпотентный консьюмер; дедуп в одной транзакции с эффектом.</li>
-        <li>Outbox + relay <code>SKIP LOCKED</code> убирает dual write.</li>
-        <li>Offset коммитим после обработки; retry с backoff, DLQ для poison.</li>
-        <li>Redis: cache-aside, TTL+jitter, singleflight; in-memory rate limit не работает в кластере.</li>
-        <li>ClickHouse: MergeTree, батчи, <code>ORDER BY</code> под запросы; lag и DLQ — главные метрики.</li>
+        <li>Kafka is a log; ordering only within a partition, and the key determines the partition.</li>
+        <li>At-least-once + idempotent consumer; dedup in the same transaction as the effect.</li>
+        <li>Outbox + relay <code>SKIP LOCKED</code> removes dual write.</li>
+        <li>Commit the offset after processing; retry with backoff, DLQ for poison.</li>
+        <li>Redis: cache-aside, TTL+jitter, singleflight; in-memory rate limiting does not work in a cluster.</li>
+        <li>ClickHouse: MergeTree, batches, <code>ORDER BY</code> for queries; lag and DLQ are the main metrics.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Читать теорию проекта</a>
-        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
-      <h2 id="deliverables">Что сдать</h2>
-      <p>Работа разбита на 7 milestone'ов и 32 задач — это примерно 48 часов.
-      У каждого шага свой результат и acceptance-критерий:</p>
+      <h2 id="deliverables">What to deliver</h2>
+      <p>The work is split into 7 milestones and 45 tasks — about 48 hours.
+      Each step has its own deliverable and acceptance criterion:</p>
       <div class="button-list">
-      <a class="button" href="steps.html#m0"><strong>M0</strong> · Инфраструктура <span class="button-meta">4 ч</span></a>
-      <a class="button" href="steps.html#m1"><strong>M1</strong> · Ingest API + outbox <span class="button-meta">6 ч</span></a>
-      <a class="button" href="steps.html#m2"><strong>M2</strong> · Relay в Kafka <span class="button-meta">6 ч</span></a>
-      <a class="button" href="steps.html#m3"><strong>M3</strong> · Консьюмеры <span class="button-meta">10 ч</span></a>
-      <a class="button" href="steps.html#m4"><strong>M4</strong> · Redis: кэш и лимиты <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m5"><strong>M5</strong> · Наблюдаемость и тесты <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m6"><strong>M6</strong> · Документация и защита <span class="button-meta">6 ч</span></a>
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · Infrastructure <span class="button-meta">4 h</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · Ingest API + outbox <span class="button-meta">6 h</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Relay to Kafka <span class="button-meta">6 h</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Consumers <span class="button-meta">10 h</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Redis: cache and limits <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Observability and tests <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Documentation and defense <span class="button-meta">6 h</span></a>
       </div>
 
-      <h2 id="criteria">Критерии приёмки</h2>
-      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+      <h2 id="criteria">Acceptance criteria</h2>
+      <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li><code>make up</code> поднимает весь стек; <code>make demo</code>
-отправляет 100 событий и показывает агрегаты.</li>
-<li>Потеря консьюмера не теряет события; повтор не дублирует
-агрегаты.</li>
-<li>DLQ и lag видны в метриках, есть алерт-описание.</li>
-<li>Redis-кэш инвалидируется, TTL с jitter, есть singleflight.</li>
-<li>ClickHouse получает батчи, а не по одной строке.</li>
-<li>Тесты с реальными зависимостями проходят в CI.</li>
+<li>[ ] <code>make up</code> brings up the whole stack; <code>make demo</code> sends 100 events and shows aggregates.</li>
+<li>[ ] Losing a consumer loses no events; a repeat does not duplicate aggregates.</li>
+<li>[ ] DLQ and lag are visible in metrics, and an alert description exists.</li>
+<li>[ ] The Redis cache is invalidated, TTL has jitter, and singleflight is present.</li>
+<li>[ ] ClickHouse receives batches, not one row at a time.</li>
+<li>[ ] Tests with real dependencies pass in CI.</li>
 </ul>
-
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+  <nav class="lesson-nav" aria-label="Navigation: project assignments">
     <a class="button" rel="prev" href="../../projects/01-taskflow/task.html">← 01 TaskFlow</a> <a class="button" rel="next" href="../../projects/03-mesh/task.html">03 Mesh →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 02, задание. Канонический исходник: <code>PROJECT.md</code>;
-  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 02, assignment. Canonical source: <code>PROJECT.md</code>;
+  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
 </footer>
-
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
 </body>
 </html>

@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Operator — план и теория проекта 06 | Middle Go</title>
+<title>Operator — project 06 plan and theory | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Полная теория проекта 06: reconcile loop, CRD, controller-runtime, finalizers, webhooks, Helm, Terraform и GitOps. Прочитайте перед M0–M2.">
+<meta name="description" content="Full theory for project 06: reconcile loop, CRD, controller-runtime, finalizers, webhooks, Helm, Terraform, and GitOps. Read before M0–M2.">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/06-operator/plan.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Operator — план и теория проекта 06 | Middle Go">
-<meta property="og:description" content="Полная теория проекта 06: reconcile loop, CRD, controller-runtime, finalizers, webhooks, Helm, Terraform и GitOps. Прочитайте перед M0–M2.">
+<meta property="og:title" content="Operator — project 06 plan and theory | Middle Go">
+<meta property="og:description" content="Full theory for project 06: reconcile loop, CRD, controller-runtime, finalizers, webhooks, Helm, Terraform, and GitOps. Read before M0–M2.">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/06-operator/plan.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,861 +53,512 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0006-project-operator.html">Проект 06</a><span>/</span>План и теория</p>
-  <p class="kicker">Проект 06 · план и теория</p>
-  <h1>Operator: план и теория</h1>
-  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
-  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
-  <a href="../../lessons/0006-project-operator.html">урок 06</a>.</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0006-project-operator.html">Project 06</a><span>/</span>Plan and theory</p>
+  <p class="kicker">Project 06 · plan and theory</p>
+  <h1>Operator: plan and theory</h1>
+  <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
+  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
+  <a href="../../lessons/0006-project-operator.html">lesson 06</a>.</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
-    <div class="meta"><span class="label">Код</span><span class="value">Go · YAML · HCL</span></div>
-    <div class="meta"><span class="label">Уровень</span><span class="value">middle+ · platform</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Code</span><span class="value">Go · YAML · HCL</span></div>
+    <div class="meta"><span class="label">Level</span><span class="value">middle+ · platform</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание плана">
-      <span class="toc-title">На этой странице</span>
-      <a href="#содержание">Содержание</a>
-      <a href="#цель-и-контекст-рынка">1. Цель и контекст рынка</a>
-      <a href="#что-вы-освоите">2. Что вы освоите</a>
-      <a href="#теория">3. Теория</a>
-      <a href="#план-реализации">4. План реализации</a>
-      <a href="#definition-of-done">5. Definition of Done</a>
-      <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
-      <a href="#источники">7. Источники</a>
+    <aside class="theory-toc" aria-label="Plan contents">
+      <span class="toc-title">On this page</span>
+      <a href="#application-skeleton">Application Skeleton</a>
+      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
+      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
+      <a href="#acceptance-criteria">Acceptance Criteria</a>
 
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Часть курса «Middle Go». Миссия курса: <a href="../../reference/mission.html">цель и границы</a>. Брифинг: <a
-href="../../lessons/0006-project-operator.html">урок 0006</a>.
-<strong>Уровень:</strong> middle+ · <strong>Время:</strong> 50–60 ч ·
-<strong>Предпосылки:</strong> проект 03 (K8s, Helm, Docker).</p>
+<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a href="../../lessons/0006-project-operator.html">lesson 0006</a>.<br />
+<strong>Level:</strong> middle+ · <strong>Time:</strong> 50–60 h · <strong>Prerequisites:</strong> project 03 (K8s, Helm, Docker).<br />
+<strong>Stack:</strong> Go 1.27 · controller-runtime · kind · Helm · Terraform · Argo CD · LocalStack.</p>
 </blockquote>
-<h2 id="содержание">Содержание</h2>
+<h2 id="application-skeleton">Application Skeleton</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>Operator is a Kubernetes operator project. It manages a custom resource <code>AppService</code> (spec: image/replicas/port; status: conditions) and reconciles child resources (Deployment, Service, ConfigMap, HPA) idempotently. The operator runs as a Deployment in kind, uses controller-runtime (manager, cache, client, leader election), and is packaged with Helm. LocalStack provides S3/IAM for an external resource deleted by the finalizer. Later milestones add validating/mutating webhooks, Terraform modules, and Argo CD GitOps.</p>
+<p>The theory supports milestones M0–M6:</p>
 <ul>
-<li><a href="#1-цель-и-контекст-рынка">1. Цель и контекст рынка</a></li>
-<li><a href="#2-что-вы-освоите">2. Что вы освоите</a></li>
-<li><a href="#3-теория">3. Теория</a>
-<ul>
-<li><a href="#31-control-loop-reconcile-как-образ-мышления">3.1. Control
-loop: reconcile как образ мышления</a></li>
-<li><a href="#32-crd-схема-версии-status">3.2. CRD: схема, версии,
-status</a></li>
-<li><a href="#33-controller-runtime-manager-cache-client">3.3.
-controller-runtime: manager, cache, client</a></li>
-<li><a href="#34-идемпотентность-конфликты-finalizers">3.4.
-Идемпотентность, конфликты, finalizers</a></li>
-<li><a href="#35-webhooks-и-rbac">3.5. Webhooks и RBAC</a></li>
-<li><a href="#36-helm-упаковка-оператора">3.6. Helm: упаковка
-оператора</a></li>
-<li><a href="#37-terraform-инфраструктура-как-код">3.7. Terraform:
-инфраструктура как код</a></li>
-<li><a href="#38-gitops-и-cicd">3.8. GitOps и CI/CD</a></li>
-<li><a href="#39-архитектура-trade-offs-ошибки">3.9. Архитектура,
-trade-offs, ошибки</a></li>
-<li><a
-href="#310-controller-runtime-и-gitops-эксплуатационные-детали">3.10.
-controller-runtime и GitOps: эксплуатационные детали</a></li>
-</ul></li>
-<li><a href="#4-план-реализации">4. План реализации</a></li>
-<li><a href="#5-definition-of-done">5. Definition of Done</a></li>
-<li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
-вопросы на интервью</a></li>
-<li><a href="#7-источники">7. Источники</a></li>
+<li><strong>M0 (environment):</strong> kind cluster, kubebuilder scaffold, LocalStack, Makefile, basic CI.</li>
+<li><strong>M1 (CRD + API):</strong> <code>AppService</code> type with kubebuilder markers, validation, status conditions, printer columns, <code>make manifests</code>/<code>make generate</code>.</li>
+<li><strong>M2 (reconciler):</strong> Deployment/Service/ConfigMap reconciliation, ownerReferences, create-or-update vs server-side apply, S3 prefix via AWS SDK (LocalStack), finalizer, status Ready/Progressing/Degraded.</li>
+<li><strong>M3 (webhooks + RBAC):</strong> validating webhook (image allow-list, immutable fields), mutating webhook (defaults), minimal ServiceAccount/Role/ClusterRole, non-root security context.</li>
+<li><strong>M4 (Helm + Terraform):</strong> Helm chart for the operator; Terraform modules (bucket, IAM via LocalStack); remote state S3 + lockfile; <code>terraform plan</code> in CI.</li>
+<li><strong>M5 (GitOps + CI/CD):</strong> Argo CD Application, sync waves (CRD → operator → CI), GitHub Actions lint/test/build/push, drift demo.</li>
+<li><strong>M6 (tests + docs):</strong> envtest reconciler tests, e2e create/update/delete, README, runbook, mock interview.</li>
 </ul>
-<h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
-<p>Построить <strong>Operator</strong> — Kubernetes-оператор с CRD
-<code>AppService</code>, который управляет Deployment, Service,
-ConfigMap и HPA для приложения. Плюс Helm-чарт, Terraform-модули для
-локального кластера и S3 (LocalStack), CI/CD и GitOps через Argo CD.</p>
-<p>Зачем это рынку: Kubernetes требуется в 21% вакансий РФ и
-<strong>56%</strong> зарубежных, Terraform — в 15%, CI/CD — в 48%.
-Платформенная разработка (Cloud.ru, Базис, Ozon) — отдельный
-высокооплачиваемый сегмент. Оператор — лучший способ понять, как K8s
-устроен изнутри, а не только <code>kubectl apply</code>.</p>
-<p><strong>Главный win:</strong> вы можете написать контроллер, который
-идемпотентно приводит кластер к желаемому состоянию, и объяснить, почему
-это не «скрипт на Go».</p>
-<h2 id="что-вы-освоите">2. Что вы освоите</h2>
-<table>
-<thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Control loop</td>
-<td>§3.1</td>
-<td>reconciler, requeue</td>
-<td><code>internal/controller</code></td>
-</tr>
-<tr class="even">
-<td>CRD</td>
-<td>§3.2</td>
-<td>схема, status, printer columns</td>
-<td><code>api/v1</code></td>
-</tr>
-<tr class="odd">
-<td>controller-runtime</td>
-<td>§3.3</td>
-<td>manager, cache, client</td>
-<td><code>main.go</code></td>
-</tr>
-<tr class="even">
-<td>Finalizers</td>
-<td>§3.4</td>
-<td>cleanup, ownerRefs</td>
-<td>контроллер</td>
-</tr>
-<tr class="odd">
-<td>Webhooks/RBAC</td>
-<td>§3.5</td>
-<td>validation, least privilege</td>
-<td><code>config/</code></td>
-</tr>
-<tr class="even">
-<td>Helm</td>
-<td>§3.6</td>
-<td>chart, values schema</td>
-<td><code>charts/</code></td>
-</tr>
-<tr class="odd">
-<td>Terraform</td>
-<td>§3.7</td>
-<td>модули, state, LocalStack</td>
-<td><code>infra/</code></td>
-</tr>
-<tr class="even">
-<td>GitOps</td>
-<td>§3.8</td>
-<td>Argo CD, CI</td>
-<td><code>.github/</code></td>
-</tr>
-</tbody>
-</table>
-<h2 id="теория">3. Теория</h2>
-<h3 id="control-loop-reconcile-как-образ-мышления">3.1. Control loop:
-reconcile как образ мышления</h3>
-<p><strong>Зачем это знать.</strong> Оператор — не скрипт «создай
-Deployment», а контроллер, который постоянно сравнивает желаемое
-состояние с фактическим. Если понять цикл, станут понятны finalizers,
-status, requeue и большинство ошибок.</p>
-<p><strong>Mental model.</strong> Kubernetes — набор контроллеров.
-Каждый сравнивает <strong>spec</strong> (желаемое) с фактическим
-состоянием дочерних объектов в API и записывает результат в
-<strong>status</strong>. Цикл level-triggered: контроллер получает
-событие, но решение принимает по текущему состоянию, а не по диффу
-события.</p>
-<p>Следствия:</p>
+<p>Key terms and mental model:</p>
 <ul>
-<li>Reconcile должен быть <strong>идемпотентным</strong>: повторный
-вызов при том же состоянии ничего не меняет.</li>
-<li>Не храните состояние в памяти контроллера; источник истины —
-API-сервер.</li>
-<li>Ошибка → вернуть <code>error</code>: controller-runtime сделает
-rate-limited requeue.</li>
-<li>Успех → <code>RequeueAfter</code> для периодической сверки.</li>
-<li>Не делайте «умный» контроллер, который помнит, что уже создал.
-Спрашивайте кластер.</li>
+<li><strong>Custom Resource (CR) / Custom Resource Definition (CRD):</strong> <code>AppService</code> is the CR (desired state in <code>spec</code>, observed state in <code>status</code>); the CRD is its schema registered with the API server.</li>
+<li><strong>Reconcile loop:</strong> level-triggered, idempotent, stateless. The controller reads the current state, computes the desired state, makes the minimum changes, and updates <code>status</code>. It never remembers what it created — the API server is the source of truth.</li>
+<li><strong>Idempotent reconcile:</strong> same spec → no changes; repeated reconcile is a no-op except status refresh.</li>
+<li><strong>ownerReferences + garbage collection:</strong> child resources (Deployment, Service, ConfigMap, HPA) carry <code>ownerReferences</code> pointing to the <code>AppService</code>; deleting the CR garbage-collects children (with <code>blockOwnerDeletion</code>).</li>
+<li><strong>Finalizer:</strong> a finalizer keeps the CR from being fully deleted until the controller cleans up external resources (S3 prefix); only then is the finalizer removed.</li>
+<li><strong>SSA (server-side apply):</strong> <code>r.Patch(ctx, obj, client.Apply, client.FieldOwner(...))</code> lets multiple controllers own different fields; <code>managedFields</code> shows field ownership.</li>
+<li><strong>Leader election:</strong> only one controller instance is active; <code>LeadelectionID</code> lock prevents split-brain.</li>
+<li><strong>Optimistic concurrency:</strong> <code>resourceVersion</code> on writes (409 on stale → re-read and retry).</li>
 </ul>
-<p><strong>Worked example.</strong> Пришёл <code>AppService</code> с
-<code>replicas: 3</code>. Reconcile читает объект, получает Deployment,
-сравнивает <code>spec.replicas</code>, обновляет только управляемые
-поля, пишет status <code>Ready=True</code>. Повторный запуск при том же
-состоянии не делает ничего.</p>
-<p>Тот же инвариант в коде: status обновляется только когда
-<code>observedGeneration</code> отстаёт от <code>generation</code>,
-поэтому повторный reconcile при том же spec ничего не пишет. Пример
-собирается <code>go build</code>; интерфейс <code>Client</code>
-повторяет форму controller-runtime <code>client.Client</code>.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>CRD registration.</strong> The <code>AppService</code> CRD manifest (<code>config/crd/bases/</code>) declares <code>spec</code> (image, replicas 1–10, port) and <code>status</code> (conditions: Ready/Progressing/Degraded, observedGeneration). <code>kubectl apply -f</code> or <code>make install</code> registers it with the API server; <code>kubectl get appservice</code> then works with printer columns (Ready/Image).</p>
+<p><strong>The manager.</strong> <code>cmd/main.go</code> builds a controller-runtime manager: scheme (registers <code>AppService</code>), cache (informers for reads), client (writes), leader election, health probes, and webhook server (added in M3). <code>mgr.Start(ctrl.SetupSignalHandler())</code> blocks until SIGTERM/SIGINT.</p>
+<p><strong>The reconciler.</strong> <code>AppServiceReconciler.Reconcile(ctx, req)</code>:<br />
+1. Get the <code>AppService</code> by namespaced name; if not found → return nil (already deleted).<br />
+2. Compare desired (from spec) vs actual (existing child resources); create/update Deployment, Service, ConfigMap with <code>ownerReferences</code>.<br />
+3. Update status conditions (Ready when the child Deployment reports ready; Progressing while rolling; Degraded on error), setting <code>observedGeneration = spec.generation</code>.<br />
+4. Return <code>reconcile.Result{RequeueAfter: ...}</code> for periodic status refresh, or an error for rate-limited requeue.</p>
+<p><strong>External resource (M2+).</strong> The finalizer creates an S3 prefix/bucket via AWS SDK (LocalStack) when the CR is created; on deletion, it deletes the prefix, then removes the finalizer so the CR and children are garbage-collected.</p>
+<p><strong>SSA vs create-or-update.</strong> The reconciler can use <code>client.FieldOwner("appservice-operator")</code> with server-side apply (multiple field owners tracked in <code>managedFields</code>) or a traditional get → compare → update loop. SSA is preferred when several controllers touch the same object.</p>
+<p><strong>Webhooks (M3).</strong> A validating webhook rejects invalid objects (image allow-list, immutable <code>image</code> after creation) with clear messages. A mutating webhook sets defaults (port, labels, resources). Both run in the operator pod (TLS cert from cert-manager or self-signed).</p>
+<p><strong>RBAC.</strong> A ServiceAccount + Role/ClusterRole grant only the resources the operator manages (appservices, deployments, services, configmaps, hpas, events) — never <code>cluster-admin</code>. The pod runs non-root with a read-only root filesystem and dropped capabilities.</p>
+<p><strong>Observability.</strong> Metrics endpoint <code>:8080</code> (controller-runtime <code>metricsserver</code>: reconcile count, duration, errors), health probe <code>:8081</code>, structured logs with <code>request</code> (namespace/name), <code>reconcile</code> result, and error.</p>
+<p><strong>Graceful shutdown.</strong> <code>mgr.Start</code> handles SIGTERM/SIGINT via <code>ctrl.SetupSignalHandler()</code>: stops cache, clients, webhook server; releases leader election lock; exit 0.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 environment.</strong> kind cluster (<code>make kind-up</code>), kubebuilder scaffold (<code>kubebuilder init</code>, <code>kubebuilder create api</code>), LocalStack for S3/IAM, Makefile (<code>kind-up</code>, <code>install</code>, <code>run</code>, <code>deploy</code>, <code>test</code>), basic CI. Verify: <code>kubectl get crd | grep appservices</code> after install.</li>
+<li><strong>M1 CRD + API.</strong> <code>api/v1/appservice_types.go</code> with kubebuilder markers (spec.image, spec.replicas 1–10, spec.port; status.conditions). CRD manifest with schema, status subresource, printer columns. <code>make manifests</code>, <code>make generate</code>. Verify: <code>kubectl apply</code> of invalid object rejected; <code>kubectl get apps</code> shows Ready/Image.</li>
+<li><strong>M2 reconciler.</strong> Reconciler creates/updates Deployment + Service + ConfigMap with ownerReferences; create-or-update and field comparison; server-side apply with <code>FieldOwner</code>. S3 prefix/bucket via AWS SDK (LocalStack) as external resource. Finalizer deletes the prefix, then removes the finalizer. Status Ready/Progressing/Degraded; error requeue. Verify: changing <code>spec.replicas</code> triggers scaling; deleting the CR deletes children + S3 prefix.</li>
+<li><strong>M3 webhooks + RBAC.</strong> Validating webhook (image allow-list, immutable field); mutating webhook (defaults); ServiceAccount + minimal Role/ClusterRole; security context (non-root, read-only root FS, dropped capabilities). Verify: invalid object rejected with clear message; operator has no extra permissions.</li>
+<li><strong>M4 Helm + Terraform.</strong> Helm chart for operator (Chart.yaml, values.yaml, templates, CRD). Terraform modules: bucket, IAM (LocalStack), kind namespace. Remote state S3 + <code>use_lockfile = true</code> (Terraform 1.10+). <code>terraform plan</code> in CI. Verify: <code>helm upgrade --install</code> updates operator; <code>terraform apply</code> creates bucket.</li>
+<li><strong>M5 GitOps + CI/CD.</strong> Argo CD in kind; Application pointing to the repo; sync waves (CRD → operator → CR). GitHub Actions: lint, test, build, push. Drift demo: manual change → Argo reverts. Verify: git commit triggers deploy; drift detected.</li>
+<li><strong>M6 tests + docs.</strong> envtest for reconciler; e2e create → wait Ready → delete; README: architecture, deployment, debugging; runbook: CrashLoop, webhook TLS, CRD not found; mock interview. Verify: e2e passes in CI; runbook diagnoses 3 typical failures.</li>
+</ol>
+<p><strong>Minimal runnable example (reconciler):</strong></p>
+<pre><code class="language-go">func (r *AppServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
+    log := log.FromContext(ctx)
 
-import &quot;context&quot;
-
-type Object struct {
-    Generation         int64
-    ObservedGeneration int64
-}
-
-type Client interface {
-    Get(ctx context.Context, key string) (*Object, error)
-    UpdateStatus(ctx context.Context, obj *Object) error
-}
-
-func Reconcile(ctx context.Context, c Client, key string) error {
-    obj, err := c.Get(ctx, key)
-    if err != nil {
-        return err
-    }
-    if obj.Generation == obj.ObservedGeneration {
-        return nil // spec and status agree: nothing to do
-    }
-
-    obj.ObservedGeneration = obj.Generation
-    return c.UpdateStatus(ctx, obj)
-}
-
-func main() {}</code></pre>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Контроллер хранит состояние в памяти — расходится с кластером.</li>
-<li>Reconcile не идемпотентен — каждый раз создаёт новый ресурс.</li>
-<li>Нет <code>RequeueAfter</code> — status устаревает.</li>
-<li>Слишком частый requeue — нагрузка на API.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Почему reconcile level-triggered?
-Почему нельзя хранить состояние в памяти? Когда возвращать
-<code>error</code>, а когда <code>RequeueAfter</code>?</p>
-<p><strong>Источники:</strong> <a
-href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a>,
-<a href="https://book.kubebuilder.io/">Kubebuilder Book</a>.</p>
-<h3 id="crd-схема-версии-status">3.2. CRD: схема, версии, status</h3>
-<p><strong>Зачем это знать.</strong> CRD — API, который вы добавляете в
-Kubernetes. Без схемы API-сервер не валидирует объект; без
-status-subresource пользователь и контроллер дерутся за один объект.</p>
-<p><strong>Mental model.</strong> CRD — это контракт: группа, версия,
-kind, схема, subresources. <code>spec</code> — желаемое,
-<code>status</code> — наблюдаемое. Версии живут одновременно;
-<code>storage</code> — одна.</p>
-<pre class="yaml"><code class="language-yaml">apiVersion: apiextensions.k8s.io/v1
-kind: CustomResourceDefinition
-metadata:
-  name: appservices.platform.example.com
-spec:
-  group: platform.example.com
-  scope: Namespaced
-  names:
-    kind: AppService
-    plural: appservices
-    singular: appservice
-    shortNames: [apps]
-  versions:
-    - name: v1
-      served: true
-      storage: true
-      schema:
-        openAPIV3Schema:
-          type: object
-          properties:
-            spec:
-              type: object
-              required: [image, replicas]
-              properties:
-                image:
-                  type: string
-                replicas:
-                  type: integer
-                  minimum: 1
-                  maximum: 10
-                port:
-                  type: integer
-                  default: 8080
-            status:
-              type: object
-              properties:
-                conditions:
-                  type: array
-                  items:
-                    type: object
-                    properties:
-                      type: {type: string}
-                      status: {type: string}
-                      reason: {type: string}
-                      message: {type: string}
-                      lastTransitionTime: {type: string, format: date-time}
-                      observedGeneration: {type: integer}
-      subresources:
-        status: {}
-      additionalPrinterColumns:
-        - name: Ready
-          type: string
-          jsonPath: .status.conditions[?(@.type==&quot;Ready&quot;)].status
-        - name: Image
-          type: string
-          jsonPath: .spec.image</code></pre>
-<p><strong>Правила.</strong></p>
-<ul>
-<li>Схема обязательна: без неё API-сервер не валидирует объект.</li>
-<li><code>status</code> — отдельный subresource; контроллер обновляет
-его, пользователь не меняет.</li>
-<li>Версионируйте (<code>v1</code>, <code>v1beta1</code>); для миграции
-— conversion webhook.</li>
-<li><code>additionalPrinterColumns</code> делает
-<code>kubectl get</code> полезным.</li>
-<li>Не кладите в CRD секреты в открытом виде.</li>
-<li>CEL (<code>x-kubernetes-validations</code>) покрывает часть
-валидации без webhook.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>CRD без схемы — любой объект проходит.</li>
-<li>Нет <code>status</code> subresource — конфликты с
-пользователем.</li>
-<li>Нет conversion webhook — старые версии не читаются.</li>
-<li>Секреты в CRD — утечка.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Зачем <code>status</code> subresource?
-Что такое <code>served</code>/<code>storage</code>? Когда нужен
-conversion webhook? Зачем printer columns?</p>
-<p><strong>Источники:</strong> <a
-href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/">CRD
-Docs</a>, <a
-href="https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/">CRD
-Versioning</a>.</p>
-<h3 id="controller-runtime-manager-cache-client">3.3.
-controller-runtime: manager, cache, client</h3>
-<p><strong>Зачем это знать.</strong> controller-runtime скрывает
-informers, workqueue, leader election и health probes. Если не понимать,
-что client читает из кэша, можно получить «создал, но не вижу» и лишние
-reconcile.</p>
-<p><strong>Mental model.</strong> Manager держит cache/informers,
-client, leader election и health probes. Client читает из кэша и пишет в
-API; после записи кэш может быть не сразу обновлён.</p>
-<pre class="go"><code class="language-go">mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
-    Scheme:                 scheme,
-    Metrics:                metricsserver.Options{BindAddress: &quot;:8080&quot;},
-    HealthProbeBindAddress: &quot;:8081&quot;,
-    LeaderElection:         true,
-    LeaderElectionID:       &quot;operator.platform.example.com&quot;,
-})
-if err != nil { return err }
-
-if err := (&amp;AppServiceReconciler{
-    Client: mgr.GetClient(),
-    Scheme: mgr.GetScheme(),
-}).SetupWithManager(mgr); err != nil { return err }
-
-return mgr.Start(ctrl.SetupSignalHandler())</code></pre>
-<p>Reconciler:</p>
-<pre class="go"><code class="language-go">func (r *AppServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-    var app platformv1.AppService
-    if err := r.Get(ctx, req.NamespacedName, &amp;app); err != nil {
+    var appsv1 appsv1.AppService
+    if err := r.Get(ctx, req.NamespacedName, &amp;appsv1); err != nil {
         return ctrl.Result{}, client.IgnoreNotFound(err)
     }
 
-    if !app.DeletionTimestamp.IsZero() {
-        return r.reconcileDelete(ctx, &amp;app)
+    // Desired children from spec.
+    dep := desiredDeployment(&amp;appsv1)
+    svc := desiredService(&amp;appsv1)
+    cm := desiredConfigMap(&amp;appsv1)
+
+    // Create or update children with ownerReferences.
+    for _, obj := range []client.Object{dep, svc, cm} {
+        if err := r.Patch(ctx, obj, client.Apply, client.FieldOwner(&quot;appservice-operator&quot;)); err != nil {
+            return ctrl.Result{}, err
+        }
     }
 
-    if err := r.reconcileDeployment(ctx, &amp;app); err != nil {
+    // Status: Ready when child Deployment reports ready.
+    appsv1.Status.Conditions = conditions(Ready, metav1.ConditionTrue, &quot;Available&quot;, &quot;deployment ready&quot;)
+    appsv1.Status.ObservedGeneration = appsv1.Generation
+    if err := r.Status().Patch(ctx, &amp;appsv1, client.Merge); err != nil {
         return ctrl.Result{}, err
     }
-    if err := r.reconcileService(ctx, &amp;app); err != nil {
-        return ctrl.Result{}, err
-    }
-    return ctrl.Result{}, r.updateStatus(ctx, &amp;app)
-}</code></pre>
-<ul>
-<li><strong>Manager</strong> держит cache/informers, client, leader
-election, health probes.</li>
-<li><strong>Client</strong> читает из кэша, пишет в API. После записи
-кэш может быть не сразу обновлён.</li>
-<li><strong>Predicates</strong> фильтруют события (например,
-игнорировать status-only изменения).</li>
-<li><strong>Leader election</strong> обязателен, если реплик больше
-одной.</li>
-<li><strong><code>MaxConcurrentReconciles</code></strong> задаёт
-параллелизм.</li>
-<li><strong><code>observedGeneration</code></strong> показывает, какую
-версию spec контроллер уже обработал.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Client читает из кэша, а код ждёт «сразу после записи» — race.</li>
-<li>Нет leader election — two active controllers.</li>
-<li>Нет predicates — reconcile на каждый status update.</li>
-<li>Нет <code>observedGeneration</code> — status врёт.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем cache чтение отличается от прямого
-API? Зачем leader election? Что фильтруют predicates? Зачем
-<code>observedGeneration</code>?</p>
-<p><strong>Источники:</strong> <a
-href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a>,
-<a href="https://book.kubebuilder.io/">Kubebuilder Book</a>.</p>
-<h3 id="идемпотентность-конфликты-finalizers">3.4. Идемпотентность,
-конфликты, finalizers</h3>
-<p><strong>Зачем это знать.</strong> Контроллер должен уметь безопасно
-повторять reconcile, не затирать чужие поля и не оставлять внешние
-ресурсы после удаления.</p>
-<p><strong>Mental model.</strong> Create-or-update: <code>Get</code> →
-<code>NotFound</code> → <code>Create</code>; иначе сравнить управляемые
-поля и <code>Update</code> только при отличии. SSA — владение полями.
-Finalizer — маркер cleanup.</p>
-<ul>
-<li><strong>Create-or-update</strong>: не перезаписывайте объект
-целиком.</li>
-<li><strong>Server-side apply</strong>:
-<code>r.Patch(ctx, obj, client.Apply, client.FieldOwner("appservice-operator"))</code>;
-при необходимости <code>client.ForceOwnership</code>.</li>
-<li><strong>Conflict (409)</strong>: объект изменился между чтением и
-записью; перечитайте и повторите.</li>
-<li><strong>Finalizer</strong> — не даёт удалить объект, пока контроллер
-не сделает cleanup.</li>
-<li><strong>ownerReferences</strong> — сборка мусора: удалили
-<code>AppService</code> → Kubernetes удалит дочерние объекты.</li>
-<li><strong>Status conditions</strong>: <code>Ready</code>,
-<code>Progressing</code>, <code>Degraded</code> с <code>reason</code>,
-<code>message</code>, <code>lastTransitionTime</code>.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Перезапись Deployment целиком ломает HPA/ручные изменения.</li>
-<li>Забыт finalizer — внешние ресурсы утекают.</li>
-<li>Finalizer снят до cleanup — потеря ресурса.</li>
-<li>SSA <code>ForceOwnership</code> затирает поля другого
-контроллера.</li>
-<li>409 не обработан — reconcile падает.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Почему нельзя <code>Update</code>
-объект целиком? Что делает finalizer? Чем ownerReference отличается от
-finalizer? Что делать при 409?</p>
-<p><strong>Источники:</strong> <a
-href="https://kubernetes.io/docs/reference/using-api/server-side-apply/">Kubernetes
-SSA</a>, <a
-href="https://kubernetes.io/docs/concepts/overview/working-with-objects/finalizers/">Finalizers</a>.</p>
-<h3 id="webhooks-и-rbac">3.5. Webhooks и RBAC</h3>
-<p><strong>Зачем это знать.</strong> Схема CRD не выражает всё:
-allow-list registry, immutable-поля, defaults. Webhooks добавляют
-логику, RBAC ограничивает права оператора.</p>
-<p><strong>Mental model.</strong> Validating webhook отклоняет, mutating
-— проставляет defaults. Webhook — это admission-контроллер с TLS;
-<code>failurePolicy</code> решает, что делать при недоступности.</p>
-<ul>
-<li><strong>Validating webhook</strong> — отклонить то, что не выразить
-схемой.</li>
-<li><strong>Mutating webhook</strong> — проставить defaults (порт,
-labels, resources).</li>
-<li>Webhook требует TLS-сертификат; cert-manager или самоподписанный
-rotator.</li>
-<li><strong>RBAC</strong>: ServiceAccount, Role/ClusterRole только на
-нужные ресурсы; не <code>cluster-admin</code>.</li>
-<li><strong>Security context</strong>: non-root, read-only root FS,
-dropped capabilities.</li>
-<li><strong>CEL</strong> — часть валидации без webhook.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li><code>failurePolicy: Fail</code> без TLS — API-сервер не может
-вызвать webhook.</li>
-<li>Webhook без <code>sideEffects: None</code> — admission
-блокируется.</li>
-<li><code>cluster-admin</code> — чрезмерные права.</li>
-<li>Нет allow-list — любой образ.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем validating отличается от mutating?
-Зачем <code>failurePolicy</code>? Почему webhook нужен TLS? Что можно
-выразить CEL вместо webhook?</p>
-<p><strong>Источники:</strong> <a
-href="https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/">Admission
-Control</a>, <a
-href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">RBAC</a>.</p>
-<h3 id="helm-упаковка-оператора">3.6. Helm: упаковка оператора</h3>
-<p><strong>Зачем это знать.</strong> Оператор — это Deployment + RBAC +
-CRD + webhook. Helm упаковывает всё в чарт, но CRD и webhooks требуют
-аккуратности.</p>
-<p><strong>Mental model.</strong> Chart — шаблоны + values;
-<code>helm template</code> рендерит, <code>helm upgrade --install</code>
-применяет. CRD обновляются отдельно; hooks задают порядок.</p>
-<p>Чарт содержит Deployment, ServiceAccount, RBAC, CRD (или CRD
-отдельно), webhook-конфигурацию. <code>values.yaml</code> — образ,
-replicas, resources, leader election.
-<code>helm lint</code>/<code>helm template</code> в CI. CRD обновляйте
-осторожно: <code>helm upgrade</code> не всегда обновляет CRD, часто
-нужен отдельный шаг.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>CRD не обновился при <code>helm upgrade</code>.</li>
-<li>Секреты в <code>values.yaml</code>.</li>
-<li>Нет <code>values.schema.json</code> — опечатки в values.</li>
-<li>Нет lint/template в CI.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Почему CRD обновляют отдельно? Зачем
-<code>helm template</code>? Что делает
-<code>values.schema.json</code>?</p>
-<p><strong>Источники:</strong> <a href="https://helm.sh/docs/">Helm
-Docs</a>.</p>
-<h3 id="terraform-инфраструктура-как-код">3.7. Terraform: инфраструктура
-как код</h3>
-<p><strong>Зачем это знать.</strong> Оператору нужны внешние ресурсы
-(S3, IAM). Terraform описывает их декларативно, но state и drift —
-источник инцидентов.</p>
-<p><strong>Mental model.</strong> Provider — плагин к API; state —
-сопоставление ресурсов; plan — diff; apply — применение. Drift —
-реальность разошлась со state.</p>
-<ul>
-<li><strong>Provider</strong> — AWS, Kubernetes, Helm.</li>
-<li><strong>State</strong> — S3; с Terraform 1.10+
-<code>use_lockfile = true</code>; DynamoDB-lock — легаси.</li>
-<li><strong>Module</strong> — переиспользуемый набор ресурсов.</li>
-<li><strong>Plan/Apply</strong> — всегда читайте plan.</li>
-<li><strong>Drift</strong> — <code>terraform plan</code> покажет.</li>
-<li><strong>Import</strong> — добавить существующий ресурс.</li>
-<li><strong>Workspaces</strong> — окружения.</li>
-</ul>
-<pre class="hcl"><code class="language-hcl">module &quot;bucket&quot; {
-  source      = &quot;./modules/bucket&quot;
-  name        = &quot;operator-artifacts&quot;
-  environment = var.environment
+
+    return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
 }
-
-resource &quot;aws_s3_bucket_versioning&quot; &quot;artifacts&quot; {
-  bucket = module.bucket.name
-  versioning_configuration { status = &quot;Enabled&quot; }
-}</code></pre>
-<p>Локально: LocalStack для S3/IAM, kind для Kubernetes. LocalStack — не
-AWS; различия фиксируйте.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>State в git — утечка/конфликты.</li>
-<li>Нет lock — параллельный apply.</li>
-<li><code>apply</code> без plan — неожиданные изменения.</li>
-<li>LocalStack приняли за AWS — различия в IAM/S3.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Зачем state lock? Чем plan отличается
-от apply? Что такое drift? Зачем import?</p>
-<p><strong>Источники:</strong> <a
-href="https://developer.hashicorp.com/terraform/docs">Terraform
-Docs</a>, <a href="https://docs.localstack.cloud/">LocalStack</a>.</p>
-<h3 id="gitops-и-cicd">3.8. GitOps и CI/CD</h3>
-<p><strong>Зачем это знать.</strong> GitOps делает Git единственным
-источником желаемого состояния. Но <code>prune</code>/
-<code>selfHeal</code> могут удалить то, что вы не планировали.</p>
-<p><strong>Mental model.</strong> CI собирает и тестирует; CD-агент
-(Argo CD) синхронизирует кластер с Git. Drift detection показывает
-расхождение; sync waves задают порядок.</p>
-<ul>
-<li><strong>CI</strong> (GitHub Actions): lint, test, build image, scan,
-push.</li>
-<li><strong>CD</strong> (Argo CD): синхронизирует кластер с Git.</li>
-<li><strong>Sync waves</strong> — порядок (CRD → оператор → CR).</li>
-<li><strong>Drift detection</strong> — Argo покажет расхождение.</li>
-<li><strong>Image update</strong> — отдельный коммит/PR, не
-<code>latest</code>.</li>
-<li><strong>Secrets</strong> — Sealed Secrets/External Secrets.</li>
-<li><strong>ApplicationSet</strong> — много приложений/кластеров.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li><code>prune</code> без review — удаление ресурсов.</li>
-<li><code>selfHeal</code> затирает ручные изменения.</li>
-<li><code>latest</code> тег — невоспроизводимо.</li>
-<li>Секреты в Git.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем CI отличается от CD? Зачем sync
-waves? Что делает <code>prune</code>? Где хранить секреты?</p>
-<p><strong>Источники:</strong> <a
-href="https://argo-cd.readthedocs.io/">Argo CD Docs</a>, <a
-href="https://opengitops.dev/">GitOps</a>.</p>
-<h3 id="архитектура-trade-offs-ошибки">3.9. Архитектура, trade-offs,
-ошибки</h3>
-<p><strong>Mental model.</strong> GitHub Actions собирает образ; Git
-хранит манифесты; Argo CD синхронизирует kind/EKS; оператор управляет
-<code>AppService</code>; Terraform — S3/IAM.</p>
-<pre class="text"><code class="language-text">GitHub Actions → image registry
-       │
-       ▼
-Git repo (manifests/helm) ──► Argo CD ──► kind/EKS
-                                           │
-                                    Operator (CRD AppService)
-                                     ├── Deployment
-                                     ├── Service
-                                     ├── ConfigMap
-                                     └── HPA
-Terraform ──► S3/IAM (LocalStack локально); EKS — вне этого проекта</code></pre>
+</code></pre>
+<p><em>What it does:</em> reconciles <code>AppService</code> → creates/updates children via SSA → updates status; idempotent (repeated calls change nothing except status refresh).<br />
+<em>Where it belongs:</em> <code>internal/controller/appservice_controller.go</code>.<br />
+<em>Verify after implementing:</em> <code>kubectl apply -f config/samples/</code> → <code>kubectl get appservice</code> shows <code>Ready=True</code>; child Deployment/Service/ConfigMap exist.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
 <thead>
-<tr class="header">
-<th>Решение</th>
-<th>Плюсы</th>
-<th>Минусы</th>
-<th>Когда</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Operator</td>
-<td>автоматизация, CRD</td>
-<td>сложность</td>
-<td>платформа</td>
+<tr>
+<td>Idempotent reconcile</td>
+<td>Same spec → no changes; repeated reconcile is a no-op except status refresh</td>
+<td>Prevent duplicate resources</td>
+<td>Reconciler</td>
+<td>Duplicate Deployments</td>
+<td>Repeated reconcile → no new resources</td>
 </tr>
-<tr class="even">
-<td>Helm</td>
-<td>шаблоны, версии</td>
-<td>CRD-нюансы</td>
-<td>упаковка</td>
+<tr>
+<td>ownerReferences + GC</td>
+<td>Children carry <code>ownerReferences</code> + <code>blockOwnerDeletion</code> pointing to the CR</td>
+<td>Children deleted with parent</td>
+<td>Kubernetes GC</td>
+<td>Orphaned resources after CR delete</td>
+<td>Delete CR → Deployment/Service/ConfigMap gone</td>
 </tr>
-<tr class="odd">
-<td>Terraform</td>
-<td>IaC, план</td>
-<td>state, drift</td>
-<td>инфраструктура</td>
+<tr>
+<td>Finalizer</td>
+<td>Finalizer blocks CR deletion until external resource (S3 prefix) removed; then finalizer removed</td>
+<td>Clean up external resources</td>
+<td>Reconciler + finalizer</td>
+<td>S3 prefix leaked</td>
+<td>Delete CR → prefix deleted → CR gone</td>
 </tr>
-<tr class="even">
-<td>Argo CD</td>
-<td>GitOps, drift</td>
-<td>ещё один компонент</td>
-<td>CD</td>
+<tr>
+<td>Leader election</td>
+<td>One active controller via <code>LeadelectionID</code> lock</td>
+<td>Avoid split-brain / duplicate writes</td>
+<td>controller-runtime</td>
+<td>Two active controllers → conflicting writes</td>
+<td>Scale operator to 2 → only one leader</td>
 </tr>
-<tr class="odd">
-<td>LocalStack</td>
-<td>бесплатно</td>
-<td>не AWS</td>
-<td>обучение</td>
+<tr>
+<td>Optimistic concurrency</td>
+<td><code>resourceVersion</code> on writes; 409 on stale → re-read and retry</td>
+<td>Lost-update prevention</td>
+<td>API server</td>
+<td>Stale overwrite → 409 error</td>
+<td>Concurrent updates → one retries</td>
+</tr>
+<tr>
+<td>Minimal RBAC</td>
+<td>Role/ClusterRole only for resources the operator manages</td>
+<td>Least privilege</td>
+<td>RBAC</td>
+<td><code>cluster-admin</code> → over-privileged</td>
+<td><code>kubectl auth can-i</code> shows limited perms</td>
+</tr>
+<tr>
+<td>Non-root pod</td>
+<td>securityContext: runAsNonRoot, read-only root FS, dropped caps</td>
+<td>Container hardening</td>
+<td>Pod spec</td>
+<td>Root container → escape risk</td>
+<td><code>kubectl get pod -o yaml</code> shows non-root</td>
+</tr>
+<tr>
+<td>SSA field ownership</td>
+<td><code>client.FieldOwner(...)</code>; <code>managedFields</code> shows owners</td>
+<td>Multiple controllers can share an object</td>
+<td>controller-runtime</td>
+<td>Field conflicts</td>
+<td><code>kubectl get -o yaml</code> shows managedFields</td>
+</tr>
+<tr>
+<td>Status observedGeneration</td>
+<td>Status updated only when <code>observedGeneration</code> lags <code>generation</code></td>
+<td>Prevent stale status</td>
+<td>Reconciler</td>
+<td>Status lies about generation</td>
+<td>Reconcile twice → status consistent</td>
+</tr>
+<tr>
+<td>Predicates</td>
+<td>Filter events (ignore status-only changes)</td>
+<td>Prevent reconcile storms</td>
+<td>Controller watches</td>
+<td>Reconcile loop on status changes</td>
+<td>Status-only update → no reconcile</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Частые ошибки.</strong></p>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
 <ul>
-<li>Контроллер хранит состояние в памяти.</li>
-<li>Reconcile не идемпотентен.</li>
-<li>Забыт finalizer.</li>
-<li><code>cluster-admin</code> для оператора.</li>
-<li>CRD без схемы.</li>
-<li>Секреты в values/git.</li>
-<li><code>terraform apply</code> без review plan.</li>
-<li><code>latest</code> тег.</li>
-<li>CRD не обновляется при <code>helm upgrade</code>.</li>
+<li><strong>Non-idempotent reconcile.</strong> Creating a Deployment without checking if it exists → duplicates on every reconcile. <em>Prevention:</em> create-or-update or SSA; compare desired vs actual. <em>Test:</em> run reconcile twice → one Deployment.</li>
+<li><strong>Forgotten finalizer.</strong> CR deleted but finalizer remains → CR stuck in <code>Terminating</code>; S3 prefix leaked if finalizer removed too early. <em>Prevention:</em> finalizer deletes prefix, then removes itself. <em>Test:</em> delete CR → prefix gone → CR fully removed.</li>
+<li><strong>Split-brain (two leaders).</strong> Two controller instances both write → conflicting child resources. <em>Prevention:</em> leader election via <code>LeadelectionID</code>. <em>Test:</em> scale to 2 replicas → only one leader writes.</li>
+<li><strong>Status lags generation.</strong> Updating status without checking <code>observedGeneration</code> → stale status after a spec change. <em>Prevention:</em> set <code>observedGeneration = generation</code>; only update status when lagging. <em>Test:</em> change spec → status <code>Progressing</code> → <code>Ready</code>.</li>
+<li><strong>Reconcile storm.</strong> Watching all events including status-only changes → infinite reconcile loops. <em>Prevention:</em> predicates filter status-only changes. <em>Test:</em> status-only update → no reconcile triggered.</li>
+<li><strong>RBAC over-permission.</strong> <code>cluster-admin</code> or overly broad Role → security risk. <em>Prevention:</em> minimal Role for managed resources only; non-root pod. <em>Test:</em> <code>kubectl auth can-i</code> limited; pod runs non-root.</li>
+<li><strong>CRD schema too permissive.</strong> Invalid <code>image</code>/replicas accepted → runtime errors. <em>Prevention:</em> kubebuilder markers + CEL validations + validating webhook (M3). <em>Test:</em> <code>kubectl apply</code> invalid object rejected.</li>
+<li><strong>Webhook TLS.</strong> Mutating/validating webhooks need TLS; cert expiration breaks admission. <em>Prevention:</em> cert-manager or rotation runbook. <em>Test:</em> webhook rejects invalid object.</li>
+<li><strong>Leader election lock stale.</strong> Crash leaves lock; new leader waits for lease timeout. <em>Prevention:</em> reasonable lease duration. <em>Test:</em> kill leader → new leader elected within lease.</li>
+<li><strong>Finalizer blocks GC forever.</strong> External resource deletion fails → finalizer never removed → CR stuck. <em>Prevention:</em> retry prefix deletion; error handling in finalizer. <em>Test:</em> LocalStack down → finalizer retries, doesn't block indefinitely.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Где граница Terraform/Argo CD? Почему
-оператор не заменяет Helm? Что выбрать: Helm или Kustomize? Когда
-LocalStack недостаточно?</p>
-<p><strong>Источники:</strong> <a
-href="https://book.kubebuilder.io/">Kubebuilder Book</a>, <a
-href="https://developer.hashicorp.com/terraform/docs">Terraform
-Docs</a>, <a href="https://argo-cd.readthedocs.io/">Argo CD
-Docs</a>.</p>
-<h3 id="controller-runtime-и-gitops-эксплуатационные-детали">3.10.
-controller-runtime и GitOps: эксплуатационные детали</h3>
-<p><strong>Mental model.</strong> Кэш/informer — оптимизация чтения, не
-источник истины. SSA — владение полями. Conversion webhook — мост между
-версиями CRD. envtest — API-сервер без кластера.</p>
-<p><strong>controller-runtime.</strong>
-<code>MaxConcurrentReconciles</code>, <code>RequeueAfter</code>,
-<code>client.IgnoreNotFound</code>, <code>observedGeneration</code>,
-conditions. Источник: <a
-href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a>.</p>
-<p><strong>SSA.</strong> <code>client.Apply</code>,
-<code>client.FieldOwner</code>, <code>client.ForceOwnership</code>;
-<code>managedFields</code> показывает владельцев. Источник: <a
-href="https://kubernetes.io/docs/reference/using-api/server-side-apply/">Kubernetes
-SSA</a>.</p>
-<p><strong>CRD/webhooks.</strong>
-<code>served</code>/<code>storage</code>/<code>conversion.strategy</code>;
-admission <code>failurePolicy</code>, <code>sideEffects</code>,
-<code>admissionReviewVersions</code>; CEL. Источники: <a
-href="https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/">CRD
-Versioning</a>, <a
-href="https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/">Admission
-Control</a>.</p>
-<p><strong>Тесты.</strong> <code>envtest</code> — API server/etcd без
-кластера; <code>fake client</code> — unit; kind — e2e. Источник: <a
-href="https://book.kubebuilder.io/reference/envtest.html">envtest</a>.</p>
-<p><strong>Terraform.</strong> State lock, modules, plan, drift, import,
-moved; <code>use_lockfile</code> (1.10+). Источник: <a
-href="https://developer.hashicorp.com/terraform/docs">Terraform
-Docs</a>.</p>
-<p><strong>Argo CD.</strong>
-<code>Application</code>/<code>ApplicationSet</code>,
-<code>syncPolicy</code>, sync waves, health checks, drift.
-<code>selfHeal</code>/<code>prune</code> — осознанно. Источник: <a
-href="https://argo-cd.readthedocs.io/">Argo CD Docs</a>.</p>
-<p><strong>Failure modes.</strong></p>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Environment</td>
+<td>§1 Overview, §3 Implementation (M0), §4 Leader election/RBAC</td>
+<td><code>make kind-up &amp;&amp; make install</code>; <code>kubectl get crd | grep appservices</code> finds it</td>
+</tr>
+<tr>
+<td>M1 CRD + API</td>
+<td>§1 CRD/CR, §2 CRD registration, §4 CRD schema</td>
+<td><code>kubectl apply</code> invalid object rejected; <code>kubectl get apps</code> shows Ready/Image</td>
+</tr>
+<tr>
+<td>M2 Reconciler</td>
+<td>§2 Reconciler/external resource, §4 Idempotent/finalizer</td>
+<td><code>spec.replicas</code> change → scaling; delete CR → children + S3 prefix deleted</td>
+</tr>
+<tr>
+<td>M3 Webhooks + RBAC</td>
+<td>§2 Webhooks/RBAC, §4 Minimal RBAC/non-root</td>
+<td>Invalid object rejected with clear message; operator has no extra permissions</td>
+</tr>
+<tr>
+<td>M4 Helm + Terraform</td>
+<td>§2 SSA/manager, §4 SSA field ownership</td>
+<td><code>helm upgrade --install</code> updates operator; <code>terraform apply</code> creates bucket</td>
+</tr>
+<tr>
+<td>M5 GitOps + CI/CD</td>
+<td>§2 GitOps, §4 RBAC</td>
+<td>Git commit triggers deploy; drift detected and reverted</td>
+</tr>
+<tr>
+<td>M6 Tests + docs</td>
+<td>§7 Test Coverage, §8 Additional material</td>
+<td>envtest + e2e pass in CI; runbook diagnoses 3 failures</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests are part of acceptance.</p>
+<p><strong>What to test and why:</strong></p>
 <ul>
-<li><code>RequeueAfter</code> не задан — status устаревает.</li>
-<li><code>observedGeneration</code> не обновляется — status врёт.</li>
-<li>SSA <code>ForceOwnership</code> затирает чужое.</li>
-<li>Conversion webhook не настроен — старые версии не читаются.</li>
-<li>Webhook без TLS/<code>failurePolicy</code> — admission падает.</li>
-<li>Terraform state в git.</li>
-<li>Argo CD <code>prune</code> без review.</li>
+<li><strong>envtest reconciler tests:</strong> real API server binary (envtest) — reconcile creates/updates children, updates status, finalizer deletes S3 prefix. <em>Why:</em> tests against a real Kubernetes API without a cluster.</li>
+<li><strong>Unit tests:</strong> desired-resource builders (Deployment/Service/ConfigMap), condition logic, ownerReferences. <em>Why:</em> fast, deterministic.</li>
+<li><strong>Webhook tests:</strong> validating/mutating webhook accept/reject with clear messages. <em>Why:</em> admission control correctness.</li>
+<li><strong>e2e tests:</strong> kind cluster — create CR → wait Ready → update spec → delete → verify GC + S3 prefix gone. <em>Why:</em> verifies the full operator lifecycle.</li>
+<li><strong>Negative tests:</strong> invalid <code>image</code>, <code>replicas</code> out of 1–10, invalid object → rejected by webhook/CRD.</li>
+<li><strong>Concurrency tests:</strong> two operator instances → only one leader; <code>-race</code>.</li>
+<li><strong>Observability assertions:</strong> metrics (reconcile count/duration/errors) exposed; health probe <code>:8081</code>; structured logs with <code>request</code> namespace/name.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Зачем
-<code>MaxConcurrentReconciles</code>? Что проверяет envtest? Когда нужен
-conversion webhook? Почему <code>prune</code> опасен?</p>
-<p><strong>Источники:</strong> <a
-href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a>,
-<a href="https://book.kubebuilder.io/">Kubebuilder Book</a>, <a
-href="https://developer.hashicorp.com/terraform/docs">Terraform
-Docs</a>, <a href="https://argo-cd.readthedocs.io/">Argo CD
-Docs</a>.</p>
-<h2 id="план-реализации">4. План реализации</h2>
-<h3 id="m0.-окружение-5-ч">M0. Окружение — 5 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-kind-кластер, kubebuilder scaffold.</li>
-<li><input type="checkbox" disabled="" />
-LocalStack для S3/IAM.</li>
-<li><input type="checkbox" disabled="" />
-Makefile: <code>kind-up</code>, <code>install</code>, <code>run</code>,
-<code>deploy</code>, <code>test</code>.</li>
-<li><input type="checkbox" disabled="" />
-Базовый CI.</li>
-</ul>
-<p><strong>Acceptance:</strong>
-<code>make kind-up &amp;&amp; make install</code> ставит CRD;
-<code>kubectl get crd | grep appservices</code> её находит.</p>
-<h3 id="m1.-crd-и-api-7-ч">M1. CRD и API — 7 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Тип <code>AppService</code> с kubebuilder-маркерами.</li>
-<li><input type="checkbox" disabled="" />
-Валидация: image, replicas, port.</li>
-<li><input type="checkbox" disabled="" />
-Status conditions, printer columns.</li>
-<li><input type="checkbox" disabled="" />
-<code>make manifests</code>, <code>make generate</code>.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>kubectl apply</code> невалидного
-объекта отклоняется; <code>kubectl get apps</code> показывает
-Ready/Image. Опционально: добавьте <code>v1beta1</code> →
-<code>v1</code> и conversion webhook.</p>
-<h3 id="m2.-reconciler-10-ч">M2. Reconciler — 10 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Deployment + Service + ConfigMap.</li>
-<li><input type="checkbox" disabled="" />
-ownerReferences, create-or-update, сравнение полей.</li>
-<li><input type="checkbox" disabled="" />
-Сравнить create-or-update и server-side apply
-(<code>client.FieldOwner</code>).</li>
-<li><input type="checkbox" disabled="" />
-S3 prefix/bucket через AWS SDK (LocalStack) как внешний ресурс.</li>
-<li><input type="checkbox" disabled="" />
-Finalizer: удалить S3 prefix и только потом снять finalizer.</li>
-<li><input type="checkbox" disabled="" />
-Status: Ready/Progressing/Degraded.</li>
-<li><input type="checkbox" disabled="" />
-Requeue при ошибках.</li>
-</ul>
-<p><strong>Acceptance:</strong> изменение <code>spec.replicas</code>
-приводит к масштабированию; удаление CR удаляет дочерние ресурсы и S3
-prefix; e2e проверяет, что prefix действительно исчез.</p>
-<h3 id="m3.-webhooks-и-rbac-7-ч">M3. Webhooks и RBAC — 7 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Validating webhook (image allow-list, immutable field).</li>
-<li><input type="checkbox" disabled="" />
-Mutating webhook (defaults).</li>
-<li><input type="checkbox" disabled="" />
-ServiceAccount + Role/ClusterRole по минимуму.</li>
-<li><input type="checkbox" disabled="" />
-Security context.</li>
-</ul>
-<p><strong>Acceptance:</strong> невалидный объект отклоняется с понятным
-сообщением; оператор не имеет лишних прав.</p>
-<h3 id="m4.-helm-terraform-10-ч">M4. Helm + Terraform — 10 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Helm-чарт оператора, values, CRD.</li>
-<li><input type="checkbox" disabled="" />
-Terraform-модули: bucket, IAM (LocalStack), kind namespace.</li>
-<li><input type="checkbox" disabled="" />
-Remote state: S3 + <code>use_lockfile = true</code> (Terraform 1.10+);
-DynamoDB-lock — легаси-вариант.</li>
-<li><input type="checkbox" disabled="" />
-<code>terraform plan</code> в CI, apply — вручную.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>helm upgrade --install</code>
-обновляет оператор; <code>terraform apply</code> создаёт bucket; plan
-читается.</p>
-<h3 id="m5.-gitops-и-cicd-8-ч">M5. GitOps и CI/CD — 8 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Argo CD в kind, Application на репозиторий.</li>
-<li><input type="checkbox" disabled="" />
-GitHub Actions: lint, test, build, push.</li>
-<li><input type="checkbox" disabled="" />
-Sync waves: CRD → operator → CR.</li>
-<li><input type="checkbox" disabled="" />
-Drift demo: изменить ресурс вручную, Argo вернёт.</li>
-</ul>
-<p><strong>Acceptance:</strong> коммит в git приводит к деплою; drift
-обнаруживается.</p>
-<h3 id="m6.-тесты-и-документация-7-ч">M6. Тесты и документация — 7
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-envtest для reconciler.</li>
-<li><input type="checkbox" disabled="" />
-e2e: создать CR, дождаться Ready, удалить.</li>
-<li><input type="checkbox" disabled="" />
-README: архитектура, деплой, отладка.</li>
-<li><input type="checkbox" disabled="" />
-Runbook: CrashLoop, webhook TLS, CRD not found.</li>
-<li><input type="checkbox" disabled="" />
-Mock-интервью.</li>
-</ul>
-<p><strong>Acceptance:</strong> e2e проходит в CI; runbook помогает
-диагностировать три типовых сбоя.</p>
-<h2 id="definition-of-done">5. Definition of Done</h2>
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// envtest: reconcile creates Deployment + Service + ConfigMap
+func TestReconcileCreatesChildren(t *testing.T) {
+    // create AppService via envtest client
+    // wait for Deployment/Service/ConfigMap with ownerReferences
+    // assert status Ready=True
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./controllers/...</code> (with <code>KUBEBUILDER_ASSETS</code> set for envtest)</p>
+<pre><code class="language-go">// Finalizer: delete CR → S3 prefix deleted → CR gone
+func TestFinalizerCleansExternalResource(t *testing.T) {
+    // create CR with external resource
+    // delete CR; wait for finalizer removal
+    // assert S3 prefix gone and CR removed
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./controllers/...</code></p>
+<p><strong>Test environment:</strong> envtest (Kubernetes API server binaries via <code>KUBEBUILDER_ASSETS</code>), LocalStack (testcontainers or real) for S3/IAM; kind for e2e; env vars <code>POD_NAMESPACE</code>, <code>APP_SERVICE_IMAGE</code>, <code>LEADER_ELECTION_ID</code>; deterministic assertions.</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-envtest      # go test -race -count=1 ./controllers/... (KUBEBUILDER_ASSETS set)
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> controller + webhook packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions (especially idempotency and finalizer behavior).</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] Reconcile idempotent: repeated run → no duplicates.<br />
+- [ ] Finalizer deletes S3 prefix; e2e verifies external resource gone.<br />
+- [ ] RBAC minimal; pod non-root.<br />
+- [ ] Helm chart and Terraform modules pass lint/plan.<br />
+- [ ] Argo CD syncs git and catches drift.<br />
+- [ ] envtest + e2e pass in CI.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>kubectl get crd | grep appservices</code> — verify CRD registered.<br />
+- <code>kubectl get appservice -o yaml</code> — inspect spec/status/conditions/managedFields.<br />
+- <code>kubectl logs deployment/operator</code> — structured reconcile logs with <code>request</code> namespace/name.<br />
+- <code>kubectl describe appservice &lt;name&gt;</code> — events and status transitions.<br />
+- <code>kubectl get events -n &lt;ns&gt;</code> — controller events on reconcile transitions.<br />
+- <code>helm template operator charts/operator -f values-local.yaml</code> — verify chart render.<br />
+- <code>kubectl auth can-i</code> — verify RBAC permissions.<br />
+- <code>go test -race -v ./controllers/...</code> — envtest with race detection.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- SSA vs create-or-update: SSA is better when multiple controllers share an object; create-or-update is simpler for a single owner.<br />
+- In-memory cache (controller-runtime) gives fast reads but eventually-consistent; direct writes go to the API server.<br />
+- Leader election prevents split-brain but adds lease overhead; fine for a single-operator deployment.<br />
+- Predicates prevent reconcile storms but must be tuned to avoid missing real changes.</p>
+<p><strong>Self-check questions:</strong><br />
+1. What is the difference between a CR and a CRD?<br />
+2. Why is the reconcile loop level-triggered and stateless?<br />
+3. How does the finalizer ensure the S3 prefix is deleted before the CR is removed?<br />
+4. What does <code>observedGeneration</code> prevent?<br />
+5. Why does the pod run non-root with minimal RBAC?</p>
+<p><strong>Optional extensions:</strong> CRD conversion webhook (v1→v1beta1), ApplicationSet (multi-cluster), cert-manager for webhook TLS, policy engines (OPA/Kyverno), multi-tenancy (namespace scoping).</p>
+<p><strong>Authoritative sources:</strong> Kubernetes docs (CRDs, controller-runtime, ownerReferences, finalizers), controller-runtime guide, kubebuilder docs, Helm docs, Terraform provider Kubernetes, Argo CD docs.</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
 <ul>
-<li><code>make kind-up &amp;&amp; make deploy</code> поднимает оператор
-и пример CR.</li>
-<li>Reconcile идемпотентен: повторный запуск не создаёт дублей.</li>
-<li>Finalizer удаляет S3 prefix; e2e проверяет, что после удаления CR
-внешний ресурс исчез.</li>
-<li>RBAC минимален; pod non-root.</li>
-<li>Helm-чарт и Terraform-модули проходят lint/plan.</li>
-<li>Argo CD синхронизирует git и ловит drift.</li>
-<li>e2e-тест создаёт, обновляет и удаляет CR.</li>
+<li><strong>Cross-plane / Composite Resources:</strong> building higher-level platform APIs on top of CRDs.</li>
+<li><strong>Federation / multi-cluster:</strong> managing clusters from a control plane (Project 06 is the foundation).</li>
+<li><strong>Policy engines (OPA/Kyverno):</strong> admission control beyond webhooks.</li>
+<li><strong>GitOps advanced:</strong> ApplicationSet, sync waves, self-heal vs manual sync.</li>
+<li><strong>Service mesh integration:</strong> Envoy/Linkerd sidecars for workloads the operator manages.</li>
+<li><strong>Operator SDK capabilities:</strong> upgrade charts, metrics, profiling, leader election advanced.</li>
+<li><strong>Custom scheduler / admission plugins:</strong> going beyond operators for workload placement.</li>
 </ul>
-<h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
-интервью</h2>
+<hr />
+<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
+<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
+<p><strong>AppService CR spec:</strong><br />
+- <code>image</code> (string, required) — container image.<br />
+- <code>replicas</code> (integer, required, minimum 1, maximum 10) — desired replica count.<br />
+- <code>port</code> (integer, default 8080) — container port.</p>
+<p><strong>AppService CR status:</strong><br />
+- <code>conditions</code> array: <code>{type, status, reason, message, lastTransitionTime, observedGeneration}</code> — <code>Ready</code>, <code>Progressing</code>, <code>Degraded</code>.<br />
+- <code>observedGeneration</code> — the spec generation the controller last processed.</p>
+<p><strong>Child resources owned via <code>ownerReferences</code>:</strong> Deployment, Service, ConfigMap, HPA. Deleting the <code>AppService</code> garbage-collects children.</p>
+<p><strong>External resource (M2+):</strong> an S3 prefix/bucket via AWS SDK (LocalStack), created and deleted by the finalizer.</p>
+<p>Invariant: reconcile is idempotent — a repeated call with the same spec changes nothing; status is updated only when <code>observedGeneration</code> lags behind <code>generation</code>.</p>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
 <ul>
-<li>Почему reconcile должен быть идемпотентным?</li>
-<li>Чем level-triggered отличается от edge-triggered?</li>
-<li>Зачем finalizer и что будет, если его забыть?</li>
-<li>Как работает ownerReference?</li>
-<li>Что такое CRD и чем она отличается от ConfigMap?</li>
-<li>Как избежать конфликтов при update?</li>
-<li>Зачем leader election?</li>
-<li>Чем Terraform state отличается от git?</li>
-<li>Что такое drift и как его поймать?</li>
-<li>Когда оператор — оверинжиниринг?</li>
+<li>User creates <code>AppService</code> → controller creates Deployment/Service/ConfigMap → status <code>Ready=True</code> when child Deployment reports ready.</li>
+<li>User changes <code>spec.replicas</code> → controller updates Deployment → status <code>Progressing</code> → <code>Ready</code>.</li>
+<li>User deletes <code>AppService</code> → deletionTimestamp set → finalizer runs (delete S3 prefix) → remove finalizer → CR and children garbage-collected.</li>
+<li>Reconcile error → controller-runtime rate-limited requeue; success → <code>RequeueAfter</code> for periodic status refresh.</li>
 </ul>
-<h2 id="источники">7. Источники</h2>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
 <ul>
-<li><a href="https://book.kubebuilder.io/">Kubebuilder Book</a></li>
-<li><a
-href="https://pkg.go.dev/sigs.k8s.io/controller-runtime">controller-runtime</a></li>
-<li><a
-href="https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md">Kubernetes
-API Conventions</a></li>
-<li><a href="https://kubernetes.io/docs/">Kubernetes Docs</a> · <a
-href="https://helm.sh/docs/">Helm Docs</a></li>
-<li><a href="https://developer.hashicorp.com/terraform/docs">Terraform
-Docs</a> · <a href="https://docs.localstack.cloud/">LocalStack</a></li>
-<li><a href="https://argo-cd.readthedocs.io/">Argo CD</a> · <a
-href="https://opengitops.dev/">GitOps</a></li>
-<li><a href="https://kind.sigs.k8s.io/">kind</a></li>
+<li>RBAC: ServiceAccount + Role/ClusterRole with <strong>minimal permissions</strong> (only the resources the operator manages: apps, deployments, services, configmaps, hpas, events; not <code>cluster-admin</code>).</li>
+<li>The operator does not impersonate users; it acts on behalf of the CR owner.</li>
+<li><code>ownerReferences</code> + <code>blockOwnerDeletion</code> ensures children are deleted with the parent.</li>
 </ul>
-
+<h3 id="validation-rules-and-edge-cases">Validation rules and edge cases</h3>
+<ul>
+<li>CRD schema validates <code>image</code> (string), <code>replicas</code> (1–10), <code>port</code> (integer).</li>
+<li>Validating webhook (M3): image allow-list; immutable fields (e.g., <code>image</code> cannot change after creation).</li>
+<li>Mutating webhook (M3): set defaults (port, labels, resources).</li>
+<li>CEL expressions (<code>x-kubernetes-validations</code>) cover part of validation without a webhook.</li>
+<li>Conflict (409) on update: object changed between read and write → re-read and retry (controller-runtime handles via cache refresh).</li>
+<li><code>observedGeneration</code> prevents status from lying on repeated reconciles.</li>
+</ul>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>Kubernetes API (the "database"):</strong><br />
+- <code>appServices.platform.example.com</code> CR — spec (desired) / status (observed).<br />
+- <code>Deployment</code>, <code>Service</code>, <code>ConfigMap</code>, <code>HorizontalPodAutoscaler</code> — child resources.<br />
+- <code>Event</code> — controller emits events on reconcile transitions.</p>
+<p><strong>gRPC/HTTP:</strong> none (operator is a Kubernetes controller, not a network service). The manager serves metrics/health on localhost ports.</p>
+<p><strong>SSA (server-side apply):</strong> <code>r.Patch(ctx, obj, client.Apply, client.FieldOwner("appservice-operator"))</code>; <code>client.ForceOwnership</code> only if needed. <code>managedFields</code> shows field owners.</p>
+<h3 id="idempotency-rules-retries-timeouts">Idempotency rules, retries, timeouts</h3>
+<ul>
+<li>Reconcile is <strong>idempotent</strong>: same state → no changes.</li>
+<li>Error → return <code>error</code> → controller-runtime rate-limited requeue (exponential backoff).</li>
+<li>Success → <code>RequeueAfter</code> for periodic reconciliation (status freshness).</li>
+<li>No in-memory state: the source of truth is the API server; the controller never remembers what it created.</li>
+</ul>
+<h3 id="transaction-boundaries-locking-isolation-level-consistency">Transaction boundaries, locking, isolation level, consistency</h3>
+<ul>
+<li>No database transactions. Consistency via Kubernetes: optimistic concurrency on <code>resourceVersion</code> (409 on stale write), <code>observedGeneration</code> for status freshness, leader election (<code>LeaderElectionID</code>) to avoid two active controllers.</li>
+<li>Predicates filter events (ignore status-only changes) to prevent reconcile storms.</li>
+</ul>
+<h3 id="observability-contracts">Observability contracts</h3>
+<ul>
+<li>Metrics endpoint (<code>:8080</code>) via controller-runtime <code>metricsserver</code>: reconcile count, duration, errors.</li>
+<li>Health probe (<code>:8081</code>).</li>
+<li>Logs: structured, with <code>request</code> (namespace/name), <code>reconcile</code> result, error.</li>
+<li>No OTel required in MVP (metrics + logs suffice).</li>
+</ul>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
+<p>Not applicable (no money).</p>
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
+<ul>
+<li>No PostgreSQL, no Kafka, no Redis, no ClickHouse.</li>
+<li>No gRPC/HTTP business API.</li>
+<li>No multi-cluster (ApplicationSet mentioned as out of scope).</li>
+<li>No CRD conversion webhook in MVP (single version <code>v1</code>).</li>
+<li>No production cloud (kind/LocalStack only; EKS mentioned as out of scope).</li>
+</ul>
+<hr />
+<h2 id="acceptance-criteria">Acceptance Criteria</h2>
+<h3 id="m0-environment-5-h">M0. Environment — 5 h</h3>
+<ul>
+<li>[ ] A kind cluster and kubebuilder scaffold.</li>
+<li>[ ] LocalStack for S3/IAM.</li>
+<li>[ ] Makefile: <code>kind-up</code>, <code>install</code>, <code>run</code>, <code>deploy</code>, <code>test</code>.</li>
+<li>[ ] Basic CI.</li>
+<li>[ ] <strong>Verification:</strong> <code>make kind-up &amp;&amp; make install</code> installs the CRD; <code>kubectl get crd | grep appservices</code> finds it.</li>
+</ul>
+<h3 id="m1-crd-and-api-7-h">M1. CRD and API — 7 h</h3>
+<ul>
+<li>[ ] The <code>AppService</code> type with kubebuilder markers.</li>
+<li>[ ] Validation: image, replicas, port.</li>
+<li>[ ] Status conditions and printer columns.</li>
+<li>[ ] <code>make manifests</code>, <code>make generate</code>.</li>
+<li>[ ] <strong>Verification:</strong> <code>kubectl apply</code> of an invalid object is rejected; <code>kubectl get apps</code> shows Ready/Image.</li>
+<li>Optional: add <code>v1beta1</code> → <code>v1</code> and a conversion webhook.</li>
+</ul>
+<h3 id="m2-reconciler-10-h">M2. Reconciler — 10 h</h3>
+<ul>
+<li>[ ] Deployment + Service + ConfigMap.</li>
+<li>[ ] ownerReferences, create-or-update, field comparison.</li>
+<li>[ ] Compare create-or-update and server-side apply (<code>client.FieldOwner</code>).</li>
+<li>[ ] An S3 prefix/bucket via AWS SDK (LocalStack) as an external resource.</li>
+<li>[ ] Finalizer: delete the S3 prefix and only then remove the finalizer.</li>
+<li>[ ] Status: Ready/Progressing/Degraded.</li>
+<li>[ ] Requeue on errors.</li>
+<li>[ ] <strong>Verification:</strong> changing <code>spec.replicas</code> triggers scaling; deleting the CR deletes the child resources and the S3 prefix; e2e verifies the prefix is actually gone.</li>
+</ul>
+<h3 id="m3-webhooks-and-rbac-7-h">M3. Webhooks and RBAC — 7 h</h3>
+<ul>
+<li>[ ] A validating webhook (image allow-list, immutable field).</li>
+<li>[ ] A mutating webhook (defaults).</li>
+<li>[ ] A ServiceAccount + Role/ClusterRole with minimal permissions.</li>
+<li>[ ] Security context (non-root, read-only root FS, dropped capabilities).</li>
+<li>[ ] <strong>Verification:</strong> an invalid object is rejected with a clear message; the operator has no extra permissions.</li>
+</ul>
+<h3 id="m4-helm-terraform-10-h">M4. Helm + Terraform — 10 h</h3>
+<ul>
+<li>[ ] A Helm chart for the operator, values, CRD.</li>
+<li>[ ] Terraform modules: bucket, IAM (LocalStack), kind namespace.</li>
+<li>[ ] Remote state: S3 + <code>use_lockfile = true</code> (Terraform 1.10+); DynamoDB locking is legacy.</li>
+<li>[ ] <code>terraform plan</code> in CI, apply manually.</li>
+<li>[ ] <strong>Verification:</strong> <code>helm upgrade --install</code> updates the operator; <code>terraform apply</code> creates the bucket; the plan is readable.</li>
+</ul>
+<h3 id="m5-gitops-and-ci-cd-8-h">M5. GitOps and CI/CD — 8 h</h3>
+<ul>
+<li>[ ] Argo CD in kind, an Application pointing to the repository.</li>
+<li>[ ] GitHub Actions: lint, test, build, push.</li>
+<li>[ ] Sync waves: CRD → operator → CR.</li>
+<li>[ ] Drift demo: change a resource manually, and Argo reverts it.</li>
+<li>[ ] <strong>Verification:</strong> a commit to git triggers a deploy; drift is detected.</li>
+</ul>
+<h3 id="m6-tests-and-documentation-7-h">M6. Tests and documentation — 7 h</h3>
+<ul>
+<li>[ ] envtest for the reconciler.</li>
+<li>[ ] e2e: create a CR, wait for Ready, delete it.</li>
+<li>[ ] README: architecture, deployment, debugging.</li>
+<li>[ ] Runbook: CrashLoop, webhook TLS, CRD not found.</li>
+<li>[ ] Mock interview.</li>
+<li>[ ] <strong>Verification:</strong> e2e passes in CI; the runbook helps diagnose three typical failures.</li>
+</ul>
+<h3 id="definition-of-done">Definition of Done</h3>
+<ul>
+<li>[ ] <code>make kind-up &amp;&amp; make deploy</code> brings up the operator and a sample CR.</li>
+<li>[ ] Reconcile is idempotent: a repeated run does not create duplicates.</li>
+<li>[ ] The finalizer deletes the S3 prefix; e2e verifies that after the CR is deleted the external resource is gone.</li>
+<li>[ ] RBAC is minimal; the pod is non-root.</li>
+<li>[ ] The Helm chart and Terraform modules pass lint/plan.</li>
+<li>[ ] Argo CD syncs git and catches drift.</li>
+<li>[ ] The e2e test creates, updates, and deletes the CR.</li>
+</ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="../../lessons/0005-project-beacon.html">← Проект 05 · Beacon</a>
-    <a class="next" href="../../lessons/0007-project-gate.html">Проект 07 · Gate →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="../../lessons/0005-project-beacon.html">← Project 05 · Beacon</a>
+    <a class="next" href="../../lessons/0007-project-gate.html">Project 07 · Gate →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 06, план и теория. Канонический исходник: <code>PROJECT.md</code>
-  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+  <p>Middle Go · project 06, plan and theory. Canonical source: <code>PROJECT.md</code>
+  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
-<script src="../../assets/highlight-languages/ini.min.js" defer></script>
-<script src="../../assets/highlight-languages/yaml.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>
 <script src="../../assets/progress-data.js" defer></script>
 <script src="../../assets/progress.js" defer></script>

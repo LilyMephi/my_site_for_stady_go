@@ -1,61 +1,61 @@
-# SQL: CRUD, выборки, пагинация, JOIN, CTE, оконные функции
+# SQL: CRUD, Queries, Pagination, JOIN, CTE, Window Functions
 
-**Дата:** 09.12.2026
-**Блок:** 1 — SQL
-**Проекты курса:** 01 TaskFlow (CRUD и пагинация), 04 Ledger (списки записей)
-**Цель:** научиться писать предсказуемые запросы, которые не ломаются на NULL, не деградируют на больших таблицах и возвращают изменённые данные одним round-trip. После блока вы должны уметь обосновать выбор между `OFFSET` и keyset-пагинацией, объяснить, зачем нужен `RETURNING`, и читать план запроса с точки зрения индексов.
+**Date:** 09.12.2026
+**Block:** 1 — SQL
+**Course projects:** 01 TaskFlow (CRUD and pagination), 04 Ledger (entry lists)
+**Goal:** learn to write predictable queries that do not break on NULL, do not degrade on large tables, and return changed data in a single round-trip. After this block you should be able to justify the choice between `OFFSET` and keyset pagination, explain why `RETURNING` is needed, and read a query plan from the perspective of indexes.
 
-Все примеры проверялись по документации PostgreSQL 19 — это текущая стабильная ветка (релиз 19.0, документация обновлена 19.11.2026) [1]. Примеры совместимы с 18+; единственная возможность, которой нет в 18, — `ON CONFLICT DO SELECT`, она отмечена отдельно.
+All examples were verified against PostgreSQL 19 documentation — the current stable branch (release 19.0, documentation updated 19.11.2026) [1]. The examples are compatible with 18+; the only feature missing in 18 is `ON CONFLICT DO SELECT`, which is noted separately.
 
-## Что нужно освоить (карта темы)
+## What you need to master (topic map)
 
-- **CRUD и семантика NULL**: `SELECT/INSERT/UPDATE/DELETE`, операторы `WHERE`, `ORDER BY`, трёхзначная логика, `COALESCE`/`NULLIF`.
-- **Пагинация**: `LIMIT/OFFSET` и его стоимость; keyset-пагинация по курсору `(created_at, id)`; требование к индексу.
-- **`RETURNING`**: для `INSERT/UPDATE/DELETE`, вместе с `ON CONFLICT` и `UPDATE ... FROM`; почему это не «оптимизация», а способ убрать гонку.
-- **JOIN**: `INNER/LEFT/RIGHT/FULL/CROSS`, self join, `LATERAL`, порядок соединения, JOIN vs подзапрос.
-- **Подзапросы**: scalar, `IN`/`EXISTS`, коррелированные, derived tables.
-- **CTE**: `WITH`, несколько CTE, data-modifying CTE, правила материализации.
-- **Агрегация**: `GROUP BY`, `HAVING`, `FILTER`, `GROUPING SETS/ROLLUP/CUBE`, `DISTINCT` внутри агрегата.
-- **Оконные функции**: `OVER`, `PARTITION BY`, frame, `ROW_NUMBER/RANK/DENSE_RANK`, `LAG/LEAD`, running totals, дедупликация.
-- **Go-слой**: pgx/v5, `QueryRow/Scan`, `CollectRows`, корректные Go-типы.
+- **CRUD and NULL semantics**: `SELECT/INSERT/UPDATE/DELETE`, `WHERE` operators, `ORDER BY`, three-valued logic, `COALESCE`/`NULLIF`.
+- **Pagination**: `LIMIT/OFFSET` and its cost; keyset pagination by cursor `(created_at, id)`; index requirement.
+- **`RETURNING`**: for `INSERT/UPDATE/DELETE`, together with `ON CONFLICT` and `UPDATE ... FROM`; why this is not an "optimization" but a way to eliminate a race.
+- **JOIN**: `INNER/LEFT/RIGHT/FULL/CROSS`, self join, `LATERAL`, join order, JOIN vs subquery.
+- **Subqueries**: scalar, `IN`/`EXISTS`, correlated, derived tables.
+- **CTE**: `WITH`, multiple CTEs, data-modifying CTE, materialization rules.
+- **Aggregation**: `GROUP BY`, `HAVING`, `FILTER`, `GROUPING SETS/ROLLUP/CUBE`, `DISTINCT` inside an aggregate.
+- **Window functions**: `OVER`, `PARTITION BY`, frame, `ROW_NUMBER/RANK/DENSE_RANK`, `LAG/LEAD`, running totals, deduplication.
+- **Go layer**: pgx/v5, `QueryRow/Scan`, `CollectRows`, correct Go types.
 
-## Теория
+## Theory
 
-### 1. Логический порядок обработки запроса
+### 1. Logical order of query processing
 
-Правило: читайте запрос в порядке выполнения, а не в порядке написания. PostgreSQL обрабатывает `FROM` → `WHERE` → `GROUP BY` → `HAVING` → оконные функции → список `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT/OFFSET` [2][3][4].
+Rule: read a query in execution order, not in written order. PostgreSQL processes `FROM` → `WHERE` → `GROUP BY` → `HAVING` → window functions → `SELECT` list → `DISTINCT` → `ORDER BY` → `LIMIT/OFFSET` [2][3][4].
 
-Почему это важно на практике:
+Why this matters in practice:
 
-- алиасы из `SELECT` нельзя использовать в `WHERE` (он выполняется раньше);
-- оконные функции нельзя писать в `WHERE`/`HAVING`/`GROUP BY` — они вычисляются после группировки [2];
-- `ORDER BY` может ссылаться на алиас или номер выходной колонки, потому что сортировка идёт после формирования выходной таблицы [3].
+- aliases from `SELECT` cannot be used in `WHERE` (it runs earlier);
+- window functions cannot be written in `WHERE`/`HAVING`/`GROUP BY` — they are computed after grouping [2];
+- `ORDER BY` can reference an alias or an output column number because sorting happens after the output table is formed [3].
 
-### 2. NULL: третий вариант истины
+### 2. NULL: the third truth value
 
-Правило: `NULL` — это «неизвестно», а не «пусто». Любое сравнение с `NULL` даёт `NULL`, а `WHERE` пропускает только строки, где условие истинно (`true`); `false` и `NULL` отбрасываются [2].
+Rule: `NULL` means "unknown", not "empty". Any comparison with `NULL` yields `NULL`, and `WHERE` passes only rows where the condition is true (`true`); `false` and `NULL` are discarded [2].
 
-Следствия:
+Consequences:
 
-- `NULL = NULL` → `NULL`, поэтому проверка только через `IS NULL` / `IS NOT NULL`;
-- `CHECK`-ограничение считается выполненным, если выражение дало `true` **или** `NULL` — то есть `CHECK (price > 0)` не запрещает `NULL` [19];
-- `NOT IN (подзапрос)` ломается, если в подзапросе есть `NULL`: результат становится `NULL`, и строки не возвращаются. Документация прямо предупреждает, что с `NOT IN` новички попадают в ловушку чаще, и советует формулировать условие позитивно [7].
+- `NULL = NULL` → `NULL`, so test only with `IS NULL` / `IS NOT NULL`;
+- a `CHECK` constraint is considered satisfied if the expression yields `true` **or** `NULL` — that is, `CHECK (price > 0)` does not forbid `NULL` [19];
+- `NOT IN (subquery)` breaks if the subquery contains `NULL`: the result becomes `NULL` and no rows are returned. The documentation explicitly warns that beginners fall into the `NOT IN` trap more often and recommends stating the condition positively [7].
 
-Инструменты:
+Tools:
 
-- `COALESCE(a, b, c)` — первый не-NULL аргумент; вычисляет только нужные аргументы [5];
-- `NULLIF(a, b)` — `NULL`, если `a = b`; удобно для защиты от деления на ноль: `total / NULLIF(cnt, 0)` [5];
-- `IS DISTINCT FROM` — сравнение «как `<>`, но NULL-безопасное» [7].
+- `COALESCE(a, b, c)` — the first non-NULL argument; evaluates only the arguments it needs [5];
+- `NULLIF(a, b)` — `NULL` if `a = b`; convenient for guarding against division by zero: `total / NULLIF(cnt, 0)` [5];
+- `IS DISTINCT FROM` — comparison "like `<>`, but NULL-safe" [7].
 
-### 3. Пагинация: `LIMIT/OFFSET` против keyset
+### 3. Pagination: `LIMIT/OFFSET` vs keyset
 
-**`LIMIT/OFFSET`.** Документация фиксирует два факта: (а) без `ORDER BY` порядок не определён, и оптимизатор учитывает `LIMIT`, поэтому разные значения `LIMIT/OFFSET` могут давать разные планы и разные подмножества строк; (б) строки, пропущенные `OFFSET`, всё равно вычисляются на сервере, поэтому большой `OFFSET` неэффективен [4].
+**`LIMIT/OFFSET`.** The documentation records two facts: (a) without `ORDER BY` the order is undefined, and the optimizer takes `LIMIT` into account, so different `LIMIT/OFFSET` values can produce different plans and different row subsets; (b) rows skipped by `OFFSET` are still computed on the server, so a large `OFFSET` is inefficient [4].
 
-Правило: `OFFSET` — это стоимость `O(offset)` по прочитанным и отброшенным строкам. Для админки на 20 страниц это нормально; для ленты «глубже 1000 элементов» — нет.
+Rule: `OFFSET` costs `O(offset)` in rows read and discarded. For an admin page with 20 pages that's fine; for a feed "deeper than 1000 items" it is not.
 
-**Keyset (cursor) пагинация.** Вместо номера страницы клиент присылает позицию последней увиденной строки. Требуется **детерминированный полный порядок**, поэтому к `created_at` добавляется tiebreaker `id`: без него строки с одинаковым `created_at` могут дублироваться и теряться между страницами.
+**Keyset (cursor) pagination.** Instead of a page number, the client sends the position of the last row it saw. A **deterministic total order** is required, so a tiebreaker `id` is added to `created_at`: without it, rows with the same `created_at` may be duplicated and lost between pages.
 
-Точный запрос (следующая страница «вниз» по убыванию):
+Exact query (next page "down" in descending order):
 
 ```sql
 SELECT id, title, created_at
@@ -65,46 +65,46 @@ ORDER BY created_at DESC, id DESC
 LIMIT $3;
 ```
 
-Почему это работает и что нужно для скорости:
+Why this works and what is needed for speed:
 
-- `(a, b) < (x, y)` — сравнение row constructor: элементы сравниваются слева направо, сравнение прекращается на первом неравном элементе [7];
-- row comparison возможен только для операторов, входящих в B-tree operator class, то есть для `=, <>, <, <=, >, >=` [7] — поэтому нужен именно B-tree индекс;
-- индекс должен повторять порядок сортировки: `CREATE INDEX posts_keyset_idx ON posts (created_at DESC, id DESC);`. B-tree умеет отдавать данные в порядке индекса и сканироваться в обратную сторону, поэтому индекс `(created_at, id)` тоже подходит для `ORDER BY created_at DESC, id DESC` [15]; для композитного индекса важны левые колонки — `(created_at, id)` эффективен для условия по `created_at`, а не наоборот [16];
-- выигрыш тот же, что описан в документации для `ORDER BY ... LIMIT n`: при наличии индекса первые `n` строк читаются напрямую, без сортировки всего набора [15].
+- `(a, b) < (x, y)` is a row constructor comparison: elements are compared left to right, and comparison stops at the first unequal element [7];
+- row comparison is possible only for operators in a B-tree operator class, i.e. `=, <>, <, <=, >, >=` [7] — so a B-tree index is exactly what's needed;
+- the index must match the sort order: `CREATE INDEX posts_keyset_idx ON posts (created_at DESC, id DESC);`. B-tree can return data in index order and scan backwards, so an index `(created_at, id)` also works for `ORDER BY created_at DESC, id DESC` [15]; for a composite index, leftmost columns matter — `(created_at, id)` is efficient for a condition on `created_at`, not the other way around [16];
+- the benefit is the same as described in the documentation for `ORDER BY ... LIMIT n`: with an index, the first `n` rows are read directly without sorting the entire set [15].
 
-Композитный курсор в приложении кодируется в одну непрозрачную строку (например base64 от `created_at|id`), чтобы клиент не мог «подкрутить» порядок и чтобы формат курсора можно было менять.
+In the application, a composite cursor is encoded into a single opaque string (for example, base64 of `created_at|id`) so the client cannot "tweak" the order and the cursor format can be changed.
 
-### 4. `RETURNING`: один round-trip вместо двух
+### 4. `RETURNING`: one round-trip instead of two
 
-Правило: если после записи нужны сгенерированные значения (`id`, `created_at`, значения по умолчанию), просите их через `RETURNING`, а не делайте второй `SELECT`.
+Rule: if you need generated values after a write (`id`, `created_at`, defaults), request them via `RETURNING` rather than issuing a second `SELECT`.
 
-- `INSERT ... RETURNING` «primarily useful for obtaining values that were supplied by defaults» — это буквально рекомендация из документации [8];
-- возвращаются только реально затронутые строки: «Only rows that were successfully inserted, updated, or selected will be returned» [8];
-- `UPDATE ... RETURNING` может использовать колонки таблиц из `FROM` [9];
-- `DELETE ... RETURNING` возвращает удалённые строки [10];
-- `ON CONFLICT DO UPDATE` гарантирует атомарный исход «вставка или обновление» даже при высокой конкуренции [8] — поэтому `INSERT ... ON CONFLICT ... RETURNING` не имеет окна гонки, в отличие от пары «`SELECT`, потом `INSERT`».
+- `INSERT ... RETURNING` is "primarily useful for obtaining values that were supplied by defaults" — this is literally the documentation's recommendation [8];
+- only actually affected rows are returned: "Only rows that were successfully inserted, updated, or selected will be returned" [8];
+- `UPDATE ... RETURNING` can use columns from tables in `FROM` [9];
+- `DELETE ... RETURNING` returns deleted rows [10];
+- `ON CONFLICT DO UPDATE` guarantees an atomic "insert or update" outcome even under high concurrency [8] — so `INSERT ... ON CONFLICT ... RETURNING` has no race window, unlike the "`SELECT`, then `INSERT`" pair.
 
-Почему это не просто оптимизация: второй `SELECT` выполняется в другом snapshot и/или после того, как конкурент изменил строку. `RETURNING` возвращает то, что реально записала **эта** команда, — это свойство атомарности, а не производительности [8][9].
+Why this is not just an optimization: a second `SELECT` runs in a different snapshot and/or after a concurrent transaction has modified the row. `RETURNING` returns what **this** command actually wrote — that is a property of atomicity, not performance [8][9].
 
-В PostgreSQL 19 появился `ON CONFLICT DO SELECT` — «идемпотентная вставка / get-or-create» с обязательным `RETURNING` [8]. Полезно, но учитывайте, что это новая возможность: в курсовых проектах на 17/18 её нет.
+PostgreSQL 19 introduced `ON CONFLICT DO SELECT` — "idempotent insert / get-or-create" with mandatory `RETURNING` [8]. Useful, but keep in mind that this is a new feature: course projects on 17/18 do not have it.
 
 ### 5. JOIN
 
-Правило: тип соединения определяется вопросом «что делать со строками без пары», а не привычкой.
+Rule: the join type is determined by the question "what to do with rows that have no match", not by habit.
 
-| Тип | Что попадает в результат |
+| Type | What appears in the result |
 |---|---|
-| `INNER JOIN` | только пары, удовлетворяющие условию |
-| `LEFT JOIN` | все строки левой таблицы + `NULL` справа, если пары нет |
-| `RIGHT JOIN` | зеркально `LEFT` |
-| `FULL JOIN` | все строки обеих сторон, недостающее — `NULL` |
-| `CROSS JOIN` | декартово произведение `N*M` |
+| `INNER JOIN` | only pairs satisfying the condition |
+| `LEFT JOIN` | all rows from the left table + `NULL` on the right when there is no match |
+| `RIGHT JOIN` | mirror of `LEFT` |
+| `FULL JOIN` | all rows from both sides, missing values — `NULL` |
+| `CROSS JOIN` | Cartesian product `N*M` |
 
-Формально: `CROSS JOIN` эквивалентен `INNER JOIN ... ON TRUE` и эквивалентен перечислению таблиц через запятую, но не при трёх и более таблицах, потому что `JOIN` связывает плотнее запятой [2].
+Formally, `CROSS JOIN` is equivalent to `INNER JOIN ... ON TRUE` and equivalent to listing tables separated by commas, but not with three or more tables, because `JOIN` binds tighter than a comma [2].
 
-Ключевая ловушка: условие в `ON` применяется **до** соединения, условие в `WHERE` — **после**. Для `LEFT JOIN` это даёт разные результаты: `ON t1.num = t2.num AND t2.value = 'xxx'` сохранит строки левой таблицы, а `WHERE t2.value = 'xxx'` их выбросит [2].
+Key trap: a condition in `ON` applies **before** the join, a condition in `WHERE` applies **after**. For `LEFT JOIN` this yields different results: `ON t1.num = t2.num AND t2.value = 'xxx'` preserves left-table rows, while `WHERE t2.value = 'xxx'` discards them [2].
 
-Self join — единственный способ соединить таблицу с собой; требуется алиас, иначе имя таблицы «затеняется» [2]:
+Self join is the only way to join a table to itself; an alias is required, otherwise the table name is "shadowed" [2]:
 
 ```sql
 SELECT e.id, e.name, m.name AS manager
@@ -112,9 +112,9 @@ FROM employees e
 LEFT JOIN employees m ON m.id = e.manager_id;
 ```
 
-`JOIN` против подзапроса: соединение почти всегда даёт планировщику больше свободы (можно переставить порядок, использовать hash/merge join). Подзапрос в `FROM` — это «чёрный ящик» с собственной границей оптимизации, если он не свернулся. Правило: сначала пишите соединение, подзапрос — когда нужна агрегация до соединения.
+`JOIN` vs subquery: a join almost always gives the planner more freedom (it can reorder joins, use hash/merge join). A subquery in `FROM` is a "black box" with its own optimization boundary if it does not get flattened. Rule: write a join first; use a subquery when you need aggregation before joining.
 
-`LATERAL` — когда правая часть `FROM` должна видеть колонки левой. Без `LATERAL` подзапрос в `FROM` вычисляется независимо и не может ссылаться на другие элементы `FROM` [2]. Типовой кейс — «последние N событий на пользователя»:
+`LATERAL` — when the right side of `FROM` must see columns from the left. Without `LATERAL`, a subquery in `FROM` is evaluated independently and cannot reference other `FROM` elements [2]. The typical case is "last N events per user":
 
 ```sql
 SELECT u.id, last_event.id, last_event.created_at
@@ -128,27 +128,27 @@ LEFT JOIN LATERAL (
 ) AS last_event ON true;
 ```
 
-`LEFT JOIN LATERAL ... ON true` сохраняет пользователей без событий [2].
+`LEFT JOIN LATERAL ... ON true` keeps users without events [2].
 
-### 6. Подзапросы
+### 6. Subqueries
 
-- **Scalar subquery** — ровно одна строка и одна колонка; если строк нет, результат `NULL`; больше одной строки — ошибка [12].
-- **`IN (subquery)`** — «равен любому»; при `NULL` слева или `NULL` в результате — `NULL`, не `false` [6].
-- **`EXISTS (subquery)`** — проверка факта наличия строк; подзапрос обычно выполняется не до конца, а выходной список не важен (можно писать `SELECT 1`) [6].
-- **Коррелированный подзапрос** — ссылается на внешние колонки; они действуют как константы на время одного вычисления [6].
-- **Derived table** — подзапрос в `FROM`; по стандарту алиас обязателен, PostgreSQL разрешает опускать, но писать его — хорошая практика [2].
+- **Scalar subquery** — exactly one row and one column; if there are no rows, the result is `NULL`; more than one row is an error [12].
+- **`IN (subquery)`** — "equal to any"; with `NULL` on the left or `NULL` in the result — `NULL`, not `false` [6].
+- **`EXISTS (subquery)`** — checks whether rows exist; the subquery usually does not run to completion, and the output list does not matter (you can write `SELECT 1`) [6].
+- **Correlated subquery** — references outer columns; they act as constants for the duration of one evaluation [6].
+- **Derived table** — a subquery in `FROM`; the standard requires an alias, PostgreSQL allows omitting it, but writing one is good practice [2].
 
-Правило выбора: `EXISTS` — когда нужен факт; `IN` — когда нужен список значений (и вы уверены в отсутствии `NULL`); `JOIN` — когда нужны колонки обеих таблиц.
+Selection rule: `EXISTS` when you need a fact; `IN` when you need a list of values (and you are sure there is no `NULL`); `JOIN` when you need columns from both tables.
 
 ### 7. CTE (`WITH`)
 
-Правило: CTE — это именованный промежуточный результат для читаемости, а не «временная таблица» и не бесплатная абстракция.
+Rule: a CTE is a named intermediate result for readability, not a "temporary table" and not a free abstraction.
 
-**Материализация.** Нерекурсивный CTE без side-effect'ов по умолчанию сворачивается в родительский запрос, если ссылка на него одна; при двух и более ссылках — материализуется. Поведение можно переопределить: `MATERIALIZED` (посчитать отдельно) и `NOT MATERIALIZED` (вмерджить, риск двойного вычисления) [11].
+**Materialization.** A non-recursive CTE without side effects is flattened into the parent query by default if it is referenced once; with two or more references it is materialized. The behavior can be overridden: `MATERIALIZED` (evaluate separately) and `NOT MATERIALIZED` (merge in, at the risk of double evaluation) [11].
 
-Отсюда правило про «optimization fence»: multiply-referenced CTE **не даёт** протолкнуть ограничения родителя внутрь — PostgreSQL посчитает его «как написано», без отбрасывания строк, которые родитель потом всё равно отбросит [11]. Если CTE мешает плану — добавьте `NOT MATERIALIZED` (но проверьте, что функция внутри не станет вычисляться дважды) [11].
+Hence the rule about an "optimization fence": a multiply-referenced CTE **does not allow** the parent's restrictions to be pushed inside — PostgreSQL evaluates it "as written", without discarding rows that the parent will discard anyway [11]. If a CTE hurts the plan, add `NOT MATERIALIZED` (but verify that any function inside will not be evaluated twice) [11].
 
-**Data-modifying CTE.** Внутри `WITH` разрешены `INSERT/UPDATE/DELETE/MERGE`, но только в `WITH`, прикреплённом к верхнеуровневому оператору. Такой CTE обязан иметь `RETURNING`, иначе он не образует таблицу и на него нельзя ссылаться [11]:
+**Data-modifying CTE.** `INSERT/UPDATE/DELETE/MERGE` are allowed inside `WITH`, but only in a `WITH` attached to a top-level statement. Such a CTE must have `RETURNING`, otherwise it does not form a table and cannot be referenced [11]:
 
 ```sql
 WITH moved AS (
@@ -161,11 +161,11 @@ SELECT 'post', id, 'delete' FROM moved
 RETURNING entity_id;
 ```
 
-Два важных свойства: data-modifying CTE выполняется **ровно один раз и до конца**, независимо от того, читает ли его основная часть; все подоператоры работают с одним snapshot и не видят изменений друг друга — единственный канал передачи данных — `RETURNING` [11]. Поэтому не пытайтесь обновить одну строку дважды в одном операторе: «only one of the modifications takes place», и какая именно — непредсказуемо [11].
+Two important properties: a data-modifying CTE runs **exactly once and to completion**, regardless of whether the main part reads it; all sub-statements work with the same snapshot and do not see each other's changes — the only channel for passing data is `RETURNING` [11]. So do not try to update the same row twice in one statement: "only one of the modifications takes place", and which one is unpredictable [11].
 
-### 8. Агрегация
+### 8. Aggregation
 
-Правило: `WHERE` фильтрует строки **до** группировки, `HAVING` — группы **после** [2].
+Rule: `WHERE` filters rows **before** grouping, `HAVING` filters groups **after** [2].
 
 ```sql
 SELECT author_id,
@@ -178,14 +178,14 @@ GROUP BY author_id
 HAVING count(*) >= 5;
 ```
 
-- `count(*)` считает строки, `count(col)` — строки, где `col IS NOT NULL`; большинство агрегатов игнорируют `NULL` [12];
-- `DISTINCT` внутри агрегата считает уникальные значения [12];
-- `FILTER (WHERE ...)` подаёт в агрегат только подходящие строки — один проход вместо нескольких подзапросов [12];
-- `GROUPING SETS/ROLLUP/CUBE` считают несколько уровней агрегации за один запрос; в строках, где колонка не участвует в grouping set, она заменяется на `NULL` [2] — различайте такие `NULL` через `GROUPING()` [2].
+- `count(*)` counts rows, `count(col)` counts rows where `col IS NOT NULL`; most aggregates ignore `NULL` [12];
+- `DISTINCT` inside an aggregate counts unique values [12];
+- `FILTER (WHERE ...)` feeds only matching rows into the aggregate — one pass instead of several subqueries [12];
+- `GROUPING SETS/ROLLUP/CUBE` compute several aggregation levels in one query; in rows where a column is not part of the grouping set, it is replaced with `NULL` [2] — distinguish such `NULL`s using `GROUPING()` [2].
 
-### 9. Оконные функции
+### 9. Window functions
 
-Правило: окно не схлопывает строки (в отличие от `GROUP BY`), а добавляет вычисленное значение к каждой строке [13].
+Rule: a window does not collapse rows (unlike `GROUP BY`), but adds a computed value to each row [13].
 
 ```sql
 SELECT id, author_id, views,
@@ -198,13 +198,13 @@ SELECT id, author_id, views,
 FROM posts;
 ```
 
-- `row_number()` — 1..N внутри партиции без повторов; `rank()` — с пропусками после «равных» строк; `dense_rank()` — без пропусков [14];
-- «равные» строки (peer group) определяются только по `ORDER BY` окна, и все ранжирующие функции дают одинаковый ответ для peer group [14];
-- frame по умолчанию — `RANGE UNBOUNDED PRECEDING` (от начала партиции до последнего peer'а текущей строки); без `ORDER BY` frame = вся партиция [12];
-- running total получается либо из дефолтного frame с `ORDER BY`, либо явно через `ROWS BETWEEN ...` [14];
-- фильтровать результат окна в `WHERE` нельзя — нужен подзапрос/CTE [13].
+- `row_number()` — 1..N within a partition without ties; `rank()` — with gaps after "equal" rows; `dense_rank()` — without gaps [14];
+- "equal" rows (peer group) are determined only by the window's `ORDER BY`, and all ranking functions return the same answer for a peer group [14];
+- the default frame is `RANGE UNBOUNDED PRECEDING` (from the start of the partition to the last peer of the current row); without `ORDER BY` the frame is the whole partition [12];
+- a running total comes either from the default frame with `ORDER BY` or explicitly via `ROWS BETWEEN ...` [14];
+- you cannot filter a window result in `WHERE` — a subquery/CTE is needed [13].
 
-Дедупликация — самый частый практический кейс:
+Deduplication is the most common practical case:
 
 ```sql
 WITH ranked AS (
@@ -217,9 +217,9 @@ USING ranked r
 WHERE u.id = r.id AND r.rn > 1;
 ```
 
-## Примеры SQL
+## SQL examples
 
-Схема для всех примеров (runnable в `psql`):
+Schema for all examples (runnable in `psql`):
 
 ```sql
 CREATE TABLE users (
@@ -257,21 +257,21 @@ WHERE created_at >= now() - interval '7 days'
 ORDER BY created_at DESC, id DESC;
 ```
 
-**NULL-семантика.**
+**NULL semantics.**
 
 ```sql
 SELECT count(*) FILTER (WHERE name IS NULL)     AS null_names,
        count(*) FILTER (WHERE name IS NOT NULL) AS named
 FROM users;
 
-SELECT coalesce(nullif(trim(name), ''), '(без имени)') FROM users;
+SELECT coalesce(nullif(trim(name), ''), '(no name)') FROM users;
 ```
 
 **`RETURNING`.**
 
 ```sql
 INSERT INTO posts (author_id, title, body)
-VALUES (1, 'Первый пост', 'текст')
+VALUES (1, 'First post', 'text')
 RETURNING id, created_at;
 
 UPDATE posts
@@ -280,7 +280,7 @@ WHERE id = 1
 RETURNING id, views;
 ```
 
-**UPSERT с `RETURNING`.**
+**UPSERT with `RETURNING`.**
 
 ```sql
 INSERT INTO users (email, name)
@@ -301,9 +301,9 @@ WHERE s.post_id = p.id
 RETURNING p.id, p.views;
 ```
 
-Правило безопасности: `FROM` должен давать не более одной строки на обновляемую строку, иначе какая из них применится — не определено [9].
+Safety rule: `FROM` must produce at most one row per updated row; otherwise which one is applied is undefined [9].
 
-**JOIN: агрегат по левой таблице.**
+**JOIN: aggregate on the left table.**
 
 ```sql
 SELECT u.id, u.email, count(p.id) AS posts_count
@@ -313,24 +313,24 @@ GROUP BY u.id, u.email
 ORDER BY posts_count DESC, u.id;
 ```
 
-`count(p.id)`, а не `count(*)`, иначе пользователи без постов получат `1` (строка `LEFT JOIN` с `NULL`).
+Use `count(p.id)`, not `count(*)`, otherwise users without posts get `1` (the `LEFT JOIN` row with `NULL`).
 
-**Подзапросы.**
+**Subqueries.**
 
 ```sql
--- EXISTS: авторы, у которых есть пост с >1000 просмотров
+-- EXISTS: authors who have a post with >1000 views
 SELECT u.id, u.email
 FROM users u
 WHERE EXISTS (
     SELECT 1 FROM posts p WHERE p.author_id = u.id AND p.views > 1000
 );
 
--- Безопасная замена NOT IN
+-- Safe replacement for NOT IN
 SELECT u.id FROM users u
 WHERE NOT EXISTS (SELECT 1 FROM posts p WHERE p.author_id = u.id);
 ```
 
-**CTE + окно + keyset (типовая выдача ленты).**
+**CTE + window + keyset (typical feed output).**
 
 ```sql
 WITH page AS (
@@ -347,7 +347,7 @@ JOIN users u ON u.id = page.author_id
 ORDER BY page.created_at DESC, page.id DESC;
 ```
 
-**Агрегация с `GROUPING SETS`.**
+**Aggregation with `GROUPING SETS`.**
 
 ```sql
 SELECT author_id,
@@ -359,9 +359,9 @@ GROUP BY GROUPING SETS ((author_id), (date_trunc('day', created_at)), ())
 ORDER BY g, author_id NULLS LAST;
 ```
 
-## Пример на Go (pgx/v5)
+## Go example (pgx/v5)
 
-Проверено по документации pgx v5.13.0 (ноябрь 2026) [17] и пакета `pgtype` [18]. `QueryRow(...).Scan(...)` — базовый способ получить одну строку [17]; ошибку «нет строк» проверяйте через `errors.Is(err, pgx.ErrNoRows)` [17].
+Verified against pgx v5.13.0 documentation (November 2026) [17] and the `pgtype` package [18]. `QueryRow(...).Scan(...)` is the basic way to get one row [17]; check for the "no rows" error via `errors.Is(err, pgx.ErrNoRows)` [17].
 
 ```go
 package repo
@@ -382,14 +382,14 @@ type Post struct {
 	CreatedAt time.Time `db:"created_at"`
 }
 
-// Cursor — позиция последней отданной строки. Клиенту отдаём её в base64.
+// Cursor is the position of the last returned row. We send it to the client in base64.
 type Cursor struct {
 	CreatedAt time.Time
 	ID        int64
 }
 
-// CreatePost использует RETURNING: id и created_at приходят из той же команды,
-// второго SELECT и окна гонки нет.
+// CreatePost uses RETURNING: id and created_at come from the same command,
+// with no second SELECT and no race window.
 func CreatePost(ctx context.Context, conn *pgx.Conn, authorID int64, title, body string) (Post, error) {
 	var p Post
 	err := conn.QueryRow(ctx, `
@@ -404,7 +404,7 @@ func CreatePost(ctx context.Context, conn *pgx.Conn, authorID int64, title, body
 	return p, nil
 }
 
-// ListPosts — keyset-пагинация. cur == nil означает первую страницу.
+// ListPosts is keyset pagination. cur == nil means the first page.
 func ListPosts(ctx context.Context, conn *pgx.Conn, cur *Cursor, limit int) ([]Post, *Cursor, error) {
 	const firstPage = `
 		SELECT id, author_id, title, created_at
@@ -445,7 +445,7 @@ func ListPosts(ctx context.Context, conn *pgx.Conn, cur *Cursor, limit int) ([]P
 	return posts, next, nil
 }
 
-// UpsertUser — атомарный upsert; RETURNING отдаёт итоговое состояние строки.
+// UpsertUser is an atomic upsert; RETURNING returns the final row state.
 func UpsertUser(ctx context.Context, conn *pgx.Conn, email, name string) (int64, time.Time, error) {
 	var (
 		id        int64
@@ -468,71 +468,71 @@ func UpsertUser(ctx context.Context, conn *pgx.Conn, email, name string) (int64,
 }
 ```
 
-Замечания по типам:
+Type notes:
 
-- `timestamptz` ↔ `time.Time` — штатное соответствие в `pgtype` (наряду с `date` и `timestamp`) [18];
-- для nullable-колонок берите `pgtype.*` (`pgtype.Timestamptz`, `pgtype.Text`, `pgtype.Int8`): у них есть поле `Valid` [18];
-- `pgx.CollectRows` + `pgx.RowToStructByName` собирают строки в структуру по `db`-тегам [17];
-- в реальном приложении вместо `*pgx.Conn` используется пул: `pgxpool.New` принимает те же connection string [17].
+- `timestamptz` ↔ `time.Time` is the standard mapping in `pgtype` (along with `date` and `timestamp`) [18];
+- for nullable columns, use `pgtype.*` (`pgtype.Timestamptz`, `pgtype.Text`, `pgtype.Int8`): they have a `Valid` field [18];
+- `pgx.CollectRows` + `pgx.RowToStructByName` collect rows into a struct using `db` tags [17];
+- in a real application, use a pool instead of `*pgx.Conn`: `pgxpool.New` accepts the same connection string [17].
 
-## Подводные камни
+## Pitfalls
 
-1. **`NOT IN` + `NULL`.** Если подзапрос вернул хотя бы один `NULL`, `NOT IN` вернёт `NULL` (не `true`), и вы получите пустой результат [7]. Лечение: `NOT EXISTS` или `NOT IN (...) WHERE col IS NOT NULL`.
-2. **`ORDER BY` без tiebreaker.** Одинаковые `created_at` дают неопределённый порядок → строки дублируются/теряются на границе страниц. Документация: порядок гарантирован только при явном `ORDER BY` [3], а `LIMIT/OFFSET` без него даёт «unpredictable subset» [4]. Всегда `ORDER BY created_at DESC, id DESC`.
-3. **`OFFSET` на глубине.** Пропущенные строки всё равно вычисляются [4]. Проверка: `EXPLAIN (ANALYZE, BUFFERS)` покажет большие `rows removed by filter`/чтение.
-4. **`count(*)` vs `count(col)`.** `count(*)` считает строки, `count(col)` игнорирует `NULL` [12]. Классическая ошибка в `LEFT JOIN`: нужен `count(p.id)`.
-5. **Неявные приведения типов.** Автоматическое приведение выполняется только для кастов, помеченных как допустимые неявно; остальные требуют явного `::type` [12]. Практика: параметры передавайте тем же типом, что и колонка; `WHERE id = $1` с `$1` типа `text` — источник ошибок и «неиспользуемых» индексов.
-6. **Условие в `WHERE` вместо `ON` для `LEFT JOIN`.** Превращает внешнее соединение во внутреннее [2].
-7. **CTE как «оптимизационный забор».** Multiply-referenced CTE материализуется и не получает ограничений родителя [11]; при этом `NOT MATERIALIZED` может удвоить вычисление дорогой функции [11].
-8. **Два изменения одной строки в одном операторе.** В data-modifying CTE результат непредсказуем [11].
-9. **Окно в `WHERE`.** Нельзя — нужно обернуть в подзапрос/CTE [13].
-10. **N+1.** Это архитектурная ошибка, а не свойство PostgreSQL: 1 запрос за списком + N запросов за связанными сущностями. Лечение — `JOIN`, `LATERAL`, либо один запрос с `= ANY($1)` для набора id (`IN ($1)` сравнивает с массивом целиком, а не с элементами) [17].
-11. **`OFFSET` как «номер страницы» в API.** При вставках между запросами страницы «съезжают»: пользователь видит дубли. Keyset-курсор эту проблему устраняет по построению.
+1. **`NOT IN` + `NULL`.** If the subquery returns at least one `NULL`, `NOT IN` returns `NULL` (not `true`), and you get an empty result [7]. Remedy: `NOT EXISTS` or `NOT IN (...) WHERE col IS NOT NULL`.
+2. **`ORDER BY` without a tiebreaker.** Equal `created_at` values yield undefined order → rows are duplicated/lost at page boundaries. Documentation: order is guaranteed only with an explicit `ORDER BY` [3], and `LIMIT/OFFSET` without it gives an "unpredictable subset" [4]. Always `ORDER BY created_at DESC, id DESC`.
+3. **Deep `OFFSET`.** Skipped rows are still computed [4]. Check: `EXPLAIN (ANALYZE, BUFFERS)` will show large `rows removed by filter`/reads.
+4. **`count(*)` vs `count(col)`.** `count(*)` counts rows, `count(col)` ignores `NULL` [12]. Classic mistake in `LEFT JOIN`: you need `count(p.id)`.
+5. **Implicit type casts.** Automatic casting is performed only for casts marked as implicitly allowed; others require an explicit `::type` [12]. Practice: pass parameters with the same type as the column; `WHERE id = $1` with `$1` of type `text` is a source of errors and "unused" indexes.
+6. **Condition in `WHERE` instead of `ON` for `LEFT JOIN`.** Turns an outer join into an inner join [2].
+7. **CTE as an "optimization fence".** A multiply-referenced CTE is materialized and does not receive the parent's restrictions [11]; at the same time, `NOT MATERIALIZED` can double evaluation of an expensive function [11].
+8. **Two modifications of the same row in one statement.** In a data-modifying CTE the result is unpredictable [11].
+9. **Window in `WHERE`.** Not allowed — wrap it in a subquery/CTE [13].
+10. **N+1.** This is an architectural mistake, not a PostgreSQL property: 1 query for the list + N queries for related entities. Remedy: `JOIN`, `LATERAL`, or one query with `= ANY($1)` for a set of ids (`IN ($1)` compares against the array as a whole, not its elements) [17].
+11. **`OFFSET` as a "page number" in an API.** When rows are inserted between requests, pages "shift": the user sees duplicates. A keyset cursor eliminates this problem by construction.
 
-## Практика (4–6 заданий)
+## Practice (4–6 exercises)
 
-1. **NULL-аудит.** В таблице `users` есть `name text` и `email text`. Напишите один запрос, который вернёт: всего пользователей, пользователей с `NULL` именем, пользователей с пустым (`''` после `trim`) именем, и число уникальных доменов email. Используйте `FILTER` и `count(DISTINCT ...)`, без подзапросов.
-2. **Keyset-пагинация.** Для `posts` постройте индекс и напишите три запроса: первая страница, следующая по курсору, предыдущая (в обратном направлении). Обоснуйте, почему индекс `(created_at DESC, id DESC)` подходит для всех трёх, и проверьте `EXPLAIN` — должен быть `Index Scan` без `Sort`.
-3. **`RETURNING` вместо второго `SELECT`.** Реализуйте операцию «создать пост и вернуть его с `id`, `created_at`, `author_id`» одним SQL-оператором. Затем реализуйте «лайк поста» так, чтобы вернулся новый счётчик и не было потерянных обновлений: `UPDATE posts SET views = views + 1 WHERE id = $1 RETURNING views`.
-4. **Отчёт по авторам.** Один запрос: для каждого автора — число постов за 30 дней, число «популярных» (просмотров > 100), самый ранний и самый поздний пост. Ограничьте вывод авторами, у которых ≥ 3 поста (`HAVING`), отсортируйте по числу постов.
-5. **Дедупликация.** В `users` появились дубликаты по `lower(email)`. Напишите data-modifying CTE, который удаляет все дубликаты, оставляя самую старую строку (по `created_at`, затем `id`), и возвращает список удалённых `id`.
-6. **Оконная аналитика.** Для каждого поста выведите его позицию в ленте автора (`row_number`), разницу просмотров с предыдущим постом автора (`lag`) и накопленную сумму просмотров по автору в хронологическом порядке. Ограничьте окно явным frame.
+1. **NULL audit.** The `users` table has `name text` and `email text`. Write a single query that returns: total users, users with a `NULL` name, users with an empty name (`''` after `trim`), and the number of unique email domains. Use `FILTER` and `count(DISTINCT ...)`, without subqueries.
+2. **Keyset pagination.** For `posts`, create an index and write three queries: first page, next page by cursor, previous page (in reverse). Justify why the index `(created_at DESC, id DESC)` works for all three, and check `EXPLAIN` — it should be an `Index Scan` without `Sort`.
+3. **`RETURNING` instead of a second `SELECT`.** Implement the operation "create a post and return it with `id`, `created_at`, `author_id`" in one SQL statement. Then implement "like a post" so that the new counter is returned and there are no lost updates: `UPDATE posts SET views = views + 1 WHERE id = $1 RETURNING views`.
+4. **Author report.** One query: for each author — the number of posts in the last 30 days, the number of "popular" posts (views > 100), the earliest and latest post. Restrict output to authors with ≥ 3 posts (`HAVING`) and sort by post count.
+5. **Deduplication.** `users` has duplicates by `lower(email)`. Write a data-modifying CTE that deletes all duplicates while keeping the oldest row (by `created_at`, then `id`), and returns the list of deleted `id`s.
+6. **Window analytics.** For each post, output its position in the author's feed (`row_number`), the difference in views from the previous post by the same author (`lag`), and the running total of views per author in chronological order. Restrict the window with an explicit frame.
 
-## Чек-лист самопроверки
+## Self-check checklist
 
-- [ ] Я могу объяснить, почему `WHERE` не видит алиасы из `SELECT`, и где вычисляются оконные функции.
-- [ ] Я знаю, что `NULL = NULL` не истинно, и проверяю NULL только через `IS NULL`/`COALESCE`/`IS DISTINCT FROM`.
-- [ ] Я понимаю, почему `NOT IN` с подзапросом опасен, и умею переписать его в `NOT EXISTS`.
-- [ ] Я могу назвать два факта из документации про `OFFSET`: порядок не гарантирован без `ORDER BY`, пропущенные строки всё равно вычисляются.
-- [ ] Я пишу keyset-запрос через row comparison и знаю, что для него нужен B-tree-индекс, повторяющий `ORDER BY`.
-- [ ] Я добавляю `id` как tiebreaker в каждую сортировку, которая участвует в пагинации.
-- [ ] Я использую `RETURNING` для `INSERT/UPDATE/DELETE` и могу объяснить, почему это устраняет гонку, а не только round-trip.
-- [ ] Я знаю, что `ON CONFLICT DO UPDATE` атомарен даже под конкуренцией.
-- [ ] Я различаю поведение условия в `ON` и в `WHERE` для `LEFT JOIN`.
-- [ ] Я умею писать `LEFT JOIN LATERAL ... ON true` для «top-N на группу».
-- [ ] Я знаю правила материализации CTE и когда `NOT MATERIALIZED` помогает, а когда вредит.
-- [ ] Я понимаю разницу `count(*)` / `count(col)` / `count(DISTINCT col)`.
-- [ ] Я умею дедуплицировать строки через `row_number()` в CTE и удалять лишние.
-- [ ] Я умею собрать строки в Go-структуру через `pgx.CollectRows` + `RowToStructByName` и обработать `pgx.ErrNoRows`.
+- [ ] I can explain why `WHERE` cannot see aliases from `SELECT`, and where window functions are computed.
+- [ ] I know that `NULL = NULL` is not true, and I test for NULL only via `IS NULL`/`COALESCE`/`IS DISTINCT FROM`.
+- [ ] I understand why `NOT IN` with a subquery is dangerous, and I can rewrite it as `NOT EXISTS`.
+- [ ] I can name two facts from the documentation about `OFFSET`: order is not guaranteed without `ORDER BY`, and skipped rows are still computed.
+- [ ] I write a keyset query using row comparison and know it requires a B-tree index matching `ORDER BY`.
+- [ ] I add `id` as a tiebreaker to every sort that participates in pagination.
+- [ ] I use `RETURNING` for `INSERT/UPDATE/DELETE` and can explain why it eliminates a race, not just a round-trip.
+- [ ] I know that `ON CONFLICT DO UPDATE` is atomic even under concurrency.
+- [ ] I can distinguish the behavior of a condition in `ON` vs in `WHERE` for `LEFT JOIN`.
+- [ ] I can write `LEFT JOIN LATERAL ... ON true` for "top-N per group".
+- [ ] I know CTE materialization rules and when `NOT MATERIALIZED` helps and when it hurts.
+- [ ] I understand the difference between `count(*)` / `count(col)` / `count(DISTINCT col)`.
+- [ ] I can deduplicate rows via `row_number()` in a CTE and delete the extras.
+- [ ] I can scan rows into a Go struct via `pgx.CollectRows` + `RowToStructByName` and handle `pgx.ErrNoRows`.
 
-## Источники
+## Sources
 
-1. PostgreSQL 19.0 Documentation (титульная страница, версия и дата релиза) — https://www.postgresql.org/docs/current/
-2. PostgreSQL 19. 7.2. Table Expressions (FROM, JOIN, WHERE, GROUP BY/HAVING, GROUPING SETS, порядок оконных функций) — https://www.postgresql.org/docs/current/queries-table-expressions.html
+1. PostgreSQL 19.0 Documentation (title page, version and release date) — https://www.postgresql.org/docs/current/
+2. PostgreSQL 19. 7.2. Table Expressions (FROM, JOIN, WHERE, GROUP BY/HAVING, GROUPING SETS, order of window functions) — https://www.postgresql.org/docs/current/queries-table-expressions.html
 3. PostgreSQL 19. 7.5. Sorting Rows (ORDER BY) — https://www.postgresql.org/docs/current/queries-order.html
 4. PostgreSQL 19. 7.6. LIMIT and OFFSET — https://www.postgresql.org/docs/current/queries-limit.html
 5. PostgreSQL 19. 9.19. Conditional Expressions (CASE, COALESCE, NULLIF) — https://www.postgresql.org/docs/current/functions-conditional.html
 6. PostgreSQL 19. 9.25. Subquery Expressions (EXISTS, IN, NOT IN, ANY, ALL) — https://www.postgresql.org/docs/current/functions-subquery.html
-7. PostgreSQL 19. 9.26. Row and Array Comparisons (IN/NOT IN с NULL, row constructor comparison) — https://www.postgresql.org/docs/current/functions-comparisons.html
-8. PostgreSQL 19. INSERT (RETURNING, ON CONFLICT, DO SELECT, атомарность upsert) — https://www.postgresql.org/docs/current/sql-insert.html
-9. PostgreSQL 19. UPDATE (FROM, RETURNING, неопределённость при нескольких совпадениях) — https://www.postgresql.org/docs/current/sql-update.html
+7. PostgreSQL 19. 9.26. Row and Array Comparisons (IN/NOT IN with NULL, row constructor comparison) — https://www.postgresql.org/docs/current/functions-comparisons.html
+8. PostgreSQL 19. INSERT (RETURNING, ON CONFLICT, DO SELECT, upsert atomicity) — https://www.postgresql.org/docs/current/sql-insert.html
+9. PostgreSQL 19. UPDATE (FROM, RETURNING, ambiguity with multiple matches) — https://www.postgresql.org/docs/current/sql-update.html
 10. PostgreSQL 19. DELETE (USING, RETURNING) — https://www.postgresql.org/docs/current/sql-delete.html
-11. PostgreSQL 19. 7.8. WITH Queries (CTE, материализация, data-modifying CTE) — https://www.postgresql.org/docs/current/queries-with.html
-12. PostgreSQL 19. 4.2. Value Expressions (агрегаты, FILTER, DISTINCT, окна, скалярные подзапросы, касты) — https://www.postgresql.org/docs/current/sql-expressions.html
-13. PostgreSQL 19. 3.5. Window Functions (введение, frame, фильтрация через подзапрос) — https://www.postgresql.org/docs/current/tutorial-window.html
+11. PostgreSQL 19. 7.8. WITH Queries (CTE, materialization, data-modifying CTE) — https://www.postgresql.org/docs/current/queries-with.html
+12. PostgreSQL 19. 4.2. Value Expressions (aggregates, FILTER, DISTINCT, windows, scalar subqueries, casts) — https://www.postgresql.org/docs/current/sql-expressions.html
+13. PostgreSQL 19. 3.5. Window Functions (introduction, frame, filtering via subquery) — https://www.postgresql.org/docs/current/tutorial-window.html
 14. PostgreSQL 19. 9.23. Window Functions (row_number, rank, dense_rank, lag/lead, peers) — https://www.postgresql.org/docs/current/functions-window.html
-15. PostgreSQL 19. 11.4. Indexes and ORDER BY (B-tree, обратное сканирование, ORDER BY + LIMIT) — https://www.postgresql.org/docs/current/indexes-ordering.html
-16. PostgreSQL 19. 11.3. Multicolumn Indexes (левые колонки, композитные индексы) — https://www.postgresql.org/docs/current/indexes-multicolumn.html
+15. PostgreSQL 19. 11.4. Indexes and ORDER BY (B-tree, backward scan, ORDER BY + LIMIT) — https://www.postgresql.org/docs/current/indexes-ordering.html
+16. PostgreSQL 19. 11.3. Multicolumn Indexes (leftmost columns, composite indexes) — https://www.postgresql.org/docs/current/indexes-multicolumn.html
 17. pgx v5.13.0. Package documentation (QueryRow/Scan, CollectRows, RowToStructByName, ErrNoRows, `= ANY($1)`, pgxpool.New) — https://pkg.go.dev/github.com/jackc/pgx/v5
 18. pgtype v5.13.0. Package documentation (mapping time.Time ↔ date/timestamp/timestamptz, Timestamptz, Valid) — https://pkg.go.dev/github.com/jackc/pgx/v5/pgtype
-19. PostgreSQL 19. 5.5. Constraints (CHECK выполнен при true или NULL) — https://www.postgresql.org/docs/current/ddl-constraints.html
+19. PostgreSQL 19. 5.5. Constraints (CHECK satisfied on true or NULL) — https://www.postgresql.org/docs/current/ddl-constraints.html

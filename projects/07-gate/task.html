@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gate — задание проекта 07 | Middle Go</title>
+<title>Gate — project 07 assignment | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Описание проекта 07 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta name="description" content="Project 07 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/task.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Gate — задание проекта 07 | Middle Go">
-<meta property="og:description" content="Описание проекта 07 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на…">
+<meta property="og:title" content="Gate — project 07 assignment | Middle Go">
+<meta property="og:description" content="Project 07 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by.…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/07-gate/task.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,181 +53,524 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0007-project-gate.html">Проект 07</a><span>/</span>Задание</p>
-  <p class="kicker">Проект 07 · задание</p>
-  <h1>Gate: задание</h1>
-  <p class="lede">Описание проекта 07 и задание: что нужно сделать, какие навыки он закрепляет, из чего состоит работа и по каким критериям её примут. Пошаговые задачи — на странице «Пункты исполнения».</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0007-project-gate.html">Project 07</a><span>/</span>Assignment</p>
+  <p class="kicker">Project 07 · assignment</p>
+  <h1>Gate: assignment</h1>
+  <p class="lede">Project 07 description and assignment: what to build, which skills it reinforces, what the work consists of, and the criteria it will be accepted by. Step-by-step tasks are on the "Execution steps" page.</p>
   <div class="button-row">
-    <a class="button primary" href="steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="theory.html">Теория</a>
-    <a class="button ghost" href="plan.html">Полный PROJECT.md</a>
-    <a class="button ghost" href="../../lessons/0007-project-gate.html">Бриф урока</a>
+    <a class="button primary" href="steps.html">Execution steps</a>
+    <a class="button ghost" href="theory.html">Theory</a>
+    <a class="button ghost" href="plan.html">Full PROJECT.md</a>
+    <a class="button ghost" href="../../lessons/0007-project-gate.html">Lesson brief</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">TLS/PKI gateway</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">crypto/tls · ReverseProxy · Redis</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">TLS · mTLS · rate limit · Linux</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">Gateway + PKI runbook</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">TLS/PKI gateway</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">crypto/tls · ReverseProxy · Redis</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">TLS · mTLS · rate limit · Linux</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">Gateway + PKI runbook</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание задания">
-      <span class="toc-title">На этой странице</span>
-      <a href="#goal">Описание проекта</a>
-      <a href="#skills">Что вы освоите</a>
-      <a href="#ideas">Ключевые идеи</a>
-      <a href="#deliverables">Что сдать</a>
-      <a href="#criteria">Критерии приёмки</a>
+    <aside class="theory-toc" aria-label="Assignment contents">
+      <span class="toc-title">On this page</span>
+      <a href="#goal">Project description</a>
+      <a href="#skills">What you will learn</a>
+      <a href="#ideas">Key ideas</a>
+      <a href="#deliverables">What to deliver</a>
+      <a href="#criteria">Acceptance criteria</a>
       <div class="aside-actions">
-      <a class="button primary" href="steps.html">Пункты исполнения</a>
-      <a class="button" href="theory.html">Теория</a>
+      <a class="button primary" href="steps.html">Execution steps</a>
+      <a class="button" href="theory.html">Theory</a>
       <a class="button" href="plan.html">PROJECT.md</a>
-      <a class="button ghost" href="../../lessons/0007-project-gate.html">Бриф урока</a>
+      <a class="button ghost" href="../../lessons/0007-project-gate.html">Lesson brief</a>
       </div>
     </aside>
 
     <div class="theory-content">
-      <h2 id="goal">Описание проекта</h2>
-<p>Построить <strong>Gate</strong> — TLS-терминирующий reverse proxy:
-SNI-роутинг, mTLS, rate limiting, circuit breaker, hot reload
-конфигурации и сертификатов, метрики и трейсы. Опционально —
-eBPF-наблюдаемость.</p>
-<p>Зачем это рынку: сетевой/системный Go — ниша с высокой ценой
-(Cloudflare, PKI, высоконагруженные прокси; в РФ — TLS/ГОСТ, «Гарда»,
-НЛМК). Это также лучший способ понять, что происходит «под капотом»
-HTTPS, чем отличается mTLS и почему прокси — не просто
-<code>httputil.ReverseProxy</code> в три строки.</p>
-<p><strong>Главный win:</strong> вы можете развернуть gateway с
-собственным CA, объяснить TLS handshake по шагам и показать нагрузочный
-тест с p99.</p>
+      <h2 id="goal">Project description</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>Gate is a TLS-terminating reverse proxy and edge gateway. It terminates TLS (SNI-based certificate selection, mTLS with client certificate verification), proxies HTTP to upstreams via <code>httputil.ReverseProxy</code> with timeouts and body limits, and enforces rate limiting and circuit breaking per upstream. The gateway is configured from YAML/env, supports hot reload of config and certificates via SIGHUP without dropping connections, and exposes metrics, traces, and pprof behind auth. No PostgreSQL or ClickHouse; Redis is used for cluster-wide rate limiting.</p>
+<p>The theory supports milestones M0–M6:</p>
+<ul>
+<li><strong>M0 (HTTP proxy):</strong> config from YAML/env, host/path routing, <code>ReverseProxy</code>, timeouts, body limit, WebSocket hijack, access logs, health/readiness.</li>
+<li><strong>M1 (TLS + PKI):</strong> own CA + server/client certificates, TLS termination, SNI routing, HTTP/2, mTLS, chain/expiry validation, revocation.</li>
+<li><strong>M2 (rate limit + resilience):</strong> token bucket per route/IP, Redis Lua cluster-wide counter, circuit breaker per upstream, retry budget, load shedding, <code>429</code> + <code>Retry-After</code>.</li>
+<li><strong>M3 (graceful reload + Linux):</strong> SIGHUP atomic config/cert reload, config-error resilience, systemd unit, <code>ulimit</code>, runbook (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>).</li>
+<li><strong>M4 (observability):</strong> metrics (RPS, latency, 4xx/5xx, upstream/handshake errors), traces (proxy + upstream), pprof behind auth, dashboard.</li>
+<li><strong>M5 (security + load):</strong> security headers/HSTS/header limits, request-smuggling checks, k6 5k RPS p99, TLS handshake benchmark, 10k idle connections.</li>
+<li><strong>M6 (documentation):</strong> PKI runbook, incident runbook, architecture/trade-offs, mock interview.</li>
+</ul>
+<p>Key terms and mental model:</p>
+<ul>
+<li><strong>TLS termination:</strong> the gateway decrypts TLS at the edge and forwards plain (or re-encrypted) HTTP to upstreams. Clients trust the gateway's certificate; the gateway trusts client certificates in mTLS.</li>
+<li><strong>SNI routing:</strong> during the TLS handshake the client sends the hostname (SNI); <code>tls.Config.GetCertificate</code> selects the matching leaf certificate so one gateway serves many domains.</li>
+<li><strong>mTLS = authentication, not authorization:</strong> <code>tls.RequireAndVerifyClientCert</code> proves the client holds a leaf signed by the trusted CA; authorization (RBAC/OPA) is out of scope.</li>
+<li><strong>Certificate chain:</strong> server sends leaf + intermediate (not root); client verifies chain to the trusted root CA. SAN must match the domain; CN is deprecated.</li>
+<li><strong>Reverse proxy:</strong> <code>httputil.ReverseProxy</code> rewrites the request URL, sets <code>X-Forwarded-*</code> headers, forwards via a pooled <code>http.Transport</code>, and returns <code>502</code> on upstream failure via <code>ErrorHandler</code>.</li>
+<li><strong>Rate limit + circuit breaker:</strong> token bucket per route/IP (Redis Lua for cluster-wide shared state); circuit breaker per upstream (closed → open → half-open); load shedding returns fast <code>503</code>/<code>429</code> instead of queuing.</li>
+<li><strong>Hot reload:</strong> SIGHUP parses + validates YAML, then atomically swaps config/cert pointers; on error the old config stays active (never crash on reload).</li>
+</ul>
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>TLS handshake and certificate selection.</strong> The client connects to <code>:4443</code> with TLS. During the handshake it sends SNI (the hostname). The gateway's <code>tls.Config.GetCertificate(hello *tls.ClientHelloInfo)</code> looks up <code>hello.ServerName</code> in the certificate store and returns the matching <code>*tls.Certificate</code> (leaf + intermediate). With mTLS (<code>ClientAuth: tls.RequireAndVerifyClientCert</code>), the gateway also verifies the client's certificate chain against <code>ClientCAs</code> (expiry + chain). <code>NextProtos: []string{"h2", "http/1.1"}</code> negotiates HTTP/2 or HTTP/1.1 via ALPN.</p>
+<p><strong>HTTP proxying.</strong> After TLS termination, the gateway matches the request to a route (host → upstream URL map), wraps it in <code>httputil.ReverseProxy</code> with <code>Rewrite</code> (sets target URL) and <code>SetXForwarded</code> (clears and sets <code>X-Forwarded-For</code> itself — never trusts client-supplied values), and forwards via a pooled <code>Transport</code> (<code>MaxIdleConns: 1000</code>, <code>MaxIdleConnsPerHost: 100</code>, <code>IdleConnTimeout: 90s</code>, <code>ResponseHeaderTimeout: 30s</code>). Upstream failures or timeouts → <code>ErrorHandler</code> → <code>502 Bad Gateway</code>.</p>
+<p><strong>Rate limiting.</strong> Token bucket per route/IP (average rate + burst). In a cluster, Redis Lua keeps a shared counter; in-memory only works for a single instance. Exceeded → <code>429</code> + <code>Retry-After</code>. Circuit breaker per upstream trips on repeated failures (open → fast <code>503</code>), recovers via half-open probes; retry budget limits retry share so retries don't amplify overload.</p>
+<p><strong>Configuration and hot reload.</strong> Config is loaded from YAML/env at startup. On <code>SIGHUP</code>: parse + validate YAML, then atomically swap a <code>*config.Config</code> pointer (and the TLS certificate store). In-flight connections keep using the old config; new handshakes use the new one. On validation error, keep the old config and log — never crash.</p>
+<p><strong>Health and readiness.</strong> <code>/healthz</code> → <code>200 {"status":"up"}</code> when the process is alive. <code>/readyz</code> → <code>200 {"status":"ready"}</code> when TLS certificates are loaded and upstreams are reachable (TCP dial); <code>503</code> otherwise.</p>
+<p><strong>Graceful shutdown.</strong> On <code>SIGTERM</code>/<code>SIGINT</code>: stop accepting new connections, drain in-flight requests (≤ 10 s), close listeners and transport, exit 0.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 HTTP proxy.</strong> <code>cmd/gateway/main.go</code> entry point; config from YAML/env (host/path routing); <code>httputil.ReverseProxy</code> with <code>Rewrite</code>, <code>SetXForwarded</code>, <code>Transport</code> timeouts, body limit, <code>ErrorHandler</code> → <code>502</code>; WebSocket upgrade (hijack) + timeouts; access logs with request ID; health/readiness. Verify: proxies two upstreams; upstream unavailable → <code>502</code> after timeout, not a hang.</li>
+<li><strong>M1 TLS + PKI.</strong> Generate own CA (step-ca or openssl script) + server/client leaf certificates (90-day). <code>internal/tls/</code>: certificate store (<code>GetCertificate</code> by SNI), CA loading, mTLS client CA pool. TLS termination with <code>tls.Config{MinVersion: TLS12, GetCertificate, ClientAuth: RequireAndVerifyClientCert, ClientCAs, NextProtos: [h2, http/1.1]}</code>. Chain + expiry validation; test with expired certificate; revocation via <code>VerifyConnection</code> + short-lived certs. Verify: <code>curl --cacert</code> works; without client cert → TLS alert (exit 35/56).</li>
+<li><strong>M2 rate limit + resilience.</strong> Token bucket per route/IP; Redis Lua for cluster-wide counter (<code>429</code> + <code>Retry-After</code>); circuit breaker per upstream (closed → open → half-open); retry budget; load shedding. Verify: at 2× limit → <code>429</code>; failed upstream opens breaker and recovers after half-open.</li>
+<li><strong>M3 graceful reload + Linux.</strong> SIGHUP atomically reloads config + certificates; config error keeps old config; systemd unit with <code>ulimit</code>, <code>Restart=on-failure</code>; runbook (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>, file descriptors). Verify: reload without dropping in-flight requests; invalid config keeps old one.</li>
+<li><strong>M4 observability.</strong> Metrics: RPS, latency, 4xx/5xx, upstream errors, handshake errors. Traces: span for proxy + upstream (OTel). pprof behind auth (<code>localhost</code> only). Dashboard. Verify: metrics show which upstream is degrading; trace shows both sides.</li>
+<li><strong>M5 security + load.</strong> Security headers (HSTS), header limits, request-smuggling checks (reject both <code>Content-Length</code> and <code>Transfer-Encoding</code>). k6: 5k RPS, p99; TLS handshake benchmark baseline. 10k idle-connection test. Verify: p99 stable at 5k RPS (&lt; 100 ms target); no memory/file-descriptor growth.</li>
+<li><strong>M6 documentation.</strong> PKI runbook (issuance, rotation, revocation); incident runbook (502, handshake failure, file descriptors); architecture/trade-offs; mock interview. Verify: certificate rotation per runbook &lt; 15 min with no downtime.</li>
+</ol>
+<p><strong>Minimal runnable example (TLS config + GetCertificate):</strong></p>
+<pre><code class="language-go">type certStore struct {
+    mu   sync.RWMutex
+    certs map[string]*tls.Certificate // SNI → certificate
+}
 
+func (s *certStore) GetCertificate(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+    s.mu.RLock()
+    defer s.mu.RUnlock()
+    cert, ok := s.certs[hello.ServerName]
+    if !ok {
+        return nil, tls.ErrNoCertificates
+    }
+    return cert, nil
+}
 
-      <h2 id="skills">Что вы освоите</h2>
+func tlsConfig(store *certStore, clientCAs *x509.CertPool) *tls.Config {
+    return &amp;tls.Config{
+        MinVersion:   tls.VersionTLS12,
+        GetCertificate: store.GetCertificate,
+        ClientAuth:   tls.RequireAndVerifyClientCert,
+        ClientCAs:    clientCAs,
+        NextProtos:   []string{&quot;h2&quot;, &quot;http/1.1&quot;},
+    }
+}
+</code></pre>
+<p><em>What it does:</em> selects a TLS certificate by SNI from an atomic store; enforces mTLS and TLS 1.2+.<br />
+<em>Where it belongs:</em> <code>internal/tls/tls.go</code>.<br />
+<em>Verify after implementing:</em> <code>curl --cacert pki/ca.crt https://localhost:4443/healthz</code> → <code>200</code>; mTLS <code>curl</code> with client cert → <code>200</code>; without client cert → TLS alert.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
 <thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>TLS</td>
-<td>§3.1</td>
-<td>termination, SNI, HTTP/2</td>
-<td><code>internal/tls</code></td>
+<tr>
+<td>TLS 1.2+</td>
+<td><code>MinVersion: tls.VersionTLS12</code> (prefer 1.3)</td>
+<td>Avoid weak protocol versions</td>
+<td><code>tls.Config</code></td>
+<td>TLS &lt; 1.2 → handshake rejected</td>
+<td><code>curl --tls-max 1.1</code> fails</td>
 </tr>
-<tr class="even">
-<td>PKI/mTLS</td>
-<td>§3.2</td>
-<td>CA, leaf, rotation</td>
-<td><code>pki/</code></td>
+<tr>
+<td>Full chain</td>
+<td>Server sends leaf + intermediate, not root</td>
+<td>Client can verify to root</td>
+<td><code>tls.Certificate</code></td>
+<td>Chain incomplete → verification failure</td>
+<td><code>curl --cacert</code> verifies chain</td>
 </tr>
-<tr class="odd">
-<td>crypto/tls</td>
-<td>§3.3</td>
-<td><code>GetCertificate</code>, <code>ClientAuth</code></td>
-<td><code>tls.go</code></td>
+<tr>
+<td>SAN matches domain</td>
+<td>Certificate SAN contains the domain; CN deprecated</td>
+<td>Prevent domain mismatch</td>
+<td>CA + <code>tls.Config</code></td>
+<td>SAN mismatch → <code>cert verify error</code></td>
+<td><code>openssl verify</code> / curl</td>
 </tr>
-<tr class="even">
-<td>Reverse proxy</td>
-<td>§3.4</td>
-<td><code>Rewrite</code>, Transport, WS</td>
-<td><code>internal/proxy</code></td>
+<tr>
+<td>mTLS client verification</td>
+<td><code>RequireAndVerifyClientCert</code> + <code>ClientCAs</code>; expiry + chain checked</td>
+<td>Client authentication</td>
+<td>Gateway TLS config</td>
+<td>No/invalid client cert → TLS alert</td>
+<td>curl without cert → exit 35/56</td>
 </tr>
-<tr class="odd">
+<tr>
+<td>SNI selection</td>
+<td><code>GetCertificate</code> picks cert by <code>hello.ServerName</code></td>
+<td>Multi-domain on one IP/port</td>
+<td>Gateway</td>
+<td>Wrong cert served → name mismatch</td>
+<td>curl to each SNI host → correct cert</td>
+</tr>
+<tr>
+<td>X-Forwarded handling</td>
+<td>Clear client <code>X-Forwarded-For</code>; <code>SetXForwarded</code> populates</td>
+<td>Prevent request spoofing</td>
+<td><code>ReverseProxy</code></td>
+<td>Trust client header → spoofed IP</td>
+<td>Header set by gateway, not client</td>
+</tr>
+<tr>
+<td>Request smuggling</td>
+<td>Reject requests with both <code>Content-Length</code> and <code>Transfer-Encoding</code></td>
+<td>Prevent smuggling attacks</td>
+<td>Gateway</td>
+<td>Smuggling → request routing abuse</td>
+<td>Malformed request → <code>400</code></td>
+</tr>
+<tr>
+<td>Body limit</td>
+<td><code>MaxBytesReader</code> → <code>413</code></td>
+<td>DoS protection</td>
+<td>Gateway</td>
+<td>Oversized body → resource exhaustion</td>
+<td>POST &gt; 1 MiB → <code>413</code></td>
+</tr>
+<tr>
 <td>Rate limit</td>
-<td>§3.5</td>
-<td>token bucket, Redis Lua</td>
-<td><code>internal/limit</code></td>
+<td>Token bucket per route/IP; Redis Lua cluster-wide; <code>429</code> + <code>Retry-After</code></td>
+<td>Abuse protection</td>
+<td>Middleware + Redis</td>
+<td>No cluster-wide limit → bypass</td>
+<td>2× limit → <code>429</code></td>
 </tr>
-<tr class="even">
-<td>Resilience</td>
-<td>§3.6</td>
-<td>circuit breaker, pooling</td>
-<td><code>internal/upstream</code></td>
+<tr>
+<td>Circuit breaker</td>
+<td>closed → open → half-open per upstream; retry budget</td>
+<td>Prevent cascading failure</td>
+<td>Gateway</td>
+<td>Upstream failure → hang/cascade</td>
+<td>Failed upstream → <code>503</code> fast, recovers</td>
 </tr>
-<tr class="odd">
-<td>Reload</td>
-<td>§3.7</td>
-<td>SIGHUP, atomic config</td>
-<td><code>main.go</code></td>
+<tr>
+<td>Atomic reload</td>
+<td>SIGHUP parses+validates, swaps pointers; error keeps old config</td>
+<td>No downtime / no crash on bad config</td>
+<td>Gateway</td>
+<td>Config error → crash</td>
+<td>Invalid config → old config stays</td>
 </tr>
-<tr class="even">
-<td>Linux</td>
-<td>§3.7</td>
-<td><code>ss</code>, <code>tcpdump</code>, <code>strace</code></td>
-<td>runbook</td>
+<tr>
+<td>Graceful shutdown</td>
+<td>Stop accepting, drain ≤ 10 s, close listeners + transport, exit 0</td>
+<td>In-flight requests complete</td>
+<td>Gateway</td>
+<td>Forced exit → dropped requests</td>
+<td>SIGTERM → clean exit within deadline</td>
 </tr>
-<tr class="odd">
-<td>eBPF</td>
-<td>§3.8</td>
-<td>обзор, опционально</td>
-<td><code>ebpf/</code></td>
+<tr>
+<td>Error format</td>
+<td><code>502 Bad Gateway</code> when upstream fails after timeout</td>
+<td>Consistent proxy errors</td>
+<td><code>ErrorHandler</code></td>
+<td>Hang instead of 502</td>
+<td>Upstream down → <code>502</code> after timeout</td>
 </tr>
 </tbody>
 </table>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
+<ul>
+<li><strong>Certificate chain incomplete.</strong> Sending only the leaf (not intermediate) makes clients fail verification. <em>Prevention:</em> store leaf + intermediate in <code>tls.Certificate.Certificate</code>. <em>Test:</em> <code>curl --cacert</code> verifies; <code>openssl s_client -showcerts</code> shows chain.</li>
+<li><strong>SAN mismatch / CN-only cert.</strong> Clients reject certs where the domain isn't in SAN. <em>Prevention:</em> generate certs with SAN; never rely on CN. <em>Test:</em> curl to each SNI domain → correct cert, no name error.</li>
+<li><strong>mTLS optional-by-default.</strong> Forgetting <code>ClientAuth</code> means no client verification. <em>Prevention:</em> set <code>RequireAndVerifyClientCert</code> explicitly; test the negative case. <em>Test:</em> curl without client cert → TLS alert (exit 35/56).</li>
+<li><strong>Trusting client <code>X-Forwarded-For</code>.</strong> Clients can spoof headers. <em>Prevention:</em> <code>SetXForwarded</code> clears and sets it from the remote addr. <em>Test:</em> client sends forged header → gateway value used.</li>
+<li><strong>Request smuggling.</strong> Both <code>Content-Length</code> and <code>Transfer-Encoding</code> present. <em>Prevention:</em> reject such requests (<code>400</code>). <em>Test:</em> malformed request → <code>400</code>.</li>
+<li><strong>Rate limit split-brain.</strong> In-memory counters don't work across gateway instances. <em>Prevention:</em> Redis Lua shared counter. <em>Test:</em> 2 instances → shared burst limit; 2× limit → <code>429</code>.</li>
+<li><strong>Circuit breaker never recovers.</strong> Stuck open → permanent <code>503</code>. <em>Prevention:</em> half-open probes after recovery timeout. <em>Test:</em> failed upstream → breaker opens → recovers after half-open.</li>
+<li><strong>Reload crash on bad config.</strong> Parsing failure crashes the process. <em>Prevention:</em> validate before swap; keep old config on error. <em>Test:</em> invalid YAML → old config stays active, process lives.</li>
+<li><strong>In-flight requests dropped on reload.</strong> Atomic pointer swap lets old connections finish with old config. <em>Prevention:</em> copy-on-write config; SIGHUP doesn't close listeners. <em>Test:</em> reload during active k6 → no dropped requests.</li>
+<li><strong>TLS handshake latency.</strong> Slow handshakes under load (CPU-bound crypto). <em>Prevention:</em> session resumption, TLS 1.3, benchmark baseline. <em>Test:</em> k6 TLS handshake p99 &lt; target.</li>
+<li><strong>File descriptor exhaustion.</strong> 10k idle connections + upstreams exhaust fds. <em>Prevention:</em> <code>ulimit</code>, connection pooling, <code>IdleConnTimeout</code>. <em>Test:</em> 10k idle connections → fd stable.</li>
+<li><strong>pprof information leak.</strong> pprof exposed publicly leaks internals. <em>Prevention:</em> bind pprof to localhost only, behind auth. <em>Test:</em> remote pprof access refused.</li>
+</ul>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 HTTP proxy</td>
+<td>§2 Proxying, §3 Implementation (M0), §4 X-Forwarded/body limit/502</td>
+<td>Proxies two upstreams; upstream down → <code>502</code> after timeout, not hang</td>
+</tr>
+<tr>
+<td>M1 TLS + PKI</td>
+<td>§2 TLS handshake/cert selection, §4 TLS/mTLS/chain/SAN</td>
+<td><code>curl --cacert</code> → <code>200</code>; mTLS with client cert → <code>200</code>; without cert → TLS alert</td>
+</tr>
+<tr>
+<td>M2 Rate limit + resilience</td>
+<td>§2 Rate limiting/circuit breaker, §4 rate limit/breaker</td>
+<td>2× limit → <code>429</code> + <code>Retry-After</code>; failed upstream → breaker open → <code>503</code> fast</td>
+</tr>
+<tr>
+<td>M3 Graceful reload + Linux</td>
+<td>§2 Hot reload/shutdown, §4 Atomic reload/graceful shutdown</td>
+<td>SIGHUP reload without dropped requests; invalid config keeps old one</td>
+</tr>
+<tr>
+<td>M4 Observability</td>
+<td>§2 Observability, §4 metrics/traces</td>
+<td>Metrics show degrading upstream; trace shows proxy + upstream</td>
+</tr>
+<tr>
+<td>M5 Security + load</td>
+<td>§2 Security/load, §4 headers/smuggling/body limit</td>
+<td>p99 stable at 5k RPS; no fd/memory growth; smuggling → <code>400</code></td>
+</tr>
+<tr>
+<td>M6 Documentation</td>
+<td>§6 Verification, §8 Additional material</td>
+<td>PKI rotation &lt; 15 min, no downtime; runbook covers 502/handshake/fd</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests are part of acceptance.</p>
+<p><strong>What to test and why:</strong></p>
+<ul>
+<li><strong>Unit tests:</strong> certificate store <code>GetCertificate</code> by SNI, token bucket math, circuit breaker state transitions, <code>Rewrite</code> URL logic. <em>Why:</em> fast, deterministic for TLS/rate-limit/breaker logic.</li>
+<li><strong>Handler/proxy tests with <code>httptest</code>:</strong> upstream routing, <code>502</code> on upstream failure, body limit <code>413</code>, <code>X-Forwarded-For</code> handling, <code>ErrorHandler</code>. <em>Why:</em> proves proxy behavior without network.</li>
+<li><strong>TLS tests:</strong> real <code>tls.Dial</code> against the gateway; <code>curl --cacert</code> success; no-client-cert → TLS alert; expired cert → failure; SNI selects correct cert. <em>Why:</em> TLS is integration-bound; unit tests can't validate handshakes.</li>
+<li><strong>Integration tests:</strong> Redis-backed rate limit cluster-wide; circuit breaker opens/closes; SIGHUP reload atomic. <em>Why:</em> cross-component behavior.</li>
+<li><strong>End-to-end tests:</strong> k6 5k RPS, p99; TLS handshake benchmark; 10k idle connections; proxy + upstream trace. <em>Why:</em> verifies load and observability.</li>
+<li><strong>Negative tests:</strong> invalid client cert → TLS alert; missing client cert → alert; oversized body → <code>413</code>; smuggling request → <code>400</code>; over limit → <code>429</code>.</li>
+<li><strong>Boundary/edge cases:</strong> TLS 1.1 rejected; header limits; burst exactly at limit; <code>IdleConnTimeout</code> connection reuse.</li>
+<li><strong>Failure scenarios:</strong> upstream unavailable (<code>502</code>), Redis unavailable (rate limit degrade gracefully), bad config on reload, graceful shutdown with active connections.</li>
+<li><strong>Concurrency tests:</strong> parallel TLS handshakes, <code>-race</code>, concurrent config reload + handshakes.</li>
+<li><strong>Observability assertions:</strong> metrics (RPS, latency, 4xx/5xx, handshake errors), traces span proxy + upstream, pprof behind auth.</li>
+</ul>
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// GetCertificate selects cert by SNI
+func TestCertStoreSelectsBySNI(t *testing.T) {
+    store := &amp;certStore{certs: map[string]*tls.Certificate{&quot;example.com&quot;: certA, &quot;other.com&quot;: certB}}
+    got, err := store.GetCertificate(&amp;tls.ClientHelloInfo{ServerName: &quot;example.com&quot;})
+    if err != nil || got != certA {
+        t.Fatalf(&quot;wrong cert for example.com: %v %v&quot;, got, err)
+    }
+    _, err = store.GetCertificate(&amp;tls.ClientHelloInfo{ServerName: &quot;unknown.com&quot;})
+    if err != tls.ErrNoCertificates {
+        t.Fatalf(&quot;want ErrNoCertificates, got %v&quot;, err)
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/tls/...</code></p>
+<pre><code class="language-go">// ReverseProxy returns 502 when upstream is down
+func TestProxyUpstreamDownReturns502(t *testing.T) {
+    // httptest server that never responds; proxy → 502 after ErrorHandler timeout
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/proxy/...</code></p>
+<p><strong>Test environment:</strong> real TLS via <code>crypto/tls</code> <code>tls.Dial</code> in tests; Redis (testcontainers) for rate-limit tests; httptest for upstreams; env vars <code>TLS_ADDR</code>, <code>HTTP_ADDR</code>, <code>CERT_DIR</code>, <code>UPSTREAM_A</code>, <code>UPSTREAM_B</code>, <code>MTLS</code>; deterministic assertions.</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-tls          # go test -race -count=1 ./internal/tls/...
+make test-proxy        # go test -race -count=1 ./internal/proxy/...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> tls + proxy + middleware packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with handshake/proxy behavior assertions.</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] TLS 1.2+ (prefer 1.3); correct chain; SNI; HTTP/2.<br />
+- [ ] mTLS verifies client chain + expiry.<br />
+- [ ] Rate limiting cluster-wide (Redis), <code>429</code> with <code>Retry-After</code>.<br />
+- [ ] Circuit breaker + timeouts prevent cascading failure.<br />
+- [ ] Hot reload without dropped connections; bad config keeps old config.<br />
+- [ ] Metrics and traces cover handshake + upstream.<br />
+- [ ] k6 5k RPS with p99 target; no leaks.<br />
+- [ ] PKI rotation &lt; 15 min, no downtime.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>curl --cacert pki/ca.crt https://localhost:4443/healthz</code> — TLS + health.<br />
+- <code>curl --cacert ... --cert pki/client.crt --key pki/client.key ...</code> — mTLS.<br />
+- <code>openssl s_client -connect localhost:4443 -showcerts</code> — inspect certificate chain.<br />
+- <code>ss -tlnp</code> — listening sockets; <code>ss -tanp | grep :4443</code> — connections.<br />
+- <code>tcpdump -i any port 4443</code> — TLS handshake traffic.<br />
+- <code>strace -p &lt;pid&gt;</code> — syscalls during reload/handshake.<br />
+- <code>docker compose logs</code> — upstream/gateway logs.<br />
+- <code>go test -race -v</code> — race detection.<br />
+- <code>pprof</code> on localhost:6060 — CPU/heap profiles.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- Terminating TLS at the gateway simplifies upstreams (plain HTTP) but means upstreams see the gateway as the client (use <code>X-Forwarded-For</code>, PROXY protocol if needed).<br />
+- mTLS is strong service-to-service auth but adds operational complexity (cert issuance/rotation); JWT is an alternative for user-facing traffic.<br />
+- Redis Lua rate limiting is cluster-wide but adds a dependency; in-memory is simpler but single-instance only.<br />
+- Circuit breakers prevent cascades but add tuning (thresholds, recovery timeouts).<br />
+- Atomic config swap avoids downtime but requires copy-on-write config structures.</p>
+<p><strong>Self-check questions:</strong><br />
+1. What does <code>GetCertificate</code> use to pick a certificate?<br />
+2. What is mTLS authenticating, and what is it NOT doing?<br />
+3. Why must the gateway clear <code>X-Forwarded-For</code> from the client?<br />
+4. How does hot reload avoid dropping in-flight connections?<br />
+5. What happens when the circuit breaker is open?</p>
+<p><strong>Optional extensions:</strong> WAF rules, OAuth/OIDC (alternative to mTLS for users), eBPF tracing of <code>accept</code>/<code>read</code>, QUIC/HTTP/3, mutual TLS with short-lived certs via cert-manager, gRPC proxying.</p>
+<p><strong>Authoritative sources:</strong> Go <code>crypto/tls</code> and <code>net/http/httputil</code> docs, RFC 8446 (TLS 1.3), RFC 7540 (HTTP/2), "Bulletproof SSL and TLS", <code>httputil.ReverseProxy</code> docs, Redis Lua scripting, circuit breaker pattern (Release It!).</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
+<ul>
+<li><strong>Mutual TLS at scale:</strong> cert-manager, short-lived certificates, rotation automation (builds on Project 07 PKI).</li>
+<li><strong>OAuth/OIDC and JWT:</strong> user-facing authentication as an alternative to mTLS (relates to TaskFlow/Mesh JWT).</li>
+<li><strong>Service mesh (Envoy/Linkerd/istio):</strong> L7 routing, mTLS, observability at the infrastructure layer (contrast with this hand-built gateway).</li>
+<li><strong>QUIC / HTTP/3:</strong> lower latency, connection migration, 0-RTT (with replay caveats).</li>
+<li><strong>WAF and bot detection:</strong> signature-based and behavioral protection at the edge.</li>
+<li><strong>eBPF:</strong> tracing <code>accept</code>/<code>read</code>, drops, and TCP retransmits without application changes.</li>
+<li><strong>Load balancing algorithms:</strong> round_robin, least_request, consistent hashing for upstream selection.</li>
+</ul>
+<hr />
 
+      <h2 id="skills">What you will learn</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
+<ul>
+<li>Routes: <code>host</code> → <code>upstream URL</code> map (SNI routing).</li>
+<li>Certificates: <code>serverName → *tls.Certificate</code> store (updated atomically on reload).</li>
+<li>Upstreams: name + URL + health state.</li>
+<li>Invariant: a config error keeps the old configuration (atomic pointer swap, never crash on reload).</li>
+</ul>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
+<ul>
+<li>Client TLS handshake → SNI → <code>GetCertificate</code> selects leaf → mTLS <code>ClientAuth</code> verifies client chain → HTTP request → <code>ReverseProxy.Rewrite</code> sets target URL + X-Forwarded-For → transport forwards → response returned.</li>
+<li>Config reload: SIGHUP → parse + validate YAML → atomic swap; on error keep old config.</li>
+<li>Certificate rotation: watcher updates <code>GetCertificate</code> store atomically; handshakes use new cert without restart.</li>
+</ul>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
+<ul>
+<li><strong>mTLS = authentication, not authorization.</strong> <code>RequireAndVerifyClientCert</code> proves the client holds a leaf signed by the trusted CA. RBAC/OPA (authorization) is out of scope.</li>
+<li>Client certificate subject/organization can be inspected in the handler (<code>r.TLS.PeerCertificates</code>) for route-level decisions (M1).</li>
+<li>No JWT in MVP (JWT belongs to TaskFlow/Mesh/Gate later stages).</li>
+</ul>
+<h3 id="validation-rules-and-edge-cases">Validation rules and edge cases</h3>
+<ul>
+<li>TLS 1.2+ (preferably 1.3); <code>MinVersion</code> below 1.2 is a failure.</li>
+<li>SAN must match the domain; CN is deprecated.</li>
+<li>Server must send the full chain (leaf + intermediate, not root).</li>
+<li>Reject requests with both <code>Content-Length</code> and <code>Transfer-Encoding</code> (request smuggling).</li>
+<li>Do not trust <code>X-Forwarded-For</code> from the client: clear and populate it yourself (<code>SetXForwarded</code>).</li>
+<li>Body limit (<code>MaxBytesReader</code>) → <code>413</code>; header limits.</li>
+<li><code>0-RTT</code> is not used for non-idempotent requests (replay risk).</li>
+</ul>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>HTTP (reverse proxy):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*</code></td>
+<td><code>/healthz</code></td>
+<td><code>200</code> (local)</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td><code>/readyz</code></td>
+<td><code>200</code>/<code>503</code> (local)</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td><code>/{anything}</code></td>
+<td>proxy to upstream by SNI/route</td>
+</tr>
+</tbody>
+</table>
+<p><strong>TLS contract:</strong> SNI selects certificate; ALPN negotiates <code>h2</code>/<code>http/1.1</code>; mTLS verifies client chain + expiry.</p>
+<p><strong>Error format:</strong> plain text or JSON <code>{error, code}</code> for proxy errors (<code>502 Bad Gateway</code> when upstream fails after timeout).</p>
+<h3 id="rate-limiting-and-protection-contracts-m2">Rate limiting and protection contracts (M2+)</h3>
+<ul>
+<li>Token bucket per route/IP (average rate + burst); <code>429</code> + <code>Retry-After</code>.</li>
+<li>Redis Lua for cluster-wide shared counter (in-memory does not work in a cluster).</li>
+<li>Fixed window: <code>INCR</code> + <code>EXPIRE</code> (EXPIRE only on key creation); boundary double-burst is a known edge case.</li>
+<li>Circuit breaker per upstream: closed → open → half-open; retry budget limits retry share.</li>
+<li>Load shedding: fast <code>503</code>/<code>429</code>, do not build a queue.</li>
+</ul>
+<h3 id="observability-contracts">Observability contracts</h3>
+<ul>
+<li>Metrics: RPS, latency, 4xx/5xx, upstream errors, TLS handshake errors.</li>
+<li>Traces: span for the proxy + upstream (OTel).</li>
+<li>pprof behind auth (<code>localhost</code> only).</li>
+<li>Structured logs with request ID; no PII.</li>
+</ul>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
+<p>Not applicable (no money). TLS handshake latency measured in milliseconds.</p>
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
+<ul>
+<li>No PostgreSQL, no ClickHouse.</li>
+<li>No gRPC business API.</li>
+<li>No OAuth/OIDC (mTLS + JWT are alternatives; mTLS chosen for service-to-service).</li>
+<li>No eBPF in MVP (optional track).</li>
+<li>No WAF; rate limiting does not replace upstream/CDN DDoS protection.</li>
+</ul>
+<hr />
 
-      <h2 id="ideas">Ключевые идеи</h2>
-      <p>Пять–шесть идей, на которых держится проект. Полное объяснение с кодом и trade-offs — в теории.</p>
+      <h2 id="ideas">Key ideas</h2>
+      <p>Five or six ideas the project rests on. Full explanation with code and trade-offs is in the theory.</p>
       <ul class="checklist">
-        <li>TLS handshake, цепочка, SAN, SNI, ALPN, 0-RTT.</li>
+        <li>TLS handshake, chain, SAN, SNI, ALPN, 0-RTT.</li>
         <li>PKI: CA/intermediate/leaf, CSR, rotation, revocation.</li>
-        <li><code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>; не читать с диска каждый handshake.</li>
+        <li><code>crypto/tls</code>: <code>GetCertificate</code>, <code>ClientAuth</code>, <code>GetConfigForClient</code>; do not read from disk on every handshake.</li>
         <li>ReverseProxy: Rewrite, Transport, timeouts, body limits, XFF.</li>
         <li>Rate limit/breaker/pooling; in-memory vs Redis.</li>
-        <li>Hot reload, Linux tools (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>), eBPF обзор.</li>
+        <li>Hot reload, Linux tools (<code>ss</code>, <code>tcpdump</code>, <code>strace</code>), eBPF overview.</li>
       </ul>
       <div class="button-row">
-        <a class="button primary" href="theory.html">Читать теорию проекта</a>
-        <a class="button ghost" href="steps.html">Пункты исполнения</a>
+        <a class="button primary" href="theory.html">Read the project theory</a>
+        <a class="button ghost" href="steps.html">Execution steps</a>
       </div>
 
-      <h2 id="deliverables">Что сдать</h2>
-      <p>Работа разбита на 7 milestone'ов и 32 задач — это примерно 57 часов.
-      У каждого шага свой результат и acceptance-критерий:</p>
+      <h2 id="deliverables">What to deliver</h2>
+      <p>The work is split into 7 milestones and 47 tasks — about 57 hours.
+      Each step has its own deliverable and acceptance criterion:</p>
       <div class="button-list">
-      <a class="button" href="steps.html#m0"><strong>M0</strong> · HTTP-proxy <span class="button-meta">6 ч</span></a>
-      <a class="button" href="steps.html#m1"><strong>M1</strong> · TLS и PKI <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m2"><strong>M2</strong> · Rate limit и resilience <span class="button-meta">10 ч</span></a>
-      <a class="button" href="steps.html#m3"><strong>M3</strong> · Graceful reload и Linux <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m4"><strong>M4</strong> · Observability <span class="button-meta">8 ч</span></a>
-      <a class="button" href="steps.html#m5"><strong>M5</strong> · Security и нагрузка <span class="button-meta">10 ч</span></a>
-      <a class="button" href="steps.html#m6"><strong>M6</strong> · Документация <span class="button-meta">7 ч</span></a>
+      <a class="button" href="steps.html#m0"><strong>M0</strong> · HTTP proxy <span class="button-meta">6 h</span></a>
+      <a class="button" href="steps.html#m1"><strong>M1</strong> · TLS and PKI <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m2"><strong>M2</strong> · Rate limit and resilience <span class="button-meta">10 h</span></a>
+      <a class="button" href="steps.html#m3"><strong>M3</strong> · Graceful reload and Linux <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m4"><strong>M4</strong> · Observability <span class="button-meta">8 h</span></a>
+      <a class="button" href="steps.html#m5"><strong>M5</strong> · Security and load <span class="button-meta">10 h</span></a>
+      <a class="button" href="steps.html#m6"><strong>M6</strong> · Documentation <span class="button-meta">7 h</span></a>
       </div>
 
-      <h2 id="criteria">Критерии приёмки</h2>
-      <p>Проект принят, когда выполнены все пункты Definition of Done:</p>
+      <h2 id="criteria">Acceptance criteria</h2>
+      <p>The project is accepted when every item of the Definition of Done is complete:</p>
 <ul>
-<li>TLS 1.2+ (предпочтительно 1.3), корректная цепочка, SNI,
-HTTP/2.</li>
-<li>mTLS проверяет клиентскую цепочку и срок.</li>
-<li>Rate limit работает в кластере (Redis), 429 с
-<code>Retry-After</code>.</li>
-<li>Circuit breaker и таймауты не дают каскадного отказа.</li>
-<li>Hot reload конфига и сертификатов без обрыва соединений.</li>
-<li>Метрики и трейсы покрывают handshake и upstream.</li>
-<li>Нагрузочный тест 5k RPS с p99 на вашем железе и отсутствием
-утечек.</li>
-<li>Runbook описывает ротацию и три инцидента.</li>
+<li>[ ] TLS 1.2+ (preferably 1.3), a correct chain, SNI, HTTP/2.</li>
+<li>[ ] mTLS verifies the client chain and expiry.</li>
+<li>[ ] Rate limiting works in a cluster (Redis), <code>429</code> with <code>Retry-After</code>.</li>
+<li>[ ] The circuit breaker and timeouts prevent cascading failure.</li>
+<li>[ ] Hot reload of config and certificates without dropping connections.</li>
+<li>[ ] Metrics and traces cover the handshake and upstream.</li>
+<li>[ ] A load test at 5k RPS with p99 on your hardware and no leaks.</li>
+<li>[ ] The runbook describes rotation and three incidents.</li>
 </ul>
-
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация: задания проектов">
+  <nav class="lesson-nav" aria-label="Navigation: project assignments">
     <a class="button" rel="prev" href="../../projects/06-operator/task.html">← 06 Operator</a> <a class="button" rel="next" href="../../projects/08-sage/task.html">08 Sage →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 07, задание. Канонический исходник: <code>PROJECT.md</code>;
-  пошаговые задачи: <a href="steps.html">steps.html</a>.</p>
+  <p>Middle Go · project 07, assignment. Canonical source: <code>PROJECT.md</code>;
+  step-by-step tasks: <a href="steps.html">steps.html</a>.</p>
 </footer>
-
+<script src="../../assets/highlight.min.js" defer></script>
+<script src="../../assets/code.js" defer></script>
 </body>
 </html>

@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Каждая строка этой таблицы — требование из анализа рынка. Каждый проект — место, где это требование превращается в работающий артефакт. Если требование не…">
+<meta name="description" content="Every row of this table is a requirement from the market analysis. Every project is a place where that requirement becomes a working artifact. If a requirement…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/stack-map.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Карта стека: из вакансий в проекты | Middle Go">
-<meta property="og:description" content="Каждая строка этой таблицы — требование из анализа рынка. Каждый проект — место, где это требование превращается в работающий артефакт. Если требование не…">
+<meta property="og:title" content="Stack map: from job postings to projects | Middle Go">
+<meta property="og:description" content="Every row of this table is a requirement from the market analysis. Every project is a place where that requirement becomes a working artifact. If a requirement…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/stack-map.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Карта стека: из вакансий в проекты | Middle Go</title>
+<title>Stack map: from job postings to projects | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,87 +52,87 @@
 </header>
 
 <main id="main" class="wide">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Карта стека</p>
-  <p class="kicker">Reference · рынок → практика</p>
-  <h1>Карта стека: из вакансий в проекты</h1>
-  <p class="lede">Каждая строка этой таблицы — требование из анализа рынка. Каждый проект — место, где это требование
-  превращается в работающий артефакт. Если требование не привязано к проекту, оно не попадает в курс.</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span>Stack map</p>
+  <p class="kicker">Reference · market → practice</p>
+  <h1>Stack map: from job postings to projects</h1>
+  <p class="lede">Every row of this table is a requirement from the market analysis. Every project is a place where that requirement
+  becomes a working artifact. If a requirement is not tied to a project, it does not make it into the course.</p>
 
-  <h2 id="requirements">Требования рынка и где мы их отрабатываем</h2>
+  <h2 id="requirements">Market requirements and where we practice them</h2>
   <table>
     <thead>
-      <tr><th>Требование</th><th>РФ</th><th>Зарубеж</th><th>Проект</th><th>Артефакт</th></tr>
+      <tr><th>Requirement</th><th>RU</th><th>Abroad</th><th>Project</th><th>Artifact</th></tr>
     </thead>
     <tbody>
-      <tr><td>Go: горутины, context, errors, интерфейсы</td><td>ядро</td><td>ядро</td><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>REST API + тесты</td></tr>
-      <tr><td><a href="../postgresql/index.html">PostgreSQL: схема, индексы, транзакции</a></td><td>43%</td><td>44%</td><td>01 TaskFlow, <a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>миграции, EXPLAIN, ledger</td></tr>
-      <tr><td>HTTP/REST, идемпотентность, таймауты</td><td>ядро</td><td>ядро</td><td>01 TaskFlow, <a href="../lessons/0007-project-gate.html">07 Gate</a></td><td>OpenAPI, idempotency keys</td></tr>
-      <tr><td>Docker</td><td>29%</td><td>25%</td><td>01, 02, 03, 06</td><td>multi-stage образы</td></tr>
+      <tr><td>Go: goroutines, context, errors, interfaces</td><td>core</td><td>core</td><td><a href="../lessons/0001-project-taskflow.html">01 TaskFlow</a></td><td>REST API + tests</td></tr>
+      <tr><td><a href="../postgresql/index.html">PostgreSQL: schema, indexes, transactions</a></td><td>43%</td><td>44%</td><td>01 TaskFlow, <a href="../lessons/0004-project-ledger.html">04 Ledger</a></td><td>migrations, EXPLAIN, ledger</td></tr>
+      <tr><td>HTTP/REST, idempotency, timeouts</td><td>core</td><td>core</td><td>01 TaskFlow, <a href="../lessons/0007-project-gate.html">07 Gate</a></td><td>OpenAPI, idempotency keys</td></tr>
+      <tr><td>Docker</td><td>29%</td><td>25%</td><td>01, 02, 03, 06</td><td>multi-stage images</td></tr>
       <tr><td>Kafka / event-driven</td><td>43%</td><td>21%</td><td><a href="../lessons/0002-project-pulse.html">02 Pulse</a>, 04</td><td>consumer, outbox, DLQ</td></tr>
-      <tr><td>gRPC + protobuf</td><td>29%</td><td>6%</td><td><a href="../lessons/0003-project-mesh.html">03 Mesh</a></td><td>3 сервиса + gateway</td></tr>
-      <tr><td>Redis: кэш, TTL, lock, rate limit</td><td>14%</td><td>17%</td><td>02 Pulse, 07 Gate</td><td>кэш и token bucket</td></tr>
-      <tr><td>Observability: метрики, логи, трейсы</td><td>7%</td><td>58%</td><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a>, 02, 08</td><td>Prometheus, OTel, Grafana</td></tr>
+      <tr><td>gRPC + protobuf</td><td>29%</td><td>6%</td><td><a href="../lessons/0003-project-mesh.html">03 Mesh</a></td><td>3 services + gateway</td></tr>
+      <tr><td>Redis: cache, TTL, lock, rate limit</td><td>14%</td><td>17%</td><td>02 Pulse, 07 Gate</td><td>cache and token bucket</td></tr>
+      <tr><td>Observability: metrics, logs, traces</td><td>7%</td><td>58%</td><td><a href="../lessons/0005-project-beacon.html">05 Beacon</a>, 02, 08</td><td>Prometheus, OTel, Grafana</td></tr>
       <tr><td>Kubernetes</td><td>21%</td><td>56%</td><td>03 Mesh, <a href="../lessons/0006-project-operator.html">06 Operator</a></td><td>Helm, CRD, operator</td></tr>
-      <tr><td>CI/CD, линтеры</td><td>16%</td><td>48%</td><td>01, 03, 06</td><td>GitHub Actions</td></tr>
-      <tr><td>ClickHouse / аналитика</td><td>21%</td><td>12%</td><td>02, 04, <a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>MergeTree, агрегаты</td></tr>
-      <tr><td>Профилирование, highload</td><td>ядро</td><td>performance-роли</td><td>05 Beacon</td><td>pprof, benchstat, k6</td></tr>
-      <tr><td>Terraform / AWS / GitOps</td><td>реже</td><td>15% / 58%</td><td>06 Operator</td><td>Terraform + Argo CD</td></tr>
-      <tr><td>TLS/PKI, сеть, Linux</td><td>ниша</td><td>ниша</td><td>07 Gate</td><td>mTLS gateway</td></tr>
-      <tr><td>AI/LLM, RAG, vector DB</td><td>растёт</td><td>растёт</td><td>08 Sage</td><td>RAG + pgvector</td></tr>
+      <tr><td>CI/CD, linters</td><td>16%</td><td>48%</td><td>01, 03, 06</td><td>GitHub Actions</td></tr>
+      <tr><td>ClickHouse / analytics</td><td>21%</td><td>12%</td><td>02, 04, <a href="../lessons/0008-project-sage.html">08 Sage</a></td><td>MergeTree, aggregates</td></tr>
+      <tr><td>Profiling, highload</td><td>core</td><td>performance roles</td><td>05 Beacon</td><td>pprof, benchstat, k6</td></tr>
+      <tr><td>Terraform / AWS / GitOps</td><td>less common</td><td>15% / 58%</td><td>06 Operator</td><td>Terraform + Argo CD</td></tr>
+      <tr><td>TLS/PKI, networking, Linux</td><td>niche</td><td>niche</td><td>07 Gate</td><td>mTLS gateway</td></tr>
+      <tr><td>AI/LLM, RAG, vector DB</td><td>growing</td><td>growing</td><td>08 Sage</td><td>RAG + pgvector</td></tr>
     </tbody>
   </table>
 
   <div class="callout">
-    <span class="callout-title">Откуда цифры</span>
-    <p>Доли — из <a href="market.html">анализ рынка</a>: 14 вакансий каталога «Go разработчик»
-    на Хабр Карьере и 48 уникальных зарубежных вакансий LinkedIn. Это срез, а не перепись рынка; цифры нужны для
-    приоритизации, а не для точных прогнозов.</p>
+    <span class="callout-title">Where the numbers come from</span>
+    <p>The shares come from the <a href="market.html">market analysis</a>: 14 postings from the "Go developer" catalog
+    on Habr Career and 48 unique international postings on LinkedIn. This is a snapshot, not a census of the market; the numbers are meant for
+    prioritization, not precise forecasts.</p>
   </div>
 
   <div class="callout tip">
-    <span class="callout-title">PostgreSQL глубже</span>
-    <p>Темы строки PostgreSQL развёрнуты в отдельном разделе: шесть блоков от SQL и схемы до транзакций,
-    идемпотентности, EXPLAIN и pgx. Есть практика, шпаргалка и тест.
-    <a href="../postgresql/index.html">Открыть раздел PostgreSQL →</a></p>
+    <span class="callout-title">PostgreSQL in depth</span>
+    <p>The topics in the PostgreSQL row are expanded in a separate section: six blocks from SQL and schema to transactions,
+    idempotency, EXPLAIN, and pgx. There is practice, a cheatsheet, and a test.
+    <a href="../postgresql/index.html">Open the PostgreSQL section →</a></p>
   </div>
 
-  <h2 id="priority">Три приоритета</h2>
+  <h2 id="priority">Three priorities</h2>
   <table>
-    <thead><tr><th>Уровень</th><th>Что входит</th><th>Проекты</th></tr></thead>
+    <thead><tr><th>Level</th><th>What it includes</th><th>Projects</th></tr></thead>
     <tbody>
-      <tr><td><strong>Must-have</strong></td><td>Go, SQL/Postgres, HTTP, Docker, тесты, Git/CI, Linux</td><td>01 → 02</td></tr>
+      <tr><td><strong>Must-have</strong></td><td>Go, SQL/Postgres, HTTP, Docker, tests, Git/CI, Linux</td><td>01 → 02</td></tr>
       <tr><td><strong>Strong plus</strong></td><td>Kafka, gRPC, observability, Redis, profiling, K8s</td><td>02 → 06</td></tr>
-      <tr><td><strong>Niche</strong></td><td>операторы, TLS/PKI, Terraform, финтех, RAG</td><td>04, 06, 07, 08</td></tr>
+      <tr><td><strong>Niche</strong></td><td>operators, TLS/PKI, Terraform, fintech, RAG</td><td>04, 06, 07, 08</td></tr>
     </tbody>
   </table>
 
-  <h2 id="sequence">Почему порядок именно такой</h2>
+  <h2 id="sequence">Why the order is what it is</h2>
   <div class="timeline">
-    <div class="step"><strong>01 TaskFlow</strong> — база: без HTTP, SQL и тестов остальные проекты превращаются в копипаст.</div>
-    <div class="step"><strong>02 Pulse</strong> — события: Kafka требует уже готового сервиса, который умеет писать в БД.</div>
-    <div class="step"><strong>03 Mesh</strong> — контракты: gRPC логично осваивать после REST и после первого Docker-опыта.</div>
-    <div class="step"><strong>04 Ledger</strong> — глубина SQL: транзакции и идемпотентность требуют понимания Postgres из 01.</div>
-    <div class="step"><strong>05 Beacon</strong> — производительность: профилировать имеет смысл только работающий сервис.</div>
-    <div class="step"><strong>06 Operator</strong> — инфраструктура: K8s и Terraform после того, как сервисы уже упакованы в образы.</div>
-    <div class="step"><strong>07 Gate</strong> — сеть и безопасность: TLS и прокси как отдельный системный трек.</div>
-    <div class="step"><strong>08 Sage</strong> — capstone: RAG-сервис переиспользует БД, Kafka, gRPC, observability и K8s из предыдущих.</div>
+    <div class="step"><strong>01 TaskFlow</strong> — the foundation: without HTTP, SQL, and tests, the other projects turn into copy-paste.</div>
+    <div class="step"><strong>02 Pulse</strong> — events: Kafka requires a ready service that can already write to a DB.</div>
+    <div class="step"><strong>03 Mesh</strong> — contracts: gRPC makes sense to learn after REST and after first Docker experience.</div>
+    <div class="step"><strong>04 Ledger</strong> — SQL depth: transactions and idempotency require understanding Postgres from 01.</div>
+    <div class="step"><strong>05 Beacon</strong> — performance: profiling only makes sense on a working service.</div>
+    <div class="step"><strong>06 Operator</strong> — infrastructure: K8s and Terraform after the services are already packaged into images.</div>
+    <div class="step"><strong>07 Gate</strong> — networking and security: TLS and proxies as a separate systems track.</div>
+    <div class="step"><strong>08 Sage</strong> — capstone: the RAG service reuses the DB, Kafka, gRPC, observability, and K8s from earlier projects.</div>
   </div>
 
-  <h2 id="not-covered">Что курс сознательно не покрывает</h2>
+  <h2 id="not-covered">What the course deliberately does not cover</h2>
   <ul>
-    <li><strong>Английский B2+</strong> — критичен для remote abroad; это отдельный ежедневный трек
-      (30–45 минут) и mock-интервью на английском, а не проект.</li>
-    <li><strong>System design интервью</strong> — тренируется mock-интервью, а не кодом; добавлено в Definition of Done.</li>
-    <li><strong>ГОСТ-криптография и импортозамещённые ОС</strong> — узкая ниша РФ; в проекте 07 только обзор.</li>
-    <li><strong>Облачные счета</strong> — AWS/EKS заменяем LocalStack и kind, явно помечая различия.</li>
+    <li><strong>English B2+</strong> — critical for remote work abroad; this is a separate daily track
+      (30–45 minutes) and mock interviews in English, not a project.</li>
+    <li><strong>System design interviews</strong> — practiced via mock interviews, not code; added to the Definition of Done.</li>
+    <li><strong>GOST cryptography and import-substituted OSes</strong> — a narrow RU niche; only an overview in project 07.</li>
+    <li><strong>Cloud bills</strong> — AWS/EKS is replaced by LocalStack and kind, with differences explicitly marked.</li>
   </ul>
 
-  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту курса</a> или открыть
-  <a href="glossary.html">словарь терминов</a>.</p>
+  <p class="small">Return to the <a href="../lessons/0000-course-map.html">course roadmap</a> or open the
+  <a href="glossary.html">glossary of terms</a>.</p>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · практический курс. Источник рынка: <code>go_middle_market.md</code>, срез 04.12.2026.</p>
+  <p>Middle Go · a hands-on course. Market source: <code>go_middle_market.md</code>, snapshot 04.12.2026.</p>
 </footer>
 </body>
 </html>

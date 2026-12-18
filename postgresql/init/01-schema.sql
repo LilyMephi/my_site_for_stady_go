@@ -1,11 +1,11 @@
--- Учебная схема для PRACTICE.md: пользователи, счета, переводы,
--- двойная запись, идемпотентность, outbox и очередь задач.
--- Это упрощённый мини-ledger, а не копия схемы главы 04: numeric(20,2) вместо
--- minor units, ledger_entries напрямую на transfers, без ledger_transactions.
--- Соответствие полей и правила переноса:
--- reference/research/postgresql/02-schema-design.md#соответствие-канонической-схеме-главы-04
--- Задания PRACTICE.md рассчитаны на эту схему; теоретические примеры
--- в файлах 01–02 могут использовать условные posts/articles.
+-- Learning schema for PRACTICE.md: users, accounts, transfers,
+-- double-entry ledger, idempotency, outbox, and a job queue.
+-- This is a simplified mini-ledger, not a copy of the chapter 04 schema:
+-- numeric(20,2) instead of minor units, ledger_entries directly on transfers,
+-- without ledger_transactions. Field mapping and migration rules:
+-- reference/research/postgresql/02-schema-design.md#alignment-with-the-canonical-schema-of-chapter-04
+-- The PRACTICE.md tasks rely on this schema; theoretical examples
+-- in files 01–02 may use illustrative posts/articles.
 
 CREATE TABLE users (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -42,7 +42,7 @@ CREATE TABLE ledger_entries (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     transfer_id uuid NOT NULL REFERENCES transfers (id) ON DELETE CASCADE,
     account_id  bigint NOT NULL REFERENCES accounts (id) ON DELETE RESTRICT,
-    -- Знаковый amount: списание отрицательное, зачисление положительное.
+    -- Signed amount: debit is negative, credit is positive.
     amount      numeric(20, 2) NOT NULL CHECK (amount <> 0),
     created_at  timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT ledger_entries_transfer_account_unique UNIQUE (transfer_id, account_id)
@@ -88,7 +88,7 @@ CREATE TABLE jobs (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 
--- Индексы, которые понадобятся упражнениям.
+-- Indexes needed by the exercises.
 CREATE INDEX transfers_from_created_idx
     ON transfers (from_account_id, created_at DESC, id DESC);
 CREATE INDEX transfers_to_created_idx
@@ -102,7 +102,7 @@ CREATE INDEX jobs_ready_idx
 CREATE INDEX idempotency_keys_expires_idx
     ON idempotency_keys (expires_at);
 
--- Небольшой набор данных, чтобы запросы возвращали результат.
+-- A small seed dataset so queries return results.
 INSERT INTO users (id, email, display_name) VALUES
     ('11111111-1111-4111-8111-111111111111', 'alice@example.com', 'Alice'),
     ('22222222-2222-4222-8222-222222222222', 'bob@example.com',   'Bob'),

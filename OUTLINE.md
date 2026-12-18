@@ -1,305 +1,305 @@
-# OUTLINE — каркас и полное оглавление книги
+# OUTLINE — book skeleton and full table of contents
 
-> **Что это.** Оглавление и скелет книги на уровне разделов, глав, подразделов, milestone'ов и артефактов.
-> **Связанные документы:** `BOOK_CONTEXT.md` (правила и стек) → этот файл (структура) → `projects/NN-*/PROJECT.md` (текст).
-> **Версия:** 1.0 · 10.12.2026. Нумерация глав сквозная и не меняется: глава = проект = артефакт.
+> **What this is.** A table of contents and skeleton of the book at the level of sections, chapters, subsections, milestones and artifacts.
+> **Related documents:** `BOOK_CONTEXT.md` (rules and stack) → this file (structure) → `projects/NN-*/PROJECT.md` (text).
+> **Version:** 1.0 · 10.12.2026. Chapter numbering is sequential and does not change: chapter = project = artifact.
 
-## 1. Паспорт
+## 1. Passport
 
-| Параметр | Значение |
+| Parameter | Value |
 |---|---|
-| Название | Middle Go: восемь production-like проектов |
-| Аудитория | практикующий разработчик с опытом C++ (или другого ЯП), не новичок |
-| Формат | 1 вводная глава + 8 глав-проектов + раздел PostgreSQL + справочники + проверка знаний |
-| Объём теории | ~28–32 тыс. слов (8 глав × 2500–4000 + раздел PostgreSQL) |
-| Объём практики | **429 ч** в milestone'ах глав 01–08; с главой 00, PostgreSQL и тестами — 457–469 ч |
-| Ритм | 2–3 ч в день, 14–21 ч/нед, горизонт 6–9 месяцев |
-| Артефакты | 8 репозиториев в GitHub, каждый запускается одной командой |
-| Язык | текст — русский; код, имена, коммиты, README артефактов — английский |
+| Title | Middle Go: eight production-like projects |
+| Audience | a practicing developer with C++ experience (or another language), not a beginner |
+| Format | 1 intro chapter + 8 project chapters + PostgreSQL section + reference + knowledge check |
+| Theory volume | ~28–32 thousand words (8 chapters × 2500–4000 + PostgreSQL section) |
+| Practice volume | **429 h** in milestones of chapters 01–08; with chapter 00, PostgreSQL and tests — 457–469 h |
+| Pace | 2–3 h a day, 14–21 h/week, horizon 6–9 months |
+| Artifacts | 8 GitHub repositories, each runs with a single command |
+| Language | text — Russian; code, names, commits, artifact READMEs — English |
 
-## 2. Карта книги
+## 2. Book map
 
 ```text
-Фронтматтер
-└── Как читать · диагностика · ритм · условные обозначения
+Front matter
+└── How to read · diagnostics · pace · conventions
 
-Глава 00  Маршрут курса и диагностика            (без артефакта, 2–3 ч)
-Глава 01  TaskFlow   — REST API + PostgreSQL      (50 ч)
-Глава 02  Pulse      — Kafka, outbox, Redis, CH   (48 ч)
-Глава 03  Mesh       — gRPC, protobuf, K8s, Helm  (54 ч)
-Глава 04  Ledger     — double-entry, изоляция     (56 ч)
-Глава 05  Beacon     — pprof, k6, SLO             (50 ч)
-Глава 06  Operator   — CRD, Terraform, GitOps     (54 ч)
-Глава 07  Gate       — TLS, mTLS, proxy           (57 ч)
-Глава 08  Sage       — RAG, pgvector, eval        (60 ч)
+Chapter 00  Course route and diagnostics             (no artifact, 2–3 h)
+Chapter 01  TaskFlow   — REST API + PostgreSQL       (50 h)
+Chapter 02  Pulse      — Kafka, outbox, Redis, CH    (48 h)
+Chapter 03  Mesh       — gRPC, protobuf, K8s, Helm   (54 h)
+Chapter 04  Ledger     — double-entry, isolation     (56 h)
+Chapter 05  Beacon     — pprof, k6, SLO              (50 h)
+Chapter 06  Operator   — CRD, Terraform, GitOps      (54 h)
+Chapter 07  Gate       — TLS, mTLS, proxy            (57 h)
+Chapter 08  Sage       — RAG, pgvector, eval         (60 h)
 
-Раздел IX   PostgreSQL для Go-бэкенда             (24–36 ч)
-Раздел X    Справочники
-Раздел XI   Проверка знаний
-Приложения  Research notes · записи обучения · деплой
+Section IX   PostgreSQL for a Go backend              (24–36 h)
+Section X    Reference
+Section XI   Knowledge check
+Appendices   Research notes · learning records · deployment
 ```
 
-Порядок чтения — числовой. Тематические блоки (для навигации, не для чтения): фундамент сервиса (01) → распределённые системы (02, 04) → контракты и платформа (03, 06) → эксплуатация (05, 07) → capstone (08).
+Reading order is numeric. Thematic groups (for navigation, not reading): service foundation (01) → distributed systems (02, 04) → contracts and platform (03, 06) → operations (05, 07) → capstone (08).
 
-## 3. Полное оглавление
+## 3. Full table of contents
 
-### 3.0. Фронтматтер
+### 3.0. Front matter
 
-| § | Раздел | Содержимое |
+| § | Section | Content |
 |---|---|---|
-| 0.1 | Как читать книгу | маршрут, диагностика, ритм 2–3 ч/день, правило «теория → код → тест» |
-| 0.2 | Кому и зачем | профиль читателя, цель remote abroad, что даёт C++-фон |
-| 0.3 | Чего в книге нет | frontend, C++/Rust, ГОСТ-криптография, LeetCode-марафон |
-| 0.4 | Условные обозначения | callout'ы, метка `verified`, `§`-ссылки, версии из `BOOK_CONTEXT.md` §2.1 |
-| 0.5 | Английский трек и mock-интервью | 30–45 мин/день, 45-минутные mock после каждых двух глав |
+| 0.1 | How to read the book | route, diagnostics, pace 2–3 h/day, the "theory → code → test" rule |
+| 0.2 | Who and why | reader profile, remote-abroad goal, what a C++ background gives |
+| 0.3 | What is not in the book | frontend, C++/Rust, GOST cryptography, LeetCode marathon |
+| 0.4 | Conventions | callouts, the `verified` label, `§` links, versions from `BOOK_CONTEXT.md` §2.1 |
+| 0.5 | English track and mock interviews | 30–45 min/day, 45-minute mocks after every two chapters |
 
-### 3.1. Глава 00 — Маршрут курса и диагностика
+### 3.1. Chapter 00 — Course route and diagnostics
 
-**Артефакт:** нет (входной брифинг). **Время:** 2–3 ч. **Предпосылки:** нет.
+**Artifact:** none (entry briefing). **Time:** 2–3 h. **Prerequisites:** none.
 
-| § | Раздел | Содержимое |
+| § | Section | Content |
 |---|---|---|
-| 00.1 | Что показал анализ рынка | требования вакансий, срез 04.12.2026, что закрывает каждая глава |
-| 00.2 | Восемь проектов | таблица «проект / что доказывает / время» |
-| 00.3 | Как устроена глава | метаданные, §1–§7, milestone, DoD, quiz |
-| 00.4 | Диагностика | 10 вопросов на Go, SQL, HTTP, Linux: куда стартовать |
-| 00.5 | Ритм и прогресс | 14–21 ч/нед, экспорт/импорт прогресса, правило «не пропускать DoD» |
-| 00.6 | Первый шаг | M0 главы 01: репозиторий, `go mod init`, compose |
+| 00.1 | What the market analysis showed | job requirements, snapshot 04.12.2026, what each chapter covers |
+| 00.2 | Eight projects | "project / what it proves / time" table |
+| 00.3 | How a chapter is structured | metadata, §1–§7, milestones, DoD, quiz |
+| 00.4 | Diagnostics | 10 questions on Go, SQL, HTTP, Linux: where to start |
+| 00.5 | Pace and progress | 14–21 h/week, progress export/import, the "don't skip DoD" rule |
+| 00.6 | First step | M0 of chapter 01: repository, `go mod init`, compose |
 
-### 3.2. Глава 01 — TaskFlow: production-ready REST API
+### 3.2. Chapter 01 — TaskFlow: production-ready REST API
 
-**Артефакт:** `taskflow` (API трекера задач). **Время:** 50 ч. **Предпосылки:** C++/другой язык, pet-проекты. **Доказывает:** REST + PostgreSQL + тесты + Docker + CI.
+**Artifact:** `taskflow` (task tracker API). **Time:** 50 h. **Prerequisites:** C++/another language, pet projects. **Proves:** REST + PostgreSQL + tests + Docker + CI.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1 | Цель и контекст рынка | что строим, зачем рынку, главный win |
-| 2 | Что вы освоите | таблица тема → теория → практика → доказательство |
-| 3.1 | Архитектура: handler → service → repo | слои, DI руками, интерфейс у потребителя |
-| 3.2 | HTTP-сервер, который не падает | таймауты, коды, `ETag`, routing, shutdown |
-| 3.3 | Ошибки и их HTTP-маппинг | sentinel / wrap / typed, таблица кодов |
-| 3.4 | PostgreSQL: схема, индексы, транзакции | MVCC, keyset, оптимистичная блокировка, пул |
-| 3.5 | Тестирование без иллюзий | table-driven, `httptest`, testcontainers, `-race` |
-| 3.6 | Надёжность: shutdown, идемпотентность, лимиты | Idempotency-Key, rate limit, retry, health |
-| 3.7 | Docker и CI | multi-stage, distroless, GitHub Actions |
-| 3.8 | Trade-offs и частые ошибки | stdlib vs chi, pgx vs sqlc, offset vs keyset |
-| 3.9 | Аутентификация и авторизация | bcrypt/argon2id, JWT (`alg`/`kid`/отзыв), RBAC, tenant isolation |
-| 3.10 | Конфиг, логи, наблюдаемость | env-валидация, `slog` JSON, request ID, PII |
-| 4 | План M0–M6 | 4+6+8+10+8+8+6 ч |
+| 1 | Goal and market context | what we build, why the market needs it, the main win |
+| 2 | What you will master | topic → theory → practice → proof table |
+| 3.1 | Architecture: handler → service → repo | layers, manual DI, interface at the consumer |
+| 3.2 | An HTTP server that doesn't fall over | timeouts, codes, `ETag`, routing, shutdown |
+| 3.3 | Errors and their HTTP mapping | sentinel / wrap / typed, code table |
+| 3.4 | PostgreSQL: schema, indexes, transactions | MVCC, keyset, optimistic locking, pool |
+| 3.5 | Testing without illusions | table-driven, `httptest`, testcontainers, `-race` |
+| 3.6 | Reliability: shutdown, idempotency, limits | Idempotency-Key, rate limit, retry, health |
+| 3.7 | Docker and CI | multi-stage, distroless, GitHub Actions |
+| 3.8 | Trade-offs and common mistakes | stdlib vs chi, pgx vs sqlc, offset vs keyset |
+| 3.9 | Authentication and authorization | bcrypt/argon2id, JWT (`alg`/`kid`/revocation), RBAC, tenant isolation |
+| 3.10 | Config, logs, observability | env validation, `slog` JSON, request ID, PII |
+| 4 | M0–M6 plan | 4+6+8+10+8+8+6 h |
 | 5 | Definition of Done | `compose up`, `-race`, CI, OpenAPI, runbook |
-| 6 | Self-review и вопросы | 10 вопросов «почему» |
-| 7 | Источники | Go spec, net/http, PostgreSQL, pgx, RFC 9110 |
-| 8 | Что дальше | переход в 02: один writer → outbox |
+| 6 | Self-review and questions | 10 "why" questions |
+| 7 | Sources | Go spec, net/http, PostgreSQL, pgx, RFC 9110 |
+| 8 | What's next | transition to 02: single writer → outbox |
 
-### 3.3. Глава 02 — Pulse: event-driven pipeline
+### 3.3. Chapter 02 — Pulse: event-driven pipeline
 
-**Артефакт:** `pulse` (аналитика событий). **Время:** 48 ч. **Предпосылки:** глава 01. **Доказывает:** Kafka, гарантии доставки, outbox, Redis, ClickHouse.
+**Artifact:** `pulse` (event analytics). **Time:** 48 h. **Prerequisites:** chapter 01. **Proves:** Kafka, delivery guarantees, outbox, Redis, ClickHouse.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | поток `page_view` / `signup` / `purchase` |
-| 3.1 | Kafka: партиции, offset, consumer groups | порядок только внутри партиции |
-| 3.2 | Гарантии доставки и идемпотентный консьюмер | at-least-once + дедуп по `event_id` |
-| 3.3 | Outbox: убрать dual write | relay на `FOR UPDATE SKIP LOCKED` |
-| 3.4 | Retry, DLQ и backpressure | политика повторов, replay, лимиты |
-| 3.5 | Redis: кэш, TTL, lock, rate limit | что кэшировать и когда инвалидировать |
-| 3.6 | ClickHouse: аналитика без OLTP-боли | MergeTree, materialized view |
-| 3.7 | Наблюдаемость пайплайна | lag, дубли, задержка стадий |
-| 3.8 | Архитектура, trade-offs, ошибки | polling vs CDC, at-least-once vs exactly-once |
-| 3.9 | Гарантии, ребаланс и транзакции | ISR, `acks=all`, idempotent producer |
-| 4 | План M0–M6 | 4+6+6+10+8+8+6 ч |
-| 5–7 | DoD · self-review · источники | отчёт «нет потерь и дублей» |
-| 8 | Что дальше | переход в 03: асинхронный обмен → синхронный контракт и деплой |
+| 1–2 | Goal · what you'll master | `page_view` / `signup` / `purchase` stream |
+| 3.1 | Kafka: partitions, offset, consumer groups | ordering only within a partition |
+| 3.2 | Delivery guarantees and an idempotent consumer | at-least-once + dedup by `event_id` |
+| 3.3 | Outbox: remove dual write | relay on `FOR UPDATE SKIP LOCKED` |
+| 3.4 | Retry, DLQ and backpressure | retry policy, replay, limits |
+| 3.5 | Redis: cache, TTL, lock, rate limit | what to cache and when to invalidate |
+| 3.6 | ClickHouse: analytics without OLTP pain | MergeTree, materialized view |
+| 3.7 | Pipeline observability | lag, duplicates, stage delay |
+| 3.8 | Architecture, trade-offs, mistakes | polling vs CDC, at-least-once vs exactly-once |
+| 3.9 | Guarantees, rebalance and transactions | ISR, `acks=all`, idempotent producer |
+| 4 | M0–M6 plan | 4+6+6+10+8+8+6 h |
+| 5–7 | DoD · self-review · sources | report "no losses and no duplicates" |
+| 8 | What's next | transition to 03: async exchange → sync contract and deployment |
 
-### 3.4. Глава 03 — Mesh: gRPC-микросервисы и Kubernetes
+### 3.4. Chapter 03 — Mesh: gRPC microservices and Kubernetes
 
-**Артефакт:** `mesh` (auth, catalog, orders + REST-шлюз). **Время:** 54 ч. **Предпосылки:** главы 01–02. **Доказывает:** protobuf, gRPC, K8s, Helm.
+**Artifact:** `mesh` (auth, catalog, orders + REST gateway). **Time:** 54 h. **Prerequisites:** chapters 01–02. **Proves:** protobuf, gRPC, K8s, Helm.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | три сервиса и шлюз в `kind` |
-| 3.1 | Protobuf: контракт, который переживёт версии | reserved, wire-compatibility, `buf` |
-| 3.2 | gRPC: unary, streaming, deadlines, interceptors | дедлайны сквозь вызовы |
-| 3.3 | Service discovery и балансировка | headless service, resolver, balancer |
-| 3.4 | Отказоустойчивость вызовов | retry budget, breaker, hedging |
-| 3.5 | Наблюдаемость между сервисами | OTel, propagation, метрики по методам |
-| 3.6 | Kubernetes: минимум для продакшена | probes, resources, HPA, PDB |
-| 3.7 | Helm и локальный кластер | чарт, values, `kind` |
-| 3.8 | Архитектура, trade-offs, ошибки | REST vs gRPC, monorepo vs multi-repo |
-| 3.9 | gRPC под нагрузкой: лимиты, балансировка, ошибки | HTTP/2 flow control, коды, `MaxConcurrentStreams` |
-| 4 | План M0–M6 | 6+8+10+6+10+8+6 ч |
-| 5–7 | DoD · self-review · источники | трассировка запроса от Ingress до БД |
+| 1–2 | Goal · what you'll master | three services and a gateway in `kind` |
+| 3.1 | Protobuf: a contract that survives versions | reserved, wire-compatibility, `buf` |
+| 3.2 | gRPC: unary, streaming, deadlines, interceptors | deadlines across calls |
+| 3.3 | Service discovery and balancing | headless service, resolver, balancer |
+| 3.4 | Call fault tolerance | retry budget, breaker, hedging |
+| 3.5 | Observability between services | OTel, propagation, per-method metrics |
+| 3.6 | Kubernetes: the minimum for production | probes, resources, HPA, PDB |
+| 3.7 | Helm and a local cluster | chart, values, `kind` |
+| 3.8 | Architecture, trade-offs, mistakes | REST vs gRPC, monorepo vs multi-repo |
+| 3.9 | gRPC under load: limits, balancing, errors | HTTP/2 flow control, codes, `MaxConcurrentStreams` |
+| 4 | M0–M6 plan | 6+8+10+6+10+8+6 h |
+| 5–7 | DoD · self-review · sources | tracing a request from Ingress to the DB |
 
-### 3.5. Глава 04 — Ledger: финтех-ядро
+### 3.5. Chapter 04 — Ledger: fintech core
 
-**Артефакт:** `ledger` (счета, переводы, сверка). **Время:** 56 ч. **Предпосылки:** главы 01–02. **Доказывает:** double-entry, изоляция, идемпотентность денег.
+**Artifact:** `ledger` (accounts, transfers, reconciliation). **Time:** 56 h. **Prerequisites:** chapters 01–02. **Proves:** double-entry, isolation, money idempotency.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | счета, проводки, переводы, антифрод |
-| 3.1 | Деньги — это целые числа | minor units, ISO 4217, округление |
-| 3.2 | Double-entry: инвариант важнее кода | дебет = кредит, сходимость к нулю |
-| 3.3 | Транзакции, изоляция, аномалии | RC / RR / Serializable, `40001` |
-| 3.4 | Блокировки и дедлоки | порядок блокировок, `40P01`, retry |
-| 3.5 | Идемпотентность денежной операции | ключ + хеш тела + сохранённый ответ |
-| 3.6 | Состояния, компенсации, сверка | state machine, компенсация, расхождения |
-| 3.7 | Антифрод | правила, лимиты, latency-бюджет |
-| 3.8 | Аналитика и аудит | immutable-журнал, ClickHouse-витрина |
-| 3.9 | Архитектура, trade-offs, ошибки | write skew, lost update, serialization failure |
-| 3.10 | Деньги, счета и сверка: чего не хватает в конспекте | chart of accounts, suspense, FX |
-| 4 | План M0–M6 | 6+8+10+8+8+8+8 ч |
-| 5–7 | DoD · self-review · источники | отчёт сверки и отсутствие аномалий под нагрузкой |
+| 1–2 | Goal · what you'll master | accounts, postings, transfers, anti-fraud |
+| 3.1 | Money is integers | minor units, ISO 4217, rounding |
+| 3.2 | Double-entry: the invariant matters more than the code | debit = credit, convergence to zero |
+| 3.3 | Transactions, isolation, anomalies | RC / RR / Serializable, `40001` |
+| 3.4 | Locks and deadlocks | lock ordering, `40P01`, retry |
+| 3.5 | Idempotency of a money operation | key + body hash + stored response |
+| 3.6 | States, compensations, reconciliation | state machine, compensation, discrepancies |
+| 3.7 | Anti-fraud | rules, limits, latency budget |
+| 3.8 | Analytics and audit | immutable journal, ClickHouse mart |
+| 3.9 | Architecture, trade-offs, mistakes | write skew, lost update, serialization failure |
+| 3.10 | Money, accounts and reconciliation: what's missing from the notes | chart of accounts, suspense, FX |
+| 4 | M0–M6 plan | 6+8+10+8+8+8+8 h |
+| 5–7 | DoD · self-review · sources | reconciliation report and no anomalies under load |
 
-### 3.6. Глава 05 — Beacon: производительность и наблюдаемость
+### 3.6. Chapter 05 — Beacon: performance and observability
 
-**Артефакт:** `beacon` (сервис главы 01 + измерения). **Время:** 50 ч. **Предпосылки:** глава 01. **Доказывает:** pprof, k6, Prometheus, SLO.
+**Artifact:** `beacon` (service from chapter 01 + measurements). **Time:** 50 h. **Prerequisites:** chapter 01. **Proves:** pprof, k6, Prometheus, SLO.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | baseline → узкое место → отчёт «до/после» |
-| 3.1 | Бенчмарки, которым можно верить | `-benchmem`, `benchstat`, условия замера |
-| 3.2 | pprof: где на самом деле болит | CPU, heap, goroutine, mutex, block |
-| 3.3 | Аллокации и escape analysis | почему значение уехало в кучу |
-| 3.4 | Структуры данных и GC | `GOGC`, `GOMEMLIMIT`, размер объектов |
-| 3.5 | Утечки горутин | `goleak`, профиль goroutine, отмена |
-| 3.6 | Нагрузочное тестирование | k6-сценарии, open vs closed model |
-| 3.7 | Метрики, SLO и алерты | SLI, error budget, burn rate |
-| 3.8 | Трейсы и логи | sampling, атрибуты, стоимость |
-| 3.9 | Метод оптимизации | гипотеза → профиль → изменение → замер |
-| 3.10 | SLO и метрики: точные формулировки | histogram buckets, квантили, окна |
-| 4 | План M0–M6 | 5+6+8+10+7+8+6 ч |
-| 5–7 | DoD · self-review · источники | график p99 и burn-rate алерт |
+| 1–2 | Goal · what you'll master | baseline → bottleneck → "before/after" report |
+| 3.1 | Benchmarks you can trust | `-benchmem`, `benchstat`, measurement conditions |
+| 3.2 | pprof: where it actually hurts | CPU, heap, goroutine, mutex, block |
+| 3.3 | Allocations and escape analysis | why a value moved to the heap |
+| 3.4 | Data structures and GC | `GOGC`, `GOMEMLIMIT`, object size |
+| 3.5 | Goroutine leaks | `goleak`, goroutine profile, cancellation |
+| 3.6 | Load testing | k6 scenarios, open vs closed model |
+| 3.7 | Metrics, SLO and alerts | SLI, error budget, burn rate |
+| 3.8 | Traces and logs | sampling, attributes, cost |
+| 3.9 | Optimization method | hypothesis → profile → change → measure |
+| 3.10 | SLO and metrics: precise formulations | histogram buckets, quantiles, windows |
+| 4 | M0–M6 plan | 5+6+8+10+7+8+6 h |
+| 5–7 | DoD · self-review · sources | p99 chart and burn-rate alert |
 
-### 3.7. Глава 06 — Operator: Kubernetes, Terraform и GitOps
+### 3.7. Chapter 06 — Operator: Kubernetes, Terraform and GitOps
 
-**Артефакт:** `operator` (CRD `AppService`). **Время:** 54 ч. **Предпосылки:** глава 03. **Доказывает:** controller-runtime, IaC, доставка.
+**Artifact:** `operator` (CRD `AppService`). **Time:** 54 h. **Prerequisites:** chapter 03. **Proves:** controller-runtime, IaC, delivery.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | оператор, которым управляют приложениями |
-| 3.1 | Control loop: reconcile как образ мышления | желаемое vs наблюдаемое |
-| 3.2 | CRD: схема, версии, status | валидация, конверсия, subresource |
-| 3.3 | controller-runtime: manager, cache, client | informer, predicates, очередь |
-| 3.4 | Идемпотентность, конфликты, finalizers | retry, `409`, cleanup |
-| 3.5 | Webhooks и RBAC | validating/mutating, минимальные права |
-| 3.6 | Helm: упаковка оператора | чарт, CRD в чарте, values |
-| 3.7 | Terraform: инфраструктура как код | state, модули, `plan` перед `apply` |
-| 3.8 | GitOps и CI/CD | Argo CD, drift, promotion |
-| 3.9 | Архитектура, trade-offs, ошибки | оператор vs Helm-хуки, IaC vs click-ops |
-| 3.10 | controller-runtime и GitOps: эксплуатационные детали | SSA, CEL, envtest, ApplicationSet |
-| 4 | План M0–M6 | 5+7+10+7+10+8+7 ч |
-| 5–7 | DoD · self-review · источники | идемпотентный reconcile под тестом |
+| 1–2 | Goal · what you'll master | an operator used to manage applications |
+| 3.1 | Control loop: reconcile as a way of thinking | desired vs observed |
+| 3.2 | CRD: schema, versions, status | validation, conversion, subresource |
+| 3.3 | controller-runtime: manager, cache, client | informer, predicates, queue |
+| 3.4 | Idempotency, conflicts, finalizers | retry, `409`, cleanup |
+| 3.5 | Webhooks and RBAC | validating/mutating, least privilege |
+| 3.6 | Helm: packaging the operator | chart, CRD in the chart, values |
+| 3.7 | Terraform: infrastructure as code | state, modules, `plan` before `apply` |
+| 3.8 | GitOps and CI/CD | Argo CD, drift, promotion |
+| 3.9 | Architecture, trade-offs, mistakes | operator vs Helm hooks, IaC vs click-ops |
+| 3.10 | controller-runtime and GitOps: operational details | SSA, CEL, envtest, ApplicationSet |
+| 4 | M0–M6 plan | 5+7+10+7+10+8+7 h |
+| 5–7 | DoD · self-review · sources | idempotent reconcile under test |
 
-### 3.8. Глава 07 — Gate: TLS/PKI и highload gateway
+### 3.8. Chapter 07 — Gate: TLS/PKI and highload gateway
 
-**Артефакт:** `gate` (TLS-прокси с mTLS). **Время:** 57 ч. **Предпосылки:** главы 01, 03. **Доказывает:** TLS, PKI, proxy, Linux-эксплуатация.
+**Artifact:** `gate` (TLS proxy with mTLS). **Time:** 57 h. **Prerequisites:** chapters 01, 03. **Proves:** TLS, PKI, proxy, Linux operations.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | SNI-роутинг и mTLS на своём CA |
-| 3.1 | TLS: handshake и сертификаты | 1.3, SAN, ALPN, цепочки |
-| 3.2 | PKI и mTLS | CA, выпуск, отзыв, trust store |
-| 3.3 | `crypto/tls` в Go | `tls.Config`, верификация, кл. сертификаты |
+| 1–2 | Goal · what you'll master | SNI routing and mTLS with your own CA |
+| 3.1 | TLS: handshake and certificates | 1.3, SAN, ALPN, chains |
+| 3.2 | PKI and mTLS | CA, issuance, revocation, trust store |
+| 3.3 | `crypto/tls` in Go | `tls.Config`, verification, client certs |
 | 3.4 | Reverse proxy | `ReverseProxy`, hop-by-hop, timeouts, SSE |
-| 3.5 | Rate limiting и защита | лимиты по ключу, заголовки, CORS |
-| 3.6 | Отказоустойчивость и пулы соединений | keep-alive, breaker, hedging |
-| 3.7 | Graceful reload и Linux-эксплуатация | SIGHUP, `ss`, `strace`, лимиты |
-| 3.8 | eBPF: обзор и границы | что видно и чего не видно |
-| 3.9 | Архитектура, trade-offs, ошибки | свой прокси vs nginx/envoy |
-| 3.10 | TLS/PKI: версии, отзыв и проверка | OCSP, CT, ECH, HSM |
-| 4 | План M0–M6 | 6+8+10+8+8+10+7 ч |
-| 5–7 | DoD · self-review · источники | нагрузочный тест через mTLS |
+| 3.5 | Rate limiting and protection | per-key limits, headers, CORS |
+| 3.6 | Fault tolerance and connection pools | keep-alive, breaker, hedging |
+| 3.7 | Graceful reload and Linux operations | SIGHUP, `ss`, `strace`, limits |
+| 3.8 | eBPF: overview and boundaries | what is visible and what is not |
+| 3.9 | Architecture, trade-offs, mistakes | own proxy vs nginx/envoy |
+| 3.10 | TLS/PKI: versions, revocation and verification | OCSP, CT, ECH, HSM |
+| 4 | M0–M6 plan | 6+8+10+8+8+10+7 h |
+| 5–7 | DoD · self-review · sources | load test over mTLS |
 
-### 3.9. Глава 08 — Sage: RAG-сервис (capstone)
+### 3.9. Chapter 08 — Sage: RAG service (capstone)
 
-**Артефакт:** `sage` (RAG по внутренней документации). **Время:** 60 ч. **Предпосылки:** главы 01–07. **Доказывает:** retrieval, pgvector, eval, стоимость.
+**Artifact:** `sage` (RAG over internal documentation). **Time:** 60 h. **Prerequisites:** chapters 01–07. **Proves:** retrieval, pgvector, eval, cost.
 
-| § | Раздел | Ключевой результат |
+| § | Section | Key result |
 |---|---|---|
-| 1–2 | Цель · что освоите | ответ с цитатами и измеримым recall@k |
-| 3.1 | RAG как пайплайн, а не промпт | стадии, границы ответственности |
-| 3.2 | Ingestion и парсинг | метаданные, дедуп, ACL |
-| 3.3 | Chunking | размер, overlap, структура |
-| 3.4 | Эмбеддинги | модель, размерность, расстояние |
-| 3.5 | Векторный поиск в pgvector | HNSW vs IVFFlat, `ef_search` |
-| 3.6 | Hybrid search и rerank | BM25 + вектор, RRF, cross-encoder |
-| 3.7 | Генерация, цитаты, injection | отказ, grounding, защита от инъекций |
-| 3.8 | Оценка качества | recall@k, faithfulness, golden set |
-| 3.9 | Наблюдаемость и стоимость | трейсы стадий, токены, цена запроса |
-| 3.10 | Go и Python: границы | что делает сервис, что eval-скрипт |
-| 3.11 | Архитектура, trade-offs, ошибки | pgvector vs внешний индекс |
-| 3.12 | Eval RAG: метрики и подводные камни | LLM-as-judge, смещения, регрессия |
-| 4 | План M0–M6 | 6+8+10+10+8+10+8 ч |
-| 5–7 | DoD · self-review · источники | recall@k на golden set + стоимость |
+| 1–2 | Goal · what you'll master | an answer with citations and measurable recall@k |
+| 3.1 | RAG as a pipeline, not a prompt | stages, responsibility boundaries |
+| 3.2 | Ingestion and parsing | metadata, dedup, ACL |
+| 3.3 | Chunking | size, overlap, structure |
+| 3.4 | Embeddings | model, dimensionality, distance |
+| 3.5 | Vector search in pgvector | HNSW vs IVFFlat, `ef_search` |
+| 3.6 | Hybrid search and rerank | BM25 + vector, RRF, cross-encoder |
+| 3.7 | Generation, citations, injection | refusal, grounding, injection defense |
+| 3.8 | Quality evaluation | recall@k, faithfulness, golden set |
+| 3.9 | Observability and cost | stage traces, tokens, request cost |
+| 3.10 | Go and Python: boundaries | what the service does, what the eval script does |
+| 3.11 | Architecture, trade-offs, mistakes | pgvector vs external index |
+| 3.12 | RAG eval: metrics and pitfalls | LLM-as-judge, biases, regression |
+| 4 | M0–M6 plan | 6+8+10+10+8+10+8 h |
+| 5–7 | DoD · self-review · sources | recall@k on a golden set + cost |
 
-### 3.10. Раздел IX — PostgreSQL для Go-бэкенда
+### 3.10. Section IX — PostgreSQL for a Go backend
 
-**Артефакт:** мини-ledger в практике (`accounts`, `ledger_transactions`, `entries`). **Время:** 24–36 ч. **Предпосылки:** глава 01; полезен параллельно с 02, 04, 05, 08.
+**Artifact:** a mini-ledger in practice (`accounts`, `ledger_transactions`, `entries`). **Time:** 24–36 h. **Prerequisites:** chapter 01; useful in parallel with 02, 04, 05, 08.
 
-| § | Блок | Содержимое |
+| § | Block | Content |
 |---|---|---|
-| 9.1 | SQL | выборки, join, агрегаты, NULL, типы |
-| 9.2 | Схема и миграции | нормализация, ограничения, expand/contract |
-| 9.3 | Транзакции и конкурентность | изоляция, блокировки, аномалии, дедлоки |
-| 9.4 | Идемпотентность и outbox | ключи, `ON CONFLICT`, `SKIP LOCKED` |
-| 9.5 | Производительность и MVCC | индексы, `EXPLAIN (ANALYZE, BUFFERS)`, VACUUM |
-| 9.6 | Go-экосистема | `pgx`, пул, batch, `CopyFrom`, ошибки SQLSTATE |
-| 9.7 | Практика | 44 задания по шести блокам, приёмка capstone |
-| 9.8 | Шпаргалка | `psql`, типы, индексы, план, SQLSTATE, PgBouncer |
-| 9.9 | Тест | 18 вопросов с объяснениями |
+| 9.1 | SQL | queries, joins, aggregates, NULL, types |
+| 9.2 | Schema and migrations | normalization, constraints, expand/contract |
+| 9.3 | Transactions and concurrency | isolation, locks, anomalies, deadlocks |
+| 9.4 | Idempotency and outbox | keys, `ON CONFLICT`, `SKIP LOCKED` |
+| 9.5 | Performance and MVCC | indexes, `EXPLAIN (ANALYZE, BUFFERS)`, VACUUM |
+| 9.6 | Go ecosystem | `pgx`, pool, batch, `CopyFrom`, SQLSTATE errors |
+| 9.7 | Practice | 44 tasks across six blocks, capstone acceptance |
+| 9.8 | Cheat sheet | `psql`, types, indexes, plan, SQLSTATE, PgBouncer |
+| 9.9 | Test | 18 questions with explanations |
 
-### 3.11. Раздел X — Справочники
+### 3.11. Section X — Reference
 
-| § | Документ | Зачем |
+| § | Document | Purpose |
 |---|---|---|
-| 10.1 | Глоссарий (61 термин) | канонические термины и «не путать» |
-| 10.2 | Go-шпаргалка | синтаксис, конкурентность, команды |
-| 10.3 | Карта стека | требование рынка → глава → артефакт |
-| 10.4 | Анализ рынка | вакансии и вилки, срез 04.12.2026 |
-| 10.5 | Миссия и границы | зачем книга и чего в ней нет |
-| 10.6 | Гид по сайту | навигация, прогресс, мобильная версия, деплой |
+| 10.1 | Glossary (61 terms) | canonical terms and "don't confuse" |
+| 10.2 | Go cheat sheet | syntax, concurrency, commands |
+| 10.3 | Stack map | market requirement → chapter → artifact |
+| 10.4 | Market analysis | jobs and salary ranges, snapshot 04.12.2026 |
+| 10.5 | Mission and boundaries | why the book exists and what it doesn't cover |
+| 10.6 | Site guide | navigation, progress, mobile version, deployment |
 
-### 3.12. Раздел XI — Проверка знаний
+### 3.12. Section XI — Knowledge check
 
-| § | Документ | Содержимое |
+| § | Document | Content |
 |---|---|---|
-| 11.1 | Итоговый тест | 24 вопроса, по 3 на главу, с объяснениями |
-| 11.2 | Тест PostgreSQL | 18 вопросов по шести блокам |
-| 11.3 | Q&A | 34 ответа: Go, SQL, Kafka, gRPC, K8s, fintech, observability, TLS, RAG, карьера |
-| 11.4 | Mock-интервью | 45 минут после каждых двух глав; с главы 05 — на английском |
+| 11.1 | Final test | 24 questions, 3 per chapter, with explanations |
+| 11.2 | PostgreSQL test | 18 questions across six blocks |
+| 11.3 | Q&A | 34 answers: Go, SQL, Kafka, gRPC, K8s, fintech, observability, TLS, RAG, career |
+| 11.4 | Mock interviews | 45 minutes after every two chapters; from chapter 05 — in English |
 
-### 3.13. Приложения
+### 3.13. Appendices
 
-| § | Приложение | Содержимое |
+| § | Appendix | Content |
 |---|---|---|
-| A | Research notes | доказательная база: Go, HTTP, PostgreSQL, Kafka, K8s, fintech, observability, TLS, RAG, карьера |
-| B | Записи обучения | что реально освоено, дата, доказательство |
-| C | Деплой и проверка | GitHub Pages, Actions, проверка после публикации |
-| D | Аудит контента | фактические исправления, пробелы, бэклог |
+| A | Research notes | evidence base: Go, HTTP, PostgreSQL, Kafka, K8s, fintech, observability, TLS, RAG, career |
+| B | Learning records | what has actually been learned, date, proof |
+| C | Deployment and checks | GitHub Pages, Actions, post-publish checks |
+| D | Content audit | factual corrections, gaps, backlog |
 
-## 4. Бюджет времени
+## 4. Time budget
 
-| Глава | Теория | Практика (milestones) | Итого |
+| Chapter | Theory | Practice (milestones) | Total |
 |---|---:|---:|---:|
-| 00 Маршрут | 0,5 ч | 2 ч | 2,5 ч |
-| 01 TaskFlow | 1,5 ч | 50 ч | 51,5 ч |
-| 02 Pulse | 1,5 ч | 48 ч | 49,5 ч |
-| 03 Mesh | 1,5 ч | 54 ч | 55,5 ч |
-| 04 Ledger | 1,5 ч | 56 ч | 57,5 ч |
-| 05 Beacon | 1,5 ч | 50 ч | 51,5 ч |
-| 06 Operator | 1,5 ч | 54 ч | 55,5 ч |
-| 07 Gate | 1,5 ч | 57 ч | 58,5 ч |
-| 08 Sage | 2 ч | 60 ч | 62 ч |
-| IX PostgreSQL | 2 ч | 22–34 ч | 24–36 ч |
-| X–XI Справочники и тесты | 3 ч | 4 ч | 7 ч |
-| **Итого** | **~18 ч** | **457–469 ч** | **475–487 ч** |
+| 00 Route | 0.5 h | 2 h | 2.5 h |
+| 01 TaskFlow | 1.5 h | 50 h | 51.5 h |
+| 02 Pulse | 1.5 h | 48 h | 49.5 h |
+| 03 Mesh | 1.5 h | 54 h | 55.5 h |
+| 04 Ledger | 1.5 h | 56 h | 57.5 h |
+| 05 Beacon | 1.5 h | 50 h | 51.5 h |
+| 06 Operator | 1.5 h | 54 h | 55.5 h |
+| 07 Gate | 1.5 h | 57 h | 58.5 h |
+| 08 Sage | 2 h | 60 h | 62 h |
+| IX PostgreSQL | 2 h | 22–34 h | 24–36 h |
+| X–XI Reference and tests | 3 h | 4 h | 7 h |
+| **Total** | **~18 h** | **457–469 h** | **475–487 h** |
 
-Время чтения считается по формуле `words / 200 + 0,5 × code_blocks` и генерируется скриптом `scripts/build_reading_time.py`; таблица — `docs/READING-TIME.md`.
+Reading time is computed with the formula `words / 200 + 0.5 × code_blocks` and generated by the `scripts/build_reading_time.py` script; the table is `docs/READING-TIME.md`.
 
-## 5. Порядок чтения и маршруты
+## 5. Reading order and routes
 
 ```mermaid
 graph LR
-    G00[00 Маршрут] --> G01[01 TaskFlow]
+    G00[00 Route] --> G01[01 TaskFlow]
     G01 --> G02[02 Pulse]
     G02 --> G03[03 Mesh]
     G03 --> G04[04 Ledger]
@@ -312,55 +312,55 @@ graph LR
     PG -.-> G08
 ```
 
-| Маршрут | Состав | Когда выбирать |
+| Route | Composition | When to choose |
 |---|---|---|
-| Полный | 00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 + IX | цель remote abroad, 6–9 месяцев |
-| База за 3 месяца | 00 → 01 → IX → 04 → 05 | быстрый выход на интервью middle |
-| Платформа | 00 → 01 → 03 → 06 → 07 | инфраструктурные и платформенные роли |
-| Capstone | 00 → 01 → 02 → 08 (с возвратами в 04, 05) | AI/LLM-направление |
+| Full | 00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 + IX | remote abroad goal, 6–9 months |
+| Core in 3 months | 00 → 01 → IX → 04 → 05 | fast entry to middle-level interviews |
+| Platform | 00 → 01 → 03 → 06 → 07 | infrastructure and platform roles |
+| Capstone | 00 → 01 → 02 → 08 (with returns to 04, 05) | AI/LLM direction |
 
-## 6. Трассировка «требование рынка → глава → артефакт»
+## 6. Traceability "market requirement → chapter → artifact"
 
-| Требование | Глава | Артефакт-доказательство |
+| Requirement | Chapter | Proof artifact |
 |---|---|---|
-| Go, `net/http`, тесты | 01 | API с тестами и CI |
-| PostgreSQL, транзакции | 01, 04, IX | схема, `EXPLAIN`, отчёт сверки |
-| Kafka, event-driven | 02 | пайплайн без потерь и дублей |
-| Docker, CI/CD | 01, 06 | образ + зелёный workflow |
-| gRPC, protobuf | 03 | контракт + шлюз |
-| Kubernetes, Helm | 03, 06 | три сервиса в `kind`, чарт |
+| Go, `net/http`, tests | 01 | API with tests and CI |
+| PostgreSQL, transactions | 01, 04, IX | schema, `EXPLAIN`, reconciliation report |
+| Kafka, event-driven | 02 | pipeline without losses or duplicates |
+| Docker, CI/CD | 01, 06 | image + green workflow |
+| gRPC, protobuf | 03 | contract + gateway |
+| Kubernetes, Helm | 03, 06 | three services in `kind`, chart |
 | Terraform, GitOps | 06 | IaC + Argo CD |
-| Observability, SLO | 05 | график p99, burn-rate алерт |
-| Fintech, антифрод | 04 | ledger и сверка |
-| TLS, PKI, proxy | 07 | mTLS-gateway |
-| RAG, векторный поиск | 08 | recall@k на golden set |
+| Observability, SLO | 05 | p99 chart, burn-rate alert |
+| Fintech, anti-fraud | 04 | ledger and reconciliation |
+| TLS, PKI, proxy | 07 | mTLS gateway |
+| RAG, vector search | 08 | recall@k on a golden set |
 
-## 7. Файловая структура книги
+## 7. Book file structure
 
 ```text
-BOOK_CONTEXT.md              # правила, стек, глоссарий, архитектура (источник правды)
-OUTLINE.md                   # этот файл: каркас и оглавление
-MISSION.md                   # цель и границы
-GLOSSARY.md                  # канонические термины
-docs/STYLE-GUIDE.md          # контракт раздела теории
-docs/CONCEPT-MAP.md          # карта тем и глубина
-docs/INDEX.md                # точка входа в документацию
-chapters/00-route/           # фронтматтер и глава 00
-chapters/NN-slug/            # глава: text.md, assets/, quiz.md
-projects/NN-slug/PROJECT.md  # канонический текст главы (теория + план)
-lessons/NNNN-*.html          # брифинги и тесты
-reference/                   # справочники, карта стека, research notes
-postgresql/                  # раздел IX
-scripts/                     # сборка HTML, глоссария, времени чтения, проверка ссылок
+BOOK_CONTEXT.md              # rules, stack, glossary, architecture (source of truth)
+OUTLINE.md                   # this file: skeleton and table of contents
+MISSION.md                   # goal and boundaries
+GLOSSARY.md                  # canonical terms
+docs/STYLE-GUIDE.md          # theory section contract
+docs/CONCEPT-MAP.md          # topic map and depth
+docs/INDEX.md                # documentation entry point
+chapters/00-route/           # front matter and chapter 00
+chapters/NN-slug/            # chapter: text.md, assets/, quiz.md
+projects/NN-slug/PROJECT.md  # canonical chapter text (theory + plan)
+lessons/NNNN-*.html          # briefings and tests
+reference/                   # reference, stack map, research notes
+postgresql/                  # section IX
+scripts/                     # HTML build, glossary, reading time, link checks
 ```
 
-Правило: `PROJECT.md` — канонический Markdown главы; `theory.html` и `plan.html` генерируются. Правка вносится в Markdown, HTML пересобирается.
+Rule: `PROJECT.md` is the canonical Markdown of the chapter; `theory.html` and `plan.html` are generated. Edits go into Markdown, HTML is rebuilt.
 
-## 8. Статус готовности
+## 8. Readiness status
 
-| Блок | Теория | План | HTML | Quiz | Аудит |
+| Block | Theory | Plan | HTML | Quiz | Audit |
 |---|---|---|---|---|---|
-| 00 Маршрут | ✅ | — | ✅ | — | ✅ |
+| 00 Route | ✅ | — | ✅ | — | ✅ |
 | 01 TaskFlow | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 02 Pulse | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 03 Mesh | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -370,7 +370,7 @@ scripts/                     # сборка HTML, глоссария, време
 | 07 Gate | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 08 Sage | ✅ | ✅ | ✅ | ✅ | ✅ |
 | IX PostgreSQL | ✅ | — | ✅ | ✅ | ✅ |
-| X Справочники | ✅ | — | ✅ | — | ✅ |
-| XI Тесты и Q&A | ✅ | — | ✅ | ✅ | ✅ |
+| X Reference | ✅ | — | ✅ | — | ✅ |
+| XI Tests and Q&A | ✅ | — | ✅ | ✅ | ✅ |
 
-Открытые задачи книги: единая версия стека по `BOOK_CONTEXT.md` §2.1 (pgx, Helm, Argo CD, k6, ClickHouse), исправление ссылок на `pgx v5.13.0`, ревизия глав 02–08 на соответствие контракту §3.x.
+Open book tasks: unify the stack version per `BOOK_CONTEXT.md` §2.1 (pgx, Helm, Argo CD, k6, ClickHouse), fix links to `pgx v5.13.0`, review chapters 02–08 for compliance with the §3.x contract.

@@ -26,15 +26,15 @@ def parse_project(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     project_dir = path.parent.name
     num = project_dir[:2]
-    title = re.search(r"^# Проект \d+ — ([^:]+):", text, re.M)
+    title = re.search(r"^# Project \d+ — ([^:]+):", text, re.M)
     name = title.group(1).strip() if title else project_dir[3:].replace("-", " ").title()
     lesson = f"000{int(num)}-project-{project_dir[3:]}.html"
 
-    plan = re.search(r"^## 4\. План реализации\s*$(.*?)^## 5\.", text, re.S | re.M)
+    plan = re.search(r"^## Acceptance Criteria\s*$(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not plan:
         raise SystemExit(f"no plan section in {path}")
     milestones = []
-    for match in re.finditer(r"^### (M\d+)\. (.+?)(?:\s+—\s+\d+\s+ч)?\s*$", plan.group(1), re.M):
+    for match in re.finditer(r"^### (M\d+)\. (.+?)(?:\s+—\s+\d+\s+h)?\s*$", plan.group(1), re.M):
         milestones.append([match.group(1), match.group(2).strip()])
     if not milestones:
         raise SystemExit(f"no milestones in {path}")

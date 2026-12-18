@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: course
       POSTGRES_PASSWORD: course
       POSTGRES_DB: course
-      # Стабильный порядок сортировки и предсказуемые планы в упражнениях.
+      # Stable sort order and predictable plans in the exercises.
       LANG: C.UTF-8
       TZ: UTC
     ports:
@@ -24,8 +24,8 @@ services:
       - -c
       - lock_timeout=5s
     volumes:
-      # PostgreSQL 18+ хранит данные в /var/lib/postgresql/<major>/,
-      # поэтому монтируется родительский каталог, а не .../data.
+      # PostgreSQL 18+ stores data in /var/lib/postgresql/<major>/,
+      # so the parent directory is mounted, not .../data.
       - pgdata:/var/lib/postgresql
       - ./init:/docker-entrypoint-initdb.d:ro
     healthcheck:

@@ -1,50 +1,50 @@
-# Транзакции и конкурентность в PostgreSQL
+# Transactions and Concurrency in PostgreSQL
 
-**Дата:** 09.12.2026
-**Блок:** 3 — Транзакции
-**Проекты курса:** 01 TaskFlow, 02 Pulse, 04 Ledger
-**Цель:** Научиться писать транзакции, корректные при параллельных запросах и сбоях: уровни изоляции, пессимистичные и оптимистичные блокировки, обработка `40001`/`40P01`, аккуратная работа с транзакцией в Go через pgx/v5.
+**Date:** 09.12.2026
+**Block:** 3 — Transactions
+**Course projects:** 01 TaskFlow, 02 Pulse, 04 Ledger
+**Goal:** Learn to write transactions that stay correct under concurrent requests and failures: isolation levels, pessimistic and optimistic locking, handling `40001`/`40P01`, and careful transaction handling in Go via pgx/v5.
 
-> Версия: PostgreSQL 19 (`/docs/current`, релиз 19.11.2026) [1]; примеры совместимы с 18+, отличия отмечены (`transaction_timeout` — 17+). pgx v5.13.0, Go 1.25+ [17].
+> Version: PostgreSQL 19 (`/docs/current`, release 19.11.2026) [1]; examples are compatible with 18+, differences are noted (`transaction_timeout` — 17+). pgx v5.13.0, Go 1.25+ [17].
 
-## Что нужно освоить (карта темы)
+## What to Learn (Topic Map)
 
-- **ACID и транзакция** — WAL/MVCC, `BEGIN`/`COMMIT`/`ROLLBACK`, savepoints, `25P02` (§1–2).
-- **Изоляция** — RC по умолчанию, RR, Serializable, таблица аномалий (§3).
-- **Блокировки** — 4 режима `FOR ...`, `NOWAIT`, `SKIP LOCKED`, `version`-колонка, retry (§4–5).
-- **Дедлоки, advisory locks, долгие транзакции** — `40P01`, порядок захвата, bloat, таймауты (§6–8).
+- **ACID and transactions** — WAL/MVCC, `BEGIN`/`COMMIT`/`ROLLBACK`, savepoints, `25P02` (§1–2).
+- **Isolation** — RC by default, RR, Serializable, anomaly table (§3).
+- **Locking** — 4 `FOR ...` modes, `NOWAIT`, `SKIP LOCKED`, `version` column, retry (§4–5).
+- **Deadlocks, advisory locks, long transactions** — `40P01`, lock ordering, bloat, timeouts (§6–8).
 - **Go + pgx** — `pgx.Tx`, `defer Rollback`, retry helper, `pgxpool` (§9).
 
-## Теория
+## Theory
 
-### 1. ACID в PostgreSQL: где живёт каждая буква
+### 1. ACID in PostgreSQL: Where Each Letter Lives
 
-ACID — четыре разных механизма, а не один.
+ACID is four distinct mechanisms, not one.
 
-| Свойство | Механизм | Что ломает |
+| Property | Mechanism | What breaks it |
 |---|---|---|
-| Atomicity | WAL + MVCC: незавершённые версии строк невидимы, при сбое всё вне WAL отбрасывается | `COMMIT` не дошёл до WAL |
-| Consistency | Ограничения (`CHECK`, `UNIQUE`, `FK`), триггеры, типы | Логика приложения вне БД |
-| Isolation | MVCC: у транзакции свой снимок | Выбранный уровень изоляции |
-| Durability | WAL сбрасывается до ответа клиенту (`synchronous_commit = on`) | `synchronous_commit = off` [9] |
+| Atomicity | WAL + MVCC: uncommitted row versions are invisible; on failure everything not in WAL is discarded | `COMMIT` never reached WAL |
+| Consistency | Constraints (`CHECK`, `UNIQUE`, `FK`), triggers, types | Application logic outside the DB |
+| Isolation | MVCC: each transaction has its own snapshot | The chosen isolation level |
+| Durability | WAL is flushed before replying to the client (`synchronous_commit = on`) | `synchronous_commit = off` [9] |
 
-**Atomicity + Durability — это WAL.** Страницы данных пишутся на диск только после того, как в журнал попали записи об изменениях; при сбое СУБД «докручивает» (redo) WAL и отбрасывает всё, чего в нём нет [8]. Значит, `COMMIT` — не «записать таблицу», а «сбросить WAL-запись и получить подтверждение»: поэтому он дешёвый, и один `fsync` закрывает много мелких транзакций [8].
+**Atomicity + Durability are WAL.** Data pages are written to disk only after change records have reached the log; on failure the DBMS "rolls forward" (redo) WAL and discards everything not in it [8]. So `COMMIT` is not "write the table" but "flush the WAL record and get an acknowledgment": that is why it is cheap, and one `fsync` covers many small transactions [8].
 
-**Isolation — это MVCC, а не блокировки чтения.** Читатель видит снимок и не блокирует писателя; старые версии строк живут, пока их может увидеть хоть одна транзакция, поэтому долгая транзакция мешает `VACUUM` (§8).
+**Isolation is MVCC, not read locks.** A reader sees a snapshot and does not block a writer; old row versions live as long as at least one transaction might see them, so a long transaction gets in the way of `VACUUM` (§8).
 
-**Durability имеет переключатель.** При `synchronous_commit = off` сервер не ждёт `fsync` WAL: подтверждение быстрее, но последние транзакции могут потеряться при падении сервера (не клиента) [9]; для метрик допустимо, для денег — нет.
+**Durability has a switch.** With `synchronous_commit = off`, the server does not wait for a WAL `fsync`: acknowledgment is faster, but the last transactions may be lost on a server crash (not a client crash) [9]; acceptable for metrics, not for money.
 
-**Запомнить:** последовательности (`serial`, `nextval`) не транзакционны — значение видно другим сессиям сразу и не откатывается при `ROLLBACK` [2]. Дыры в `id` — норма.
+**Remember:** sequences (`serial`, `nextval`) are not transactional — the value is immediately visible to other sessions and is not rolled back on `ROLLBACK` [2]. Gaps in `id` are normal.
 
-### 2. Управление транзакцией
+### 2. Transaction Control
 
-#### 2.1. Autocommit и неявные транзакции
+#### 2.1. Autocommit and Implicit Transactions
 
-Вне блока `BEGIN` PostgreSQL работает в autocommit: **каждый оператор — отдельная транзакция**, commit выполняется неявно в конце успешного оператора, rollback — при ошибке [4]. Поэтому `INSERT`, за которым идёт `UPDATE` без `BEGIN`, — две независимые транзакции, и падение между ними оставит данные наполовину изменёнными.
+Outside a `BEGIN` block, PostgreSQL runs in autocommit mode: **each statement is a separate transaction**, commit happens implicitly at the end of a successful statement, and rollback happens on error [4]. Therefore an `INSERT` followed by an `UPDATE` without `BEGIN` is two independent transactions, and a failure between them leaves the data half-changed.
 
-В Go autocommit — тоже поведение по умолчанию: `pool.Exec` без `Begin` выполняет оператор в собственной транзакции.
+In Go, autocommit is also the default behavior: `pool.Exec` without `Begin` executes the statement in its own transaction.
 
-#### 2.2. `COMMIT`, `ROLLBACK` и aborted state
+#### 2.2. `COMMIT`, `ROLLBACK`, and the Aborted State
 
 ```sql
 BEGIN;
@@ -53,111 +53,111 @@ UPDATE accounts SET balance = balance + 100 WHERE id = 2;
 COMMIT;
 ```
 
-Если второй `UPDATE` упадёт (например, `CHECK (balance >= 0)`), транзакция переходит в **aborted state**: все команды, кроме `COMMIT` и `ROLLBACK`, отклоняются, причём `COMMIT` ведёт себя как `ROLLBACK` [7]. Клиент получает `25P02` (`in_failed_sql_transaction`) [10]. Вывод: после ошибки нужен `ROLLBACK`, а не «попробую ещё один запрос».
+If the second `UPDATE` fails (for example, `CHECK (balance >= 0)`), the transaction enters the **aborted state**: all commands except `COMMIT` and `ROLLBACK` are rejected, and `COMMIT` behaves like `ROLLBACK` [7]. The client receives `25P02` (`in_failed_sql_transaction`) [10]. The takeaway: after an error you need `ROLLBACK`, not "I'll try one more query".
 
 #### 2.3. Savepoints
 
-Вложенных транзакций нет, но есть savepoints — точка внутри транзакции, к которой можно откатиться, не теряя всю транзакцию [5].
+There are no nested transactions, but there are savepoints — a point inside a transaction that you can roll back to without losing the whole transaction [5].
 
 ```sql
 BEGIN;
 INSERT INTO transfers (from_account_id, to_account_id, amount) VALUES (1, 2, 100);
 
 SAVEPOINT sp_bonus;
-UPDATE accounts SET balance = balance + 10 WHERE id = 2;  -- необязательная часть
-ROLLBACK TO SAVEPOINT sp_bonus;                            -- откатили только её
+UPDATE accounts SET balance = balance + 10 WHERE id = 2;  -- optional part
+ROLLBACK TO SAVEPOINT sp_bonus;                            -- rolled back only this
 
-COMMIT;  -- применилось всё, кроме бонуса
+COMMIT;  -- everything except the bonus was applied
 ```
 
-- `ROLLBACK TO SAVEPOINT` **не закрывает** транзакцию — это единственный способ выйти из aborted state, не откатывая всё [7].
-- `RELEASE SAVEPOINT` уничтожает точку, сохраняя эффект команд после неё; одноимённый старый savepoint снова станет доступен [5].
-- Блокировки, взятые после savepoint, освобождаются при откате к нему [3].
+- `ROLLBACK TO SAVEPOINT` **does not end** the transaction — it is the only way to leave the aborted state without rolling back everything [7].
+- `RELEASE SAVEPOINT` destroys the point while keeping the effect of commands after it; an older savepoint with the same name becomes available again [5].
+- Locks acquired after a savepoint are released when rolling back to it [3].
 
-#### 2.4. Статус, `READ ONLY`, `DEFERRABLE`
+#### 2.4. Status, `READ ONLY`, `DEFERRABLE`
 
-Соединение имеет статус `I` (вне транзакции), `T` (в транзакции) или `E` (failed/aborted); в pgx — `conn.PgConn().TxStatus()` [18]. В состоянии `E` бессмысленно слать SQL.
+A connection has status `I` (not in a transaction), `T` (in a transaction), or `E` (failed/aborted); in pgx — `conn.PgConn().TxStatus()` [18]. In state `E` it is pointless to send SQL.
 
-`SET TRANSACTION READ ONLY` запрещает `INSERT`/`UPDATE`/`DELETE`/`MERGE`, DDL и `COPY FROM` в нетемпорарные таблицы, но это «высокоуровневое» понятие: оно не запрещает все записи на диск [6]. `DEFERRABLE` работает только с `SERIALIZABLE READ ONLY` — транзакция ждёт на старте безопасный снимок и дальше не рискует получить `40001` [6].
+`SET TRANSACTION READ ONLY` forbids `INSERT`/`UPDATE`/`DELETE`/`MERGE`, DDL, and `COPY FROM` into non-temporary tables, but this is a "high-level" concept: it does not forbid all writes to disk [6]. `DEFERRABLE` works only with `SERIALIZABLE READ ONLY` — the transaction waits for a safe snapshot at startup and then does not risk getting `40001` [6].
 
-### 3. Уровни изоляции
+### 3. Isolation Levels
 
-PostgreSQL реализует три уровня: `READ UNCOMMITTED` работает как `READ COMMITTED` [2]. Уровень задаётся в `BEGIN`/`SET TRANSACTION` и **не меняется после первого запроса** транзакции [6].
+PostgreSQL implements three levels: `READ UNCOMMITTED` behaves like `READ COMMITTED` [2]. The level is set in `BEGIN`/`SET TRANSACTION` and **cannot be changed after the transaction's first query** [6].
 
-#### 3.1. Таблица аномалий (Table 13.1)
+#### 3.1. Anomaly Table (Table 13.1)
 
-| Уровень | Dirty read | Nonrepeatable read | Phantom read | Serialization anomaly |
+| Level | Dirty read | Nonrepeatable read | Phantom read | Serialization anomaly |
 |---|---|---|---|---|
-| Read uncommitted | допускается (в PG — нет) | возможен | возможен | возможен |
-| Read committed (default) | нет | **возможен** | **возможен** | **возможен** |
-| Repeatable read | нет | нет | допускается (в PG — нет) | **возможен** |
-| Serializable | нет | нет | нет | нет |
+| Read uncommitted | allowed (not in PG) | possible | possible | possible |
+| Read committed (default) | no | **possible** | **possible** | **possible** |
+| Repeatable read | no | no | allowed (not in PG) | **possible** |
+| Serializable | no | no | no | no |
 
-Источник: Table 13.1 [2]. RR в PostgreSQL не допускает phantom read — это сильнее стандарта, и стандарт это разрешает [2]. Что реально болит в коде:
+Source: Table 13.1 [2]. RR in PostgreSQL does not allow phantom reads — this is stronger than the standard, and the standard permits it [2]. What actually hurts in code:
 
-| Аномалия | Суть | RC | RR | Serializable |
+| Anomaly | Essence | RC | RR | Serializable |
 |---|---|---|---|---|
-| Lost update | два read-modify-write перезаписали друг друга | да | нет (ценой `40001`) | нет |
-| Write skew | обе транзакции прочитали инвариант и обе его нарушили | да | **да** | нет |
-| Phantom | повторный запрос вернул другой набор строк | да | нет | нет |
+| Lost update | two read-modify-write operations overwrote each other | yes | no (at the cost of `40001`) | no |
+| Write skew | both transactions read an invariant and both violated it | yes | **yes** | no |
+| Phantom | a repeated query returned a different set of rows | yes | no | no |
 
-#### 3.2. Read Committed: снимок на каждый оператор
+#### 3.2. Read Committed: Per-Statement Snapshot
 
-Каждый `SELECT` видит данные, закоммиченные **до начала этого запроса**; два соседних `SELECT` в одной транзакции могут увидеть разное [2].
+Each `SELECT` sees data committed **before the start of that query**; two consecutive `SELECT`s in the same transaction can see different data [2].
 
-`UPDATE`/`DELETE` ищут строки по снимку на начало команды, но если строка уже обновлена конкурентом — ждут завершения его транзакции, а после коммита **перечитывают новую версию и заново проверяют `WHERE`** [2]. Поэтому `UPDATE accounts SET balance = balance + 100` не теряет обновление, а read-modify-write в приложении — теряет.
+`UPDATE`/`DELETE` find rows using a snapshot from the start of the command, but if a row has already been updated by a concurrent transaction, they wait for it to finish, and after its commit **re-read the new version and re-check `WHERE`** [2]. That is why `UPDATE accounts SET balance = balance + 100` does not lose an update, whereas a read-modify-write in the application does.
 
-#### 3.3. Repeatable Read: снимок на транзакцию
+#### 3.3. Repeatable Read: Per-Transaction Snapshot
 
-Снимок берётся на первом нетранзакционном операторе и держится до конца транзакции [2]. Если транзакция пытается изменить строку, которую конкурент изменил после начала снимка, сервер прерывает её:
+The snapshot is taken at the first non-transaction-control statement and lasts until the end of the transaction [2]. If the transaction tries to modify a row that a concurrent transaction changed after the snapshot began, the server aborts it:
 
 ```text
 ERROR:  could not serialize access due to concurrent update
 ```
 
-Это `40001` (`serialization_failure`) [10]. Документация предписывает прервать транзакцию и **повторить целиком**: при повторном запуске снимок уже включает чужое изменение [2]. Read-only транзакции на RR таких ошибок не получают [2].
+This is `40001` (`serialization_failure`) [10]. The documentation prescribes aborting the transaction and **retrying the whole thing**: on the next run the snapshot already includes the other transaction's change [2]. Read-only transactions at RR do not get such errors [2].
 
-Про write skew документация говорит аккуратно: снимок RR «не обязательно согласован с каким-либо последовательным выполнением», поэтому бизнес-правила «скорее всего не будут работать корректно без явных блокировок» [2]. Каждая транзакция по отдельности права, вместе — инвариант нарушен.
+The documentation is careful about write skew: an RR snapshot "is not necessarily consistent with any serial execution", so business rules "will probably not work correctly without explicit locking" [2]. Each transaction is individually correct, but together the invariant is violated.
 
 #### 3.4. Serializable: SSI
 
-Serializable = Repeatable Read + отслеживание read/write-зависимостей (Serializable Snapshot Isolation) [2]. Дополнительных блокировок нет, есть overhead на мониторинг, а при потенциальной аномалии одна транзакция прерывается:
+Serializable = Repeatable Read + tracking of read/write dependencies (Serializable Snapshot Isolation) [2]. There are no additional locks, just monitoring overhead, and if an anomaly is possible one transaction is aborted:
 
 ```text
 ERROR:  could not serialize access due to read/write dependencies among transactions
 ```
 
-Тоже `40001` [2][10]. Механика — predicate locks (`SIReadLock` в `pg_locks`), которые **не блокируют** и потому не могут вызвать дедлок [2]. Следствие: данные, прочитанные в Serializable-транзакции, валидны только после успешного коммита [2]. Цена: последовательный скан берёт predicate lock на всю таблицу и повышает частоту `40001` [2].
+Also `40001` [2][10]. The mechanism is predicate locks (`SIReadLock` in `pg_locks`), which **do not block** and therefore cannot cause a deadlock [2]. Consequence: data read in a Serializable transaction is valid only after a successful commit [2]. Cost: a sequential scan takes a predicate lock on the whole table and increases the frequency of `40001` [2].
 
-**Запомнить:** `40001` — штатный сигнал «повтори». Ретраится **вся транзакция с новым снимком**, а не отдельный оператор: частичный ретрай уже видит противоречивое состояние.
+**Remember:** `40001` is a normal "retry" signal. What gets retried is **the whole transaction with a new snapshot**, not an individual statement: a partial retry already sees an inconsistent state.
 
-### 4. Пессимистичные блокировки
+### 4. Pessimistic Locking
 
-#### 4.1. Четыре режима
+#### 4.1. Four Modes
 
-`SELECT ... FOR <mode>` блокирует найденные строки до конца транзакции [3][11].
+`SELECT ... FOR <mode>` locks the rows it finds until the end of the transaction [3][11].
 
-| Режим | Блокирует | Не блокирует | Кто берёт неявно |
+| Mode | Blocks | Does not block | Who takes it implicitly |
 |---|---|---|---|
-| `FOR UPDATE` | `UPDATE`, `DELETE`, все `FOR ...` | обычный `SELECT` | `DELETE`; `UPDATE` ключевых колонок |
-| `FOR NO KEY UPDATE` | `UPDATE`, `FOR UPDATE/SHARE/NO KEY UPDATE` | `FOR KEY SHARE` | обычный `UPDATE` |
+| `FOR UPDATE` | `UPDATE`, `DELETE`, all `FOR ...` | regular `SELECT` | `DELETE`; `UPDATE` of key columns |
+| `FOR NO KEY UPDATE` | `UPDATE`, `FOR UPDATE/SHARE/NO KEY UPDATE` | `FOR KEY SHARE` | regular `UPDATE` |
 | `FOR SHARE` | `UPDATE`, `DELETE`, `FOR UPDATE/NO KEY UPDATE` | `FOR SHARE`, `FOR KEY SHARE` | — |
-| `FOR KEY SHARE` | `DELETE`, `UPDATE` ключа | остальные `UPDATE` | проверки FK |
+| `FOR KEY SHARE` | `DELETE`, `UPDATE` of key | other `UPDATE`s | FK checks |
 
-Источник: Table 13.3 [3]. Блокировки строк **не влияют на чтение** — обычный `SELECT` их игнорирует; держатся до конца транзакции или до отката к savepoint; число строк не ограничено, но `FOR UPDATE` может писать на диск, помечая строки [3]. В RR/Serializable попытка заблокировать изменённую строку даёт `40001`, а не ожидание [3].
+Source: Table 13.3 [3]. Row locks **do not affect reads** — a regular `SELECT` ignores them; they are held until the end of the transaction or until rollback to a savepoint; the number of rows is unlimited, but `FOR UPDATE` may write to disk when marking rows [3]. In RR/Serializable, trying to lock a modified row gives `40001` instead of waiting [3].
 
-#### 4.2. `NOWAIT` и `SKIP LOCKED`
+#### 4.2. `NOWAIT` and `SKIP LOCKED`
 
 ```sql
-SELECT * FROM jobs WHERE id = $1 FOR UPDATE NOWAIT;   -- 55P03 вместо ожидания
+SELECT * FROM jobs WHERE id = $1 FOR UPDATE NOWAIT;   -- 55P03 instead of waiting
 SELECT * FROM jobs WHERE status = 'queued'
 ORDER BY run_at, id
-FOR UPDATE SKIP LOCKED LIMIT 10;                       -- «кто успел, тот взял»
+FOR UPDATE SKIP LOCKED LIMIT 10;                       -- "first come, first served"
 ```
 
-`NOWAIT` возвращает ошибку, если строку нельзя заблокировать сразу (`55P03 lock_not_available`) [11][10]; `SKIP LOCKED` такие строки пропускает. Документация про `SKIP LOCKED` говорит прямо: пропуск заблокированных строк **даёт несогласованный взгляд на данные**, поэтому это не для общей работы, а для снятия конкуренции при нескольких потребителях queue-like таблицы [11].
+`NOWAIT` returns an error if a row cannot be locked immediately (`55P03 lock_not_available`) [11][10]; `SKIP LOCKED` skips such rows. The documentation says plainly about `SKIP LOCKED`: skipping locked rows **gives an inconsistent view of the data**, so it is not for general-purpose work but for reducing contention among multiple consumers of a queue-like table [11].
 
-#### 4.3. Очередь на `SKIP LOCKED`
+#### 4.3. Queue with `SKIP LOCKED`
 
 ```sql
 BEGIN;
@@ -178,13 +178,13 @@ RETURNING j.id, j.kind, j.payload;
 COMMIT;
 ```
 
-`FOR UPDATE` в CTE захватывает строки, `SKIP LOCKED` исключает уже взятые другим воркером, `UPDATE` фиксирует «взятие» в той же транзакции — два воркера не получат одну строку.
+`FOR UPDATE` in the CTE acquires the rows, `SKIP LOCKED` excludes rows already taken by another worker, and `UPDATE` records the "claim" in the same transaction — two workers will not receive the same row.
 
-**Почему не для денежных переводов:** `SKIP LOCKED` нарушает порядок (строки пропускаются) и даёт несогласованное чтение [11], а для денег нужен строгий порядок и проверка инварианта. Переводы делают через `FOR UPDATE` без `SKIP LOCKED` и с сортировкой по `id` (§6).
+**Why not for money transfers:** `SKIP LOCKED` breaks ordering (rows are skipped) and gives inconsistent reads [11], while money requires strict ordering and invariant checking. Transfers use `FOR UPDATE` without `SKIP LOCKED` and with sorting by `id` (§6).
 
-### 5. Оптимистичные блокировки
+### 5. Optimistic Locking
 
-Идея: не блокировать строку, пока «клиент думает», а проверить в момент записи, что её никто не менял. В схеме курса у `accounts` есть `version bigint`.
+The idea: don't lock a row while "the client is thinking"; instead, check at write time that nobody changed it. In the course schema, `accounts` has a `version bigint` column.
 
 ```sql
 UPDATE accounts
@@ -193,7 +193,7 @@ WHERE id = $1 AND version = $3
 RETURNING version;
 ```
 
-Вернулась строка — обновление применено; строк 0 — кто-то успел раньше: перечитать, пересчитать, повторить (retry loop) или вернуть `409`.
+A row came back — the update was applied; 0 rows — someone got there first: re-read, recompute, retry (retry loop) or return `409`.
 
 ```go
 tag, err := tx.Exec(ctx, `UPDATE accounts SET balance = $2, version = version + 1
@@ -202,85 +202,85 @@ if err != nil {
     return err
 }
 if tag.RowsAffected() == 0 {
-    return ErrConflict // конкурентное изменение: retry или 409
+    return ErrConflict // concurrent modification: retry or 409
 }
 ```
 
-Пессимистичный вариант лучше на коротких транзакциях и горячих строках, но создаёт очередь и риск дедлока; оптимистичный — там, где между чтением и записью проходит время, но при высокой конкуренции даёт шторм ретраев.
+The pessimistic approach is better for short transactions and hot rows, but creates a queue and a risk of deadlock; the optimistic approach is for cases where time passes between reading and writing, but under high contention it causes a retry storm.
 
-### 6. Дедлоки
+### 6. Deadlocks
 
-Дедлок — два (или более) процесса держат блокировки, которые нужны друг другу [3].
+A deadlock is when two (or more) processes hold locks that each other needs [3].
 
 ```sql
--- сессия 1                                  -- сессия 2
+-- session 1                                  -- session 2
 BEGIN;                                       BEGIN;
 UPDATE accounts SET balance = balance + 100 WHERE id = 1;
                                              UPDATE accounts SET balance = balance + 100 WHERE id = 2;
-UPDATE accounts SET balance = balance - 100 WHERE id = 2;  -- ждёт сессию 2
-                                             UPDATE accounts SET balance = balance - 100 WHERE id = 1;  -- ждёт сессию 1
+UPDATE accounts SET balance = balance - 100 WHERE id = 2;  -- waits for session 2
+                                             UPDATE accounts SET balance = balance - 100 WHERE id = 1;  -- waits for session 1
 ```
 
-- Проверка на дедлок запускается не сразу, а через `deadlock_timeout` (по умолчанию `1s`), потому что она дорогая [12].
-- Обнаружив цикл, сервер аварийно завершает **одну** транзакцию; какую именно — предсказать нельзя [3].
-- Клиент получает `40P01 deadlock_detected` [10], в логе сервера — `deadlock detected` с «кто кого ждёт».
+- The deadlock check does not run immediately, but after `deadlock_timeout` (default `1s`), because it is expensive [12].
+- Having found a cycle, the server aborts **one** transaction; which one is unpredictable [3].
+- The client receives `40P01 deadlock_detected` [10], and the server log contains `deadlock detected` with "who waits for whom".
 
-Профилактика: **единый порядок захвата** («если бы обе транзакции обновляли строки в одном порядке, дедлока не было бы» [3], на практике — `ORDER BY id`); сначала самый строгий режим [3]; короткие транзакции, потому что ожидание блокировки в норме бесконечно [3]; ретрай `40P01`, если порядок гарантировать нельзя [3].
+Prevention: **a single lock order** ("if both transactions updated rows in the same order, there would be no deadlock" [3], in practice `ORDER BY id`); the strictest mode first [3]; short transactions, because waiting for a lock is normally unbounded [3]; retry `40P01` if the order cannot be guaranteed [3].
 
 ```sql
--- Правильно: счета блокируются в порядке возрастания id
+-- Correct: accounts are locked in ascending id order
 SELECT id, balance FROM accounts WHERE id = ANY($1) ORDER BY id FOR UPDATE;
 ```
 
-### 7. Advisory locks
+### 7. Advisory Locks
 
-Advisory lock — блокировка с прикладным смыслом: сервер не проверяет, что вы защищаете, он лишь выдаёт лок по числовому ключу [3].
+An advisory lock is a lock with application-defined meaning: the server does not check what you are protecting, it only grants a lock by a numeric key [3].
 
 ```sql
-SELECT pg_advisory_lock(42);        -- session-level, ждёт
-SELECT pg_try_advisory_lock(42);    -- session-level, сразу true/false
-SELECT pg_advisory_xact_lock(42);   -- transaction-level, до COMMIT/ROLLBACK
+SELECT pg_advisory_lock(42);        -- session-level, waits
+SELECT pg_try_advisory_lock(42);    -- session-level, returns true/false immediately
+SELECT pg_advisory_xact_lock(42);   -- transaction-level, until COMMIT/ROLLBACK
 SELECT pg_advisory_xact_lock(hashtextextended('outbox-relay', 0));
 ```
 
-Session-level держится до явного unlock или конца сессии, **не освобождается при `ROLLBACK`**, а повторный захват складывается — нужно столько же unlock [3][14]. Transaction-level освобождается автоматически в конце транзакции, ручного unlock нет [3][14]; сигнатуры — Table 9.110 [14].
+A session-level lock is held until an explicit unlock or the end of the session, **is not released on `ROLLBACK`**, and repeated acquisition stacks — you need the same number of unlocks [3][14]. A transaction-level lock is released automatically at the end of the transaction, with no manual unlock [3][14]; signatures are in Table 9.110 [14].
 
-Когда использовать: миграции, «ровно один лидер» фонового воркера, защита внешнего ресурса, которого нет строкой в таблице. По документации это быстрее флага в таблице, не создаёт bloat и автоматически чистится сервером [3]. В запросах с `LIMIT` порядок вычисления не гарантирован: лишние локи провисят до конца сессии [3].
+When to use: migrations, a "single leader" for a background worker, protecting an external resource that has no row in a table. According to the documentation, this is faster than a flag in a table, does not create bloat, and is cleaned up automatically by the server [3]. In queries with `LIMIT`, evaluation order is not guaranteed: extra locks will linger until the end of the session [3].
 
-### 8. Долгие транзакции
+### 8. Long Transactions
 
-1. **Snapshot bloat.** Открытая транзакция удерживает горизонт видимости: `VACUUM` не может убрать версии, которые ей ещё видны, и таблица с индексами растёт [15].
-2. **`idle in transaction`.** Сессия ничего не делает, но держит снимок и, возможно, блокировки; даже без блокировок это мешает vacuum [13].
-3. **Очередь на блокировке.** Пока транзакция держит `ACCESS EXCLUSIVE`, остальные стоят в очереди, включая `SELECT` [3].
+1. **Snapshot bloat.** An open transaction holds the visibility horizon: `VACUUM` cannot remove versions it can still see, and the table with its indexes grows [15].
+2. **`idle in transaction`.** The session does nothing but holds a snapshot and possibly locks; even without locks, this gets in the way of vacuum [13].
+3. **Lock queue.** While a transaction holds `ACCESS EXCLUSIVE`, everyone else queues up, including `SELECT` [3].
 
-Виновников ищут в `pg_stat_activity` по `now() - xact_start` [16].
+Culprits are looked up in `pg_stat_activity` by `now() - xact_start` [16].
 
-| Параметр | Что ограничивает | Типичное значение |
+| Parameter | What it limits | Typical value |
 |---|---|---|
-| `statement_timeout` | один оператор | 5–30 s |
-| `lock_timeout` | ожидание одной блокировки | 1–3 s |
-| `idle_in_transaction_session_timeout` | простой внутри транзакции | 10–60 s |
-| `transaction_timeout` (17+) | всю транзакцию | 30–120 s |
+| `statement_timeout` | one statement | 5–30 s |
+| `lock_timeout` | waiting for one lock | 1–3 s |
+| `idle_in_transaction_session_timeout` | idle time inside a transaction | 10–60 s |
+| `transaction_timeout` (17+) | the whole transaction | 30–120 s |
 
-`SET LOCAL statement_timeout = '5s'` и `SET LOCAL lock_timeout = '2s'` действуют до конца транзакции — удобно для request-scoped лимитов. `lock_timeout` больше `statement_timeout` ставить бессмысленно: сработает первый [13].
+`SET LOCAL statement_timeout = '5s'` and `SET LOCAL lock_timeout = '2s'` last until the end of the transaction — convenient for request-scoped limits. Setting `lock_timeout` larger than `statement_timeout` makes no sense: the first one will fire [13].
 
-## Примеры SQL
+## SQL Examples
 
-**Воспроизведение `40001` на Repeatable Read.** Сессия 1 фиксирует снимок:
+**Reproducing `40001` under Repeatable Read.** Session 1 takes a snapshot:
 
 ```sql
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 SELECT balance FROM accounts WHERE id = 1;   -- 1000.00
 ```
 
-Сессия 2 меняет строку и коммитит:
+Session 2 changes the row and commits:
 
 ```sql
 UPDATE accounts SET balance = balance + 1 WHERE id = 1;
 COMMIT;
 ```
 
-Сессия 1 пытается изменить ту же строку:
+Session 1 tries to change the same row:
 
 ```sql
 UPDATE accounts SET balance = balance + 1 WHERE id = 1;
@@ -290,9 +290,9 @@ UPDATE accounts SET balance = balance + 1 WHERE id = 1;
 ERROR:  could not serialize access due to concurrent update
 ```
 
-Транзакция в состоянии `E`: остаётся `ROLLBACK` и повтор с новым снимком [2][7].
+The transaction is in state `E`: all that remains is `ROLLBACK` and a retry with a new snapshot [2][7].
 
-**Дедлок.** Сессии блокируют строки в противоположном порядке (`1→2` и `2→1`); через ~`deadlock_timeout` одна получит:
+**Deadlock.** The sessions lock rows in opposite order (`1→2` and `2→1`); after ~`deadlock_timeout` one gets:
 
 ```text
 ERROR:  deadlock detected
@@ -301,18 +301,18 @@ DETAIL:  Process 4242 waits for ShareLock on transaction 4243; blocked by proces
 HINT:  See server log for query details.
 ```
 
-**Диагностика блокировок** во время инцидента:
+**Lock diagnostics** during an incident:
 
 ```sql
 SELECT pid, locktype, mode, granted, relation::regclass
 FROM pg_locks WHERE NOT granted;
 ```
 
-**«Единственный лидер»:** `SELECT pg_try_advisory_lock(hashtextextended('outbox-relay', 0));` вернёт `true` первому экземпляру и `false` второму. Лок session-level — не забыть `pg_advisory_unlock` при штатном завершении [14].
+**"Single leader":** `SELECT pg_try_advisory_lock(hashtextextended('outbox-relay', 0));` returns `true` to the first instance and `false` to the second. The lock is session-level — don't forget `pg_advisory_unlock` on graceful shutdown [14].
 
-## Пример на Go (pgx/v5)
+## Go Example (pgx/v5)
 
-### 9.1. Базовый паттерн: `defer` + `ErrTxClosed`
+### 9.1. Basic Pattern: `defer` + `ErrTxClosed`
 
 ```go
 func debit(ctx context.Context, pool *pgxpool.Pool, accountID, amount int64) error {
@@ -320,7 +320,7 @@ func debit(ctx context.Context, pool *pgxpool.Pool, accountID, amount int64) err
 	if err != nil {
 		return err
 	}
-	// После успешного Commit вернётся pgx.ErrTxClosed — это ожидаемо.
+	// After a successful Commit this returns pgx.ErrTxClosed — expected.
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	if _, err := tx.Exec(ctx,
@@ -331,11 +331,11 @@ func debit(ctx context.Context, pool *pgxpool.Pool, accountID, amount int64) err
 }
 ```
 
-- `Rollback` возвращает ошибку, для которой `errors.Is(err, pgx.ErrTxClosed)` истинно, если транзакция уже закрыта, «но в остальном безопасно вызывать многократно» — поэтому `defer tx.Rollback` безопасен после `Commit` [18][17]. Игнорировать все ошибки нельзя: остальные означают проблему с соединением, а `pgx.ErrTxCommitRollback` от `Commit` — признак проглоченной ранее ошибки [18].
+- `Rollback` returns an error for which `errors.Is(err, pgx.ErrTxClosed)` is true if the transaction is already closed, "but otherwise it is safe to call multiple times" — so `defer tx.Rollback` is safe after `Commit` [18][17]. You cannot ignore all errors: the rest indicate a connection problem, and `pgx.ErrTxCommitRollback` from `Commit` signals an earlier swallowed error [18].
 
-Вместо ручного `defer` есть `pgx.BeginFunc`/`pgx.BeginTxFunc`: открывают транзакцию, вызывают функцию, коммитят при `nil` и откатывают при ошибке, игнорируя `ErrTxClosed` [18][17]; контекст там используется только для `BEGIN`/`COMMIT`/`ROLLBACK` и «не влияет на выполнение `fn`» [18].
+Instead of manual `defer` there is `pgx.BeginFunc`/`pgx.BeginTxFunc`: they open a transaction, call the function, commit on `nil`, and roll back on error, ignoring `ErrTxClosed` [18][17]; the context there is used only for `BEGIN`/`COMMIT`/`ROLLBACK` and "does not affect the execution of `fn`" [18].
 
-### 9.2. Serializable-перевод с ретраем
+### 9.2. Serializable Transfer with Retry
 
 ```go
 func isRetryable(err error) bool {
@@ -354,7 +354,7 @@ func transfer(ctx context.Context, pool *pgxpool.Pool, from, to, amount int64) e
 		err := pgx.BeginTxFunc(ctx, pool,
 			pgx.TxOptions{IsoLevel: pgx.Serializable},
 			func(tx pgx.Tx) error {
-				// Один порядок захвата для всех переводов — профилактика 40P01.
+				// Same lock order for all transfers — prevents 40P01.
 				for _, id := range []int64{min(from, to), max(from, to)} {
 					var lockedID int64
 					if err := tx.QueryRow(ctx,
@@ -371,7 +371,7 @@ func transfer(ctx context.Context, pool *pgxpool.Pool, from, to, amount int64) e
 					`UPDATE accounts SET balance = balance + $1 WHERE id = $2`, amount, to); err != nil {
 					return err
 				}
-				// Дальше в этой же транзакции — transfers и ledger_entries.
+				// Further in the same transaction — transfers and ledger_entries.
 				return nil
 			})
 		if err == nil {
@@ -392,13 +392,13 @@ func transfer(ctx context.Context, pool *pgxpool.Pool, from, to, amount int64) e
 }
 ```
 
-Правила, без которых код бесполезен:
+Rules without which the code is useless:
 
-1. Ретраится **вся** функция `fn`, а не отдельный `UPDATE`: нужен новый снимок [2].
-2. Внутри `fn` не должно быть внешних side effect (HTTP, письмо): повтор выполнит их дважды.
-3. `errors.As` нужен, потому что pgx оборачивает ошибки; текст сообщений локализуется, коды стабильны [20].
+1. **The whole** function `fn` is retried, not an individual `UPDATE`: a new snapshot is needed [2].
+2. Inside `fn` there must be no external side effects (HTTP, email): a retry will execute them twice.
+3. `errors.As` is needed because pgx wraps errors; message text is localized, codes are stable [20].
 
-### 9.3. Воркер с `SKIP LOCKED`
+### 9.3. Worker with `SKIP LOCKED`
 
 ```go
 func claimBatch(ctx context.Context, pool *pgxpool.Pool, n int) ([]Job, error) {
@@ -436,65 +436,65 @@ func claimBatch(ctx context.Context, pool *pgxpool.Pool, n int) ([]Job, error) {
 }
 ```
 
-Транзакция закрывается сразу после «взятия»: работа идёт вне транзакции, иначе получится долгая транзакция (§8) и `idle in transaction`, пока воркер ходит в сеть.
+The transaction ends immediately after the "claim": the work happens outside the transaction, otherwise you get a long transaction (§8) and `idle in transaction` while the worker talks to the network.
 
-### 9.4. `pgxpool` и конкурентность
+### 9.4. `pgxpool` and Concurrency
 
-`*pgx.Conn` **не** потокобезопасен — нужен `pgxpool` [17]; `pgxpool.Pool` имеет `Begin`/`BeginTx` и подходит для `pgx.BeginFunc`/`BeginTxFunc` [19][18]. `pgx.Tx` привязан к одному соединению: в горутины его передавать нельзя. Контекст в pgx **не** откатывает транзакцию при отмене: «в отличие от `database/sql`, контекст влияет только на команду begin; автоматического rollback при отмене контекста нет» [18]. Отменённый контекст оставит транзакцию открытой, пока вы не вызовете `Rollback` (или пока не сработает `idle_in_transaction_session_timeout`).
+`*pgx.Conn` is **not** thread-safe — you need `pgxpool` [17]; `pgxpool.Pool` has `Begin`/`BeginTx` and works with `pgx.BeginFunc`/`BeginTxFunc` [19][18]. `pgx.Tx` is bound to one connection: you cannot pass it to goroutines. A context in pgx **does not** roll back a transaction on cancellation: "unlike `database/sql`, the context only affects the begin command; there is no automatic rollback when the context is canceled" [18]. A canceled context leaves the transaction open until you call `Rollback` (or until `idle_in_transaction_session_timeout` fires).
 
-## Подводные камни
+## Pitfalls
 
-1. **Ретрай только части транзакции.** После `40001` нужен новый снимок и повтор всей операции, иначе решение принимается на противоречивых данных [2].
-2. **Транзакция во время HTTP-вызова.** Пока идёт внешний запрос, держатся блокировки и снимок; при таймауте сервиса транзакция висит минуты. Собираем данные → закрываем → вызываем → открываем новую.
-3. **Горутина на транзакцию.** `pgx.Tx` — одно соединение; параллельные `Exec` дадут гонку на протоколе.
-4. **Забыть `RowsAffected()`.** `UPDATE ... WHERE version = $1` без проверки числа строк превращает конфликт в «тихий успех».
-5. **Разный порядок блокировок.** Самая частая причина `40P01`; лечится `ORDER BY id` [3].
-6. **`SKIP LOCKED` вместо FIFO.** Порядок не гарантирован, чтение несогласованное [11]; для строгой последовательности нужен один потребитель или явная нумерация.
-7. **`FOR UPDATE` без индекса.** Блокируются все просмотренные строки, а не только подходящие: тысячи блокировок и дедлоки.
-8. **`SET TRANSACTION` после запроса.** Уровень изоляции уже не изменить — будет предупреждение и прежний уровень [6].
-9. **`COMMIT` в aborted state.** Он не спасает транзакцию, а откатывает её [7]; приложение должно это распознать.
-10. **`synchronous_commit = off` «для скорости».** Это отказ от durability последних транзакций [9]; для платежей недопустимо.
+1. **Retrying only part of a transaction.** After `40001` you need a new snapshot and a retry of the whole operation, otherwise the decision is made on inconsistent data [2].
+2. **A transaction during an HTTP call.** While an external request is in flight, locks and the snapshot are held; on a service timeout the transaction hangs for minutes. Gather data → close → call → open a new one.
+3. **A goroutine per transaction.** `pgx.Tx` is a single connection; parallel `Exec` calls will race on the protocol.
+4. **Forgetting `RowsAffected()`.** An `UPDATE ... WHERE version = $1` without checking the row count turns a conflict into a "silent success".
+5. **Different lock order.** The most common cause of `40P01`; fixed with `ORDER BY id` [3].
+6. **`SKIP LOCKED` instead of FIFO.** Order is not guaranteed, reads are inconsistent [11]; for strict sequencing you need a single consumer or explicit numbering.
+7. **`FOR UPDATE` without an index.** All scanned rows are locked, not just matching ones: thousands of locks and deadlocks.
+8. **`SET TRANSACTION` after a query.** The isolation level can no longer be changed — you get a warning and the previous level [6].
+9. **`COMMIT` in the aborted state.** It does not save the transaction, it rolls it back [7]; the application must recognize this.
+10. **`synchronous_commit = off` "for speed".** This gives up durability of the last transactions [9]; unacceptable for payments.
 
-## Практика (4–6 заданий)
+## Practice (4–6 tasks)
 
-1. **Savepoint-сценарий.** Проведите перевод, затем попробуйте начислить бонус, нарушающий `CHECK (balance >= 0)`. Откатитесь к savepoint и завершите транзакцию успешно. *Проверка:* в `ledger_entries` две строки перевода, бонусной строки нет.
-2. **Воспроизведите `40001`.** Двумя сессиями на `REPEATABLE READ` обновите одну строку, зафиксируйте текст ошибки и SQLSTATE; повторите на `READ COMMITTED` и объясните разницу. *Проверка:* два разных исхода и объяснение через «снимок на транзакцию» vs «снимок на оператор».
-3. **Очередь на `SKIP LOCKED`.** Запустите двух воркеров на `jobs`; убедитесь, что ни одно задание не выдано дважды и второй воркер не ждёт первого. *Проверка:* нет двух `running` на одном `id`, `attempts` соответствует числу выдач.
-4. **Оптимистичная блокировка.** Реализуйте `UPDATE ... WHERE version = $2 RETURNING version` с обработкой `0 rows` и сымитируйте двух конкурентных клиентов. *Проверка:* ровно один конфликт в логе, баланс изменился один раз.
-5. **Дедлок по требованию.** Соберите две транзакции с противоположным порядком блокировки, получите `40P01`, затем перепишите с `ORDER BY id` и прогоните 10 раз. *Проверка:* до правки — ошибка в течение `deadlock_timeout`; после — 10/10 успешных прогонов.
-6. **Таймауты.** С `lock_timeout = '1s'` заблокируйте строку в одной сессии и обновите её в другой; объясните, почему `statement_timeout` тут не сработал бы. *Проверка:* ошибка `55P03`, ожидание ≈ 1 s.
+1. **Savepoint scenario.** Perform a transfer, then try to credit a bonus that violates `CHECK (balance >= 0)`. Roll back to the savepoint and finish the transaction successfully. *Check:* `ledger_entries` has two rows for the transfer and no bonus row.
+2. **Reproduce `40001`.** Using two sessions at `REPEATABLE READ`, update one row, record the error text and SQLSTATE; repeat at `READ COMMITTED` and explain the difference. *Check:* two different outcomes and an explanation via "snapshot per transaction" vs "snapshot per statement".
+3. **Queue with `SKIP LOCKED`.** Run two workers on `jobs`; make sure no job is issued twice and the second worker does not wait for the first. *Check:* no two `running` rows on the same `id`, `attempts` matches the number of claims.
+4. **Optimistic locking.** Implement `UPDATE ... WHERE version = $2 RETURNING version` with handling for `0 rows` and simulate two concurrent clients. *Check:* exactly one conflict in the log, the balance changed once.
+5. **Deadlock on demand.** Build two transactions with opposite lock order, get `40P01`, then rewrite with `ORDER BY id` and run it 10 times. *Check:* before the fix — an error within `deadlock_timeout`; after — 10/10 successful runs.
+6. **Timeouts.** With `lock_timeout = '1s'`, lock a row in one session and update it in another; explain why `statement_timeout` would not have fired here. *Check:* error `55P03`, wait ≈ 1 s.
 
-## Чек-лист самопроверки
+## Self-Check Checklist
 
-- [ ] Объясняю, почему `COMMIT` дешёвый и что именно сбрасывается на диск [8].
-- [ ] Называю уровень по умолчанию и то, что он даёт снимок на оператор [2].
-- [ ] Знаю SQLSTATE для `40001`, `40P01`, `25P02`, `55P03` [10].
-- [ ] Называю четыре режима строчных блокировок и кто их берёт неявно [3].
-- [ ] Объясняю, почему `SKIP LOCKED` не подходит для денег [11].
-- [ ] Объясняю, почему дедлок разрешает сервер и как его предотвратить [3].
-- [ ] Помню, что `pg_advisory_lock` не освобождается при `ROLLBACK` [3].
-- [ ] Пишу `defer tx.Rollback(ctx)` и объясняю роль `pgx.ErrTxClosed` [18].
-- [ ] Ретраю `40001`/`40P01` целиком, с новым снимком и backoff.
+- [ ] I can explain why `COMMIT` is cheap and what exactly is flushed to disk [8].
+- [ ] I can name the default level and that it gives a snapshot per statement [2].
+- [ ] I know the SQLSTATEs for `40001`, `40P01`, `25P02`, `55P03` [10].
+- [ ] I can name the four row lock modes and who takes them implicitly [3].
+- [ ] I can explain why `SKIP LOCKED` is not suitable for money [11].
+- [ ] I can explain why the server resolves deadlocks and how to prevent them [3].
+- [ ] I remember that `pg_advisory_lock` is not released on `ROLLBACK` [3].
+- [ ] I write `defer tx.Rollback(ctx)` and can explain the role of `pgx.ErrTxClosed` [18].
+- [ ] I retry `40001`/`40P01` in full, with a new snapshot and backoff.
 
-## Источники
+## Sources
 
-1. PostgreSQL 19, Chapter 13 «Concurrency Control» — https://www.postgresql.org/docs/current/mvcc.html — место MVCC и блокировок в архитектуре.
-2. PostgreSQL 19, §13.2 «Transaction Isolation» (Table 13.1, §13.2.1–13.2.3) — https://www.postgresql.org/docs/current/transaction-iso.html — уровни, аномалии, SSI, `40001`, нетранзакционность sequence.
-3. PostgreSQL 19, §13.3 «Explicit Locking» — https://www.postgresql.org/docs/current/explicit-locking.html — режимы блокировок, дедлоки, advisory locks, освобождение при откате к savepoint.
-4. PostgreSQL 19, `BEGIN` — https://www.postgresql.org/docs/current/sql-begin.html — autocommit и неявная транзакция на оператор.
-5. PostgreSQL 19, `SAVEPOINT`, `ROLLBACK TO`, `RELEASE` — https://www.postgresql.org/docs/current/sql-savepoint.html , https://www.postgresql.org/docs/current/sql-rollback-to.html , https://www.postgresql.org/docs/current/sql-release-savepoint.html — вложенность и одноимённые savepoints.
-6. PostgreSQL 19, `SET TRANSACTION` — https://www.postgresql.org/docs/current/sql-set-transaction.html — `READ ONLY`, `DEFERRABLE`, запрет смены уровня после первого запроса.
-7. PostgreSQL 19, Tutorial §3.4 «Transactions» — https://www.postgresql.org/docs/current/tutorial-transactions.html — aborted state и `ROLLBACK TO` как выход из него.
-8. PostgreSQL 19, §28.3 «Write-Ahead Logging» — https://www.postgresql.org/docs/current/wal-intro.html — WAL, redo, стоимость коммита.
-9. PostgreSQL 19, §28.4 «Asynchronous Commit» — https://www.postgresql.org/docs/current/wal-async-commit.html — `synchronous_commit` и потеря последних транзакций.
-10. PostgreSQL 19, Appendix A «Error Codes» — https://www.postgresql.org/docs/current/errcodes-appendix.html — `40001`, `40P01`, `25P02`, `55P03`.
-11. PostgreSQL 19, `SELECT`, «The Locking Clause» — https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE — `NOWAIT`, `SKIP LOCKED`, предупреждение о несогласованном чтении.
-12. PostgreSQL 19, §19.12 «Lock Management» — https://www.postgresql.org/docs/current/runtime-config-locks.html — `deadlock_timeout`, `log_lock_waits`.
-13. PostgreSQL 19, §19.11.1 «Statement Behavior» — https://www.postgresql.org/docs/current/runtime-config-client.html — `statement_timeout`, `transaction_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout`.
-14. PostgreSQL 19, §9.29.10 «Advisory Lock Functions» (Table 9.110) — https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS — сигнатуры `pg_advisory_lock*`.
-15. PostgreSQL 19, §24.1 «Routine Vacuuming» — https://www.postgresql.org/docs/current/routine-vacuuming.html — почему открытая транзакция мешает vacuum.
-16. PostgreSQL 19, `pg_stat_activity` — https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW — диагностика `idle in transaction` и долгих транзакций.
-17. pgx v5.13.0, package docs — https://pkg.go.dev/github.com/jackc/pgx/v5 — `Begin`/`BeginTx`, `BeginFunc`/`BeginTxFunc`, `Tx`, savepoint-вложенность, потокобезопасность `pgxpool`.
-18. pgx v5.13.0, `tx.go` — https://github.com/jackc/pgx/blob/v5.13.0/tx.go — `ErrTxClosed`, `ErrTxCommitRollback`, семантика `Commit`/`Rollback`, «context only affects the begin command».
+1. PostgreSQL 19, Chapter 13 "Concurrency Control" — https://www.postgresql.org/docs/current/mvcc.html — where MVCC and locking sit in the architecture.
+2. PostgreSQL 19, §13.2 "Transaction Isolation" (Table 13.1, §13.2.1–13.2.3) — https://www.postgresql.org/docs/current/transaction-iso.html — levels, anomalies, SSI, `40001`, non-transactional sequences.
+3. PostgreSQL 19, §13.3 "Explicit Locking" — https://www.postgresql.org/docs/current/explicit-locking.html — lock modes, deadlocks, advisory locks, release on rollback to a savepoint.
+4. PostgreSQL 19, `BEGIN` — https://www.postgresql.org/docs/current/sql-begin.html — autocommit and an implicit transaction per statement.
+5. PostgreSQL 19, `SAVEPOINT`, `ROLLBACK TO`, `RELEASE` — https://www.postgresql.org/docs/current/sql-savepoint.html , https://www.postgresql.org/docs/current/sql-rollback-to.html , https://www.postgresql.org/docs/current/sql-release-savepoint.html — nesting and same-named savepoints.
+6. PostgreSQL 19, `SET TRANSACTION` — https://www.postgresql.org/docs/current/sql-set-transaction.html — `READ ONLY`, `DEFERRABLE`, prohibition on changing the level after the first query.
+7. PostgreSQL 19, Tutorial §3.4 "Transactions" — https://www.postgresql.org/docs/current/tutorial-transactions.html — the aborted state and `ROLLBACK TO` as a way out of it.
+8. PostgreSQL 19, §28.3 "Write-Ahead Logging" — https://www.postgresql.org/docs/current/wal-intro.html — WAL, redo, the cost of a commit.
+9. PostgreSQL 19, §28.4 "Asynchronous Commit" — https://www.postgresql.org/docs/current/wal-async-commit.html — `synchronous_commit` and losing the last transactions.
+10. PostgreSQL 19, Appendix A "Error Codes" — https://www.postgresql.org/docs/current/errcodes-appendix.html — `40001`, `40P01`, `25P02`, `55P03`.
+11. PostgreSQL 19, `SELECT`, "The Locking Clause" — https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE — `NOWAIT`, `SKIP LOCKED`, the warning about inconsistent reads.
+12. PostgreSQL 19, §19.12 "Lock Management" — https://www.postgresql.org/docs/current/runtime-config-locks.html — `deadlock_timeout`, `log_lock_waits`.
+13. PostgreSQL 19, §19.11.1 "Statement Behavior" — https://www.postgresql.org/docs/current/runtime-config-client.html — `statement_timeout`, `transaction_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout`.
+14. PostgreSQL 19, §9.29.10 "Advisory Lock Functions" (Table 9.110) — https://www.postgresql.org/docs/current/functions-admin.html#FUNCTIONS-ADVISORY-LOCKS — `pg_advisory_lock*` signatures.
+15. PostgreSQL 19, §24.1 "Routine Vacuuming" — https://www.postgresql.org/docs/current/routine-vacuuming.html — why an open transaction blocks vacuum.
+16. PostgreSQL 19, `pg_stat_activity` — https://www.postgresql.org/docs/current/monitoring-stats.html#MONITORING-PG-STAT-ACTIVITY-VIEW — diagnosing `idle in transaction` and long transactions.
+17. pgx v5.13.0, package docs — https://pkg.go.dev/github.com/jackc/pgx/v5 — `Begin`/`BeginTx`, `BeginFunc`/`BeginTxFunc`, `Tx`, savepoint nesting, `pgxpool` thread safety.
+18. pgx v5.13.0, `tx.go` — https://github.com/jackc/pgx/blob/v5.13.0/tx.go — `ErrTxClosed`, `ErrTxCommitRollback`, semantics of `Commit`/`Rollback`, "context only affects the begin command".
 19. pgx v5.13.0, `pgxpool` — https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool — `Pool.Begin`, `Pool.BeginTx`.
-20. pgx v5.13.0, `pgconn.PgError` — https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn#PgError — поле `Code` (SQLSTATE); Go stdlib `errors.As` — https://pkg.go.dev/errors#As — извлечение `*pgconn.PgError` из обёрнутой ошибки.
+20. pgx v5.13.0, `pgconn.PgError` — https://pkg.go.dev/github.com/jackc/pgx/v5/pgconn#PgError — the `Code` field (SQLSTATE); Go stdlib `errors.As` — https://pkg.go.dev/errors#As — extracting `*pgconn.PgError` from a wrapped error.

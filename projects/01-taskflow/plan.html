@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskFlow — план и теория проекта 01 | Middle Go</title>
+<title>TaskFlow — project 01 plan and theory | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во…">
+<meta name="description" content="Full theory for project 01: architecture, HTTP server, errors, PostgreSQL, tests, reliability, Docker, and CI. Read before M0–M2, then come back here during…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/plan.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="TaskFlow — план и теория проекта 01 | Middle Go">
-<meta property="og:description" content="Полная теория проекта 01: архитектура, HTTP-сервер, ошибки, PostgreSQL, тесты, надёжность, Docker и CI. Прочитайте перед M0–M2, затем возвращайтесь сюда во…">
+<meta property="og:title" content="TaskFlow — project 01 plan and theory | Middle Go">
+<meta property="og:description" content="Full theory for project 01: architecture, HTTP server, errors, PostgreSQL, tests, reliability, Docker, and CI. Read before M0–M2, then come back here during…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/01-taskflow/plan.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,869 +53,84 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Проект 01</a><span>/</span>План и теория</p>
-  <p class="kicker">Проект 01 · план и теория</p>
-  <h1>TaskFlow: план и теория</h1>
-  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
-  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
-  <a href="../../lessons/0001-project-taskflow.html">урок 01</a>.</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0001-project-taskflow.html">Project 01</a><span>/</span>Plan and theory</p>
+  <p class="kicker">Project 01 · plan and theory</p>
+  <h1>TaskFlow: plan and theory</h1>
+  <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
+  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
+  <a href="../../lessons/0001-project-taskflow.html">lesson 01</a>.</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
-    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · YAML</span></div>
-    <div class="meta"><span class="label">Уровень</span><span class="value">база Go · C++ friendly</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Code</span><span class="value">Go · SQL · YAML</span></div>
+    <div class="meta"><span class="label">Level</span><span class="value">Go basics · C++ friendly</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание плана">
-      <span class="toc-title">На этой странице</span>
-      <a href="#содержание">Содержание</a>
-      <a href="#цель-и-контекст-рынка">1. Цель и контекст рынка</a>
-      <a href="#что-вы-освоите">2. Что вы освоите</a>
-      <a href="#теория">3. Теория</a>
-      <a href="#план-реализации">4. План реализации</a>
-      <a href="#definition-of-done">5. Definition of Done</a>
-      <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
-      <a href="#источники">7. Источники</a>
-      <a href="#что-дальше">8. Что дальше</a>
+    <aside class="theory-toc" aria-label="Plan contents">
+      <span class="toc-title">On this page</span>
+      <a href="#application-skeleton">Application Skeleton</a>
+      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
+      <a href="#acceptance-criteria">Acceptance Criteria</a>
 
       <div class="pg-related">
         <span class="toc-title">PostgreSQL deep dive</span>
-        <a href="../../postgresql/01-sql-basics.html">SQL и keyset-пагинация</a>
-        <a href="../../postgresql/02-schema-design.html">Схема и миграции</a>
-        <a href="../../postgresql/05-performance-mvcc.html">Индексы и EXPLAIN</a>
-        <a href="../../postgresql/06-go-ecosystem.html">pgx и sqlc</a>
-        <a href="../../postgresql/practice.html">Практика</a>
+        <a href="../../postgresql/01-sql-basics.html">SQL and keyset pagination</a>
+        <a href="../../postgresql/02-schema-design.html">Schema and migrations</a>
+        <a href="../../postgresql/05-performance-mvcc.html">Indexes and EXPLAIN</a>
+        <a href="../../postgresql/06-go-ecosystem.html">pgx and sqlc</a>
+        <a href="../../postgresql/practice.html">Practice</a>
       </div>
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Часть курса «Middle Go». Миссия курса: <a href="../../reference/mission.html">цель и границы</a>. Брифинг: <a
-href="../../lessons/0001-project-taskflow.html">урок 0001</a>.
-<strong>Уровень:</strong> база Go · <strong>Время:</strong> 50 ч ·
-<strong>Предпосылки:</strong> опыт C++/другого языка и pet-проекты.
-<strong>Стек:</strong> Go 1.27 · PostgreSQL 19 · pgx v5.11 · goose v3.
-Go-синтаксис освежим по ходу, а Go-специфику (context, errors,
-interfaces, tests) разберём с нуля.</p>
+<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a href="../../lessons/0001-project-taskflow.html">lesson 0001</a>.<br />
+<strong>Level:</strong> Go basics · <strong>Time:</strong> 50 h · <strong>Prerequisites:</strong> experience with C++/another language and pet projects.<br />
+<strong>Stack:</strong> Go 1.27 · PostgreSQL 19 · pgx v5.11 · goose v3.<br />
+We'll refresh Go syntax along the way, and cover Go specifics (context, errors, interfaces, tests) from scratch.</p>
 </blockquote>
-<h2 id="содержание">Содержание</h2>
+<h2 id="application-skeleton">Application Skeleton</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>TaskFlow is a production-ready REST API for a team task tracker. The service owns five domain entities: <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, and <code>comments</code>. Users register and log in, create or join teams, create tasks, assign team members, add comments, and close tasks. Every request after authentication is scoped by <code>team_id</code> carried in the JWT, so teams are tenant-isolated: a user can only see and modify data belonging to their own teams.</p>
+<p>The theory supports milestones M0–M6:</p>
 <ul>
-<li><a href="#1-цель-и-контекст-рынка">1. Цель и контекст рынка</a></li>
-<li><a href="#2-что-вы-освоите">2. Что вы освоите</a></li>
-<li><a href="#3-теория">3. Теория</a>
-<ul>
-<li><a href="#31-архитектура-handler--service--repo">3.1. Архитектура:
-handler → service → repo</a></li>
-<li><a href="#32-http-сервер-который-не-падает">3.2. HTTP-сервер,
-который не падает</a></li>
-<li><a href="#33-ошибки-и-их-http-маппинг">3.3. Ошибки и их
-HTTP-маппинг</a></li>
-<li><a href="#34-postgresql-схема-индексы-транзакции">3.4. PostgreSQL:
-схема, индексы, транзакции</a></li>
-<li><a href="#35-тестирование-без-иллюзий">3.5. Тестирование без
-иллюзий</a></li>
-<li><a href="#36-надёжность-shutdown-идемпотентность-лимиты">3.6.
-Надёжность: shutdown, идемпотентность, лимиты</a></li>
-<li><a href="#37-docker-и-ci">3.7. Docker и CI</a></li>
-<li><a href="#38-trade-offs-и-частые-ошибки">3.8. Trade-offs и частые
-ошибки</a></li>
-<li><a href="#39-аутентификация-и-авторизация">3.9. Аутентификация и
-авторизация</a></li>
-<li><a href="#310-конфиг-логи-наблюдаемость">3.10. Конфиг, логи,
-наблюдаемость</a></li>
-</ul></li>
-<li><a href="#4-план-реализации">4. План реализации</a></li>
-<li><a href="#5-definition-of-done">5. Definition of Done</a></li>
-<li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
-вопросы на интервью</a></li>
-<li><a href="#7-источники">7. Источники</a></li>
-<li><a href="#8-что-дальше">8. Что дальше</a></li>
+<li><strong>M0–M1 (skeleton):</strong> Go HTTP server, <code>pgxpool</code>, goose migrations, <code>/healthz</code> and <code>/readyz</code>, structured <code>slog</code> logging, graceful shutdown, Docker Compose.</li>
+<li><strong>M2 (schema + data access):</strong> tables, FKs, indexes, repository methods, testcontainers integration tests.</li>
+<li><strong>M3 (auth + CRUD):</strong> registration/login, bcrypt/argon2id, JWT, RBAC, tenant isolation, task/comment CRUD, <code>application/problem+json</code> errors.</li>
+<li><strong>M4 (hardening):</strong> idempotency keys, rate limiting, keyset pagination, optimistic locking on <code>version</code>, retry with backoff.</li>
+<li><strong>M5 (tests + CI):</strong> unit, <code>httptest</code>, testcontainers, <code>go test -race</code>, coverage ≥ 70%, <code>golangci-lint</code>, Docker image build.</li>
+<li><strong>M6 (docs + defense):</strong> OpenAPI 3.1, contract tests, README, runbook.</li>
 </ul>
-<h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
-<p>Собрать <strong>TaskFlow</strong> — API для командного трекера задач:
-пользователи, команды, задачи, комментарии, статусы. Не «todo на
-выходные», а сервис, который запускается одной командой, имеет миграции,
-тесты, CI и runbook.</p>
-<p>Зачем это рынку: в анализе <code>go_middle_market.md</code>
-PostgreSQL встречается в <strong>43%</strong> вакансий РФ и
-<strong>44%</strong> зарубежных, Docker — в 29% и 25%, а
-«отказоустойчивость и выдерживаемые нагрузки» — прямая цитата из
-вакансии Ozon. Почти каждое собеседование Middle Go начинается с HTTP,
-SQL и тестов. TaskFlow закрывает этот минимум одним артефактом.</p>
-<p><strong>Главный win:</strong> после проекта вы можете с нуля поднять
-сервис с БД, объяснить каждое решение и показать его в GitHub.</p>
-<p><strong>Что это такое.</strong> TaskFlow — многопользовательский REST
-API командного трекера задач. Пользователь регистрируется, создаёт
-команду или вступает в неё, внутри команды заводит задачи и комментарии.
-Команда — это tenant: данные одной команды не видны другой. Сервис не
-хранит UI и не заменяет Jira; это production-like backend, на котором
-видно HTTP, SQL, транзакции, авторизацию и эксплуатацию.</p>
-<p>Модель: <code>users</code> (email, password_hash),
-<code>teams</code>, <code>team_members</code> (user_id, team_id, role),
-<code>tasks</code> (team_id, title, description, status, assignee_id,
-version), <code>comments</code> (task_id, author_id, body). Полная схема
-и индексы — §3.4.</p>
-<p><strong>Что нужно сделать.</strong> Собрать сервис, который
-поднимается одной командой и проходит M0–M6:</p>
+<p>Key terms and mental model:</p>
 <ul>
-<li>REST API: регистрация и логин, команды и участники, задачи,
-комментарии.</li>
-<li>PostgreSQL: схема, миграции goose, repo на pgxpool, индексы,
-транзакции, keyset-пагинация.</li>
-<li>Auth: bcrypt/argon2id, JWT, RBAC, tenant isolation.</li>
-<li>Надёжность: таймауты, graceful shutdown, идемпотентный
-<code>POST</code>, rate limit, optimistic locking, лимит тела
-запроса.</li>
-<li>Тесты: unit service, <code>httptest</code>, testcontainers,
-<code>-race</code>, покрытие service ≥70%.</li>
-<li>Поставка: multi-stage Docker, compose, CI (lint, vet, tests, image),
-OpenAPI 3.1, README, runbook, бенчмарк списка задач.</li>
+<li><strong>Tenant isolation:</strong> <code>team_id</code> comes only from the JWT; the client may never supply it. A foreign <code>team_id</code> or foreign resource <code>id</code> returns <code>404</code>, never <code>403</code>, so existence is hidden.</li>
+<li><strong>Optimistic locking:</strong> every <code>tasks</code> row carries a <code>version</code> column; <code>PATCH /tasks/{id}</code> requires <code>If-Match</code>/<code>version</code> and the update is <code>UPDATE ... WHERE id = $1 AND version = $2 AND team_id = $3</code>. Zero rows affected means <code>409</code> (conflict) or <code>412</code> (precondition failed).</li>
+<li><strong>Idempotency:</strong> <code>POST /tasks</code> accepts an <code>Idempotency-Key</code> header. The key plus a body hash is reserved in an <code>idempotency_keys</code> table before the operation runs; repeating the same key with the same body replays the stored response.</li>
+<li><strong>Keyset pagination:</strong> <code>GET /api/v1/tasks?cursor&amp;limit</code> paginates on <code>(created_at DESC, id DESC)</code> so deep pages stay fast.</li>
 </ul>
-<p><strong>Правила бизнес-логики.</strong> Правила живут в service и
-проверяются тестами; handler отвечает за транспорт, repo — за SQL.</p>
-<ol type="1">
-<li><strong>Tenant isolation.</strong> Каждый запрос к команде, задаче и
-комментарию ограничен <code>team_id</code> из JWT. <code>team_id</code>
-из тела или query не принимается. Чужой <code>id</code> возвращает
-<code>404</code>, а не <code>403</code>: сервис не раскрывает
-существование ресурса.</li>
-<li><strong>Роли.</strong> <code>owner</code> удаляет команду и
-управляет участниками; <code>admin</code> управляет участниками и
-задачами; <code>member</code> создаёт и правит задачи. Матрица прав —
-§3.9.</li>
-<li><strong>Членство.</strong> Создатель команды становится
-<code>owner</code>. Пользователь может состоять в нескольких командах.
-Исполнитель задачи — только участник этой команды.</li>
-<li><strong>Жизненный цикл задачи.</strong> Статусы: <code>todo</code>,
-<code>doing</code>, <code>done</code>. Создать задачу в
-<code>done</code> или перевести в <code>done</code> без исполнителя
-нельзя: service возвращает <code>409</code>.</li>
-<li><strong>Конкурентное обновление.</strong> <code>PATCH</code> задачи
-несёт <code>version</code> или <code>If-Match</code>. SQL обновляет
-строку только при совпадении версии и <code>team_id</code>; 0 строк →
-<code>409</code>, устаревший <code>If-Match</code> → <code>412</code>.
-Успешное обновление увеличивает <code>version</code> на 1.</li>
-<li><strong>Идемпотентность.</strong> <code>POST /api/v1/tasks</code>
-принимает <code>Idempotency-Key</code>. Тот же ключ и то же тело →
-сохранённый ответ; тот же ключ и другое тело → <code>409</code>;
-конкурентный повтор → <code>409</code> + <code>Retry-After</code>. Ключ
-занимается в БД до выполнения операции.</li>
-<li><strong>Валидация.</strong> <code>title</code> — 1–200 символов,
-<code>description</code> — строка (может быть пустой),
-<code>status</code> — только <code>todo|doing|done</code>, email
-уникален (<code>citext</code>). Семантическая ошибка → <code>422</code>
-в <code>application/problem+json</code>.</li>
-<li><strong>Комментарии.</strong> Комментарий принадлежит задаче и
-автору; автор — пользователь из JWT; доступ — только участникам команды.
-Удаление команды каскадно удаляет её задачи
-(<code>on delete cascade</code>).</li>
-<li><strong>Лимиты.</strong> Логин и создание задач ограничены;
-превышение → <code>429</code> с <code>Retry-After</code>.</li>
-<li><strong>Коды.</strong> <code>401</code> — нет или протух токен;
-<code>403</code> — роль не позволяет; <code>404</code> — нет ресурса или
-чужой tenant; <code>409</code> — конфликт версии, идемпотентности или
-закрытие без исполнителя; <code>422</code> — валидация; <code>429</code>
-— лимит.</li>
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>Registration and login.</strong> A new user sends <code>POST /api/v1/auth/register</code> with <code>{email, password}</code>. The handler validates the email (unique via <code>citext</code>) and password, hashes the password with bcrypt/argon2id, inserts the <code>users</code> row, and returns <code>201</code>. Login sends <code>POST /api/v1/auth/login</code>; the handler looks up the user by email, verifies the password hash, issues a JWT with <code>exp</code>, <code>iss</code>, <code>aud</code>, and <code>sub</code> claims (access TTL 15–30 min), and returns <code>200 {token}</code>.</p>
+<p><strong>Authenticated flow.</strong> The client sends the JWT in <code>Authorization: Bearer &lt;token&gt;</code>. The JWT middleware verifies signature, algorithm allowlist, <code>exp</code>, <code>iss</code>, and <code>aud</code>, extracts <code>sub</code> (user id), and sets <code>team_id</code> on the request context from the JWT. Every subsequent handler reads <code>team_id</code> from context, never from body or query.</p>
+<p><strong>Team and task lifecycle.</strong> After login, the user creates a team (<code>POST /api/v1/teams</code>); the creator becomes <code>owner</code>. The user creates tasks (<code>POST /api/v1/tasks</code>) scoped to their team, optionally with an <code>Idempotency-Key</code>. Tasks start in <code>todo</code>. A task can move <code>todo → doing → done</code>; <code>done</code> requires an <code>assignee_id</code> that is a member of the task's team. Comments (<code>POST /api/v1/tasks/{id}/comments</code>) belong to a task and an author (the JWT user); only team members may read or write them.</p>
+<p><strong>Data flow end to end.</strong> Client → HTTP handler (validation) → service layer (business rules, transaction) → repository (SQL via <code>pgxpool</code>) → PostgreSQL. Writes open a transaction in the service layer; reads use a read-only context. Isolation is Read Committed by default; optimistic locking via <code>version</code> handles concurrent updates.</p>
+<p><strong>Health and readiness.</strong> <code>/healthz</code> returns <code>200 {"status":"up"}</code> when the process is alive and does not touch the DB. <code>/readyz</code> returns <code>200 {"status":"ready"}</code> only when <code>pool.Ping(ctx)</code> succeeds and migrations are applied; otherwise <code>503</code>. During shutdown, readiness flips to <code>false</code> before the listener stops.</p>
+<p><strong>Graceful shutdown.</strong> On <code>SIGTERM</code>/<code>SIGINT</code>: mark readiness down, stop accepting new connections, drain in-flight requests (up to 10 s), close <code>pgxpool</code>, exit 0. <code>Close()</code> is a fallback only if <code>Shutdown()</code> exceeds its deadline.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 scaffold.</strong> <code>go mod init</code>, create <code>cmd/api/main.go</code>, <code>internal/</code>, <code>migrations/</code>, <code>Makefile</code>, <code>docker-compose.yml</code>, <code>.env.example</code>, <code>.gitignore</code>. Add a CI workflow stub.</li>
+<li><strong>M1 HTTP skeleton.</strong> <code>internal/config/config.go</code> parses env with defaults and validation. <code>internal/middleware/</code> adds recovery, request ID (<code>X-Request-Id</code>), structured JSON <code>slog</code> logging, body limit. <code>internal/health/</code> implements <code>/healthz</code> and <code>/readyz</code>. Wire pool → router → middleware → handlers by hand in <code>main.go</code> (manual DI). Add server timeouts and graceful shutdown.</li>
+<li><strong>M2 schema and data access.</strong> Write goose migrations creating <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, <code>comments</code> with FKs and <code>ON DELETE CASCADE</code>. Add indexes: <code>(team_id, created_at DESC, id DESC)</code>, <code>(team_id, status, created_at DESC, id DESC)</code>, partial on <code>assignee_id</code>. Implement repo methods for task create/get/list/update/delete using <code>pgxpool</code>. Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> on two key queries and record output in README.</li>
+<li><strong>M3 auth and CRUD.</strong> Add registration/login with bcrypt/argon2id and JWT. Add JWT middleware. Implement team/member CRUD, task CRUD, status transitions, assignee checks, comments, and <code>application/problem+json</code> (RFC 9457) error bodies.</li>
+<li><strong>M4 hardening.</strong> Add <code>Idempotency-Key</code> handling on <code>POST /tasks</code> (reserve key in DB before the operation). Add rate limiting for login and task creation (<code>429</code> + <code>Retry-After</code>). Add keyset pagination and filters. Add optimistic locking on <code>version</code> (<code>409</code>/<code>412</code>). Add a retry helper with backoff (4xx not retried). Keep structured logs free of PII; body limit 1 MiB via <code>MaxBytesReader</code>.</li>
+<li><strong>M5 tests and CI.</strong> Write service unit tests (table-driven), handler tests via <code>httptest</code>, integration tests with testcontainers. Run <code>go test -race -count=1 ./...</code>; service coverage ≥ 70%. Add <code>golangci-lint</code> + <code>go vet</code> and Docker image build to CI.</li>
+<li><strong>M6 docs and defense.</strong> Write OpenAPI 3.1 for all endpoints; add 5 curl contract tests in CI. Update README with startup, <code>.env.example</code>, curl examples, and an architecture diagram. Write a runbook (500, unreachable DB, secret/PII leak).</li>
 </ol>
-<h2 id="что-вы-освоите">2. Что вы освоите</h2>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Go: структуры, интерфейсы, композиция</td>
-<td>§3.1</td>
-<td>слои и DI без фреймворка</td>
-<td><code>internal/</code> пакеты</td>
-</tr>
-<tr class="even">
-<td>Ошибки</td>
-<td>§3.3</td>
-<td><code>%w</code>, <code>errors.Is/As</code>, маппинг в HTTP</td>
-<td>таблица ошибок</td>
-</tr>
-<tr class="odd">
-<td>Context</td>
-<td>§3.2</td>
-<td>таймауты, отмена, shutdown</td>
-<td><code>main.go</code></td>
-</tr>
-<tr class="even">
-<td><code>net/http</code></td>
-<td>§3.2</td>
-<td>роутер, middleware, JSON</td>
-<td>handlers</td>
-</tr>
-<tr class="odd">
-<td>PostgreSQL</td>
-<td>§3.4</td>
-<td>схема, индексы, EXPLAIN, транзакции</td>
-<td><code>migrations/</code>, <code>repo.go</code></td>
-</tr>
-<tr class="even">
-<td>Тесты</td>
-<td>§3.5</td>
-<td>table-driven, <code>httptest</code>, testcontainers</td>
-<td><code>*_test.go</code></td>
-</tr>
-<tr class="odd">
-<td>Надёжность</td>
-<td>§3.6</td>
-<td>idempotency, rate limit, retries</td>
-<td>middleware</td>
-</tr>
-<tr class="even">
-<td>Docker/CI</td>
-<td>§3.7</td>
-<td>multi-stage, GitHub Actions</td>
-<td><code>Dockerfile</code>, workflow</td>
-</tr>
-</tbody>
-</table>
-<h2 id="теория">3. Теория</h2>
-<h3 id="архитектура-handler-service-repo">3.1. Архитектура: handler →
-service → repo</h3>
-<p><strong>Зачем это знать.</strong> TaskFlow — не набор ручек, а
-сервис, который должен переживать изменения: новые поля, правила,
-источники данных. Слои нужны не для «красоты», а чтобы изменение в SQL
-не ломало HTTP-контракт, а бизнес-правило можно было протестировать без
-сети и базы.</p>
-<p><strong>Mental model.</strong> Запрос идёт внутрь:
-<code>HTTP → handler → service → repo → PostgreSQL</code>. Зависимости
-направлены внутрь, к домену. Domain-типы не знают ни про
-<code>net/http</code>, ни про <code>pgx</code>; handler не знает SQL,
-repo не знает HTTP-коды. Это позволяет менять транспорт и хранилище
-независимо.</p>
-<pre class="text"><code class="language-text">HTTP → middleware → handler → service → repo → PostgreSQL
-                                  │
-                                  └── domain types / errors</code></pre>
-<p><strong>Механика.</strong> У каждого слоя одна ответственность:</p>
-<ul>
-<li><strong>handler</strong> — разбирает HTTP, валидирует вход, вызывает
-service и маппит результат/ошибку в HTTP. Он не открывает транзакцию и
-не пишет SQL.</li>
-<li><strong>service</strong> — бизнес-правила и границы транзакций:
-«нельзя закрыть задачу без исполнителя», «нельзя дважды списать деньги».
-Здесь живут инварианты.</li>
-<li><strong>repo</strong> — доступ к данным: SQL, <code>pgx</code>,
-маппинг строк в domain-типы. Он не решает, можно ли выполнять
-операцию.</li>
-<li><strong>domain</strong> — типы, значения и sentinel-ошибки. Он не
-импортирует инфраструктуру.</li>
-</ul>
-<p>Интерфейс объявляет <strong>потребитель</strong>. Если service нужен
-<code>TaskRepo</code>, интерфейс живёт в пакете <code>task</code>, а не
-в пакете <code>postgres</code>. Тогда тест подставляет fake, а repo
-может быть pgx, memory или внешним API. Это правило из <a
-href="https://go.dev/wiki/CodeReviewComments#interfaces">Go Code Review
-Comments</a>.</p>
-<p>DI — руками, в <code>main.go</code>: pool → repo → service → handler.
-Это 30 строк, которые видно целиком. <code>wire</code>/<code>fx</code>
-добавляйте, когда граф действительно вырастет, а не заранее.</p>
-<p><strong>Worked example: <code>POST /tasks</code>.</strong></p>
-<ol type="1">
-<li>Handler проверяет <code>Content-Type</code>, ограничивает тело,
-декодирует JSON и валидирует поля.</li>
-<li>Handler вызывает <code>service.CreateTask(ctx, cmd)</code>;
-<code>ctx</code> — от <code>r.Context()</code>, не
-<code>Background()</code>.</li>
-<li>Service проверяет бизнес-правила, открывает транзакцию и вызывает
-<code>repo.Insert</code>.</li>
-<li>Repo делает
-<code>INSERT ... RETURNING id, version, created_at</code>.</li>
-<li>Service коммитит транзакцию и возвращает domain-объект.</li>
-<li>Handler отдаёт <code>201 Created</code>,
-<code>Location: /api/v1/tasks/{id}</code> и JSON.</li>
-</ol>
-<p>Ошибка на любом шаге поднимается наверх как значение; handler маппит
-её в HTTP-код, не раскрывая внутренности.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Handler вызывает repo напрямую — бизнес-правило размазывается по
-HTTP-слою.</li>
-<li>Интерфейс объявлен в пакете repo — service зависит от конкретной
-реализации.</li>
-<li>Domain импортирует <code>net/http</code> — домен нельзя
-переиспользовать и тестировать без HTTP.</li>
-<li>Service возвращает <code>http.StatusConflict</code> — транспорт
-протекает в бизнес-логику.</li>
-<li>Транзакция открыта в handler — границы транзакции не совпадают с
-бизнес-операцией.</li>
-<li>Циклические импорты из-за «общего» пакета <code>models</code>.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Где должна жить проверка «нельзя
-закрыть задачу без исполнителя»? Где должен жить интерфейс
-<code>TaskRepo</code>? Что произойдёт с тестами, если service начнёт
-принимать <code>*http.Request</code>?</p>
-<h3 id="http-сервер-который-не-падает">3.2. HTTP-сервер, который не
-падает</h3>
-<p><strong>Зачем это знать.</strong> HTTP — это контракт и бюджет
-времени. Без таймаутов один медленный клиент держит горутину и
-соединение; без корректных кодов клиент не понимает, повторять ли
-запрос; без graceful shutdown деплой рвёт in-flight запросы.</p>
-<p><strong>Mental model.</strong> У каждого запроса есть три бюджета:
-время, байты и отмена. Таймауты ограничивают время,
-<code>MaxBytesReader</code>/<code>MaxHeaderBytes</code> — байты,
-<code>context</code> — отмену. Middleware — это цепочка функций
-<code>func(http.Handler) http.Handler</code>, где порядок важен.</p>
-<p><strong>Таймауты.</strong> Минимальный набор для
-<code>http.Server</code>:</p>
-<pre class="go"><code class="language-go">srv := &amp;http.Server{
-    Addr:              &quot;:8080&quot;,
-    Handler:           mux,
-    ReadHeaderTimeout: 5 * time.Second,  // slowloris
-    ReadTimeout:       10 * time.Second,
-    WriteTimeout:      20 * time.Second, // осторожно: ломает долгий streaming
-    IdleTimeout:       60 * time.Second,
-    MaxHeaderBytes:    1 &lt;&lt; 20,
-}</code></pre>
-<p><code>ReadHeaderTimeout</code> защищает от <strong>slowloris</strong>
-— DoS-атаки, при которой клиент шлёт заголовки по байту и держит
-соединение открытым; без таймаута такие соединения копятся и съедают
-файловые дескрипторы. <code>ReadTimeout</code> ограничивает чтение всего
-запроса; <code>WriteTimeout</code> — запись ответа;
-<code>IdleTimeout</code> — keep-alive. Для SSE/streaming
-<code>WriteTimeout</code> должен быть больше или управляться через <a
-href="https://pkg.go.dev/net/http#ResponseController"><code>http.ResponseController</code></a>.
-<strong>SSE</strong> (Server-Sent Events) — односторонний поток событий
-от сервера к клиенту по одному HTTP-соединению; в отличие от WebSocket,
-клиент не шлёт обратно данные. Поля и значения по умолчанию — в <a
-href="https://pkg.go.dev/net/http#Server">net/http Server</a>.</p>
-<p><strong>HTTP-семантика.</strong> Метод и код — часть контракта, а не
-украшение:</p>
-<table>
-<thead>
-<tr class="header">
-<th>Метод</th>
-<th>Safe</th>
-<th>Idempotent</th>
-<th>Когда использовать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>GET</code></td>
-<td>да</td>
-<td>да</td>
-<td>чтение</td>
-</tr>
-<tr class="even">
-<td><code>HEAD</code></td>
-<td>да</td>
-<td>да</td>
-<td>метаданные без тела</td>
-</tr>
-<tr class="odd">
-<td><code>PUT</code></td>
-<td>нет</td>
-<td>да</td>
-<td>полная замена ресурса</td>
-</tr>
-<tr class="even">
-<td><code>PATCH</code></td>
-<td>нет</td>
-<td>нет*</td>
-<td>частичное обновление</td>
-</tr>
-<tr class="odd">
-<td><code>DELETE</code></td>
-<td>нет</td>
-<td>да</td>
-<td>удаление</td>
-</tr>
-<tr class="even">
-<td><code>POST</code></td>
-<td>нет</td>
-<td>нет</td>
-<td>создание/команда</td>
-</tr>
-</tbody>
-</table>
-<p>* <code>PATCH</code> можно сделать идемпотентным, но это свойство
-конкретной реализации, а не метода. Источник: <a
-href="https://www.rfc-editor.org/rfc/rfc9110.html#name-method-definitions">RFC
-9110 §9</a>.</p>
-<p>Коды, которые нужно различать:</p>
-<table>
-<thead>
-<tr class="header">
-<th>Код</th>
-<th>Когда</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>201 Created</code></td>
-<td>ресурс создан; добавьте <code>Location</code></td>
-</tr>
-<tr class="even">
-<td><code>202 Accepted</code></td>
-<td>работа принята, но не завершена</td>
-</tr>
-<tr class="odd">
-<td><code>204 No Content</code></td>
-<td>успех без тела</td>
-</tr>
-<tr class="even">
-<td><code>400 Bad Request</code></td>
-<td>синтаксис/тело не разобраны</td>
-</tr>
-<tr class="odd">
-<td><code>401 Unauthorized</code></td>
-<td>нет/невалидна аутентификация</td>
-</tr>
-<tr class="even">
-<td><code>403 Forbidden</code></td>
-<td>аутентификация есть, прав нет</td>
-</tr>
-<tr class="odd">
-<td><code>404 Not Found</code></td>
-<td>ресурса нет (или скрываем существование)</td>
-</tr>
-<tr class="even">
-<td><code>409 Conflict</code></td>
-<td>конфликт версии/уникальности</td>
-</tr>
-<tr class="odd">
-<td><code>413 Content Too Large</code></td>
-<td>тело больше лимита</td>
-</tr>
-<tr class="even">
-<td><code>415 Unsupported Media Type</code></td>
-<td>неверный <code>Content-Type</code></td>
-</tr>
-<tr class="odd">
-<td><code>422 Unprocessable Content</code></td>
-<td>синтаксис валиден, семантика нет</td>
-</tr>
-<tr class="even">
-<td><code>429 Too Many Requests</code></td>
-<td>rate limit; добавьте <code>Retry-After</code></td>
-</tr>
-</tbody>
-</table>
-<p>Источник: <a
-href="https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes">RFC
-9110 §15</a>.</p>
-<p><strong>Условные запросы и optimistic concurrency.</strong> Для
-<code>PATCH /tasks/{id}</code> есть два способа защититься от потерянных
-обновлений: на уровне HTTP и на уровне домена.</p>
-<ul>
-<li><strong><code>ETag</code>/<code>If-Match</code></strong> —
-HTTP-механизм. <code>ETag</code> — это «отпечаток» ресурса, который
-сервер ставит в ответ на <code>GET</code>; клиент шлёт его обратно в
-<code>If-Match</code>, и сервер возвращает
-<code>412 Precondition Failed</code>, если отпечаток устарел. Работает
-для любого ресурса, но в общем случае требует хранить отпечаток отдельно
-от данных.</li>
-<li><strong><code>version</code></strong> — целое поле в самой записи.
-Сервер обновляет только при
-<code>version = &lt;клиентское значение&gt;</code> и возвращает
-<code>409</code> на несовпадение (§3.4).</li>
-</ul>
-<p>Разница — в том, где живёт проверка: <code>ETag</code> в транспорте,
-<code>version</code> в доменной модели и SQL. Отпечаток не обязан быть
-отдельным полем: если он выводится из <code>version</code>,
-<code>ETag: "7"</code> — просто та же цифра в заголовке, без второго
-источника правды. Тогда устаревший <code>If-Match</code> даёт
-<code>412</code>, а рассинхрон <code>version</code> в теле —
-<code>409</code>. Для TaskFlow канон — <code>version</code> и
-<code>409</code> (M4): один <code>UPDATE ... WHERE version = $n</code>,
-<code>ETag</code> в ответе — тот же токен для HTTP-клиентов. Источник:
-<a
-href="https://www.rfc-editor.org/rfc/rfc9110.html#name-conditional-requests">RFC
-9110 §13</a>.</p>
-<p><strong>Роутинг.</strong> С Go 1.22 стандартный <code>ServeMux</code>
-умеет методы и path-параметры:</p>
-<pre class="go"><code class="language-go">mux.HandleFunc(&quot;GET /api/v1/tasks/{id}&quot;, h.Get)
-mux.HandleFunc(&quot;POST /api/v1/tasks&quot;, h.Create)</code></pre>
-<p>Этого достаточно для проекта. <code>chi</code> добавляет группы и
-middleware-стек; берите, если стандартного мало, но объясните на
-интервью, что именно вы получили.</p>
-<p><strong>Handler и middleware.</strong> Handler — конечная точка: он
-разбирает запрос, вызывает service и пишет ответ. Middleware — обёртка
-того же типа <code>func(http.Handler) http.Handler</code>, которая
-выполняет сквозную задачу до или после handler. Цепочка собирается
-снаружи внутрь: запрос проходит recovery, request ID, logging, auth,
-rate limit и попадает в mux; ответ идёт обратно в том же порядке.
-Порядок — часть контракта. Recovery снаружи ловит паники всех внутренних
-слоёв; request ID стоит до logging, иначе логи не свяжутся; CORS — до
-auth, иначе preflight <code>OPTIONS</code> получит <code>401</code>.</p>
-<p><strong>Сигнатура и цепочка.</strong></p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import &quot;net/http&quot;
-
-type Middleware func(http.Handler) http.Handler
-
-func chain(h http.Handler, mw ...Middleware) http.Handler {
-    for i := len(mw) - 1; i &gt;= 0; i-- {
-        h = mw[i](h)
-    }
-    return h
-}
-
-func main() {
-    mux := http.NewServeMux()
-    _ = chain(mux, func(next http.Handler) http.Handler { return next })
-}</code></pre>
-<p><code>chain</code> применяет middleware в обратном порядке, поэтому
-первый в списке становится самым внешним. Middleware не меняет интерфейс
-<code>http.Handler</code>: цепочку можно собрать в <code>main</code>, а
-каждый слой протестировать отдельно.</p>
-<p><strong>Что бывает.</strong> У каждого слоя одна задача, и порядок
-меняет поведение:</p>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Middleware</th>
-<th>Задача</th>
-<th>Где в цепочке</th>
-<th>Что ломается без него</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>recovery</td>
-<td>panic → stack в лог, <code>500</code> без деталей</td>
-<td>снаружи</td>
-<td>паника закрывает соединение</td>
-</tr>
-<tr class="even">
-<td>request ID</td>
-<td>принять <code>X-Request-Id</code> или сгенерировать; в context и
-ответ</td>
-<td>после recovery, до logging</td>
-<td>логи не связать с запросом</td>
-</tr>
-<tr class="odd">
-<td>logging</td>
-<td>метод, путь, статус, длительность, request ID</td>
-<td>после request ID</td>
-<td>нет следа запроса</td>
-</tr>
-<tr class="even">
-<td>auth</td>
-<td><code>Authorization: Bearer</code> → claims в context</td>
-<td>после logging</td>
-<td>доступ без проверки</td>
-</tr>
-<tr class="odd">
-<td>rate limit</td>
-<td>per-IP/per-user, <code>429</code> + <code>Retry-After</code></td>
-<td>после auth для per-user</td>
-<td>перегрузка</td>
-</tr>
-<tr class="even">
-<td>CORS</td>
-<td>preflight, allow-origin/methods/headers</td>
-<td>до auth</td>
-<td>браузер блокирует запрос</td>
-</tr>
-<tr class="odd">
-<td>timeout</td>
-<td>context/deadline или <code>http.TimeoutHandler</code></td>
-<td>вокруг handler</td>
-<td>зависшие запросы</td>
-</tr>
-<tr class="even">
-<td>body limit</td>
-<td><code>http.MaxBytesReader</code></td>
-<td>до чтения тела</td>
-<td>большой JSON съедает память</td>
-</tr>
-<tr class="odd">
-<td>security headers</td>
-<td>HSTS, <code>X-Content-Type-Options</code>, CSP</td>
-<td>в конце</td>
-<td>XSS/clickjacking</td>
-</tr>
-<tr class="even">
-<td>metrics/tracing</td>
-<td>счётчики, спаны</td>
-<td>вокруг handler</td>
-<td>нет наблюдаемости</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Recovery.</strong> Паника в handler не должна ронять процесс.
-Recovery ловит её, пишет stack в лог и возвращает <code>500</code> без
-внутренних деталей:</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;log/slog&quot;
-    &quot;net/http&quot;
-    &quot;runtime/debug&quot;
-)
-
-func recovery(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        defer func() {
-            if rec := recover(); rec != nil {
-                if rec == http.ErrAbortHandler {
-                    panic(rec)
-                }
-                slog.Error(&quot;panic&quot;, &quot;err&quot;, rec, &quot;stack&quot;, string(debug.Stack()))
-                http.Error(w, &quot;internal error&quot;, http.StatusInternalServerError)
-            }
-        }()
-        next.ServeHTTP(w, r)
-    })
-}
-
-func main() {
-    _ = recovery(http.NotFoundHandler())
-}</code></pre>
-<p><code>http.ErrAbortHandler</code> — специальное значение: оно
-означает намеренный обрыв, его не логируют и не превращают в
-<code>500</code>. Паника в отдельной горутине middleware не ловится: там
-нужен свой <code>recover</code>.</p>
-<p><strong>Request ID и logging.</strong> Request ID принимается из
-<code>X-Request-Id</code> или генерируется, кладётся в context и
-возвращается клиенту. Logging пишет метод, путь, статус, длительность и
-request ID; тело запроса и <code>Authorization</code> не логируются:</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;bufio&quot;
-    &quot;context&quot;
-    &quot;errors&quot;
-    &quot;io&quot;
-    &quot;log/slog&quot;
-    &quot;net&quot;
-    &quot;net/http&quot;
-    &quot;time&quot;
-)
-
-type ctxKey int
-
-const requestIDKey ctxKey = iota
-
-func requestID(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        id := r.Header.Get(&quot;X-Request-Id&quot;)
-        if id == &quot;&quot; {
-            id = &quot;req-1&quot; // в реальном коде — UUID/ULID
-        }
-        ctx := context.WithValue(r.Context(), requestIDKey, id)
-        w.Header().Set(&quot;X-Request-Id&quot;, id)
-        next.ServeHTTP(w, r.WithContext(ctx))
-    })
-}
-
-type statusWriter struct {
-    http.ResponseWriter
-    status int
-    bytes  int
-}
-
-func (w *statusWriter) WriteHeader(code int) {
-    if w.status != 0 {
-        return
-    }
-    w.status = code
-    w.ResponseWriter.WriteHeader(code)
-}
-
-func (w *statusWriter) Write(p []byte) (int, error) {
-    if w.status == 0 {
-        w.status = http.StatusOK
-    }
-    n, err := w.ResponseWriter.Write(p)
-    w.bytes += n
-    return n, err
-}
-
-func (w *statusWriter) Flush() {
-    if f, ok := w.ResponseWriter.(http.Flusher); ok {
-        f.Flush()
-    }
-}
-
-func (w *statusWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-    h, ok := w.ResponseWriter.(http.Hijacker)
-    if !ok {
-        return nil, nil, errors.New(&quot;hijack not supported&quot;)
-    }
-    return h.Hijack()
-}
-
-func logging(logger *slog.Logger, next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        start := time.Now()
-        sw := &amp;statusWriter{ResponseWriter: w}
-        next.ServeHTTP(sw, r)
-        id, _ := r.Context().Value(requestIDKey).(string)
-        logger.Info(&quot;request&quot;,
-            &quot;request_id&quot;, id,
-            &quot;method&quot;, r.Method,
-            &quot;path&quot;, r.URL.Path,
-            &quot;status&quot;, sw.status,
-            &quot;bytes&quot;, sw.bytes,
-            &quot;duration&quot;, time.Since(start),
-        )
-    })
-}
-
-func main() {
-    logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
-    h := logging(logger, requestID(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        w.WriteHeader(http.StatusNoContent)
-    })))
-    _ = h
-}</code></pre>
-<p><code>statusWriter</code> запоминает код и число байт; без него
-logging не узнает, что handler ответил <code>500</code>. Обёртка обязана
-сохранять <code>http.Flusher</code> и <code>http.Hijacker</code> (или
-использовать <code>http.ResponseController</code>), иначе SSE и
-WebSocket ломаются.</p>
-<p><strong>Порядок под задачу.</strong> Универсального порядка нет; он
-зависит от того, что именно ограничивается:</p>
-<table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Сценарий</th>
-<th>Порядок</th>
-<th>Почему</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>auth на пользователя</td>
-<td>recovery → request ID → logging → auth → rate limit → handler</td>
-<td>лимит считается по <code>sub</code> из токена</td>
-</tr>
-<tr class="even">
-<td>rate limit на IP</td>
-<td>recovery → request ID → logging → rate limit → auth → handler</td>
-<td>лимит срабатывает до дорогой проверки токена</td>
-</tr>
-<tr class="odd">
-<td>CORS</td>
-<td>recovery → request ID → logging → CORS → auth → rate limit →
-handler</td>
-<td>preflight не должен требовать токен</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Timeout.</strong> <code>http.TimeoutHandler</code>
-ограничивает время handler, но буферизует ответ; для streaming надёжнее
-<code>http.ResponseController</code> и context с дедлайном. Таймаут
-ставится вокруг handler, а не вокруг recovery: recovery должен успеть
-записать <code>500</code>.</p>
-<p><strong>JSON.</strong> Ограничивайте тело
-(<code>http.MaxBytesReader</code>), отключайте неизвестные поля
-(<code>DisallowUnknownFields</code>), проверяйте
-<code>Content-Type</code>, не доверяйте <code>id</code> из тела — берите
-из path. <code>MaxBytesReader</code> возвращает
-<code>*http.MaxBytesError</code>; маппьте её в <code>413</code>.
-Источник: <a href="https://pkg.go.dev/net/http#MaxBytesReader">net/http
-MaxBytesReader</a>.</p>
-<p><strong>Worked example.</strong> Минимальный разбор тела запроса:
-проверка <code>Content-Type</code>, лимит байтов, запрет неизвестных
-полей и защита от второго JSON-значения в том же теле. Пример собирается
-командой <code>go build</code> в
-<code>scripts/check_go_examples.py</code>; <code>413</code> и
-<code>400</code> маппятся на границе handler.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;encoding/json&quot;
-    &quot;errors&quot;
-    &quot;io&quot;
-    &quot;mime&quot;
-    &quot;net/http&quot;
-)
-
-type createTask struct {
-    Title    string `json:&quot;title&quot;`
-    Assignee string `json:&quot;assignee&quot;`
-}
-
-func decodeCreate(w http.ResponseWriter, r *http.Request) (createTask, error) {
-    mediaType, _, err := mime.ParseMediaType(r.Header.Get(&quot;Content-Type&quot;))
-    if err != nil || mediaType != &quot;application/json&quot; {
-        return createTask{}, errors.New(&quot;unsupported media type&quot;)
-    }
-    r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MiB
-    dec := json.NewDecoder(r.Body)
-    dec.DisallowUnknownFields()
-
-    var cmd createTask
-    if err := dec.Decode(&amp;cmd); err != nil {
-        var tooLarge *http.MaxBytesError
-        if errors.As(err, &amp;tooLarge) {
-            return createTask{}, tooLarge // caller maps to 413
-        }
-        return createTask{}, err // caller maps to 400
-    }
-    if err := dec.Decode(&amp;struct{}{}); err != io.EOF {
-        return createTask{}, errors.New(&quot;body must contain a single JSON object&quot;)
-    }
-    if cmd.Title == &quot;&quot; {
-        return createTask{}, errors.New(&quot;title is required&quot;)
-    }
-    return cmd, nil
-}
-
-func main() {}</code></pre>
-<p><code>errors.As</code> обязателен: <code>MaxBytesReader</code>
-возвращает <code>*http.MaxBytesError</code>, а не sentinel.
-<code>Content-Type</code> сравнивайте через
-<code>mime.ParseMediaType</code>: клиент вправе прислать
-<code>application/json; charset=utf-8</code> (<a
-href="https://www.rfc-editor.org/rfc/rfc9110.html#name-content-type">RFC
-9110 §8.3</a>). Второй <code>Decode</code> ловит
-<code>{"title":"a"}{"title":"b"}</code> — иначе лишние данные молча
-игнорируются.</p>
-<p><strong>Context.</strong> В handler создавайте дочерний context с
-таймаутом от <code>r.Context()</code>. Не используйте
-<code>context.Background()</code> внутри запроса: вы разрываете отмену.
-Если нужен фоновый процесс, который должен пережить запрос, это явное
-решение, а не случайность.</p>
-<p><strong>Graceful shutdown.</strong> Graceful shutdown —
-контролируемое завершение: сервер перестаёт принимать новые соединения,
-доигрывает in-flight запросы, закрывает пулы и выходит с кодом 0.
-Форсированное завершение (<code>Close</code>, <code>SIGKILL</code>) рвёт
-соединения и оставляет транзакции в неопределённом состоянии. По
-<code>SIGTERM</code> снимите readiness, остановите listener и дайте
-текущим запросам до 10 секунд. Если <code>ListenAndServe</code> вернул
-ошибку, процесс должен завершиться с ненулевым кодом, а не молча
-залогировать её. Пример собирается как единый файл
-(<code>go build</code>); <code>srv</code> здесь объявлен минимально —
-полный набор таймаутов показан выше:</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
+<p><strong>Minimal runnable example (M1 server):</strong></p>
+<pre><code class="language-go">package main
 
 import (
     &quot;context&quot;
@@ -930,10 +145,18 @@ import (
 
 func run() error {
     mux := http.NewServeMux()
+    mux.HandleFunc(&quot;/healthz&quot;, func(w http.ResponseWriter, r *http.Request) {
+        w.Header().Set(&quot;Content-Type&quot;, &quot;application/json&quot;)
+        w.WriteHeader(http.StatusOK)
+        _, _ = w.Write([]byte(`{&quot;status&quot;:&quot;up&quot;}`))
+    })
     srv := &amp;http.Server{
         Addr:              &quot;:8080&quot;,
         Handler:           mux,
         ReadHeaderTimeout: 5 * time.Second,
+        ReadTimeout:       10 * time.Second,
+        WriteTimeout:      20 * time.Second,
+        IdleTimeout:       60 * time.Second,
     }
 
     ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -963,2656 +186,491 @@ func main() {
     if err := run(); err != nil {
         os.Exit(1)
     }
-}</code></pre>
-<p><code>signal.NotifyContext</code> отменяет <code>ctx</code> по
-сигналу, поэтому <code>ctx.Done()</code> срабатывает и на
-<code>SIGINT</code>, и на <code>SIGTERM</code>.
-<code>defer stop()</code> восстанавливает поведение по умолчанию; без
-него второй <code>Ctrl-C</code> не завершит процесс принудительно.
-<code>Shutdown</code> ждёт in-flight запросы до истечения
-<code>shutdownCtx</code>; после этого соединения рвутся.</p>
-<p><strong><code>Shutdown</code> vs <code>Close</code>.</strong></p>
-<table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Вызов</th>
-<th>Что делает</th>
-<th>Когда</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>Shutdown(ctx)</code></td>
-<td>закрывает listener и idle-соединения, ждёт активные</td>
-<td>штатный деплой по <code>SIGTERM</code></td>
-</tr>
-<tr class="even">
-<td><code>Close()</code></td>
-<td>закрывает все соединения сразу</td>
-<td>бюджет истёк, нужен принудительный выход</td>
-</tr>
-<tr class="odd">
-<td><code>RegisterOnShutdown(f)</code></td>
-<td>регистрирует cleanup-функцию</td>
-<td>фоновые задачи, пулы</td>
-</tr>
-</tbody>
-</table>
-<p><code>Shutdown</code> не закрывает hijacked-соединения (WebSocket):
-их нужно отслеживать и закрывать самому. Если <code>Shutdown</code>
-вернул <code>context.DeadlineExceeded</code>, вызывайте
-<code>Close</code> и выходите с ошибкой.</p>
-<p><strong>Бюджет времени.</strong> Таймаут shutdown должен быть меньше,
-чем даёт оркестратор, иначе процесс убьют раньше, чем он доиграет
-запросы:</p>
-<table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Где</th>
-<th>Ограничение</th>
-<th>Что выбрать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>HTTP-сервер</td>
-<td><code>shutdownCtx</code></td>
-<td>10–20 с</td>
-</tr>
-<tr class="even">
-<td>Compose</td>
-<td><code>stop_grace_period</code></td>
-<td>больше <code>shutdownCtx</code></td>
-</tr>
-<tr class="odd">
-<td>Kubernetes</td>
-<td><code>terminationGracePeriodSeconds</code> (по умолчанию 30 с)</td>
-<td>больше <code>shutdownCtx</code> + <code>preStop</code></td>
-</tr>
-</tbody>
-</table>
-<p>В реальном сервисе после <code>Shutdown</code> закройте
-<code>pgxpool</code>, сбросьте логи и трейсы. Не закрывайте БД до
-<code>Shutdown</code>: in-flight запросы ещё могут в неё ходить.
-Readiness должен стать <code>false</code> до остановки listener, иначе
-балансировщик продолжит слать запросы.</p>
-<p><strong>Тест.</strong> Поднимите сервер на <code>:0</code>, запустите
-handler, который ждёт канал, вызовите <code>Shutdown</code> и проверьте:
-текущий запрос завершился, новый не принимается, процесс вернул
-<code>nil</code>. Такой тест ловит <code>Close</code> вместо
-<code>Shutdown</code> и забытый <code>defer stop</code>.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Нет таймаутов — медленный клиент держит горутину и соединение.</li>
-<li><code>context.Background()</code> в handler — отмена не доходит до
-БД и downstream.</li>
-<li><code>WriteTimeout</code> меньше времени streaming — SSE/WebSocket
-рвётся.</li>
-<li>Нет <code>MaxBytesReader</code> — большой JSON съедает память.</li>
-<li><code>id</code> берётся из тела — клиент может изменить чужой
-ресурс.</li>
-<li><code>ListenAndServe</code> ошибка только логируется — процесс висит
-без порта.</li>
-<li>Middleware в неправильном порядке — auth обходится recover’ом или
-rate limit не видит пользователя.</li>
-<li>CORS после auth — preflight <code>OPTIONS</code> получает
-<code>401</code>, браузер не отправляет основной запрос.</li>
-<li>Обёртка <code>ResponseWriter</code> не сохраняет
-<code>Flusher</code>/<code>Hijacker</code> — SSE и WebSocket
-ломаются.</li>
-<li><code>Shutdown</code> без таймаута — деплой висит на зависшем
-запросе.</li>
-<li>БД закрыта до <code>Shutdown</code> — in-flight запросы падают на
-пуле.</li>
-<li>Readiness не снят до остановки listener — балансировщик шлёт запросы
-в умирающий процесс.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем <code>ReadHeaderTimeout</code>
-отличается от <code>ReadTimeout</code>? Что вернуть при устаревшей
-версии ресурса? Почему <code>WriteTimeout</code> опасен для SSE? Что
-произойдёт, если убрать <code>defer stop()</code>? Почему recovery
-ставится снаружи, а CORS — до auth? Чем <code>Shutdown</code> отличается
-от <code>Close</code>?</p>
-<h3 id="ошибки-и-их-http-маппинг">3.3. Ошибки и их HTTP-маппинг</h3>
-<p><strong>Зачем это знать.</strong> В Go ошибка — значение. Если не
-выстроить таксономию, внутренние детали (имена таблиц, SQL, пути)
-утекают клиенту, а <code>errors.Is</code> перестаёт работать.</p>
-<p><strong>Mental model.</strong> Три уровня: <strong>sentinel</strong>
-— ожидаемый исход (<code>ErrNotFound</code>), <strong>wrap</strong> —
-контекст (<code>fmt.Errorf("get task %d: %w", id, err)</code>),
-<strong>typed</strong> — детали
-(<code>ValidationError{Field: "title"}</code>). На границе handler
-маппит ошибку в транспорт, не наоборот.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;errors&quot;
-    &quot;fmt&quot;
-    &quot;net/http&quot;
-)
-
-var (
-    ErrNotFound        = errors.New(&quot;not found&quot;)
-    ErrConflict        = errors.New(&quot;conflict&quot;)
-    ErrForbidden       = errors.New(&quot;forbidden&quot;)
-    ErrUnauthenticated = errors.New(&quot;unauthenticated&quot;)
-    ErrRateLimited     = errors.New(&quot;rate limited&quot;)
-)
-
-// ValidationError — typed-ошибка: несёт имя поля, нарушившего правила.
-type ValidationError struct {
-    Field string
 }
-
-func (e *ValidationError) Error() string {
-    return &quot;invalid field: &quot; + e.Field
-}
-
-func mapError(err error) (int, string) {
-    var ve *ValidationError
-    switch {
-    case errors.Is(err, ErrNotFound):
-        return http.StatusNotFound, &quot;not found&quot;
-    case errors.Is(err, ErrConflict):
-        return http.StatusConflict, &quot;conflict&quot;
-    case errors.Is(err, ErrForbidden):
-        return http.StatusForbidden, &quot;forbidden&quot;
-    case errors.Is(err, ErrUnauthenticated):
-        return http.StatusUnauthorized, &quot;unauthenticated&quot;
-    case errors.Is(err, ErrRateLimited):
-        return http.StatusTooManyRequests, &quot;rate limited&quot;
-    case errors.As(err, &amp;ve):
-        return http.StatusUnprocessableEntity, ve.Error()
-    default:
-        return http.StatusInternalServerError, &quot;internal error&quot;
-    }
-}
-
-func main() {
-    fmt.Println(mapError(&amp;ValidationError{Field: &quot;title&quot;}))
-}</code></pre>
-<ul>
-<li><code>%w</code> сохраняет цепочку; <code>%v</code> — нет, поэтому
-<code>errors.Is</code> перестанет работать.</li>
-<li><code>errors.Is</code> проверяет sentinel, <code>errors.As</code> —
-тип; <code>errors.Join</code> объединяет несколько ошибок. Источник: <a
-href="https://pkg.go.dev/errors">errors package</a>.</li>
-<li>Порядок в <code>switch</code> важен: sentinel-проверки идут до
-<code>errors.As</code>, иначе typed-ошибка перехватит всё раньше
-времени.</li>
-<li><code>pgx.ErrNoRows</code> (или <code>sql.ErrNoRows</code> для
-<code>database/sql</code>) — ожидаемый <code>404</code>, а не
-<code>500</code>.</li>
-<li><code>ValidationError</code> реализует <code>Error()</code>;
-<code>Unwrap()</code> нужен только если она оборачивает другую
-ошибку.</li>
-</ul>
-<p><strong>HTTP-маппинг.</strong> Держите таблицу в одном месте, чтобы
-не расползались разные коды для одного исхода:</p>
+</code></pre>
+<p><em>What it does:</em> boots an HTTP server with timeouts, handles <code>/healthz</code>, and shuts down gracefully on signals.<br />
+<em>Where it belongs:</em> <code>cmd/api/main.go</code>.<br />
+<em>Verify after implementing:</em> <code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl -i localhost:8080/healthz</code> → <code>200</code>.</p>
+<p>Production hardening (separate, after the simple version works): add <code>pgxpool</code> tuning (<code>MaxConns=10</code>, <code>MinConns=2</code>, <code>MaxConnLifetime=1h</code>, <code>MaxConnIdleTime=30m</code>, <code>HealthCheckPeriod=1m</code>), <code>/readyz</code> DB + migration check, recovery middleware, request ID, JSON logging, body limit.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
 <thead>
-<tr class="header">
-<th>Ошибка</th>
-<th>HTTP</th>
-<th>Комментарий</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td><code>ErrNotFound</code></td>
-<td><code>404</code></td>
-<td>или <code>403</code>, если скрываете существование</td>
+<tr>
+<td>Tenant isolation</td>
+<td><code>team_id</code> only from JWT; client-supplied <code>team_id</code> rejected; foreign <code>id</code> → <code>404</code></td>
+<td>Prevent cross-team data leaks</td>
+<td>Application (service layer)</td>
+<td>Data leak / unauthorized access</td>
+<td><code>GET /api/v1/tasks/{foreign-id}</code> → <code>404</code></td>
 </tr>
-<tr class="even">
-<td><code>ErrConflict</code></td>
-<td><code>409</code></td>
-<td>версия/уникальность</td>
+<tr>
+<td>Roles</td>
+<td><code>owner</code> deletes team + manages members; <code>admin</code> manages members + tasks; <code>member</code> creates/edits tasks</td>
+<td>Least privilege</td>
+<td>Application (service layer)</td>
+<td>Unauthorized action → <code>403</code></td>
+<td><code>PATCH /teams/{id}</code> as member → <code>403</code></td>
 </tr>
-<tr class="odd">
-<td><code>ErrForbidden</code></td>
-<td><code>403</code></td>
-<td>аутентификация есть, прав нет</td>
+<tr>
+<td>Task assignee membership</td>
+<td>Assignee must be a member of the task's team</td>
+<td>Data consistency</td>
+<td>Application + DB FK</td>
+<td>Invalid assignment → <code>400</code>/<code>422</code></td>
+<td>Assign non-member → error</td>
 </tr>
-<tr class="even">
-<td><code>ValidationError</code></td>
-<td><code>422</code></td>
-<td>семантика полей</td>
+<tr>
+<td>Task lifecycle</td>
+<td><code>todo → doing → done</code>; <code>done</code> requires <code>assignee_id</code>; cannot create in <code>done</code></td>
+<td>Valid state machine</td>
+<td>Service</td>
+<td>Illegal transition → <code>409</code></td>
+<td>Close task without assignee → <code>409</code></td>
 </tr>
-<tr class="odd">
-<td><code>ErrUnauthenticated</code></td>
-<td><code>401</code></td>
-<td>нет/невалиден токен</td>
+<tr>
+<td>Optimistic locking</td>
+<td><code>UPDATE ... WHERE id=$1 AND version=$2 AND team_id=$3</code>; 0 rows → <code>409</code>; stale <code>If-Match</code> → <code>412</code>; success increments <code>version</code></td>
+<td>Lost-update prevention</td>
+<td>Repo + service</td>
+<td>Concurrent clobber → <code>409</code>/<code>412</code></td>
+<td>Two concurrent PATCHes → one <code>409</code></td>
 </tr>
-<tr class="even">
-<td><code>ErrRateLimited</code></td>
-<td><code>429</code></td>
-<td>добавьте <code>Retry-After</code></td>
+<tr>
+<td>Idempotency</td>
+<td><code>Idempotency-Key</code> reserved in <code>idempotency_keys</code> before operation; same key+same body replays response; same key+diff body → <code>409</code></td>
+<td>Safe retries</td>
+<td>Service + DB unique constraint</td>
+<td>Duplicate side effects → <code>409</code></td>
+<td>Repeat POST with same key → no duplicate</td>
 </tr>
-<tr class="odd">
-<td>прочее</td>
-<td><code>500</code></td>
-<td>логируйте с request ID, наружу — стабильный код</td>
+<tr>
+<td>Validation</td>
+<td><code>title</code> 1–200 chars; <code>status</code> ∈ {todo, doing, done}; email unique (<code>citext</code>); error body RFC 9457 <code>application/problem+json</code></td>
+<td>Input integrity</td>
+<td>Handler + DB CHECK</td>
+<td>Bad input → <code>422</code></td>
+<td>Empty title → <code>422</code> with Problem Details</td>
+</tr>
+<tr>
+<td>HTTP codes</td>
+<td><code>401</code> missing/expired token; <code>403</code> role not allowed; <code>404</code> no resource/foreign tenant; <code>409</code> conflict; <code>422</code> validation; <code>429</code> rate limit</td>
+<td>Consistent API contract</td>
+<td>Middleware + handlers</td>
+<td>Wrong status → test failure</td>
+<td>Status-code assertions in <code>httptest</code></td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>Login per IP; task creation per user (JWT sub); exceeded → <code>429</code> + <code>Retry-After</code></td>
+<td>Abuse protection</td>
+<td>Middleware</td>
+<td>Over limit → <code>429</code></td>
+<td>Burst login attempts → <code>429</code></td>
+</tr>
+<tr>
+<td>Body limit</td>
+<td>1 MiB via <code>MaxBytesReader</code> → <code>413</code></td>
+<td>DoS protection</td>
+<td>Handler</td>
+<td>Oversized body → <code>413</code></td>
+<td>POST body &gt; 1 MiB → <code>413</code></td>
+</tr>
+<tr>
+<td>Timeouts</td>
+<td>Server <code>ReadHeaderTimeout</code>/<code>ReadTimeout</code>/<code>WriteTimeout</code>; per-endpoint context timeouts</td>
+<td>Bound slow clients</td>
+<td>Server + service</td>
+<td>Hung connections</td>
+<td>Slow client → timeout error</td>
 </tr>
 </tbody>
 </table>
-<p>Не отдавайте <code>err.Error()</code> наружу для <code>500</code>:
-там могут быть имена таблиц, SQL и пути. Логируйте внутреннюю ошибку с
-request ID, клиенту — стабильный код.</p>
-<p><strong>Формат ошибки.</strong> Для тела ответа используйте Problem
-Details (RFC 9457): поля <code>type</code>, <code>title</code>,
-<code>status</code>, <code>detail</code>, <code>instance</code>. Один
-формат для всех ошибок упрощает клиента и документируется в OpenAPI
-(M6):</p>
-<pre class="json"><code class="language-json">{&quot;type&quot;:&quot;about:blank&quot;,&quot;title&quot;:&quot;Conflict&quot;,&quot;status&quot;:409,&quot;detail&quot;:&quot;version mismatch&quot;,&quot;instance&quot;:&quot;/api/v1/tasks/7&quot;}</code></pre>
-<p><code>detail</code> — человеку, <code>status</code> — машине;
-<code>instance</code> указывает на ресурс, вызвавший ошибку.</p>
-<p><strong>OpenAPI.</strong> Формат ошибки и контракт ручек фиксируются
-в одной спецификации 3.1, чтобы клиент и тесты читали один источник
-правды. Компонент <code>Problem</code> повторяет RFC 9457;
-<code>version</code> в <code>Task</code> — доменный токен оптимистичной
-блокировки, <code>ETag</code> в заголовке — тот же токен в транспорте
-(§3.2):</p>
-<pre class="yaml"><code class="language-yaml">openapi: 3.1.0
-info:
-  title: TaskFlow API
-  version: 1.0.0
-paths:
-  /tasks:
-    post:
-      summary: Create a task
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [title]
-              properties:
-                title: { type: string, maxLength: 200 }
-                description: { type: string }
-      responses:
-        &quot;201&quot;:
-          description: Created
-          headers:
-            Location: { schema: { type: string } }
-            ETag: { schema: { type: string } }
-          content:
-            application/json:
-              schema: { $ref: &quot;#/components/schemas/Task&quot; }
-        &quot;409&quot;: { $ref: &quot;#/components/responses/Conflict&quot; }
-    get:
-      summary: List tasks (keyset)
-      parameters:
-        - name: cursor
-          in: query
-          schema: { type: string }
-        - name: limit
-          in: query
-          schema: { type: integer, default: 20, maximum: 100 }
-      responses:
-        &quot;200&quot;:
-          description: Page of tasks
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items: { $ref: &quot;#/components/schemas/Task&quot; }
-                  next_cursor: { type: string }
-  /tasks/{id}:
-    patch:
-      summary: Update a task (optimistic)
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-        - name: If-Match
-          in: header
-          schema: { type: string }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                title: { type: string, maxLength: 200 }
-                status: { type: string, enum: [todo, doing, done] }
-                version: { type: integer }
-      responses:
-        &quot;200&quot;:
-          description: Updated
-          headers:
-            ETag: { schema: { type: string } }
-          content:
-            application/json:
-              schema: { $ref: &quot;#/components/schemas/Task&quot; }
-        &quot;409&quot;: { $ref: &quot;#/components/responses/Conflict&quot; }
-        &quot;412&quot;: { $ref: &quot;#/components/responses/PreconditionFailed&quot; }
-components:
-  schemas:
-    Task:
-      type: object
-      required: [id, team_id, title, status, version, created_at]
-      properties:
-        id: { type: integer }
-        team_id: { type: integer }
-        title: { type: string }
-        description: { type: string }
-        status: { type: string, enum: [todo, doing, done] }
-        assignee_id: { type: [integer, &quot;null&quot;] }
-        version: { type: integer }
-        created_at: { type: string, format: date-time }
-        updated_at: { type: string, format: date-time }
-    Problem:
-      type: object
-      required: [type, title, status]
-      properties:
-        type: { type: string, format: uri }
-        title: { type: string }
-        status: { type: integer }
-        detail: { type: string }
-        instance: { type: string }
-  responses:
-    Conflict:
-      description: Version or uniqueness conflict
-      content:
-        application/problem+json:
-          schema: { $ref: &quot;#/components/schemas/Problem&quot; }
-    PreconditionFailed:
-      description: If-Match does not match the current ETag
-      content:
-        application/problem+json:
-          schema: { $ref: &quot;#/components/schemas/Problem&quot; }</code></pre>
-<p>Пять curl-примеров для README (M6), с ожидаемым кодом в
-комментарии:</p>
-<pre class="bash"><code class="language-bash"># 1. create
-curl -i -X POST localhost:8080/api/v1/tasks \
-  -H &#39;Idempotency-Key: 7f2c&#39; -H &#39;Content-Type: application/json&#39; \
-  -d &#39;{&quot;title&quot;:&quot;write docs&quot;}&#39;                       # → 201 Created + Location
-
-# 2. list (keyset)
-curl -i &#39;localhost:8080/api/v1/tasks?limit=20&amp;cursor=&lt;next_cursor&gt;&#39;   # → 200, страница + next_cursor
-
-# 3. get
-curl -i localhost:8080/api/v1/tasks/7               # → 200, Task c полем version
-
-# 4. patch (optimistic concurrency)
-curl -i -X PATCH localhost:8080/api/v1/tasks/7 \
-  -H &#39;If-Match: &quot;3&quot;&#39; -H &#39;Content-Type: application/json&#39; \
-  -d &#39;{&quot;title&quot;:&quot;write docs&quot;}&#39;                       # → 200; If-Match устарел → 412
-#    вариант без заголовка: тело несёт version → устаревшая версия → 409
-
-# 5. repeat create с тем же ключом
-curl -i -X POST localhost:8080/api/v1/tasks \
-  -H &#39;Idempotency-Key: 7f2c&#39; -H &#39;Content-Type: application/json&#39; \
-  -d &#39;{&quot;title&quot;:&quot;write docs&quot;}&#39;                       # → 201, replay сохранённого ответа</code></pre>
-<p>Спецификация разъезжается с кодом, как только меняется одна из
-сторон. Два пути: генерация из аннотаций/кода (один источник правды, но
-инструменты и маркеры) или ручная сверка в PR (проще, но дрейфует без
-дисциплины). Для stdlib-сервиса на пять ручек дешевле ручная сверка:
-ревьюер сверяет OpenAPI с handler’ами по чек-листу, а контрактный тест
-прогоняет эти curl-примеры в CI.</p>
-<p><strong>Failure modes.</strong></p>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
 <ul>
-<li><code>%v</code> вместо <code>%w</code> — <code>errors.Is</code> не
-находит sentinel.</li>
-<li><code>pgx.ErrNoRows</code> утекает как <code>500</code>.</li>
-<li>Один sentinel на все случаи — невозможно различить <code>404</code>
-и <code>409</code>.</li>
-<li><code>ValidationError</code> без
-<code>Error()</code>/<code>Unwrap()</code> — <code>errors.As</code> не
-работает.</li>
-<li>Внутренняя ошибка отдаётся клиенту — утечка схемы/путей.</li>
-<li>Ошибка логируется без request ID — нельзя связать с запросом.</li>
+<li><strong>Lost updates.</strong> Two users PATCH the same task concurrently without <code>version</code> → one overwrite is silently lost. <em>Prevention:</em> optimistic locking with <code>version</code>/<code>If-Match</code>; test with concurrent requests and <code>-race</code>.</li>
+<li><strong>Client-supplied <code>team_id</code>.</strong> Trusting <code>team_id</code> from body/query breaks tenant isolation. <em>Prevention:</em> reject client <code>team_id</code>; derive only from JWT. <em>Test:</em> send <code>team_id</code> in body → <code>400</code>/<code>422</code>.</li>
+<li><strong>Foreign ID leaking existence.</strong> Returning <code>403</code> for a foreign resource tells an attacker the resource exists. <em>Prevention:</em> always <code>404</code> for foreign tenant. <em>Test:</em> <code>GET /api/v1/teams/{other-team-id}</code> → <code>404</code>.</li>
+<li><strong><code>done</code> without assignee.</strong> Closing a task with no assignee violates the invariant. <em>Prevention:</em> service rejects transition → <code>409</code>. <em>Test:</em> PATCH status=done with no assignee → <code>409</code>.</li>
+<li><strong>Duplicate task creation on retry.</strong> Network retry of <code>POST /tasks</code> without idempotency key creates duplicates. <em>Prevention:</em> <code>Idempotency-Key</code> reserved in DB before operation. <em>Test:</em> repeat POST with same key → one task, replayed <code>201</code>.</li>
+<li><strong>Idempotency key reuse with different body.</strong> Same key, different payload must not silently succeed. <em>Prevention:</em> store body hash; mismatch → <code>409</code>. <em>Test:</em> same key, different body → <code>409</code>.</li>
+<li><strong>Rate limit false positives.</strong> In-memory rate limiters don't work across instances. <em>Prevention:</em> note Redis for distributed deploy; per-IP/per-user token bucket for single instance. <em>Test:</em> burst → <code>429</code> + <code>Retry-After</code>.</li>
+<li><strong>Connection pool exhaustion.</strong> <code>MaxConns=10</code> under load; requests queue and time out. <em>Prevention:</em> tune pool, add timeouts, monitor <code>pgxpool</code> metrics. <em>Test:</em> load test with <code>k6</code>, watch <code>pool</code> stats.</li>
+<li><strong>Graceful shutdown hangs.</strong> <code>Shutdown()</code> exceeding deadline leaves connections open. <em>Prevention:</em> 10 s drain deadline; <code>Close()</code> fallback. <em>Test:</em> send <code>SIGTERM</code> during active requests → clean exit within deadline.</li>
+<li><strong>NULL <code>assignee_id</code>.</strong> Nullable FK column; queries must handle NULL. <em>Prevention:</em> explicit NULL handling in SQL and Go. <em>Test:</em> list tasks with and without assignee.</li>
+<li><strong>Pagination ties.</strong> Keyset pagination on <code>(created_at DESC, id DESC)</code>; equal <code>created_at</code> values need <code>id</code> as tiebreaker. <em>Prevention:</em> always include <code>id</code> in the cursor. <em>Test:</em> page through many tasks created in the same second.</li>
+<li><strong>PII in logs.</strong> Logging request bodies or <code>Authorization</code> headers leaks secrets. <em>Prevention:</em> log method, path, status, duration, request ID only; never body or <code>Authorization</code>. <em>Test:</em> inspect log output for secrets.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Чем <code>errors.Is</code> отличается
-от <code>errors.As</code>? Почему <code>%w</code> важен? Какой код
-вернуть, если <code>INSERT</code> нарушил unique constraint? Что
-логировать при <code>500</code>?</p>
-<h3 id="postgresql-схема-индексы-транзакции">3.4. PostgreSQL: схема,
-индексы, транзакции</h3>
-<p><strong>Зачем это знать.</strong> Почти каждое собеседование Middle
-Go начинается с SQL: схема, индекс, план, транзакция. Ошибка здесь стоит
-дороже, чем в HTTP-слое: данные теряются или блокируются.</p>
-<p><strong>Mental model.</strong> PostgreSQL — это MVCC-база: читатель
-видит снимок и не блокирует писателя; писатель не блокирует читателя.
-Индекс — структура под конкретный запрос, а не «ускорение всего».
-Транзакция — граница атомарности и изоляции.</p>
-<p>Схема (упрощённо):</p>
-<pre class="sql"><code class="language-sql">create extension if not exists citext;
-
-create table users (
-    id            bigserial primary key,
-    email         citext not null unique,
-    password_hash text not null,
-    created_at    timestamptz not null default now()
-);
-
-create table teams (
-    id         bigserial primary key,
-    name       text not null,
-    created_at timestamptz not null default now()
-);
-
-create table tasks (
-    id          bigserial primary key,
-    team_id     bigint not null references teams(id) on delete cascade,
-    title       text not null check (length(title) between 1 and 200),
-    description text not null default &#39;&#39;,
-    status      text not null check (status in (&#39;todo&#39;,&#39;doing&#39;,&#39;done&#39;)),
-    assignee_id bigint references users(id),
-    version     bigint not null default 1,
-    created_at  timestamptz not null default now(),
-    updated_at  timestamptz not null default now()
-);
-
-create index tasks_team_created_idx on tasks (team_id, created_at desc, id desc);
-create index tasks_team_status_created_idx on tasks (team_id, status, created_at desc, id desc);
-create index tasks_assignee_idx on tasks (assignee_id) where assignee_id is not null;</code></pre>
-<p><strong>Индексы.</strong> Индекс нужен под конкретный запрос. Для
-ленты без фильтра — <code>(team_id, created_at desc, id desc)</code>.
-Для фильтра по статусу —
-<code>(team_id, status, created_at desc, id desc)</code>.
-<code>id</code> в конце нужен как tiebreaker для keyset-пагинации. Для
-«мои задачи» — partial index по <code>assignee_id</code>. Проверяйте
-<code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не гадайте. Индекс замедляет
-вставки и занимает место — не индексируйте всё. Типы индексов: B-tree,
-hash, GiST, SP-GiST, GIN, BRIN (<a
-href="https://www.postgresql.org/docs/current/indexes-types.html">Index
-Types</a>).</p>
-<p><strong>MVCC и VACUUM.</strong> Старые версии строк не исчезают
-сразу: их убирает <code>VACUUM</code>. Долгие транзакции держат снимок и
-мешают cleanup, поэтому «idle in transaction» — плохой паттерн.
-Источник: <a
-href="https://www.postgresql.org/docs/current/mvcc.html">Concurrency
-Control</a>.</p>
-<p><strong>Изоляция.</strong> В PostgreSQL три реальных уровня:</p>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
 <table>
-<colgroup>
-<col class="col-20" />
-<col class="col-20" />
-<col class="col-20" />
-<col class="col-20" />
-<col class="col-20" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Уровень</th>
-<th>Dirty read</th>
-<th>Nonrepeatable read</th>
-<th>Phantom</th>
-<th>Serialization anomaly</th>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Read Committed</td>
-<td>нет</td>
-<td>да</td>
-<td>да</td>
-<td>да</td>
+<tr>
+<td>M0 Scaffold</td>
+<td>§1 Overview, §3 Implementation (M0), §4 Rules</td>
+<td><code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl /healthz</code> → <code>200</code>; <code>go vet ./...</code> passes</td>
 </tr>
-<tr class="even">
-<td>Repeatable Read</td>
-<td>нет</td>
-<td>нет</td>
-<td>нет*</td>
-<td><strong>да</strong></td>
+<tr>
+<td>M1 HTTP skeleton</td>
+<td>§2 Health/readiness/shutdown, §3 Implementation (M1), §4 HTTP codes</td>
+<td><code>curl /healthz</code> → <code>200</code>; <code>SIGTERM</code> drains ≤ 10 s; logs contain request ID; recovery → <code>500</code></td>
 </tr>
-<tr class="odd">
-<td>Serializable</td>
-<td>нет</td>
-<td>нет</td>
-<td>нет</td>
-<td>нет</td>
+<tr>
+<td>M2 Schema + data access</td>
+<td>§2 Data flow, §3 Implementation (M2), §4 Indexes</td>
+<td>Migrations apply from scratch; testcontainers repo test passes; <code>EXPLAIN (ANALYZE, BUFFERS)</code> in README</td>
+</tr>
+<tr>
+<td>M3 Auth + CRUD</td>
+<td>§2 Auth flow, §4 Roles/tenant isolation/lifecycle</td>
+<td>e2e: register → login → team → task → assign → comment → close; <code>401</code> on missing token; <code>404</code> on foreign id</td>
+</tr>
+<tr>
+<td>M4 Hardening</td>
+<td>§4 Idempotency/rate limit/optimistic locking</td>
+<td>Repeat POST same key → no duplicate; concurrent PATCH → <code>409</code>; limit burst → <code>429</code> + <code>Retry-After</code></td>
+</tr>
+<tr>
+<td>M5 Tests + CI</td>
+<td>§7 Test Coverage</td>
+<td><code>go test -race -count=1 ./...</code>; coverage ≥ 70%; <code>golangci-lint</code> + <code>go vet</code> in CI; Docker image builds</td>
+</tr>
+<tr>
+<td>M6 Docs + defense</td>
+<td>§6 Verification, §8 Additional material</td>
+<td>Fresh clone: <code>cp .env.example .env &amp;&amp; docker compose up -d</code>; <code>curl /healthz</code> → <code>200</code>; 5 curl contract tests pass</td>
 </tr>
 </tbody>
 </table>
-<p>* PostgreSQL RR сильнее стандарта и не допускает фантомы, но
-допускает write skew и другие serialization anomalies. Источник: <a
-href="https://www.postgresql.org/docs/current/transaction-iso.html">Transaction
-Isolation</a>.</p>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests map to business rules, contracts, milestones, and acceptance criteria — they are part of acceptance, not an afterthought.</p>
+<p><strong>What to test and why (not just which tools):</strong></p>
 <ul>
-<li><code>Read Committed</code> — по умолчанию; каждый запрос видит
-снимок на момент начала запроса.</li>
-<li><code>Repeatable Read</code> — снимок на момент начала транзакции;
-при конфликте обновления возможен <code>40001</code>.</li>
-<li><code>Serializable</code> — SSI: отслеживает read/write dependencies
-и прерывает транзакцию с <code>40001</code>. При <code>40001</code>
-повторяйте <strong>всю транзакцию</strong> с новым снимком.</li>
-<li><code>40001</code>, <code>40P01</code>, <code>23505</code> — это
-<strong>SQLSTATE</strong>, пятисимвольные коды ошибок PostgreSQL:
-<code>40001</code> — сериализация, <code>40P01</code> — дедлок,
-<code>23505</code> — unique_violation. Ловите их по коду, а не по
-тексту.</li>
-<li><code>SERIALIZABLE READ ONLY DEFERRABLE</code> ждёт безопасный
-снимок; это единственный случай, когда Serializable блокируется, а RR —
-нет.</li>
+<li><strong>Unit tests</strong> (service layer): domain logic, validation, state transitions (<code>todo → doing → done</code>), error mapping to HTTP status, optimistic-locking outcomes. <em>Why:</em> fast, deterministic, covers every branch of business rules.</li>
+<li><strong>Handler/API tests</strong> with <code>httptest</code>: status codes, response schemas, error format (<code>application/problem+json</code>), <code>ETag</code>, <code>Location</code> headers. <em>Why:</em> proves the HTTP contract without a running server.</li>
+<li><strong>Integration tests</strong> with testcontainers (real PostgreSQL): migrations from scratch, repository methods, transactions, FK constraints, indexes. <em>Why:</em> catches schema/SQL issues unit tests miss.</li>
+<li><strong>End-to-end tests:</strong> full workflows (register → login → team → task → assign → comment → close). <em>Why:</em> verifies the complete request path end to end.</li>
+<li><strong>Negative tests:</strong> invalid input, unauthorized access (<code>403</code>), forbidden actions, tenant isolation violations (<code>404</code> on foreign id), not found, conflicts (<code>409</code>), duplicate idempotency keys, rate limits (<code>429</code>), body limits (<code>413</code>).</li>
+<li><strong>Boundary and edge cases:</strong> empty values, max sizes, invalid IDs, malformed JSON, NULLs, time/money edge cases (timestamps), pagination boundaries, ordering ties.</li>
+<li><strong>Failure scenarios:</strong> DB unavailable, timeout, cancellation, retry, duplicate delivery, partial failure, rollback, graceful shutdown.</li>
+<li><strong>Concurrency tests:</strong> parallel requests, race conditions (<code>-race</code>), optimistic/pessimistic locking, idempotency under concurrency.</li>
+<li><strong>Observability assertions:</strong> logs contain request ID; no PII; health/readiness behavior.</li>
 </ul>
-<p><strong>Блокировки.</strong> Строчные: <code>FOR UPDATE</code>,
-<code>FOR NO KEY UPDATE</code>, <code>FOR SHARE</code>,
-<code>FOR KEY SHARE</code>. <code>FOR UPDATE</code> блокирует строку до
-конца транзакции; <code>FOR NO KEY UPDATE</code> слабее и не блокирует
-<code>FOR KEY SHARE</code>. <code>SKIP LOCKED</code> — для очередей, не
-для денег. Порядок блокировок должен быть одинаковым во всех
-транзакциях, иначе дедлок. PostgreSQL сам завершает одну из транзакций
-при дедлоке; ловите <code>40P01</code> и повторяйте. Источник: <a
-href="https://www.postgresql.org/docs/current/explicit-locking.html">Explicit
-Locking</a>.</p>
-<p><strong>Keyset-пагинация.</strong> <code>OFFSET</code> прост, но на
-больших таблицах сканирует и выбрасывает строки. Keyset:</p>
-<pre class="sql"><code class="language-sql">select id, title, status, created_at
-from tasks
-where team_id = $1
-  and (created_at, id) &lt; ($2, $3)
-order by created_at desc, id desc
-limit $4;</code></pre>
-<p>Для первой страницы — без <code>where</code>. <code>id</code> в
-<code>order by</code> и в сравнении обязателен: иначе одинаковые
-<code>created_at</code> дадут нестабильный порядок.</p>
-<p><strong>Оптимистичная блокировка.</strong> Для конкурентного
-обновления задачи:</p>
-<pre class="sql"><code class="language-sql">update tasks
-set title = $1, version = version + 1, updated_at = now()
-where id = $2 and version = $3
-returning version;</code></pre>
-<p>Если <code>RowsAffected() == 0</code> — версия устарела, отдайте
-<code>409</code>. Альтернатива — <code>select ... for update</code>, но
-она держит блокировку дольше и хуже масштабируется.</p>
-<p><strong>N+1.</strong> Список задач + исполнители: один запрос с
-<code>join</code> или batch-запрос по <code>id = any($1)</code>. Цикл с
-<code>QueryRow</code> внутри — классическая ошибка.</p>
-<p><strong>Миграции.</strong> <code>goose</code> (или
-<code>atlas</code>), только вперёд, в репозитории. Не меняйте уже
-применённые миграции. Для несовместимых изменений — expand/contract:
-добавить колонку → заполнить → переключить код → удалить старую.
-<code>CREATE INDEX CONCURRENTLY</code> не блокирует запись, но не может
-выполняться внутри транзакции.</p>
-<p><strong>Worked example: миграция на goose.</strong> Файл
-<code>migrations/0002_add_due_date.sql</code>:</p>
-<pre class="sql"><code class="language-sql">-- +goose Up
-alter table tasks add column due_date timestamptz;
-
--- +goose Down
-alter table tasks drop column due_date;</code></pre>
-<p><code>goose</code> накатывает <code>Up</code> вверх,
-<code>Down</code> — вниз, и по умолчанию оборачивает миграцию в
-транзакцию. Для <code>CREATE INDEX CONCURRENTLY</code> это не подходит:
-PostgreSQL запрещает его внутри транзакции, поэтому файл помечается
-<code>-- +goose NO TRANSACTION</code>, чтобы <code>goose</code> выполнял
-его вне транзакции:</p>
-<pre class="sql"><code class="language-sql">-- +goose NO TRANSACTION
--- +goose Up
-create index concurrently tasks_due_idx on tasks (due_date);
-
--- +goose Down
-drop index tasks_due_idx;</code></pre>
-<p>Проверка в CI: поднять БД (testcontainers), <code>goose up</code>,
-затем <code>goose down</code> и снова <code>goose up</code> — миграции
-обратимы и не ломают чистую схему.</p>
-<p><strong>Пул.</strong> <code>pgxpool</code> настраивается
-<code>MaxConns</code>, <code>MinConns</code>,
-<code>MaxConnLifetime</code>, <code>MaxConnIdleTime</code>,
-<code>HealthCheckPeriod</code> (<a
-href="https://pkg.go.dev/github.com/jackc/pgx/v5/pgxpool#Config">pgxpool</a>).
-<code>database/sql</code> — <code>SetMaxOpenConns</code>,
-<code>SetMaxIdleConns</code>, <code>SetConnMaxLifetime</code>,
-<code>SetConnMaxIdleTime</code> (<a
-href="https://pkg.go.dev/database/sql#DB">database/sql</a>). Слишком
-маленький пул — очередь; слишком большой — нагрузка на БД и память.</p>
-<p><strong>Сколько соединений.</strong> PostgreSQL по умолчанию
-допускает <code>max_connections = 100</code>; если инстансов несколько,
-суммарный пул должен влезать:
-<code>instances × MaxConns &lt; max_connections</code>, иначе БД откажет
-в соединении под нагрузкой. Для одного инстанса TaskFlow разумен старт
-<code>MaxConns = 10</code>, <code>MinConns = 2</code>.
-<code>MaxConnLifetime</code> пересоздаёт соединения после ротации БД,
-<code>HealthCheckPeriod</code> выкидывает протухшие. Источник: <a
-href="https://www.postgresql.org/docs/current/runtime-config-connection.html">Connections
-and Authentication</a>.</p>
-<p><strong>Практика.</strong> Для каждого индекса в проекте сохраните
-вывод <code>EXPLAIN (ANALYZE, BUFFERS)</code> до и после и добавьте
-вывод в README. Это готовый ответ на вопрос «как вы выбирали
-индекс».</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Нет индекса под запрос — seq scan на большой таблице.</li>
-<li><code>OFFSET 100000</code> — глубокий скан и выброс строк.</li>
-<li>N+1 в списке задач — latency растёт линейно.</li>
-<li>Долгая транзакция — bloat, блокировки, vacuum не успевает.</li>
-<li><code>Read Committed</code> для инварианта, который требует
-Serializable — write skew.</li>
-<li>Разный порядок блокировок — дедлоки.</li>
-<li><code>23505</code> (<code>unique_violation</code>) не обработан —
-<code>500</code> вместо <code>409</code>.</li>
-<li>Пул исчерпан — запросы ждут, latency растёт.</li>
-<li>Миграция «руками» в prod — невоспроизводимая схема.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Почему PostgreSQL RR не допускает
-phantom, но допускает write skew? Когда нужен <code>FOR UPDATE</code>, а
-когда <code>FOR NO KEY UPDATE</code>? Почему keyset лучше
-<code>OFFSET</code>? Что делать при <code>40001</code>? Зачем
-<code>EXPLAIN (ANALYZE, BUFFERS)</code>, а не просто
-<code>EXPLAIN</code>?</p>
-<h3 id="тестирование-без-иллюзий">3.5. Тестирование без иллюзий</h3>
-<p><strong>Зачем это знать.</strong> Тест — это не «галочка», а способ
-зафиксировать поведение. Если тест не падает при поломке правила, он
-бесполезен.</p>
-<p><strong>Mental model.</strong> Пирамида: много unit-тестов на
-service, меньше handler-тестов через <code>httptest</code>, немного
-интеграционных с реальной БД. Моки — на границах (repo, внешний клиент),
-а не на каждом шаге. Тестируйте поведение, а не реализацию.</p>
-<ul>
-<li><strong>Table-driven</strong> — стандарт:
-<code>tests := []struct{...}</code>, <code>t.Run</code>,
-<code>t.Parallel</code>.</li>
-<li><strong>httptest</strong> — без сети:
-<code>httptest.NewRequest</code>,
-<code>httptest.NewRecorder</code>.</li>
-<li><strong>Интеграционные</strong> — testcontainers-go поднимает
-PostgreSQL; миграции накатываются в <code>TestMain</code>. Это ловит
-ошибки SQL, которые fake-repo не поймает.</li>
-<li><strong><code>-race</code></strong> — обязателен в CI. Гонки в
-тестах — тоже баги.</li>
-<li><strong><code>t.Cleanup</code></strong> — освобождайте ресурсы
-детерминированно.</li>
-<li><strong>Fuzzing</strong> — <code>FuzzXxx</code> для
-парсеров/валидаторов; полезен для JSON и path-параметров.</li>
-<li><strong>Покрытие</strong> — ориентир 70% для service, но не цель.
-100% покрытия при отсутствии assert’ов бесполезно.</li>
-</ul>
-<p><strong>Worked example: table-driven service test.</strong></p>
-<pre class="go"><code class="language-go">func TestCreateTask(t *testing.T) {
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// Service unit test: task lifecycle
+func TestTaskStatusTransition(t *testing.T) {
     tests := []struct {
-        name    string
-        cmd     CreateTask
-        wantErr error // sentinel, matched by errors.Is
+        name     string
+        from, to string
+        assignee *uuid.UUID
+        wantErr  bool
     }{
-        {&quot;ok&quot;, CreateTask{Title: &quot;write docs&quot;}, nil},
-        {&quot;no assignee&quot;, CreateTask{Title: &quot;x&quot;, Status: StatusDone}, ErrConflict},
+        {&quot;todo → doing&quot;, &quot;todo&quot;, &quot;doing&quot;, nil, false},
+        {&quot;doing → done with assignee&quot;, &quot;doing&quot;, &quot;done&quot;, uuidPtr(uuid.New()), false},
+        {&quot;done without assignee&quot;, &quot;todo&quot;, &quot;done&quot;, nil, true},
     }
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
-            t.Parallel()
-            svc := NewService(fakeRepo{})
-            _, err := svc.CreateTask(context.Background(), tt.cmd)
-            if !errors.Is(err, tt.wantErr) {
-                t.Fatalf(&quot;got %v, want %v&quot;, err, tt.wantErr)
+            err := svc.Transition(ctx, taskID, tt.to, tt.assignee)
+            if (err != nil) != tt.wantErr {
+                t.Fatalf(&quot;unexpected error: %v&quot;, err)
             }
         })
     }
 }
-
-func TestCreateTaskValidation(t *testing.T) {
-    svc := NewService(fakeRepo{})
-    _, err := svc.CreateTask(context.Background(), CreateTask{})
-    var ve *ValidationError
-    if !errors.As(err, &amp;ve) || ve.Field != &quot;title&quot; {
-        t.Fatalf(&quot;got %v, want ValidationError{Field: title}&quot;, err)
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/service/...</code></p>
+<pre><code class="language-go">// Handler test: foreign team id → 404
+func TestGetForeignTeamReturns404(t *testing.T) {
+    rr := httptest.NewRecorder()
+    req := httptest.NewRequest(http.MethodGet, &quot;/api/v1/teams/foreign-id&quot;, nil)
+    req.Header.Set(&quot;Authorization&quot;, &quot;Bearer &quot;+validToken)
+    handler.ServeHTTP(rr, req)
+    if rr.Code != http.StatusNotFound {
+        t.Fatalf(&quot;got %d, want 404&quot;, rr.Code)
     }
-}</code></pre>
-<p>Sentinel-ошибки (<code>ErrConflict</code>) проверяются через
-<code>errors.Is</code>, typed-ошибки (<code>ValidationError</code>) —
-через <code>errors.As</code>. Смешивать нельзя:
-<code>errors.Is(err, ValidationError{...})</code> без явной реализации
-<code>Is</code> не сработает.</p>
-<p><strong>Интеграция: testcontainers.</strong> Fake-repo не ловит
-ошибки SQL, поэтому интеграционные тесты поднимают настоящий PostgreSQL.
-<code>TestMain</code> стартует <code>postgres:19-alpine</code>, собирает
-DSN, накатывает миграции и отдаёт управление тестам через
-<code>m.Run()</code>:</p>
-<pre class="go"><code class="language-go">package main
-
-import (
-    &quot;context&quot;
-    &quot;fmt&quot;
-    &quot;log&quot;
-    &quot;os&quot;
-    &quot;testing&quot;
-
-    &quot;github.com/testcontainers/testcontainers-go&quot;
-    &quot;github.com/testcontainers/testcontainers-go/wait&quot;
-)
-
-func TestMain(m *testing.M) {
-    ctx := context.Background()
-    req := testcontainers.ContainerRequest{
-        Image:        &quot;postgres:19-alpine&quot;,
-        ExposedPorts: []string{&quot;5432/tcp&quot;},
-        Env: map[string]string{
-            &quot;POSTGRES_USER&quot;:     &quot;taskflow&quot;,
-            &quot;POSTGRES_PASSWORD&quot;: &quot;taskflow&quot;,
-            &quot;POSTGRES_DB&quot;:       &quot;taskflow&quot;,
-        },
-        WaitingFor: wait.ForLog(&quot;database system is ready to accept connections&quot;),
-    }
-    pg, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
-        ContainerRequest: req,
-        Started:          true,
-    })
-    if err != nil {
-        log.Fatal(err)
-    }
-
-    host, err := pg.Host(ctx)
-    if err != nil {
-        log.Fatal(err)
-    }
-    port, err := pg.MappedPort(ctx, &quot;5432&quot;)
-    if err != nil {
-        log.Fatal(err)
-    }
-    dsn := fmt.Sprintf(&quot;postgres://taskflow:taskflow@%s:%s/taskflow?sslmode=disable&quot;, host, port.Port())
-    if err := migrate(dsn); err != nil {
-        log.Fatal(err)
-    }
-
-    code := m.Run()
-    _ = pg.Terminate(ctx) // os.Exit пропускает defer, поэтому гасим контейнер явно
-    os.Exit(code)
-}</code></pre>
-<p><code>migrate(dsn)</code> — ваш вызов <code>goose up</code> по
-собранному DSN. <code>Terminate</code> вызывается до
-<code>os.Exit</code>: <code>defer</code> здесь не сработал бы, потому
-что <code>os.Exit</code> завершает процесс без раскрутки стека, и
-контейнер остался бы висеть до <code>docker prune</code>.</p>
-<p><strong>Handler: <code>httptest</code>.</strong> Сеть не нужна:
-<code>httptest.NewRecorder</code> ловит ответ,
-<code>httptest.NewRequest</code> строит запрос без сокета.
-<code>newRouter()</code> объявлен здесь же, чтобы пример компилировался
-сам по себе:</p>
-<pre class="go"><code class="language-go">// verified: go test
-package main
-
-import (
-    &quot;net/http&quot;
-    &quot;net/http/httptest&quot;
-    &quot;testing&quot;
-)
-
-func newRouter() http.Handler {
-    mux := http.NewServeMux()
-    mux.HandleFunc(&quot;GET /healthz&quot;, func(w http.ResponseWriter, r *http.Request) {
-        w.WriteHeader(http.StatusOK)
-        _, _ = w.Write([]byte(&quot;ok&quot;))
-    })
-    return mux
 }
-
-func TestHealthz(t *testing.T) {
-    req := httptest.NewRequest(http.MethodGet, &quot;/healthz&quot;, nil)
-    rec := httptest.NewRecorder()
-    newRouter().ServeHTTP(rec, req)
-
-    if rec.Code != http.StatusOK {
-        t.Fatalf(&quot;status = %d, want %d&quot;, rec.Code, http.StatusOK)
-    }
-    if body := rec.Body.String(); body != &quot;ok&quot; {
-        t.Fatalf(&quot;body = %q, want %q&quot;, body, &quot;ok&quot;)
-    }
-}</code></pre>
-<p><strong>Fuzzing.</strong> Для валидатора важен не конкретный вывод, а
-инвариант: нет паники, и строка длиннее 200 рун всегда отклоняется.
-<code>FuzzValidateTitle</code> проверяет свойство, а не ожидаемый
-результат:</p>
-<pre class="go"><code class="language-go">// verified: go test
-package main
-
-import (
-    &quot;errors&quot;
-    &quot;testing&quot;
-    &quot;unicode/utf8&quot;
-)
-
-var errTitleTooLong = errors.New(&quot;title too long&quot;)
-
-func validateTitle(title string) error {
-    if utf8.RuneCountInString(title) &gt; 200 {
-        return errTitleTooLong
-    }
-    return nil
-}
-
-func FuzzValidateTitle(f *testing.F) {
-    f.Add(&quot;write docs&quot;)
-    f.Add(&quot;&quot;)
-    f.Fuzz(func(t *testing.T, title string) {
-        err := validateTitle(title) // must not panic
-        if utf8.RuneCountInString(title) &gt; 200 &amp;&amp; err == nil {
-            t.Fatalf(&quot;accepted %d runes&quot;, utf8.RuneCountInString(title))
-        }
-    })
-}</code></pre>
-<p><strong>Покрытие как gate.</strong> 70% — порог для
-<code>internal/service</code>, не самоцель; он ловит регресс «убрали
-assert — покрытие просело»:</p>
-<pre class="bash"><code class="language-bash">go test -coverprofile=coverage.out ./internal/service/...
-go tool cover -func=coverage.out | tail -n 1
-# total: (statements) 72.3%</code></pre>
-<p>В CI порог — один <code>run</code>-шаг: <code>awk</code> возвращает
-ненулевой код при покрытии ниже 70%:</p>
-<pre class="bash"><code class="language-bash">go test -coverprofile=coverage.out ./internal/service/... &amp;&amp; \
-  go tool cover -func=coverage.out | awk &#39;/^total:/{exit !($3+0&gt;=70)}&#39;</code></pre>
-<p><strong>Критерий качества.</strong> Тест должен падать, если сломать
-бизнес-правило. Если тест зелёный при удалении проверки — это не тест, а
-декорация.</p>
-<p><strong>Failure modes.</strong></p>
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/handler/...</code></p>
+<p><strong>Test environment:</strong> Docker/testcontainers for PostgreSQL; env vars <code>DATABASE_URL</code>, <code>POSTGRES_PASSWORD</code>, <code>JWT_SECRET</code>; fixtures loaded in <code>TestMain</code>; cleanup via <code>t.Cleanup</code>. Make assertions deterministic (fixed timestamps, seeded data, no reliance on wall clock).</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-unit         # go test -race -count=1 ./internal/...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> service packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions.</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] Tests run with <code>-race</code> and pass.<br />
+- [ ] No PII in logs; no secrets in repo.<br />
+- [ ] <code>go vet ./...</code> and <code>golangci-lint</code> clean.<br />
+- [ ] <code>curl</code> contract examples verified against a fresh clone.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>pg_isready -d "$DATABASE_URL"</code> — DB reachability.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS)</code> — slow query diagnosis.<br />
+- <code>slog</code> structured logs with request ID — trace a request end to end.<br />
+- <code>docker compose logs</code> — container output.<br />
+- <code>go test -race -v</code> — race detection and verbose test output.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- In-memory rate limiting works for a single instance; use Redis for a cluster.<br />
+- Read Committed is sufficient with optimistic locking; Serializable adds overhead for little gain here.<br />
+- <code>pgxpool</code> over <code>database/sql</code> for PostgreSQL-specific features and performance.<br />
+- Manual DI (no framework) keeps dependencies explicit and easy to test.</p>
+<p><strong>Self-check questions:</strong><br />
+1. Where does <code>team_id</code> come from on an authenticated request?<br />
+2. What HTTP status does a foreign <code>team_id</code> return, and why?<br />
+3. How does optimistic locking use <code>version</code> and <code>If-Match</code>?<br />
+4. What happens when the same <code>Idempotency-Key</code> is sent twice with the same body?<br />
+5. What is the difference between <code>/healthz</code> and <code>/readyz</code>?</p>
+<p><strong>Optional extensions:</strong> OAuth2/OIDC login, real-time notifications (WebSockets), full-text search, file attachments, audit log table.</p>
+<p><strong>Authoritative sources:</strong> RFC 9457 (Problem Details), RFC 7519 (JWT), PostgreSQL docs, <code>pgx</code> documentation, Go <code>net/http</code> and <code>context</code> docs.</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
 <ul>
-<li>Только happy path — ошибки не покрыты.</li>
-<li>Нет <code>-race</code> — гонки проходят в CI.</li>
-<li>Fake repo скрывает SQL — интеграционные ошибки не ловятся.</li>
-<li>Тест зависит от локальной БД — CI нестабилен.</li>
-<li>Покрытие как цель — тесты без assert’ов.</li>
-<li><code>t.Parallel</code> без <code>t.Cleanup</code> — общие ресурсы
-ломаются.</li>
-<li>Flaky-тесты игнорируются — доверие к CI падает.</li>
+<li><strong>Distributed transactions / Saga pattern:</strong> useful when TaskFlow later calls other services (e.g., notifications) and needs consistency across service boundaries.</li>
+<li><strong>Event sourcing / outbox pattern:</strong> relevant to Project 02 (Pulse); reliable event publishing alongside DB writes.</li>
+<li><strong>gRPC and service mesh:</strong> Project 03 (Mesh); inter-service communication with deadlines and retries.</li>
+<li><strong>Double-entry bookkeeping and Serializable isolation:</strong> Project 04 (Ledger); financial correctness and write-skew prevention.</li>
+<li><strong>Go performance profiling (pprof, k6):</strong> Project 05 (Beacon); finding allocation and CPU hot paths.</li>
+<li><strong>Kubernetes operators and CRDs:</strong> Project 06 (Operator); declarative infrastructure management.</li>
+<li><strong>TLS/PKI and mTLS:</strong> Project 07 (Gate); transport security and zero-trust networking.</li>
+<li><strong>RAG, embeddings, pgvector:</strong> Project 08 (Sage); AI-backed search over your own data.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Зачем нужен testcontainers, если есть
-fake repo? Что ловит <code>-race</code>? Почему покрытие 100% не
-гарантирует качество? Где место fuzzing?</p>
-<h3 id="надёжность-shutdown-идемпотентность-лимиты">3.6. Надёжность:
-shutdown, идемпотентность, лимиты</h3>
-<p><strong>Зачем это знать.</strong> Клиент может повторить запрос из-за
-таймаута; сеть может моргнуть; один пользователь может занять все
-ресурсы. Надёжность — это не «добавить retry», а сделать повтор
-безопасным.</p>
-<p><strong>Mental model.</strong> Retry — это усиление нагрузки.
-Идемпотентность — лицензия на retry. Health — два разных вопроса:
-«процесс жив?» и «можно ли отправлять трафик?».</p>
-<p><strong>Idempotency-Key.</strong> Клиент присылает заголовок
-<code>Idempotency-Key</code>, сервер хранит <code>(user_id, key)</code>
-с хешем тела и сохранённым ответом. Повтор с тем же ключом и тем же
-телом возвращает сохранённый ответ; тот же ключ с другим телом —
-<code>409</code>; повтор, пока операция ещё идёт, —
-<code>409 + Retry-After</code>.</p>
-<p>Ключ нужно <strong>занять до</strong> выполнения операции, иначе два
-конкурентных запроса с одним ключом оба создадут эффект. Поэтому строка
-хранит состояние, а
-<code>response_code</code>/<code>response_body</code> заполняются только
-после завершения:</p>
-<pre class="sql"><code class="language-sql">create table idempotency_keys (
-    user_id       bigint not null,
-    key           text not null,
-    request_hash  bytea not null,
-    status        text not null check (status in (&#39;in_progress&#39;,&#39;completed&#39;,&#39;failed&#39;)),
-    response_code int,
-    response_body jsonb,
-    created_at    timestamptz not null default now(),
-    expires_at    timestamptz not null default now() + interval &#39;24 hours&#39;,
-    primary key (user_id, key)
-);</code></pre>
-<p><code>request_hash</code> считается по <strong>каноническому</strong>
-JSON — ключи объекта отсортированы, пробелы убраны. Иначе два одинаковых
-по смыслу тела дадут разные хеши и ложный <code>409</code>.</p>
-<p><strong>Алгоритм</strong> для <code>POST /tasks</code>:</p>
-<ol type="1">
-<li>Клиент шлёт <code>Idempotency-Key</code> и тело.</li>
-<li>Сервер считает <code>request_hash</code> и делает
-<code>INSERT ... ON CONFLICT (user_id, key) DO NOTHING</code> со
-статусом <code>in_progress</code>.</li>
-<li>Если <code>INSERT</code> вставил строку — ключ свободен, выполняем
-операцию.</li>
-<li>Если <code>INSERT</code> не вставил — ключ занят, читаем строку:
+<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
 <ul>
-<li><code>in_progress</code> → <code>409</code> +
-<code>Retry-After</code> (конкурентный запрос уже работает);</li>
-<li><code>completed</code> и хеш совпал → вернуть
-<code>response_code</code>/<code>response_body</code> (replay);</li>
-<li><code>completed</code> и хеш разный → <code>409</code> (ключ
-переиспользован с другим телом);</li>
-<li><code>failed</code> или <code>expires_at</code> прошёл → takeover:
-перевести в <code>in_progress</code> и выполнить заново.</li>
-</ul></li>
-<li>После выполнения — <code>UPDATE</code> в <code>completed</code> с
-кодом и телом ответа.</li>
+<li><code>users</code> (id bigserial PK, email citext unique, password_hash text, created_at timestamptz).</li>
+<li><code>teams</code> (id bigserial PK, name text, created_at timestamptz).</li>
+<li><code>team_members</code> (id, user_id → users, team_id → teams on delete cascade, role owner|admin|member, unique(user_id, team_id)).</li>
+<li><code>tasks</code> (id, team_id → teams on delete cascade, title 1–200 chars, description text, status todo|doing|done, assignee_id → users nullable, version bigint default 1, created_at, updated_at).</li>
+<li><code>comments</code> (id, task_id → tasks on delete cascade, author_id → users, body text, created_at).</li>
+</ul>
+<p>Invariant: a task's assignee must be a member of the task's team; comment author is the JWT user; team data is tenant-isolated.</p>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
+<ul>
+<li>Register → login (JWT) → create/join team → create task → assign member → add comment → close task (done requires assignee).</li>
+<li>Task status transitions: <code>todo → doing → done</code>; <code>done</code> requires <code>assignee_id</code> set.</li>
+</ul>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
+<ol>
+<li><strong>Tenant isolation.</strong> Every team/task/comment request is scoped by <code>team_id</code> from the JWT. <code>team_id</code> from body/query is rejected. A foreign <code>id</code> returns <code>404</code>, not <code>403</code> (existence is hidden). Enforced by the application (service layer).</li>
+<li><strong>Roles.</strong> <code>owner</code> deletes the team and manages members; <code>admin</code> manages members and tasks; <code>member</code> creates and edits tasks. Enforced by the application.</li>
+<li><strong>Membership.</strong> Team creator becomes <code>owner</code>. A user can belong to multiple teams. A task assignee must be a member of that team. Enforced by the application + DB FK.</li>
+<li><strong>Task lifecycle.</strong> <code>todo</code>, <code>doing</code>, <code>done</code>. Cannot create in <code>done</code>; cannot move to <code>done</code> without an assignee → <code>409</code>. Enforced by the service.</li>
+<li><strong>Concurrent update.</strong> <code>PATCH /tasks/{id}</code> carries <code>version</code> or <code>If-Match</code>. <code>UPDATE ... WHERE id = $1 AND version = $2 AND team_id = $3</code>; 0 rows → <code>409</code>; stale <code>If-Match</code> → <code>412</code>. Success increments <code>version</code>. Enforced by the repo + service (optimistic locking).</li>
+<li><strong>Idempotency.</strong> <code>POST /tasks</code> accepts <code>Idempotency-Key</code>. Same key + same body → stored response replayed (<code>201</code>); same key + different body → <code>409</code>; concurrent repeat → <code>409</code> + <code>Retry-After</code>. Key reserved in DB (<code>idempotency_keys</code>) before the operation. Enforced by the service + DB unique constraint.</li>
+<li><strong>Validation.</strong> <code>title</code> 1–200 chars; <code>description</code> string (may be empty); <code>status</code> ∈ {todo, doing, done}; email unique (citext). Semantic error → <code>422</code> <code>application/problem+json</code> (RFC 9457). Enforced by the handler + DB CHECK.</li>
+<li><strong>Comments.</strong> Belong to a task and an author (JWT user); access limited to team members. Deleting a team cascades to tasks (<code>on delete cascade</code>). Enforced by the service + DB FK.</li>
+<li><strong>Rate limits.</strong> Login and task creation rate-limited; exceeded → <code>429</code> with <code>Retry-After</code>. Enforced by middleware.</li>
+<li><strong>HTTP codes.</strong> <code>401</code> missing/expired token; <code>403</code> role not allowed; <code>404</code> no resource or foreign tenant; <code>409</code> version/idempotency/close-without-assignee; <code>422</code> validation; <code>429</code> rate limit.</li>
 </ol>
-<p>Конкурентные запросы с одним ключом сериализуются первичным ключом
-<code>(user_id, key)</code>. Takeover тоже должен быть атомарным, иначе
-два клиента одновременно возьмут протухшую строку:</p>
-<pre class="sql"><code class="language-sql">update idempotency_keys
-   set status = &#39;in_progress&#39;, expires_at = now() + interval &#39;24 hours&#39;
- where user_id = $1 and key = $2
-   and (status = &#39;failed&#39; or expires_at &lt; now())
-returning *;</code></pre>
-<p>Если <code>update</code> вернул ноль строк — ключ уже забрал другой
-запрос, отвечайте <code>409 + Retry-After</code>. Старые ключи удаляет
-фоновая очистка (<code>delete ... where expires_at &lt; now()</code>);
-TTL 24 часа — компромисс между ростом таблицы и окном повтора.
-Упрощение: при <code>in_progress</code> сервер не ждёт результат, а
-сразу отдаёт <code>Retry-After</code> — для API-клиента этого
-достаточно.</p>
-<p><strong>Rate limiting.</strong> Для одного инстанса — token bucket в
-памяти (<code>golang.org/x/time/rate</code>). Для нескольких — Redis с
-Lua-скриптом. In-memory лимит не работает в кластере: каждый под считает
-свой счётчик. Ответ — <code>429</code> с <code>Retry-After</code>. Token
-bucket допускает burst; fixed window проще; sliding window точнее, но
-дороже. TaskFlow деплоится одним инстансом, поэтому M4 использует
-in-memory лимит; это осознанное ограничение, зафиксируйте его в README и
-переходите на Redis только при горизонтальном масштабировании.</p>
-<p><strong>Retry.</strong> Повторяйте только идемпотентные операции, с
-exponential backoff и jitter. Не retry’те
-<code>400/401/403/404/422</code>. Ограничьте число попыток и общий
-deadline. Бюджет retry должен быть меньше бюджета родительского
-запроса.</p>
-<p><strong>Health.</strong> <code>/healthz</code> — процесс жив;
-<code>/readyz</code> — готов принимать трафик (БД доступна). Не
-смешивайте. Liveness не должна зависеть от БД, иначе при недоступной БД
-оркестратор начнёт перезапускать здоровый процесс и устроит
-рестарт-петлю.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>In-memory rate limit в кластере — лимит не общий.</li>
-<li>Retry неидемпотентной операции — дубликаты.</li>
-<li>Нет TTL у idempotency-ключей — таблица растёт.</li>
-<li>Cleanup удалил ключ между <code>INSERT</code> и <code>SELECT</code>
-— редкая гонка; обрабатывайте «строки нет» повторной вставкой.</li>
-<li><code>request_hash</code> по «сырому» JSON — два одинаковых тела
-дают ложный <code>409</code>.</li>
-<li><code>Retry-After</code> отсутствует — клиент долбит сразу.</li>
-<li><code>/healthz</code> зависит от БД — рестарт-петля.</li>
-<li>Нет общего deadline — retry живёт дольше запроса.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Что делает retry безопасным? Почему
-in-memory лимит не работает в кластере? Чем <code>/healthz</code>
-отличается от <code>/readyz</code>? Что вернуть при повторном POST с
-другим телом?</p>
-<h3 id="docker-и-ci">3.7. Docker и CI</h3>
-<p><strong>Зачем это знать.</strong> Проект должен запускаться одной
-командой у другого человека и в CI. Если сборка зависит от локального
-окружения, это не артефакт, а демо.</p>
-<p><strong>Mental model.</strong> Multi-stage разделяет build и runtime:
-в финальный образ попадает только бинарник и сертификаты. CI — это
-воспроизводимый запуск тех же команд, что и локально.</p>
-<pre class="dockerfile"><code class="language-dockerfile"># Pin for reproducibility; check go.dev/dl for the current stable.
-FROM golang:1.27 AS build
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags=&quot;-s -w&quot; -o /out/api ./cmd/api
-
-FROM gcr.io/distroless/static-debian12:nonroot
-COPY --from=build /out/api /api
-USER nonroot:nonroot
-EXPOSE 8080
-ENTRYPOINT [&quot;/api&quot;]</code></pre>
-<ul>
-<li><code>CGO_ENABLED=0</code> — статический бинарник;
-<code>-trimpath</code> — воспроизводимость;
-<code>-ldflags="-s -w"</code> — меньше размер.</li>
-<li><code>distroless/static:nonroot</code> — меньше поверхность атаки и
-non-root по умолчанию.</li>
-<li>Версия Go фиксируется (<code>1.27</code>); проверяйте <a
-href="https://go.dev/dl/">go.dev/dl</a> перед стартом.</li>
-<li>Секреты — только через GitHub Secrets, не в YAML и не в образе.</li>
-<li>CI: <code>go vet</code>, <code>golangci-lint</code>,
-<code>go test -race -count=1 ./...</code>, сборка образа. Кэшируйте
-модули и слои.</li>
-</ul>
-<p><strong>Compose: структура файла.</strong>
-<code>docker-compose.yml</code> описывает проект: сервисы (контейнеры),
-сеть, тома и порядок запуска. Верхний уровень — <code>services</code>,
-<code>volumes</code>, <code>networks</code>; ключ <code>version</code> в
-Compose v2 устарел и не нужен. Минимальный сервис:</p>
-<pre class="yaml"><code class="language-yaml">services:
-  postgres:
-    image: postgres:19-alpine
-    environment:
-      POSTGRES_USER: taskflow
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: taskflow
-    ports:
-      - &quot;127.0.0.1:5432:5432&quot;
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U taskflow -d taskflow&quot;]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
-
-volumes:
-  pgdata:</code></pre>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>HTTP (REST):</strong></p>
 <table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Ключ</th>
-<th>Зачем</th>
-<th>Пример</th>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Body</th>
+<th>Success</th>
+<th>Errors</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td><code>services</code></td>
-<td>контейнеры проекта</td>
-<td><code>postgres</code>, <code>api</code></td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/register</code></td>
+<td><code>{email, password}</code></td>
+<td><code>201</code> User</td>
+<td><code>400/409/422</code></td>
 </tr>
-<tr class="even">
-<td><code>image</code> / <code>build</code></td>
-<td>готовый образ или сборка из <code>Dockerfile</code></td>
-<td><code>postgres:19-alpine</code>, <code>context: .</code></td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/auth/login</code></td>
+<td><code>{email, password}</code></td>
+<td><code>200</code> <code>{token}</code></td>
+<td><code>401/422/429</code></td>
 </tr>
-<tr class="odd">
-<td><code>environment</code> / <code>env_file</code></td>
-<td>переменные окружения</td>
-<td><code>${POSTGRES_PASSWORD}</code>, <code>.env</code></td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/teams</code></td>
+<td><code>{name}</code></td>
+<td><code>201</code> Team</td>
+<td><code>401/422/429</code></td>
 </tr>
-<tr class="even">
-<td><code>ports</code> / <code>expose</code></td>
-<td>публикация на хост / только внутри сети</td>
-<td><code>"127.0.0.1:5432:5432"</code></td>
-</tr>
-<tr class="odd">
-<td><code>volumes</code></td>
-<td>named volume или bind mount</td>
-<td><code>pgdata:/var/lib/postgresql/data</code></td>
-</tr>
-<tr class="even">
-<td><code>depends_on</code></td>
-<td>порядок запуска; с <code>condition</code> ждёт готовности</td>
-<td><code>service_healthy</code></td>
-</tr>
-<tr class="odd">
-<td><code>healthcheck</code></td>
-<td>проверка готовности контейнера</td>
-<td><code>pg_isready</code></td>
-</tr>
-<tr class="even">
-<td><code>restart</code></td>
-<td>политика перезапуска</td>
-<td><code>unless-stopped</code></td>
-</tr>
-<tr class="odd">
-<td><code>stop_grace_period</code></td>
-<td>сколько ждать SIGTERM</td>
-<td><code>15s</code></td>
-</tr>
-<tr class="even">
-<td><code>profiles</code></td>
-<td>опциональные сервисы</td>
-<td><code>tools</code></td>
-</tr>
-<tr class="odd">
-<td><code>networks</code></td>
-<td>общая сеть; сервисы видны по имени</td>
-<td><code>postgres:5432</code></td>
-</tr>
-</tbody>
-</table>
-<p><code>${VAR}</code> подставляет значение из <code>.env</code> или
-окружения хоста. <code>.env.example</code> коммитится, <code>.env</code>
-— нет:</p>
-<pre class="bash"><code class="language-bash"># .env.example
-POSTGRES_PASSWORD=change-me
-JWT_SECRET=change-me
-HTTP_ADDR=:8080</code></pre>
-<pre class="bash"><code class="language-bash">docker compose config          # проверить итоговый файл и подстановки
-docker compose up -d           # поднять всё в фоне
-docker compose ps              # статусы и health
-docker compose logs -f api     # логи сервиса
-docker compose exec postgres psql -U taskflow -d taskflow  # SQL в БД
-docker compose down            # остановить, volumes сохранить
-docker compose down -v         # остановить и удалить данные</code></pre>
-<p><strong>Полный compose TaskFlow.</strong> Локальный запуск —
-<code>docker compose up</code>. БД должна стать ready до
-<code>api</code>, а миграция — пройти один раз до подъёма реплик:</p>
-<pre class="yaml"><code class="language-yaml">services:
-  postgres:
-    image: postgres:19-alpine
-    environment:
-      POSTGRES_USER: taskflow
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: taskflow
-    ports:
-      - &quot;127.0.0.1:5432:5432&quot;
-    healthcheck:
-      test: [&quot;CMD-SHELL&quot;, &quot;pg_isready -U taskflow -d taskflow&quot;]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-  migrate:
-    image: ghcr.io/pressly/goose:v3
-    environment:
-      GOOSE_DRIVER: postgres
-      GOOSE_DBSTRING: postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable
-    volumes:
-      - ./migrations:/migrations
-    command: [&quot;up&quot;]
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-  api:
-    build:
-      context: .
-    ports:
-      - &quot;127.0.0.1:8080:8080&quot;
-    environment:
-      DATABASE_URL: postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable
-      HTTP_ADDR: &quot;:8080&quot;
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-
-volumes:
-  pgdata:</code></pre>
-<p><code>migrate</code> — one-shot сервис: выполняет
-<code>goose up</code> и завершается, <code>api</code> стартует только
-после его успешного выхода. Официальный образ goose содержит только CLI
-и работает в <code>/migrations</code>, поэтому каталог миграций
-монтируется, а строка подключения и драйвер передаются через
-<code>GOOSE_DRIVER</code> и <code>GOOSE_DBSTRING</code>.
-<code>${DATABASE_URL}</code> в <code>command</code> не используйте:
-compose подставляет переменные из хоста на этапе парсинга, а не из
-<code>environment</code> контейнера — получите пустую строку вместо
-DSN.</p>
-<p><strong>PostgreSQL: что нужно для запуска.</strong>
-<code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code> и
-<code>POSTGRES_DB</code> применяются только при первой инициализации
-пустого <code>PGDATA</code>. Если volume уже создан, смена
-<code>POSTGRES_PASSWORD</code> в compose не изменит пароль в БД: нужно
-либо <code>down -v</code> (потеря данных), либо <code>ALTER ROLE</code>.
-<code>pg_isready</code> в healthcheck проверяет, что сервер принимает
-соединения; <code>start_period</code> даёт время на первый старт. Внутри
-сети хост — имя сервиса <code>postgres</code>, а не
-<code>localhost</code>: <code>localhost</code> в контейнере
-<code>api</code> — это сам <code>api</code>. DSN для локального запуска:
-<code>postgres://taskflow:${POSTGRES_PASSWORD}@postgres:5432/taskflow?sslmode=disable</code>;
-в проде — TLS и секрет из хранилища.</p>
-<pre class="bash"><code class="language-bash">docker compose up -d postgres
-docker compose ps
-docker compose exec postgres pg_isready -U taskflow -d taskflow
-docker compose logs -f postgres</code></pre>
-<p><code>/healthz</code> не должен зависеть от БД; <code>/readyz</code>
-пингует её с таймаутом. Миграции — one-shot <code>migrate</code>, а не
-из каждой реплики <code>api</code>: две копии <code>goose up</code>
-бьются за одну схему. Если <code>migrate</code> упал, <code>api</code>
-не стартует — это лучше, чем подняться на неполной схеме.</p>
-<p><strong>Makefile.</strong> Единые цели из
-<code>BOOK_CONTEXT.md</code> §2.2:</p>
-<pre class="makefile"><code class="language-makefile">.PHONY: run test lint migrate-up migrate-down
-
-run:
-    go run ./cmd/api
-
-test:
-    go test -race -count=1 ./...
-
-lint:
-    go vet ./...
-    golangci-lint run
-
-migrate-up:
-    goose -dir migrations postgres &quot;$(DATABASE_URL)&quot; up
-
-migrate-down:
-    goose -dir migrations postgres &quot;$(DATABASE_URL)&quot; down</code></pre>
-<p><strong>GitHub Actions: заготовка.</strong> Workflow — YAML в
-<code>.github/workflows/</code>; событие (<code>on</code>) запускает
-workflow, workflow состоит из jobs, job выполняется на runner и состоит
-из steps. Заготовка M0 — job <code>build</code> на <code>push</code> и
-<code>pull_request</code>, без шагов сборки: он даёт зелёный статус и
-место для следующих шагов.</p>
-<pre class="yaml"><code class="language-yaml">name: ci
-on:
-  push:
-    branches: [main]
-  pull_request:
-permissions:
-  contents: read
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4</code></pre>
-<table>
-<thead>
-<tr class="header">
-<th>Ключ</th>
-<th>Что означает</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>name</code></td>
-<td>имя workflow в UI</td>
-</tr>
-<tr class="even">
-<td><code>on</code></td>
-<td>события: <code>push</code>, <code>pull_request</code>,
-<code>workflow_dispatch</code></td>
-</tr>
-<tr class="odd">
-<td><code>permissions</code></td>
-<td>права <code>GITHUB_TOKEN</code>; минимум —
-<code>contents: read</code></td>
-</tr>
-<tr class="even">
-<td><code>jobs</code></td>
-<td>набор jobs; каждый job — отдельный runner</td>
-</tr>
-<tr class="odd">
-<td><code>runs-on</code></td>
-<td>образ runner: <code>ubuntu-latest</code></td>
-</tr>
-<tr class="even">
-<td><code>steps</code></td>
-<td>шаги job; <code>uses</code> — готовый action, <code>run</code> —
-команда</td>
-</tr>
-<tr class="odd">
-<td><code>needs</code></td>
-<td>зависимость job от другого job</td>
-</tr>
-<tr class="even">
-<td><code>with</code></td>
-<td>параметры action</td>
-</tr>
-<tr class="odd">
-<td><code>concurrency</code></td>
-<td>отмена устаревших запусков на той же ветке</td>
-</tr>
-</tbody>
-</table>
-<p>Заготовка не содержит <code>setup-go</code>, <code>vet</code>,
-<code>test</code> и сборки образа: это следующие шаги. В полном CI job
-<code>build</code> уже собирает образ; в M0 это только зелёный
-placeholder.</p>
-<p><strong>Полный CI.</strong> Тот же набор, что локально, плюс кэш
-модулей и сборка образа:</p>
-<pre class="yaml"><code class="language-yaml">name: ci
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-
-permissions:
-  contents: read
-
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version: &quot;1.27&quot;
-          cache: true               # кэш go build + module cache
-      - name: Vet
-        run: go vet ./...
-      - name: Lint
-        uses: golangci/golangci-lint-action@v9
-        with:
-          version: v2.12            # golangci-lint v2; пиньте конкретный minor
-      - name: Test
-        run: go test -race -count=1 ./...
-      - name: Coverage gate
-        run: |
-          go test -coverprofile=coverage.out ./internal/service/...
-          go tool cover -func=coverage.out | awk &#39;/^total:/{if ($3+0 &lt; 70) exit 1}&#39;
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max</code></pre>
-<p><code>actions/setup-go</code> с <code>cache: true</code> кэширует
-модули и build cache; <code>docker/build-push-action</code> кэширует
-слои через <code>type=gha</code>. Сторонние actions пиньте по SHA, а не
-по <code>@vN</code>; официальные <code>actions/*</code> можно оставить
-на мажорном теге. <code>permissions: contents: read</code> достаточно
-для тестов и сборки; секреты публикации — только в GitHub Secrets и
-environment protection. <code>pull_request_target</code> с недоверенным
-кодом не используйте: он даёт доступ к секретам.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li><code>docker run</code> от root — лишние права.</li>
-<li><code>.env</code> в образе — утечка секретов.</li>
-<li><code>latest</code> тег — невоспроизводимая сборка.</li>
-<li>Нет <code>-count=1</code> — тесты используют кэш и не
-перезапускаются.</li>
-<li>CI не собирает образ — Dockerfile ломается незаметно.</li>
-<li>Нет кэша — медленный CI.</li>
-<li>Миграция из каждой реплики <code>api</code> — две копии
-<code>goose up</code> бьются за одну схему, конфликт на
-<code>duplicate column</code>/lock; чинится one-shot сервисом
-<code>migrate</code> или advisory lock.</li>
-<li><code>depends_on</code> без <code>healthcheck</code> —
-<code>api</code> стартует раньше, чем PostgreSQL принимает соединение, и
-падает с <code>connection refused</code> в рестарт-петлю;
-<code>condition: service_healthy</code> + <code>pg_isready</code> это
-снимает.</li>
-<li>Секрет в compose-файле — <code>POSTGRES_PASSWORD</code> уезжает в
-коммит; уносите в <code>${VAR}</code>/<code>.env</code> (не коммитится)
-или GitHub Secrets.</li>
-<li><code>version:</code> в compose — предупреждение в Compose v2; ключ
-устарел, удалите его.</li>
-<li>Порт <code>5432</code> занят локальным PostgreSQL — меняйте
-host-порт или биндите <code>127.0.0.1</code>.</li>
-<li>Старый volume с другим паролем — <code>POSTGRES_PASSWORD</code>
-применяется только при первой инициализации; <code>down -v</code>
-удаляет данные, <code>ALTER ROLE</code> меняет пароль без потери.</li>
-<li><code>localhost</code> в <code>DATABASE_URL</code> внутри
-<code>api</code> — это сам <code>api</code>, а не <code>postgres</code>;
-в контейнере нужен хост-сервис.</li>
-<li><code>down -v</code> на проде — удаляет named volume вместе с
-данными.</li>
-<li>Ошибка в отступах workflow — YAML не парсится, job не запускается;
-проверяйте <code>actionlint</code>.</li>
-<li>Нет <code>actions/checkout</code> — job не видит репозиторий и
-падает на первом шаге.</li>
-<li><code>on</code> переименован или вложен не туда — workflow не
-срабатывает.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Зачем multi-stage? Что делает
-<code>CGO_ENABLED=0</code>? Почему non-root? Почему версию Go нужно
-фиксировать? Чем <code>depends_on: service_started</code> отличается от
-<code>service_healthy</code>? Что делает
-<code>permissions: contents: read</code> в workflow?</p>
-<h3 id="trade-offs-и-частые-ошибки">3.8. Trade-offs и частые ошибки</h3>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Решение</th>
-<th>Плюсы</th>
-<th>Минусы</th>
-<th>Когда выбирать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>stdlib <code>ServeMux</code></td>
-<td>нет зависимостей, понятно</td>
-<td>меньше удобств</td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>chi</td>
-<td>middleware, группы</td>
-<td>ещё одна зависимость</td>
-<td>несколько API-групп</td>
-</tr>
-<tr class="odd">
-<td><code>database/sql</code></td>
-<td>стандарт, переносимо</td>
-<td>ручной scan</td>
-<td>простые запросы</td>
-</tr>
-<tr class="even">
-<td>pgx</td>
-<td>скорость, типы, pool</td>
-<td>привязка к Postgres</td>
-<td>этот проект</td>
-</tr>
-<tr class="odd">
-<td>sqlc</td>
-<td>типобезопасность, меньше boilerplate</td>
-<td>генерация, кривой SQL</td>
-<td>много запросов</td>
-</tr>
-<tr class="even">
-<td>GORM</td>
-<td>быстро стартовать</td>
-<td>скрытые запросы, N+1</td>
-<td>прототип, не прод</td>
-</tr>
-<tr class="odd">
-<td>offset pagination</td>
-<td>просто</td>
-<td>медленно на глубине</td>
-<td>админка</td>
-</tr>
-<tr class="even">
-<td>keyset</td>
-<td>стабильно быстро</td>
-<td>сложнее</td>
-<td>лента, API</td>
-</tr>
-<tr class="odd">
-<td>Read Committed</td>
-<td>дефолт, быстро</td>
-<td>write skew</td>
-<td>простые операции</td>
-</tr>
-<tr class="even">
-<td>Serializable</td>
-<td>строгие гарантии</td>
-<td><code>40001</code>, retry</td>
-<td>деньги, инварианты</td>
-</tr>
-<tr class="odd">
-<td><code>FOR UPDATE</code></td>
-<td>предсказуемо</td>
-<td>блокировки, дедлоки</td>
-<td>точечные операции</td>
-</tr>
-<tr class="even">
-<td>optimistic locking</td>
-<td>не держит блокировку</td>
-<td><code>409</code> при конфликте</td>
-<td>API, редкие конфликты</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Частые ошибки.</strong></p>
-<ul>
-<li>Нет таймаутов у сервера и БД → висящие горутины.</li>
-<li><code>context.Background()</code> в handler → отмена не
-доходит.</li>
-<li><code>pgx.ErrNoRows</code> (или <code>sql.ErrNoRows</code> при
-<code>database/sql</code>) утекает как 500.</li>
-<li>N+1 в списке задач.</li>
-<li>Пароль хранится в открытом виде или MD5; нужен bcrypt/argon2id.</li>
-<li>JWT без проверки <code>exp</code>, <code>iss</code>,
-<code>aud</code>; секрет в коде.</li>
-<li><code>OFFSET 100000</code> на проде.</li>
-<li>Тесты только на happy path.</li>
-<li><code>docker run</code> от root.</li>
-<li>Миграции «руками» в prod.</li>
-<li>In-memory rate limit в кластере.</li>
-<li>Retry неидемпотентной операции.</li>
-<li><code>WriteTimeout</code> меньше времени streaming.</li>
-<li><code>ETag</code>/<code>If-Match</code> не проверяются — потерянные
-обновления.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Какой уровень изоляции выбрать для
-перевода денег? Почему optimistic locking лучше <code>FOR UPDATE</code>
-для API? Что выбрать: <code>database/sql</code> или pgx? Когда
-<code>chi</code> оправдан?</p>
-<h3 id="аутентификация-и-авторизация">3.9. Аутентификация и
-авторизация</h3>
-<p><strong>Зачем это знать.</strong> M3 — самый большой milestone после
-каркаса: регистрация, логин, JWT, RBAC. Ошибка здесь дороже, чем в CRUD:
-утечка пароля или пропуск проверки прав даёт доступ к чужой команде.</p>
-<p><strong>Mental model.</strong> Аутентификация отвечает на «кто вы»,
-авторизация — «что вам можно». Пароль проверяется один раз и заменяется
-на <strong>JWT</strong> (JSON Web Token) — подписанный токен, который
-клиент шлёт в <code>Authorization: Bearer</code>. RBAC сопоставляет роль
-из токена с действием над ресурсом; tenant (команда) ограничивает, до
-какого <code>team_id</code> дотягивается роль.</p>
-<p><strong>Пароли.</strong> Храните не пароль, а <strong>хеш</strong>
-медленного KDF: bcrypt (cost 10–12) или argon2id (m=19 MiB, t=2, p=1 по
-OWASP). Быстрый хеш (MD5/SHA) перебирается миллиардами в секунду, bcrypt
-с cost 12 — сотнями. Сравнение —
-<code>bcrypt.CompareHashAndPassword</code>, никогда не <code>==</code>
-по строке. Pepper (общий секрет поверх соли) добавляет слой, но
-усложняет ротацию; для проекта достаточно соли, которую bcrypt/argon2id
-генерируют сами.</p>
-<p><strong>JWT: зачем и как устроен.</strong> JWT — подписанный, но не
-зашифрованный токен. Он состоит из трёх base64url-частей:
-<code>header.payload.signature</code>. Header задаёт <code>alg</code> и
-<code>kid</code>; payload — claims; signature — HMAC или асимметричная
-подпись. Клиент шлёт <code>Authorization: Bearer &lt;token&gt;</code>,
-сервер проверяет подпись и claims и не ходит в БД на каждый запрос.
-Плата — отзыв: до <code>exp</code> токен валиден, если не вести stateful
-denylist.</p>
-<p><strong>Claims.</strong> <code>sub</code> — кто, <code>exp</code> —
-когда протух, <code>iat</code> — когда выпущен,
-<code>iss</code>/<code>aud</code> — кто выпустил/кому, <code>jti</code>
-— id токена для отзыва, <code>kid</code> — какой ключ использован.
-Проверяйте все: <code>alg</code> из белого списка (никакого
-<code>none</code>), <code>exp</code> в будущем,
-<code>iss</code>/<code>aud</code> свои, <code>kid</code> из известного
-набора. <code>kid</code> нужен для ротации: старый ключ держите до
-протухания выданных токенов. Base64url — кодирование, а не шифрование:
-payload читается кем угодно, поэтому PII и секретов в claims нет.</p>
-<p><strong>Функции сервиса.</strong> В коде нужны не только
-«выпустить/проверить», а полный набор:</p>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Функция</th>
-<th>Вход</th>
-<th>Выход</th>
-<th>Ошибки</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>IssueAccess</code></td>
-<td>user, team, role, TTL</td>
-<td>подписанный JWT</td>
-<td>ошибка подписи</td>
-</tr>
-<tr class="even">
-<td><code>IssueRefresh</code></td>
-<td>user, session ID, TTL</td>
-<td>opaque-токен + хеш в БД</td>
-<td>ошибка записи</td>
-</tr>
-<tr class="odd">
-<td><code>ParseAccess</code></td>
-<td>token, ожидаемые <code>iss</code>/<code>aud</code></td>
-<td>claims</td>
-<td>expired/invalid/malformed</td>
-</tr>
-<tr class="even">
-<td><code>Refresh</code></td>
-<td>refresh, session ID</td>
-<td>новая пара</td>
-<td>revoked/expired/reuse</td>
-</tr>
-<tr class="odd">
-<td><code>Revoke</code></td>
-<td>session ID / <code>jti</code></td>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/teams/{id}</code></td>
 <td>—</td>
-<td>not found</td>
+<td><code>200</code> Team</td>
+<td><code>401/404</code></td>
 </tr>
-<tr class="even">
-<td><code>AuthMiddleware</code></td>
-<td><code>http.Handler</code></td>
-<td><code>http.Handler</code></td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/teams/{id}/members</code></td>
+<td><code>{user_id, role}</code></td>
+<td><code>201</code> Member</td>
+<td><code>401/403/404/422</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/tasks</code></td>
+<td><code>{title, description?, status?}</code> + <code>Idempotency-Key</code></td>
+<td><code>201</code> Task + <code>Location</code></td>
+<td><code>401/409/422/429</code></td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/v1/tasks?cursor&amp;limit</code></td>
+<td>—</td>
+<td><code>200</code> <code>{items, next_cursor}</code></td>
 <td><code>401</code></td>
 </tr>
-<tr class="odd">
-<td><code>RequireRole</code></td>
-<td>роль</td>
-<td>middleware</td>
-<td><code>403</code></td>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/api/v1/tasks/{id}</code></td>
+<td><code>{title?, status?, version?}</code> + <code>If-Match</code></td>
+<td><code>200</code> Task + <code>ETag</code></td>
+<td><code>401/403/404/409/412/422</code></td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/v1/tasks/{id}/comments</code></td>
+<td><code>{body}</code></td>
+<td><code>201</code> Comment</td>
+<td><code>401/403/404/422</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>IssueAccess</code> — чистая функция от user/team/role и ключа.
-<code>ParseAccess</code> не должна ходить в БД; <code>Refresh</code> и
-<code>Revoke</code> — stateful, поэтому им нужен store.
-<code>AuthMiddleware</code> разбирает <code>Authorization</code>, кладёт
-claims в context и вызывает следующий handler; <code>RequireRole</code>
-проверяет роль уже после аутентификации.</p>
-<p><strong>Библиотека.</strong> <code>golang-jwt/jwt/v5</code> даёт
-выпуск и разбор:</p>
-<table>
-<colgroup>
-<col class="col-50" />
-<col class="col-50" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Метод</th>
-<th>Назначение</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>NewWithClaims(method, claims, opts...)</code></td>
-<td>создать токен с claims</td>
-</tr>
-<tr class="even">
-<td><code>Token.SignedString(key)</code></td>
-<td>подписать и получить строку</td>
-</tr>
-<tr class="odd">
-<td><code>ParseWithClaims(raw, claims, keyFunc, opts...)</code></td>
-<td>разобрать, проверить подпись и claims</td>
-</tr>
-<tr class="even">
-<td><code>Parse(raw, keyFunc, opts...)</code></td>
-<td>разобрать в <code>MapClaims</code></td>
-</tr>
-<tr class="odd">
-<td><code>WithValidMethods([]string{"HS256"})</code></td>
-<td>белый список алгоритмов</td>
-</tr>
-<tr class="even">
-<td><code>WithIssuer</code>, <code>WithAudience</code>,
-<code>WithExpirationRequired</code></td>
-<td>обязательные claims</td>
-</tr>
-<tr class="odd">
-<td><code>WithLeeway(30*time.Second)</code></td>
-<td>допуск на расхождение часов</td>
-</tr>
-<tr class="even">
-<td><code>WithTimeFunc(f)</code></td>
-<td>фиксированное время в тестах</td>
-</tr>
-</tbody>
-</table>
-<p><code>keyFunc</code> выбирает ключ по <code>kid</code> и типу
-алгоритма; не возвращайте ключ, не проверив <code>alg</code>.
-<code>errors.Is(err, jwt.ErrTokenExpired)</code> отличает протухший
-токен от подделки.</p>
-<p><strong>Пример: HS256 на stdlib.</strong> Чтобы понять механику,
-соберите токен руками. Это упрощение: нет <code>kid</code>, ротации и
-refresh.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;crypto/hmac&quot;
-    &quot;crypto/sha256&quot;
-    &quot;encoding/base64&quot;
-    &quot;encoding/json&quot;
-    &quot;errors&quot;
-    &quot;fmt&quot;
-    &quot;strings&quot;
-    &quot;time&quot;
-)
-
-type header struct {
-    Alg string `json:&quot;alg&quot;`
-    Typ string `json:&quot;typ&quot;`
-}
-
-type claims struct {
-    Sub string `json:&quot;sub&quot;`
-    Iss string `json:&quot;iss&quot;`
-    Aud string `json:&quot;aud&quot;`
-    Exp int64  `json:&quot;exp&quot;`
-    Iat int64  `json:&quot;iat&quot;`
-}
-
-var errInvalid = errors.New(&quot;invalid token&quot;)
-
-func sign(secret []byte, c claims) (string, error) {
-    h, err := json.Marshal(header{Alg: &quot;HS256&quot;, Typ: &quot;JWT&quot;})
-    if err != nil {
-        return &quot;&quot;, err
-    }
-    p, err := json.Marshal(c)
-    if err != nil {
-        return &quot;&quot;, err
-    }
-    signing := base64.RawURLEncoding.EncodeToString(h) + &quot;.&quot; + base64.RawURLEncoding.EncodeToString(p)
-    mac := hmac.New(sha256.New, secret)
-    _, _ = mac.Write([]byte(signing))
-    return signing + &quot;.&quot; + base64.RawURLEncoding.EncodeToString(mac.Sum(nil)), nil
-}
-
-func parse(secret []byte, raw string, now time.Time) (claims, error) {
-    parts := strings.Split(raw, &quot;.&quot;)
-    if len(parts) != 3 {
-        return claims{}, errInvalid
-    }
-    hb, err := base64.RawURLEncoding.DecodeString(parts[0])
-    if err != nil {
-        return claims{}, errInvalid
-    }
-    var h header
-    if err := json.Unmarshal(hb, &amp;h); err != nil || h.Alg != &quot;HS256&quot; {
-        return claims{}, errInvalid
-    }
-    mac := hmac.New(sha256.New, secret)
-    _, _ = mac.Write([]byte(parts[0] + &quot;.&quot; + parts[1]))
-    sig, err := base64.RawURLEncoding.DecodeString(parts[2])
-    if err != nil || !hmac.Equal(sig, mac.Sum(nil)) {
-        return claims{}, errInvalid
-    }
-    pb, err := base64.RawURLEncoding.DecodeString(parts[1])
-    if err != nil {
-        return claims{}, errInvalid
-    }
-    var c claims
-    if err := json.Unmarshal(pb, &amp;c); err != nil {
-        return claims{}, errInvalid
-    }
-    if c.Exp == 0 || now.Unix() &gt;= c.Exp {
-        return claims{}, errInvalid
-    }
-    return c, nil
-}
-
-func main() {
-    secret := []byte(&quot;dev-secret&quot;)
-    raw, err := sign(secret, claims{Sub: &quot;42&quot;, Iss: &quot;taskflow&quot;, Aud: &quot;taskflow-api&quot;, Exp: time.Now().Add(15 * time.Minute).Unix(), Iat: time.Now().Unix()})
-    if err != nil {
-        panic(err)
-    }
-    c, err := parse(secret, raw, time.Now())
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(c.Sub)
-}</code></pre>
-<p><strong>Пример: <code>golang-jwt</code>.</strong> В проекте —
-библиотека; фрагмент не компилируется в книге, потому что зависит от
-внешнего пакета:</p>
-<pre class="go"><code class="language-go">// без маркера: внешний пакет, не проверяется компилятором в книге
-claims := Claims{
-    UserID: userID,
-    TeamID: teamID,
-    Role:   role,
-    RegisteredClaims: jwt.RegisteredClaims{
-        Subject:   strconv.FormatInt(userID, 10),
-        Issuer:    &quot;taskflow&quot;,
-        Audience:  jwt.ClaimStrings{&quot;taskflow-api&quot;},
-        ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
-        IssuedAt:  jwt.NewNumericDate(time.Now()),
-        ID:        sessionID,
-    },
-}
-token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-raw, err := token.SignedString(secret)
-// ...
-parsed, err := jwt.ParseWithClaims(raw, &amp;Claims{}, func(t *jwt.Token) (any, error) {
-    if t.Method.Alg() != jwt.SigningMethodHS256.Alg() {
-        return nil, fmt.Errorf(&quot;unexpected alg %q&quot;, t.Method.Alg())
-    }
-    return secret, nil
-}, jwt.WithValidMethods([]string{&quot;HS256&quot;}), jwt.WithIssuer(&quot;taskflow&quot;),
-    jwt.WithAudience(&quot;taskflow-api&quot;), jwt.WithExpirationRequired())
-// дальше: if err != nil || !parsed.Valid { ... }</code></pre>
-<p><code>jwt.WithValidMethods</code> уже отсекает <code>none</code> и
-чужие алгоритмы; проверка в <code>keyFunc</code> — второй барьер.
-<code>token.Header["kid"]</code> выбирает ключ при ротации.</p>
-<p><strong>Middleware.</strong> Аутентификация — обычное middleware из
-§3.2. Оно разбирает ровно один <code>Authorization: Bearer</code>, при
-ошибке отдаёт <code>401</code> с <code>WWW-Authenticate: Bearer</code> и
-не логирует токен:</p>
-<pre class="go"><code class="language-go">// без маркера: использует пакет jwt и типы проекта
-func auth(secret []byte, next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        values := r.Header.Values(&quot;Authorization&quot;)
-        if len(values) != 1 {
-            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
-            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
-            return
-        }
-        raw, ok := strings.CutPrefix(values[0], &quot;Bearer &quot;)
-        if !ok || raw == &quot;&quot; {
-            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
-            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
-            return
-        }
-        claims, err := parseAccess(raw, secret)
-        if err != nil {
-            w.Header().Set(&quot;WWW-Authenticate&quot;, &quot;Bearer&quot;)
-            http.Error(w, &quot;unauthorized&quot;, http.StatusUnauthorized)
-            return
-        }
-        next.ServeHTTP(w, r.WithContext(withClaims(r.Context(), claims)))
-    })
-}</code></pre>
-<p><strong>Refresh и отзыв.</strong> Access живёт 15–30 минут. Refresh —
-opaque-токен в БД (хранится хеш), при каждом обновлении ротируется;
-повторное использование старого refresh — сигнал компрометации, сессия
-отзывается. JWT не умеет мгновенный отзыв без состояния: для logout
-храните <code>jti</code> в denylist до <code>exp</code> или держите
-<code>sessions.revoked_at</code>. Для TaskFlow достаточно короткого TTL
-и refresh; для банка — session в БД.</p>
-<p><strong>Хранение на клиенте.</strong> Bearer в памяти вкладки не
-переживает перезагрузку, зато не остаётся в <code>localStorage</code>;
-XSS всё равно может перехватить его во время запроса.
-<code>httpOnly</code> + <code>Secure</code> cookie защищает от чтения
-токена скриптом, но требует CSRF-защиты. В <code>localStorage</code>
-токен доступен любому скрипту на странице — для админки это плохой
-выбор.</p>
-<p><strong>RBAC.</strong> Токен отвечает на «кто вы», но не на «что
-можно». Роли: <code>owner</code> (владелец команды), <code>admin</code>
-(управляет членами и задачами), <code>member</code> (работает с
-задачами). Матрица:</p>
-<table>
-<thead>
-<tr class="header">
-<th>Действие</th>
-<th>owner</th>
-<th>admin</th>
-<th>member</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>удалить команду</td>
-<td>да</td>
-<td>нет</td>
-<td>нет</td>
-</tr>
-<tr class="even">
-<td>пригласить/удалить участника</td>
-<td>да</td>
-<td>да</td>
-<td>нет</td>
-</tr>
-<tr class="odd">
-<td>создать/править задачу</td>
-<td>да</td>
-<td>да</td>
-<td>да</td>
-</tr>
-<tr class="even">
-<td>читать задачи</td>
-<td>да</td>
-<td>да</td>
-<td>да</td>
-</tr>
-</tbody>
-</table>
-<p>Главное — <strong>tenant isolation</strong>: каждый запрос ограничен
-<code>team_id</code> из JWT, и repo не принимает <code>team_id</code> из
-тела. Если забыть <code>where team_id = $1</code>, <code>member</code>
-прочитает чужую задачу по <code>id</code>.</p>
-<p><strong>Failure modes.</strong></p>
+<p>Error body: RFC 9457 Problem Details <code>{type, title, status, detail, instance}</code>.</p>
+<p><strong>Pagination, filtering, ordering, limits:</strong> keyset pagination on <code>(created_at desc, id desc)</code>; <code>limit</code> default 20, max 100; body limit 1 MiB; <code>MaxBytesReader</code> → <code>413</code>.</p>
+<p><strong>Transaction boundaries:</strong> write operations open a transaction in the service layer; reads use a read-only context. Isolation: Read Committed (default); optimistic locking via <code>version</code>.</p>
+<h3 id="idempotency-rules-retries-timeouts-rate-limits">Idempotency rules, retries, timeouts, rate limits</h3>
 <ul>
-<li><code>alg: none</code> не отброшен — атакующий подделывает токен без
-подписи.</li>
-<li><code>exp</code>/<code>iss</code>/<code>aud</code> не проверены —
-принят чужой или протухший токен.</li>
-<li>Секрет в коде — утечка репозитория компрометирует все токены.</li>
-<li><code>member</code> читает задачу по <code>id</code> без
-<code>team_id</code> — горизонтальная утечка (IDOR).</li>
-<li>Пароль хеширован MD5/SHA — перебирается офлайн за минуты.</li>
-<li><code>kid</code> без белого списка — подмена ключа/алгоритма.</li>
-<li><code>alg</code> из токена выбирает ключ — key confusion: HMAC
-проверяется публичным RSA-ключом.</li>
-<li><code>iss</code>/<code>aud</code> не проверены — токен другого
-сервиса принимается как свой.</li>
-<li>Токен попал в лог или в URL — утечка через логи, историю и
-referer.</li>
-<li>Refresh без ротации — украденный токен живёт до истечения.</li>
-<li>Долгий access TTL — отзыв фактически невозможен.</li>
-<li><code>localStorage</code> — XSS читает токен; для админки лучше
-<code>httpOnly</code> cookie + CSRF.</li>
-<li>Payload считают зашифрованным — base64url читается без ключа.</li>
+<li>Idempotency key stored with body hash + response code/body; TTL 24 h.</li>
+<li>Retry only idempotent methods; no retry on 4xx.</li>
+<li>Per-endpoint timeouts via request context; <code>ReadHeaderTimeout</code>/<code>ReadTimeout</code>/<code>WriteTimeout</code> bound slow clients.</li>
+<li>Rate limit: token bucket per IP for login, per user (JWT sub) for task creation.</li>
 </ul>
-<p><strong>Trade-offs.</strong></p>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Решение</th>
-<th>Плюсы</th>
-<th>Минусы</th>
-<th>Когда выбирать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>JWT + короткий TTL</td>
-<td>stateless, дешёвая проверка</td>
-<td>отзыв только по <code>exp</code></td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>Session в БД</td>
-<td>мгновенный отзыв</td>
-<td>запрос к БД на каждый вызов</td>
-<td>банкинг, админки</td>
-</tr>
-<tr class="odd">
-<td>HS256</td>
-<td>один секрет, просто</td>
-<td>секрет у всех проверяющих</td>
-<td>один сервис</td>
-</tr>
-<tr class="even">
-<td>RS256/EdDSA</td>
-<td>проверка публичным ключом, ротация</td>
-<td>управление ключами, медленнее</td>
-<td>несколько сервисов</td>
-</tr>
-<tr class="odd">
-<td>access + refresh</td>
-<td>короткий access, отзыв refresh</td>
-<td>нужен store и rotation</td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>denylist <code>jti</code></td>
-<td>мгновенный отзыв</td>
-<td>состояние на каждый запрос</td>
-<td>logout, высокие требования</td>
-</tr>
-<tr class="odd">
-<td>bcrypt</td>
-<td>проверенный, встроен в Go-экосистему</td>
-<td>медленнее argon2id против GPU</td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>argon2id</td>
-<td>устойчив к GPU/ASIC</td>
-<td>больше параметров, легко ошибиться</td>
-<td>новые проекты с требованиями</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Проверь себя.</strong> Чем аутентификация отличается от
-авторизации? Почему нельзя хранить пароль хешированным SHA-256? Что
-делать, если нужно отозвать JWT до <code>exp</code>? Где проверять
-<code>team_id</code>? Почему payload JWT нельзя считать секретом? Чем
-access отличается от refresh и где хранить refresh?</p>
-<p><strong>Источники.</strong> <a
-href="https://www.rfc-editor.org/rfc/rfc7519.html">RFC 7519 JWT</a> · <a
-href="https://www.rfc-editor.org/rfc/rfc8725.html">RFC 8725 JWT BCP</a>
-· <a
-href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP
-Password Storage Cheat Sheet</a> · <a
-href="https://pkg.go.dev/github.com/golang-jwt/jwt/v5">golang-jwt/jwt/v5</a>
-· <a
-href="https://pkg.go.dev/golang.org/x/crypto/bcrypt">golang.org/x/crypto/bcrypt</a></p>
-<h3 id="конфиг-логи-наблюдаемость">3.10. Конфиг, логи,
-наблюдаемость</h3>
-<p><strong>Зачем это знать.</strong> M1 требует конфиг из env и
-<code>slog</code>, а DoD обещает request ID в каждом логе. Без единого
-конфига и структурированных логов вы не разберёте инцидент и не
-поднимете проект у другого человека.</p>
-<p><strong>Mental model.</strong> Конфиг — явный список env-переменных с
-дефолтами только для локального запуска; лог — структурированная запись
-с request ID, которую фильтруют по полю, а не grep’ают по строке.
-Наблюдаемость в главе 01 — это «логи + request ID»; метрики и трейсы
-придут в главах 02–05.</p>
-<p><strong>Конфиг.</strong> Читайте env в <code>main.go</code>,
-валидируйте при старте и падайте с понятной ошибкой, если
-<code>DATABASE_URL</code> пуст. Дефолты допустимы только для локального
-запуска; у секретов дефолтов нет:</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;errors&quot;
-    &quot;fmt&quot;
-    &quot;os&quot;
-)
-
-type Config struct {
-    HTTPAddr    string
-    DatabaseURL string
-    JWTSecret   string
-}
-
-func loadConfig() (Config, error) {
-    cfg := Config{
-        HTTPAddr:    envOr(&quot;HTTP_ADDR&quot;, &quot;:8080&quot;),
-        DatabaseURL: os.Getenv(&quot;DATABASE_URL&quot;),
-        JWTSecret:   os.Getenv(&quot;JWT_SECRET&quot;),
-    }
-    switch {
-    case cfg.DatabaseURL == &quot;&quot;:
-        return Config{}, errors.New(&quot;DATABASE_URL is required&quot;)
-    case cfg.JWTSecret == &quot;&quot;:
-        return Config{}, errors.New(&quot;JWT_SECRET is required&quot;)
-    }
-    return cfg, nil
-}
-
-func envOr(key, fallback string) string {
-    if v := os.Getenv(key); v != &quot;&quot; {
-        return v
-    }
-    return fallback
-}
-
-func main() {
-    cfg, err := loadConfig()
-    if err != nil {
-        fmt.Fprintln(os.Stderr, err)
-        os.Exit(1)
-    }
-    _ = cfg
-}</code></pre>
-<p>Шаблон <code>.env.example</code> описывает переменные без реальных
-значений; <code>cp .env.example .env</code> — точка входа из
-<code>BOOK_CONTEXT.md</code> §2.2.</p>
-<p><strong>Логи: <code>log/slog</code>.</strong> <code>slog</code> —
-структурированные логи из stdlib. Запись состоит из времени, уровня,
-сообщения и атрибутов <code>key=value</code>; handler решает, как её
-сериализовать. В проде — JSON:
-<code>NewJSONHandler(os.Stdout, &amp;slog.HandlerOptions{Level: slog.LevelInfo, AddSource: true})</code>;
-локально — <code>NewTextHandler</code>. <code>slog.New(handler)</code>
-создаёт logger, <code>slog.SetDefault</code> меняет глобальный. Request
-ID middleware — в §3.2; здесь — как настроить logger и handler.</p>
-<p><strong>Методы <code>Logger</code>.</strong></p>
-<table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Метод</th>
-<th>Что делает</th>
-<th>Когда использовать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>Debug</code>, <code>Info</code>, <code>Warn</code>,
-<code>Error</code></td>
-<td>пишут запись с уровнем</td>
-<td>обычные события</td>
-</tr>
-<tr class="even">
-<td><code>DebugContext</code>, <code>InfoContext</code>,
-<code>WarnContext</code>, <code>ErrorContext</code></td>
-<td>то же, но передают <code>context</code> в handler</td>
-<td>request-scoped данные</td>
-</tr>
-<tr class="odd">
-<td><code>Log(ctx, level, msg, args...)</code></td>
-<td>уровень вычисляется в рантайме</td>
-<td>обёртки, динамический уровень</td>
-</tr>
-<tr class="even">
-<td><code>LogAttrs(ctx, level, msg, attrs...)</code></td>
-<td>типизированные <code>Attr</code> без <code>any</code></td>
-<td>горячий путь, меньше аллокаций</td>
-</tr>
-<tr class="odd">
-<td><code>With(args...)</code></td>
-<td>возвращает logger с постоянными атрибутами</td>
-<td><code>service</code>, <code>request_id</code></td>
-</tr>
-<tr class="even">
-<td><code>WithGroup(name)</code></td>
-<td>группирует последующие атрибуты</td>
-<td>вложенные объекты</td>
-</tr>
-<tr class="odd">
-<td><code>Enabled(ctx, level)</code></td>
-<td>проверяет, будет ли запись</td>
-<td>дорогие вычисления</td>
-</tr>
-<tr class="even">
-<td><code>Handler()</code></td>
-<td>возвращает текущий handler</td>
-<td>обёртки, тесты</td>
-</tr>
-</tbody>
-</table>
-<p>Уровни: <code>LevelDebug</code> (-4), <code>LevelInfo</code> (0),
-<code>LevelWarn</code> (4), <code>LevelError</code> (8).
-<code>LevelVar</code> позволяет менять уровень на лету без пересоздания
-handler. Если атрибут дорогой, сначала проверьте
-<code>logger.Enabled(ctx, slog.LevelDebug)</code>.</p>
-<p><strong>Handler.</strong> Handler — приёмник записей;
-<code>Logger</code> только готовит <code>Record</code> и вызывает
-его:</p>
-<pre class="go"><code class="language-go">type Handler interface {
-    Enabled(context.Context, Level) bool
-    Handle(context.Context, Record) error
-    WithAttrs(attrs []Attr) Handler
-    WithGroup(name string) Handler
-}</code></pre>
-<p><code>Record</code> содержит <code>Time</code>, <code>Message</code>,
-<code>Level</code>, <code>PC</code> и атрибуты; <code>PC</code> —
-program counter (счётчик команд) вызывающего.
-<code>HandlerOptions</code> задаёт <code>Level</code>,
-<code>AddSource</code> и <code>ReplaceAttr</code>;
-<code>AddSource</code> добавляет атрибут <code>source</code>,
-<code>ReplaceAttr</code> редактирует или удаляет поля (пароли, токены).
-Встроенные <code>JSONHandler</code> и <code>TextHandler</code> покрывают
-почти всё; свой handler нужен для нестандартного формата, фильтрации или
-redaction.</p>
-<p><strong>Что видит handler.</strong></p>
-<table>
-<colgroup>
-<col class="col-33" />
-<col class="col-33" />
-<col class="col-33" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Что</th>
-<th>Как</th>
-<th>Зачем</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>уровень</td>
-<td><code>r.Level == slog.LevelError</code>,
-<code>&gt;= slog.LevelWarn</code></td>
-<td>фильтр, маршрутизация</td>
-</tr>
-<tr class="even">
-<td>сообщение</td>
-<td><code>switch r.Message</code>, <code>strings.Contains</code></td>
-<td>особые события</td>
-</tr>
-<tr class="odd">
-<td>caller</td>
-<td><code>runtime.CallersFrames([]uintptr{r.PC})</code></td>
-<td>файл, функция, строка</td>
-</tr>
-<tr class="even">
-<td>атрибуты</td>
-<td><code>r.Attrs(func(a slog.Attr) bool { ... })</code></td>
-<td>redaction, формат</td>
-</tr>
-<tr class="odd">
-<td>имя метода</td>
-<td>нельзя</td>
-<td><code>Record</code> не хранит <code>Info</code> vs
-<code>InfoContext</code></td>
-</tr>
-</tbody>
-</table>
-<p>Если нужно понять, какой именно вызов сработал, сравнивайте уровень и
-восстанавливайте caller по <code>PC</code>; имени метода
-<code>Info</code>/<code>InfoContext</code> в <code>Record</code> нет —
-его можно добавить только обёрткой на стороне вызова.</p>
-<p><strong>Пример handler.</strong> Он фильтрует по уровню, скрывает
-<code>password</code>, пишет caller и поддерживает
-<code>With</code>/<code>WithGroup</code>:</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import (
-    &quot;context&quot;
-    &quot;fmt&quot;
-    &quot;io&quot;
-    &quot;log/slog&quot;
-    &quot;runtime&quot;
-    &quot;strings&quot;
-    &quot;sync&quot;
-)
-
-type handler struct {
-    mu       *sync.Mutex
-    w        io.Writer
-    minLevel slog.Level
-    attrs    []slog.Attr
-    groups   []string
-}
-
-func newHandler(w io.Writer, minLevel slog.Level) *handler {
-    return &amp;handler{mu: &amp;sync.Mutex{}, w: w, minLevel: minLevel}
-}
-
-func (h *handler) Enabled(_ context.Context, level slog.Level) bool {
-    return level &gt;= h.minLevel
-}
-
-func (h *handler) Handle(_ context.Context, r slog.Record) error {
-    var b strings.Builder
-    fmt.Fprintf(&amp;b, &quot;level=%s msg=%q&quot;, r.Level, r.Message)
-    if r.PC != 0 {
-        fs := runtime.CallersFrames([]uintptr{r.PC})
-        frame, _ := fs.Next()
-        fmt.Fprintf(&amp;b, &quot; caller=%s:%d&quot;, frame.File, frame.Line)
-    }
-    for _, a := range h.attrs {
-        writeAttr(&amp;b, h.groups, a)
-    }
-    r.Attrs(func(a slog.Attr) bool {
-        writeAttr(&amp;b, h.groups, a)
-        return true
-    })
-    b.WriteByte(&#39;\n&#39;)
-    h.mu.Lock()
-    defer h.mu.Unlock()
-    _, err := io.WriteString(h.w, b.String())
-    return err
-}
-
-func writeAttr(b *strings.Builder, groups []string, a slog.Attr) {
-    if a.Key == &quot;password&quot; {
-        a.Value = slog.StringValue(&quot;***&quot;)
-    }
-    key := a.Key
-    if len(groups) &gt; 0 {
-        key = strings.Join(groups, &quot;.&quot;) + &quot;.&quot; + key
-    }
-    fmt.Fprintf(b, &quot; %s=%v&quot;, key, a.Value)
-}
-
-func (h *handler) WithAttrs(attrs []slog.Attr) slog.Handler {
-    h2 := *h
-    h2.attrs = append(append([]slog.Attr(nil), h.attrs...), attrs...)
-    return &amp;h2
-}
-
-func (h *handler) WithGroup(name string) slog.Handler {
-    h2 := *h
-    h2.groups = append(append([]string(nil), h.groups...), name)
-    return &amp;h2
-}
-
-func main() {
-    logger := slog.New(newHandler(io.Discard, slog.LevelInfo)).With(&quot;service&quot;, &quot;taskflow&quot;)
-    logger.WithGroup(&quot;http&quot;).Info(&quot;request&quot;, &quot;method&quot;, &quot;GET&quot;, &quot;password&quot;, &quot;secret&quot;)
-}</code></pre>
-<p><code>WithAttrs</code> и <code>WithGroup</code> возвращают копию, а
-не мутируют общий handler; <code>mu</code> — указатель, чтобы копии
-делили один writer. <code>Record.Clone</code> нужен, только если запись
-сохраняется после <code>Handle</code>. Handler должен быть безопасен для
-конкурентных вызовов.</p>
-<p><strong>PII и уровни.</strong> В логи не попадают пароли, токены,
-тела запросов и полные email. Уровни: <code>Debug</code> (локально),
-<code>Info</code> (норма), <code>Warn</code> (повтор, деградация),
-<code>Error</code> (требует внимания). <code>500</code> логируется с
-<code>Error</code> + request ID + внутренней ошибкой; наружу уходит
-стабильный код (§3.3).</p>
-<p><strong>Failure modes.</strong></p>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
+<p>Not applicable (no money). Timestamps use <code>timestamptz</code>; <code>created_at</code>/<code>updated_at</code> default <code>now()</code>.</p>
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
 <ul>
-<li>Секрет в дефолте конфига — утечка при пропуске env.</li>
-<li>Конфиг читается лениво по ходу запроса — рассинхрон и сложный
-запуск.</li>
-<li>Логи без request ID — инцидент не связать с запросом.</li>
-<li>PII в логах — пароль/токен утекает в сборщик.</li>
-<li><code>slog</code> в текстовом режиме на проде — нельзя фильтровать
-по полям.</li>
-<li>Непарные аргументы в <code>Info("msg", "key")</code> — в лог
-попадает <code>!BADKEY</code>, поле теряется.</li>
-<li><code>WithGroup</code> не реализован в своём handler — вложенные
-атрибуты теряют префикс.</li>
-<li>Handler мутирует общее состояние — data race под нагрузкой;
-<code>mu</code>/копии обязательны.</li>
-<li><code>Record</code> сохранён после <code>Handle</code> без
-<code>Clone</code> — атрибуты меняются под ногами.</li>
-<li><code>slog.SetDefault</code> в библиотеке — тесты и приложение
-зависят от глобального логгера.</li>
-<li><code>LogAttrs</code> и <code>Info</code> смешаны без причины —
-лишние аллокации на горячем пути.</li>
+<li>No UI / frontend; API only.</li>
+<li>No gRPC, no Kafka, no Redis, no ClickHouse (those belong to later projects).</li>
+<li>No OAuth / social login; email/password only.</li>
+<li>No file attachments, no real-time notifications, no search.</li>
 </ul>
-<p><strong>Trade-offs.</strong></p>
-<table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Решение</th>
-<th>Плюсы</th>
-<th>Минусы</th>
-<th>Когда выбирать</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>env-переменные</td>
-<td>12-factor, секреты не в репозитории</td>
-<td>нет типов и вложенности</td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>YAML/файл конфига</td>
-<td>структура, вложенность</td>
-<td>монтирование, версии схемы</td>
-<td>много сервисов, Helm</td>
-</tr>
-<tr class="odd">
-<td>падать при старте</td>
-<td>ошибка видна сразу</td>
-<td>нет «мягкого» деградирования</td>
-<td>обязательные параметры</td>
-</tr>
-<tr class="even">
-<td>дефолт для секрета</td>
-<td>локальный запуск без настройки</td>
-<td>утечка при забытом env</td>
-<td>никогда для секретов</td>
-</tr>
-<tr class="odd">
-<td><code>slog</code> JSON</td>
-<td>фильтрация по полям, парсинг</td>
-<td>хуже читается глазами</td>
-<td>прод и CI</td>
-</tr>
-<tr class="even">
-<td><code>slog</code> text</td>
-<td>читаемо в терминале</td>
-<td>нет полей для запросов</td>
-<td>только локально</td>
-</tr>
-<tr class="odd">
-<td>stdlib <code>slog</code></td>
-<td>без зависимостей, стабильный API</td>
-<td>меньше готовых интеграций</td>
-<td>этот проект</td>
-</tr>
-<tr class="even">
-<td>zap/zerolog</td>
-<td>быстрее, больше экосистемы</td>
-<td>зависимость и свой API</td>
-<td>высоконагруженный сервис</td>
-</tr>
-<tr class="odd">
-<td><code>ReplaceAttr</code></td>
-<td>redaction без handler</td>
-<td>только простые правила</td>
-<td>секреты по ключу</td>
-</tr>
-<tr class="even">
-<td>свой <code>Handler</code></td>
-<td>любой формат и маршрутизация</td>
-<td>нужно писать и тестировать</td>
-<td>нестандартный лог</td>
-</tr>
-<tr class="odd">
-<td><code>LogAttrs</code></td>
-<td>меньше аллокаций</td>
-<td>больше кода</td>
-<td>горячий путь</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Проверь себя.</strong> Зачем падать при старте, если
-<code>DATABASE_URL</code> пуст? Чем <code>Debug</code> отличается от
-<code>Info</code>? Почему request ID должен быть и в логе, и в ответе?
-Что видит handler и почему он не знает имя метода
-<code>Info</code>/<code>InfoContext</code>? Зачем нужен
-<code>WithGroup</code>?</p>
-<p><strong>Источники.</strong> <a
-href="https://pkg.go.dev/log/slog">log/slog</a> · <a
-href="https://go.dev/blog/slog">Structured Logging with slog</a> · <a
-href="https://go.dev/doc/go1.21">Go 1.21 release notes</a> · <a
-href="https://pkg.go.dev/net/http#Request">net/http Request</a></p>
-<h2 id="план-реализации">4. План реализации</h2>
-<h3 id="m0.-каркас-и-окружение-4-ч">M0. Каркас и окружение — 4 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Создать репозиторий,
-<code>go mod init github.com/&lt;user&gt;/taskflow</code>,
-<code>.gitignore</code>, <code>README.md</code>.</li>
-<li><input type="checkbox" disabled="" />
-Структура <code>cmd/api</code>, <code>internal/</code>,
-<code>migrations/</code>.</li>
-<li><input type="checkbox" disabled="" />
-Сервер-заглушка <code>cmd/api/main.go</code> (пустой
-<code>http.ServeMux</code>; <code>/healthz</code> → 200 добавлен в
-M1).</li>
-<li><input type="checkbox" disabled="" />
-<code>Makefile</code>: <code>run</code>, <code>test</code>,
-<code>lint</code> (<code>go vet</code> до M5),
-<code>migrate-up</code>.</li>
-<li><input type="checkbox" disabled="" />
-<code>.env.example</code> (<code>POSTGRES_PASSWORD</code>,
-<code>JWT_SECRET</code>, <code>HTTP_ADDR</code>); <code>.env</code> — в
-<code>.gitignore</code>.</li>
-<li><input type="checkbox" disabled="" />
-<code>docker-compose.yml</code> с PostgreSQL 19.</li>
-<li><input type="checkbox" disabled="" />
-Заготовка GitHub Actions workflow: job <code>build</code> на
-<code>push</code> и <code>pull_request</code>, без шагов сборки.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>make run</code> собирает и
-запускает сервер-заглушку;
-<code>cp .env.example .env &amp;&amp; docker compose up -d</code>
-поднимает БД, <code>pg_isready</code> возвращает
-<code>accepting connections</code>; workflow <code>ci</code> зелёный на
-<code>push</code> и <code>pull_request</code>. <code>/healthz</code>
-появится в M1.</p>
-<h3 id="m1.-http-скелет-6-ч">M1. HTTP-скелет — 6 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Конфиг из env (порт, таймауты; <code>DATABASE_URL</code> — в M2,
-<code>JWT_SECRET</code> — в M3; <code>/readyz</code> до M2 — заглушка
-200).</li>
-<li><input type="checkbox" disabled="" />
-<code>slog</code> в JSON, request ID middleware.</li>
-<li><input type="checkbox" disabled="" />
-Роутер, <code>/healthz</code>, <code>/readyz</code> (заглушка до
-M2).</li>
-<li><input type="checkbox" disabled="" />
-Таймауты сервера (<code>ReadHeaderTimeout</code>,
-<code>ReadTimeout</code>, <code>WriteTimeout</code>,
-<code>IdleTimeout</code>) и graceful shutdown.</li>
-<li><input type="checkbox" disabled="" />
-Recover middleware.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>/healthz</code> отвечает 200,
-сервер корректно завершается по SIGTERM, в логах есть request ID, есть
-тест на shutdown.</p>
-<h3 id="m2.-схема-и-доступ-к-данным-8-ч">M2. Схема и доступ к данным — 8
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Миграции: users, teams, tasks, comments, team_members (у
-<code>team_members</code> — колонка <code>role</code>; у
-<code>comments</code> — <code>task_id</code>, <code>author_id</code>,
-<code>body</code>).</li>
-<li><input type="checkbox" disabled="" />
-pgxpool с настройками (<code>MaxConns</code>, <code>MinConns</code>,
-<code>MaxConnLifetime</code>, <code>MaxConnIdleTime</code>,
-<code>HealthCheckPeriod</code>).</li>
-<li><input type="checkbox" disabled="" />
-Repo-методы для <code>tasks</code>: create/get/list/update/delete.</li>
-<li><input type="checkbox" disabled="" />
-Интеграционный тест с testcontainers: миграции с нуля и
-repo-методы.</li>
-<li><input type="checkbox" disabled="" />
-Индексы: лента (<code>team_id</code>,
-<code>created_at desc, id desc</code>), фильтр по статусу и partial
-index по <code>assignee_id</code>.</li>
-<li><input type="checkbox" disabled="" />
-<code>EXPLAIN (ANALYZE, BUFFERS)</code> для двух запросов, выводы в
-README.</li>
-</ul>
-<p><strong>Acceptance:</strong> миграции накатываются с нуля,
-интеграционный тест с testcontainers проходит.</p>
-<h3 id="m3.-аутентификация-и-crud-10-ч">M3. Аутентификация и CRUD — 10
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Регистрация/логин, bcrypt/argon2id.</li>
-<li><input type="checkbox" disabled="" />
-JWT (access) + middleware; проверка <code>exp</code>,
-<code>iss</code>/<code>aud</code>, подписи и <code>alg</code> из белого
-списка.</li>
-<li><input type="checkbox" disabled="" />
-Refresh-токен в БД с rotation и logout/revoke; access TTL 15–30
-минут.</li>
-<li><input type="checkbox" disabled="" />
-RBAC и tenant isolation: owner/admin/member, <code>team_id</code> только
-из JWT.</li>
-<li><input type="checkbox" disabled="" />
-CRUD команд и участников: создание команды (создатель →
-<code>owner</code>), список, приглашение/удаление участника, смена
-роли.</li>
-<li><input type="checkbox" disabled="" />
-CRUD задач, смена статуса, назначение исполнителя из участников
-команды.</li>
-<li><input type="checkbox" disabled="" />
-Валидация входа, единый формат ошибок
-<code>application/problem+json</code>.</li>
-<li><input type="checkbox" disabled="" />
-Комментарии к задачам.</li>
-</ul>
-<p><strong>Acceptance:</strong> e2e-сценарий в тесте: регистрация →
-логин → создание команды → задача → назначение исполнителя → комментарий
-→ закрытие.</p>
-<h3 id="m4.-production-hardening-8-ч">M4. Production hardening — 8
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-<code>Idempotency-Key</code> для <code>POST /api/v1/tasks</code>.</li>
-<li><input type="checkbox" disabled="" />
-Rate limit на логин и создание задач.</li>
-<li><input type="checkbox" disabled="" />
-Keyset-пагинация и фильтры.</li>
-<li><input type="checkbox" disabled="" />
-Оптимистичная блокировка задачи (<code>version</code>).</li>
-<li><input type="checkbox" disabled="" />
-Retry-хелпер с backoff и лимитом; тест, что 4xx не ретраится.</li>
-<li><input type="checkbox" disabled="" />
-Структурные логи без PII.</li>
-<li><input type="checkbox" disabled="" />
-Ограничение тела запроса.</li>
-</ul>
-<p><strong>Acceptance:</strong> повторный POST с тем же ключом не
-создаёт дубль; параллельное обновление даёт 409; лимит возвращает 429 с
-<code>Retry-After</code>.</p>
-<h3 id="m5.-тесты-и-ci-8-ч">M5. Тесты и CI — 8 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Unit-тесты service (table-driven).</li>
-<li><input type="checkbox" disabled="" />
-Handler-тесты через <code>httptest</code>.</li>
-<li><input type="checkbox" disabled="" />
-Интеграционные тесты с testcontainers.</li>
-<li><input type="checkbox" disabled="" />
-<code>go test -race -count=1 ./...</code>, покрытие ≥70% для
-service.</li>
-<li><input type="checkbox" disabled="" />
-<code>golangci-lint</code> + <code>go vet</code> в CI.</li>
-<li><input type="checkbox" disabled="" />
-Сборка Docker-образа в CI.</li>
-</ul>
-<p><strong>Acceptance:</strong> CI зелёный на чистом клоне, тесты не
-зависят от локальной БД.</p>
-<h3 id="m6.-документация-и-защита-6-ч">M6. Документация и защита — 6
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-OpenAPI 3.1 для всех ручек.</li>
-<li><input type="checkbox" disabled="" />
-README: запуск, env (<code>.env.example</code>), curl-примеры,
-архитектура.</li>
-<li><input type="checkbox" disabled="" />
-Runbook: что делать при 500, недоступной БД и утечке секретов/PII.</li>
-<li><input type="checkbox" disabled="" />
-Бенчмарк списка задач, результаты в README.</li>
-<li><input type="checkbox" disabled="" />
-Self-review по чек-листу, mock-интервью 45 минут.</li>
-</ul>
-<p><strong>Acceptance:</strong> на свежем клоне
-<code>cp .env.example .env &amp;&amp; docker compose up -d</code>
-поднимает API и БД без ручных правок;
-<code>curl -i localhost:8080/healthz</code> → <code>200</code>.</p>
-<h2 id="definition-of-done">5. Definition of Done</h2>
+<hr />
+<h2 id="acceptance-criteria">Acceptance Criteria</h2>
+<h3 id="m0-scaffold-and-environment-4-h">M0. Scaffold and environment — 4 h</h3>
 <ul>
-<li><code>docker compose up</code> поднимает API и БД; миграции
-применяются автоматически.</li>
-<li>Все тесты проходят с <code>-race</code>; CI зелёный.</li>
-<li>Нет секретов в репозитории; <code>.env.example</code> описывает
-переменные.</li>
-<li>OpenAPI совпадает с реализацией; контрактный тест (5 curl-примеров
-§3.3) прогоняется в CI.</li>
-<li>README содержит архитектурную схему и 5 curl-примеров.</li>
-<li>Логи структурированы, есть request ID; 500 не раскрывает
-внутренности.</li>
-<li>Есть тест на graceful shutdown и на идемпотентность.</li>
-<li>Есть демо-сценарий на 5 минут: создать команду → задачу →
-комментарий → закрыть задачу.</li>
+<li>[ ] <code>go mod init github.com/&lt;user&gt;/taskflow</code>; <code>cmd/api/main.go</code>, <code>internal/</code>, <code>migrations/</code> exist.</li>
+<li>[ ] <code>Makefile</code> targets <code>run</code>, <code>test</code>, <code>lint</code>, <code>migrate-up</code>, <code>compose-up</code>, <code>compose-down</code>.</li>
+<li>[ ] <code>docker-compose.yml</code> starts <code>postgres:19-alpine</code>; <code>make compose-up</code> brings it up.</li>
+<li>[ ] <code>.env.example</code> lists all variables; <code>.env</code> is in <code>.gitignore</code>.</li>
+<li>[ ] <code>go vet ./...</code> passes; CI workflow stub is green on <code>push</code>/<code>pull_request</code>.</li>
+<li>[ ] <strong>Verification:</strong> <code>make compose-up &amp;&amp; make migrate-up &amp;&amp; make run</code>; <code>curl -i localhost:8080/healthz</code> → <code>200</code>.</li>
 </ul>
-<h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
-интервью</h2>
+<h3 id="m1-http-skeleton-6-h">M1. HTTP skeleton — 6 h</h3>
 <ul>
-<li>Почему handler не ходит в БД напрямую?</li>
-<li>Где объявлять интерфейс repo и почему?</li>
-<li>Что произойдёт, если убрать <code>ReadHeaderTimeout</code>?</li>
-<li>Чем 401 отличается от 403, а 409 от 422?</li>
-<li>Как вы тестируете SQL, если нет реальной БД?</li>
-<li>Почему <code>OFFSET</code> плохо масштабируется?</li>
-<li>Как работает оптимистичная блокировка и что вернуть при
-конфликте?</li>
-<li>Как сделать идемпотентным <code>POST /tasks</code>?</li>
-<li>Что будет с in-flight запросами при <code>Shutdown</code>?</li>
-<li>Как вы поймёте, что запрос тормозит: метрики, логи или трейсы?</li>
-<li>Как вы храните пароль и почему нельзя хешировать его SHA-256?</li>
-<li>Чем JWT отличается от session в БД и что делать при отзыве
-токена?</li>
+<li>[ ] Config from env (<code>HTTP_ADDR</code>, <code>DATABASE_URL</code>, <code>JWT_SECRET</code>, <code>LOG_LEVEL</code>).</li>
+<li>[ ] <code>slog</code> JSON logging with request ID middleware.</li>
+<li>[ ] Router with <code>/healthz</code> → <code>200</code> and <code>/readyz</code> → <code>200</code> (stub until M2).</li>
+<li>[ ] Server timeouts + graceful shutdown on <code>SIGTERM</code> (drain ≤ 10 s).</li>
+<li>[ ] Recovery middleware returns <code>500</code> without internals on panic.</li>
+<li>[ ] <strong>Verification:</strong> <code>/healthz</code> returns <code>200</code>; <code>SIGTERM</code> shuts down cleanly; logs contain a request ID; shutdown test passes.</li>
 </ul>
-<h2 id="источники">7. Источники</h2>
+<h3 id="m2-schema-and-data-access-8-h">M2. Schema and data access — 8 h</h3>
 <ul>
-<li><a href="https://go.dev/ref/spec">Go spec</a> · <a
-href="https://go.dev/doc/effective_go">Effective Go</a></li>
-<li><a href="https://pkg.go.dev/net/http">net/http</a> · <a
-href="https://go.dev/blog/routing-enhancements">Go 1.22 routing</a></li>
-<li><a href="https://www.postgresql.org/docs/current/">PostgreSQL
-docs</a> · <a href="https://use-the-index-luke.com/">Use The Index,
-Luke!</a></li>
-<li><a href="https://github.com/jackc/pgx">pgx</a> · <a
-href="https://sqlc.dev/">sqlc</a> · <a
-href="https://github.com/pressly/goose">goose</a></li>
-<li><a href="https://golang.testcontainers.org/">testcontainers-go</a> ·
-<a href="https://pkg.go.dev/net/http/httptest">httptest</a></li>
-<li><a href="https://golangci-lint.run/">golangci-lint</a> · <a
-href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/">OWASP
-API Security</a></li>
-<li><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110: HTTP
-Semantics</a></li>
+<li>[ ] Migrations: <code>users</code>, <code>teams</code>, <code>team_members</code>, <code>tasks</code>, <code>comments</code> with FKs and <code>on delete cascade</code>.</li>
+<li>[ ] <code>pgxpool</code> with <code>MaxConns/MinConns/MaxConnLifetime/MaxConnIdleTime/HealthCheckPeriod</code>.</li>
+<li>[ ] Repo methods: task create/get/list/update/delete.</li>
+<li>[ ] Integration test with testcontainers (migrations from scratch + repo methods).</li>
+<li>[ ] Indexes: <code>(team_id, created_at desc, id desc)</code>, <code>(team_id, status, created_at desc, id desc)</code>, partial on <code>assignee_id</code>.</li>
+<li>[ ] <code>EXPLAIN (ANALYZE, BUFFERS)</code> for two queries, output in README.</li>
+<li>[ ] <strong>Verification:</strong> migrations apply from scratch; testcontainers integration test passes.</li>
 </ul>
-<h2 id="что-дальше">8. Что дальше</h2>
+<h3 id="m3-authentication-and-crud-10-h">M3. Authentication and CRUD — 10 h</h3>
 <ul>
-<li><strong>Вы уже умеете:</strong> поднимать сервис с PostgreSQL одной
-командой, гонять запросы через слои handler → service → repo,
-тестировать unit/<code>httptest</code>/testcontainers, закрывать деплой
-graceful shutdown и CI.</li>
-<li><strong>Глава 02 добавляет:</strong> второй процесс
-(relay/consumer), брокер Kafka, outbox, кэш Redis, аналитику ClickHouse
-и гарантии доставки событий.</li>
-<li><strong>Возьмите с собой:</strong> структуру
-<code>cmd/</code>/<code>internal/</code>, <code>Makefile</code>,
-compose-подход, <code>pgxpool</code>, request ID, testcontainers и
-CI-пайплайн.</li>
-<li><strong>Не переносите:</strong> auth/RBAC и схему TaskFlow — в главе
-02 событийная схема и нет команд/задач.</li>
-<li><strong>Почему это логично:</strong> TaskFlow уже умеет
-идемпотентность, но у него один writer; Pulse добавляет второго writer’а
-и брокер, поэтому там нужен outbox (§3.3 главы 02).</li>
-<li><strong>Проверьте перед стартом:</strong> <code>go version</code>
-(1.27), <code>docker compose version</code>,
-<code>psql --version</code>; запустите
-<code>docker compose up -d &amp;&amp; make migrate-up &amp;&amp; make test</code>
-в TaskFlow.</li>
+<li>[ ] Registration/login, bcrypt/argon2id, JWT (access TTL 15–30 min).</li>
+<li>[ ] JWT middleware verifies <code>exp</code>, <code>iss</code>/<code>aud</code>, signature, <code>alg</code> allowlist.</li>
+<li>[ ] RBAC + tenant isolation: <code>team_id</code> only from JWT; foreign <code>id</code> → <code>404</code>.</li>
+<li>[ ] Team/member CRUD; creator → <code>owner</code>.</li>
+<li>[ ] Task CRUD, status changes, assignee must be a team member.</li>
+<li>[ ] Task comments; validation; <code>application/problem+json</code> error format.</li>
+<li>[ ] <strong>Verification:</strong> e2e test: register → login → create team → task → assign → comment → close.</li>
 </ul>
-
+<h3 id="m4-production-hardening-8-h">M4. Production hardening — 8 h</h3>
+<ul>
+<li>[ ] <code>Idempotency-Key</code> on <code>POST /tasks</code> (reserve key in DB before operation).</li>
+<li>[ ] Rate limit: login and task creation → <code>429</code> + <code>Retry-After</code>.</li>
+<li>[ ] Keyset pagination and filters.</li>
+<li>[ ] Optimistic task locking on <code>version</code> → <code>409</code>/<code>412</code>.</li>
+<li>[ ] Retry helper with backoff; 4xx not retried.</li>
+<li>[ ] Structured logs without PII; request body limit 1 MiB.</li>
+<li>[ ] <strong>Verification:</strong> repeated POST with same key → no duplicate; concurrent update → <code>409</code>; limit → <code>429</code> with <code>Retry-After</code>.</li>
+</ul>
+<h3 id="m5-tests-and-ci-8-h">M5. Tests and CI — 8 h</h3>
+<ul>
+<li>[ ] Service unit tests (table-driven).</li>
+<li>[ ] Handler tests via <code>httptest</code>.</li>
+<li>[ ] Integration tests with testcontainers.</li>
+<li>[ ] <code>go test -race -count=1 ./...</code>; service coverage ≥ 70%.</li>
+<li>[ ] <code>golangci-lint</code> + <code>go vet</code> in CI; Docker image build in CI.</li>
+<li>[ ] <strong>Verification:</strong> CI green on a fresh clone; tests do not depend on a local DB.</li>
+</ul>
+<h3 id="m6-documentation-and-defense-6-h">M6. Documentation and defense — 6 h</h3>
+<ul>
+<li>[ ] OpenAPI 3.1 for all endpoints; contract test (5 curl examples) in CI.</li>
+<li>[ ] README: startup, <code>.env.example</code>, curl examples, architecture diagram.</li>
+<li>[ ] Runbook: 500, unreachable DB, secret/PII leak.</li>
+<li>[ ] Task list benchmark results in README.</li>
+<li>[ ] Self-review + 45-minute mock interview.</li>
+<li>[ ] <strong>Verification:</strong> fresh clone: <code>cp .env.example .env &amp;&amp; docker compose up -d</code>; <code>curl -i localhost:8080/healthz</code> → <code>200</code>.</li>
+</ul>
+<h3 id="definition-of-done">Definition of Done</h3>
+<ul>
+<li>[ ] <code>docker compose up</code> brings up API + DB; migrations applied automatically.</li>
+<li>[ ] All tests pass with <code>-race</code>; CI green.</li>
+<li>[ ] No secrets in repo; <code>.env.example</code> documents variables.</li>
+<li>[ ] OpenAPI matches implementation; contract test runs in CI.</li>
+<li>[ ] README has architecture diagram + 5 curl examples.</li>
+<li>[ ] Structured logs with request ID; <code>500</code> does not reveal internals.</li>
+<li>[ ] Tests for graceful shutdown and idempotency exist.</li>
+<li>[ ] 5-minute demo: create team → task → comment → close task.</li>
+</ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="../../lessons/0000-course-map.html">← Маршрут курса</a>
-    <a class="next" href="../../lessons/0002-project-pulse.html">Проект 02 · Pulse →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="../../lessons/0000-course-map.html">← Course route</a>
+    <a class="next" href="../../lessons/0002-project-pulse.html">Project 02 · Pulse →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 01, план и теория. Канонический исходник: <code>PROJECT.md</code>
-  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+  <p>Middle Go · project 01, plan and theory. Canonical source: <code>PROJECT.md</code>
+  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
-<script src="../../assets/highlight-languages/dockerfile.min.js" defer></script>
-<script src="../../assets/highlight-languages/json.min.js" defer></script>
-<script src="../../assets/highlight-languages/yaml.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>
 <script src="../../assets/progress-data.js" defer></script>
 <script src="../../assets/progress.js" defer></script>

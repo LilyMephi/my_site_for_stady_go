@@ -1,38 +1,38 @@
 # Mesh
 
-Три gRPC-сервиса (`auth`, `catalog`, `orders`), REST-шлюз и деплой в Kubernetes через Helm.
+Three gRPC services (`auth`, `catalog`, `orders`), a REST gateway, and deployment to Kubernetes via Helm.
 
-## Запуск
+## Running
 
 ```bash
 make proto        # buf generate
-make kind-up      # локальный кластер
+make kind-up      # local cluster
 make deploy       # helm upgrade --install
 make smoke        # grpcurl + curl
 ```
 
-## Документация
+## Documentation
 
-- **[PROJECT.md](./PROJECT.md)** — теория protobuf/gRPC/K8s, архитектура и план по milestone'ам.
-- **[theory.html](./theory.html)** — та же теория в виде отдельного сайта: навигация, подсветка кода, кнопка «скопировать код».
-- [Брифинг проекта](../../lessons/0003-project-mesh.html) — урок с quiz.
-- [Карта стека](../../reference/stack-map.html) — зачем gRPC и K8s рынку.
+- **[PROJECT.md](./PROJECT.md)** — protobuf/gRPC/K8s theory, architecture, and milestone plan.
+- **[theory.html](./theory.html)** — the same theory as a standalone site: navigation, syntax highlighting, "copy code" button.
+- [Project briefing](../../lessons/0003-project-mesh.html) — lesson with quiz.
+- [Stack map](../../reference/stack-map.html) — why the market needs gRPC and K8s.
 
-## Стек
+## Stack
 
 Go · gRPC · protobuf · buf · grpc-gateway · PostgreSQL · Kubernetes (kind) · Helm · OpenTelemetry · Jaeger.
 
-## Статус
+## Status
 
-- [ ] M0. Контракты
-- [ ] M1. Auth-сервис
-- [ ] M2. Catalog и Orders
+- [ ] M0. Contracts
+- [ ] M1. Auth service
+- [ ] M2. Catalog and Orders
 - [ ] M3. REST gateway
 - [ ] M4. Kubernetes + Helm
-- [ ] M5. Observability и resilience
-- [ ] M6. Тесты и документация
+- [ ] M5. Observability and resilience
+- [ ] M6. Tests and documentation
 
 ## Definition of Done
 
-`make kind-up && make deploy` поднимает сервисы; в Jaeger виден сквозной трейс; readiness и liveness разделены;
-полный чек-лист — в [PROJECT.md §5](./PROJECT.md#5-definition-of-done).
+`make kind-up && make deploy` brings up the services; an end-to-end trace is visible in Jaeger; readiness and liveness are separated;
+the full checklist is in [PROJECT.md §5](./PROJECT.md#5-definition-of-done).

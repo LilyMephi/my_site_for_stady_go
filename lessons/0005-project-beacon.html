@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные тесты. Вы научитесь находить bottleneck по профилю и доказывать…">
+<meta name="description" content="Performance lab: baseline, pprof, benchmarks, metrics, traces, SLOs, and load tests. You will learn to find the bottleneck from a profile and prove improvement…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0005-project-beacon.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Проект 05 — Beacon | Middle Go">
-<meta property="og:description" content="Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные тесты. Вы научитесь находить bottleneck по профилю и доказывать…">
+<meta property="og:title" content="Project 05 — Beacon | Middle Go">
+<meta property="og:description" content="Performance lab: baseline, pprof, benchmarks, metrics, traces, SLOs, and load tests. You will learn to find the bottleneck from a profile and prove improvement…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0005-project-beacon.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Проект 05 — Beacon | Middle Go</title>
+<title>Project 05 — Beacon | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,146 +52,146 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 05</p>
-  <p class="kicker">Проект 05 · middle+ · 40–50 часов</p>
-  <h1>Beacon: цифры вместо ощущений</h1>
-  <p class="lede">Лаборатория производительности: baseline, pprof, бенчмарки, метрики, трейсы, SLO и нагрузочные
-  тесты. Вы научитесь находить bottleneck по профилю и доказывать улучшение графиком, а не словами.</p>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 05</p>
+  <p class="kicker">Project 05 · middle+ · 40–50 hours</p>
+  <h1>Beacon: numbers instead of gut feelings</h1>
+  <p class="lede">Performance lab: baseline, pprof, benchmarks, metrics, traces, SLOs, and load tests. You will learn
+  to find the bottleneck from a profile and prove improvement with a graph, not words.</p>
 
   <div class="button-row">
-    <a class="button primary" href="../projects/05-beacon/task.html">Задание</a>
-    <a class="button" href="../projects/05-beacon/steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="../projects/05-beacon/theory.html">Теория</a>
+    <a class="button primary" href="../projects/05-beacon/task.html">Task</a>
+    <a class="button" href="../projects/05-beacon/steps.html">Implementation steps</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Theory</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">Измеряемая система</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">pprof · k6 · Prometheus · OTel</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">Аллокации · GC · SLO</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">Отчёт «до/после» + дашборд</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">Measurable system</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">pprof · k6 · Prometheus · OTel</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">Allocations · GC · SLO</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">Before/after report + dashboard</span></div>
   </div>
 
-  <h2 id="why">Зачем это рынку</h2>
-  <p>Highload и профилирование — ядро российского рынка (Ozon, SearchInform, САЛАИР), а observability обязательна
-  в <strong>58%</strong> зарубежных вакансий. В выборке есть performance-роль Salesforce с вилкой $148–246k.
-  Умение находить bottleneck по профилю, а не «оптимизировать наугад», — ключевой дифференциатор.</p>
-  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.html">анализ рынка</a>, §2.3, §5.</p>
+  <h2 id="why">Why the market needs this</h2>
+  <p>Highload and profiling are at the core of the Russian market (Ozon, SearchInform, SALAIR), and observability is mandatory
+  in <strong>58%</strong> of international job postings. The sample includes a Salesforce performance role with a $148–246k range.
+  The ability to find a bottleneck from a profile rather than “optimizing blindly” is a key differentiator.</p>
+  <p class="small">Source: <a class="button ghost button-inline" href="../reference/market.html">market analysis</a>, §2.3, §5.</p>
 
-  <h2 id="learn">Что вы освоите</h2>
+  <h2 id="learn">What you will learn</h2>
   <ul class="checklist">
-    <li>Бенчмарки с <code>benchstat</code>, а не «на глаз».</li>
-    <li>CPU/heap/allocs/block/mutex/goroutine профили.</li>
-    <li>Escape analysis, аллокации, <code>sync.Pool</code>, GC-тюнинг.</li>
-    <li>Поиск утечек горутин через профиль и <code>goleak</code>.</li>
+    <li>Benchmarks with <code>benchstat</code>, not guesswork.</li>
+    <li>CPU/heap/allocs/block/mutex/goroutine profiles.</li>
+    <li>Escape analysis, allocations, <code>sync.Pool</code>, GC tuning.</li>
+    <li>Finding goroutine leaks via profiles and <code>goleak</code>.</li>
     <li>k6, open model, p99, coordinated omission.</li>
-    <li>RED-метрики, SLO, error budget, burn-rate алерты.</li>
+    <li>RED metrics, SLOs, error budget, burn-rate alerts.</li>
   </ul>
 
   <div class="callout tip">
-    <span class="callout-title">PostgreSQL глубже</span>
-    <p>Планы, индексы, MVCC, VACUUM и пул соединений:</p>
+    <span class="callout-title">PostgreSQL in depth</span>
+    <p>Plans, indexes, MVCC, VACUUM, and connection pools:</p>
     <div class="button-row">
-      <a class="button ghost" href="../postgresql/05-performance-mvcc.html">производительность</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">pgxpool и наблюдаемость</a>
+      <a class="button ghost" href="../postgresql/05-performance-mvcc.html">performance</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">pgxpool and observability</a>
     </div>
   </div>
 
-  <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/05-beacon/theory.html">theory.html</a>. Пять идей:</p>
+  <h2 id="theory">Theory in 10 minutes</h2>
+  <p>Full theory is in <a class="button ghost button-inline" href="../projects/05-beacon/theory.html">theory.html</a>. Five ideas:</p>
 
-  <h3>1. Сначала измерь, потом меняй</h3>
-  <p>Baseline → гипотеза → профиль → одно изменение → повторное измерение. Без профиля это гадание, а не
-  оптимизация.</p>
+  <h3>1. Measure first, then change</h3>
+  <p>Baseline → hypothesis → profile → one change → measure again. Without a profile it's guesswork, not
+  optimization.</p>
 
-  <h3>2. Аллокации часто важнее наносекунд</h3>
-  <p><code>b.ReportAllocs()</code> и <code>-benchmem</code> показывают цену памяти. Меньше аллокаций — меньше
-  работы GC и лучше хвост latency. Проверяйте escape analysis
+  <h3>2. Allocations often matter more than nanoseconds</h3>
+  <p><code>b.ReportAllocs()</code> and <code>-benchmem</code> show the memory cost. Fewer allocations means less
+  GC work and a better latency tail. Check escape analysis
   (<code>go build -gcflags="-m"</code>).</p>
 
-  <h3>3. pprof отвечает на разные вопросы</h3>
-  <p><code>profile</code> — CPU, <code>heap</code> — живые объекты, <code>allocs</code> — все аллокации,
-  <code>goroutine</code> — утечки и блокировки, <code>block/mutex</code> — contention. Не путайте heap и allocs.</p>
+  <h3>3. pprof answers different questions</h3>
+  <p><code>profile</code> — CPU, <code>heap</code> — live objects, <code>allocs</code> — all allocations,
+  <code>goroutine</code> — leaks and blocking, <code>block/mutex</code> — contention. Don't confuse heap and allocs.</p>
 
-  <h3>4. Среднее latency врёт</h3>
-  <p>Смотрите p50/p95/p99. Генератор, который ждёт ответа, занижает хвост (coordinated omission); используйте
-  <code>constant-arrival-rate</code> в k6.</p>
+  <h3>4. Average latency lies</h3>
+  <p>Look at p50/p95/p99. A generator that waits for a response underreports the tail (coordinated omission); use
+  <code>constant-arrival-rate</code> in k6.</p>
 
-  <h3>5. SLO — это бюджет, а не лозунг</h3>
-  <p>SLI — измерение, SLO — цель, error budget — допустимая доля ошибок. Алерт по burn rate: бюджет сгорает
-  быстро — страница, медленно — тикет. Иначе on-call утонет в шуме.</p>
+  <h3>5. SLO is a budget, not a slogan</h3>
+  <p>SLI is a measurement, SLO is a target, error budget is the acceptable error share. Alert on burn rate: budget burning
+  fast — page, slow — ticket. Otherwise on-call drowns in noise.</p>
 
   <div class="callout tip">
-    <span class="callout-title">Правило проекта</span>
-    <p>Каждая оптимизация оформляется как эксперимент: гипотеза, профиль, изменение, <code>benchstat</code> или
-    график p99. Нет доказательства — нет оптимизации.</p>
+    <span class="callout-title">Project rule</span>
+    <p>Every optimization is framed as an experiment: hypothesis, profile, change, <code>benchstat</code> or
+    p99 graph. No evidence — no optimization.</p>
   </div>
 
-  <h2 id="task">Задание</h2>
-  <p>Задание и пункты исполнения вынесены на отдельные страницы: описание — что сделать и по каким
-  критериям примут; пункты исполнения — 7 milestone'ов с задачами и acceptance-критериями.</p>
+  <h2 id="task">Task</h2>
+  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
+  the steps are 7 milestones with tasks and acceptance criteria.</p>
   <div class="button-row">
-    <a class="button primary" href="../projects/05-beacon/task.html">Описание задания</a>
-    <a class="button" href="../projects/05-beacon/steps.html">Пункты исполнения · 7 шагов</a>
-    <a class="button ghost" href="../projects/05-beacon/theory.html">Теория проекта</a>
-    <a class="button ghost" href="../projects/05-beacon/plan.html">Полный план и теория</a>
+    <a class="button primary" href="../projects/05-beacon/task.html">Task description</a>
+    <a class="button" href="../projects/05-beacon/steps.html">Steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/05-beacon/theory.html">Project theory</a>
+    <a class="button ghost" href="../projects/05-beacon/plan.html">Full plan and theory</a>
   </div>
 
-  <h2 id="quiz">Проверьте себя</h2>
+  <h2 id="quiz">Test yourself</h2>
 
-  <div class="quiz" data-quiz data-explanation="heap показывает живые объекты на момент снятия профиля, allocs — все аллокации за период. Для поиска GC pressure нужен allocs.">
-    <p class="quiz-q">1. Что показывает профиль <code>heap</code>?</p>
+  <div class="quiz" data-quiz data-explanation="heap shows live objects at the moment the profile is taken, while allocs shows all allocations over a period. To find GC pressure you need allocs.">
+    <p class="quiz-q">1. What does the <code>heap</code> profile show?</p>
     <div class="quiz-options">
-      <button data-correct="false">Профиль CPU</button>
-      <button data-correct="true">Живые объекты</button>
-      <button data-correct="false">Сетевые пакеты</button>
-      <button data-correct="false">Логи приложения</button>
+      <button data-correct="false">CPU profile</button>
+      <button data-correct="true">Live objects</button>
+      <button data-correct="false">Network packets</button>
+      <button data-correct="false">Application logs</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="GOMEMLIMIT — мягкий лимит: GC начинает работать агрессивнее, но жёсткой гарантии против OOM нет.">
-    <p class="quiz-q">2. Что делает <code>GOMEMLIMIT</code>?</p>
+  <div class="quiz" data-quiz data-explanation="GOMEMLIMIT is a soft limit: GC starts working more aggressively, but there is no hard guarantee against OOM.">
+    <p class="quiz-q">2. What does <code>GOMEMLIMIT</code> do?</p>
     <div class="quiz-options">
-      <button data-correct="false">Жёсткий лимит CPU</button>
-      <button data-correct="true">Мягкий лимит памяти</button>
-      <button data-correct="false">Полный запрет GC</button>
-      <button data-correct="false">Ускоритель всей сборки</button>
+      <button data-correct="false">Hard CPU limit</button>
+      <button data-correct="true">Soft memory limit</button>
+      <button data-correct="false">Disables GC completely</button>
+      <button data-correct="false">Speeds up the entire build</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="Среднее скрывает хвост: редкие медленные запросы — это и есть боль пользователей. Поэтому смотрят p99.">
-    <p class="quiz-q">3. Почему смотрят p99, а не среднее?</p>
+  <div class="quiz" data-quiz data-explanation="Averages hide the tail: rare slow requests are exactly what users feel. That's why we look at p99.">
+    <p class="quiz-q">3. Why look at p99 instead of the average?</p>
     <div class="quiz-options">
-      <button data-correct="true">Среднее скрывает хвост</button>
-      <button data-correct="false">p99 проще считать</button>
-      <button data-correct="false">Среднее всегда завышено</button>
-      <button data-correct="false">p99 не зависит</button>
+      <button data-correct="true">The average hides the tail</button>
+      <button data-correct="false">p99 is easier to calculate</button>
+      <button data-correct="false">The average is always inflated</button>
+      <button data-correct="false">p99 is independent</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <h2 id="source">Первоисточник</h2>
+  <h2 id="source">Primary source</h2>
   <div class="source-card">
-    <span class="label">Читать до M2</span>
+    <span class="label">Read before M2</span>
     <h3><a href="https://go.dev/blog/pprof">Profiling Go Programs</a></h3>
-    <p>Официальный разбор pprof на реальном примере. После него — <a href="https://go.dev/doc/diagnostics">Go
-    Diagnostics</a> и главы Google SRE Book про SLO и error budget.</p>
+    <p>Official walkthrough of pprof on a real example. After that — <a href="https://go.dev/doc/diagnostics">Go
+    Diagnostics</a> and the Google SRE Book chapters on SLOs and error budgets.</p>
   </div>
 
   <div class="callout">
-    <span class="callout-title">Спросите учителя</span>
-    <p>Профиль показывает непонятный hotspot? p99 не улучшается? Принесите профиль и сценарий нагрузки — разберём
-    вместе.</p>
+    <span class="callout-title">Ask the teacher</span>
+    <p>Does the profile show an unclear hotspot? Is p99 not improving? Bring the profile and load scenario — we'll work
+    through it together.</p>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="0004-project-ledger.html">← Проект 04 · Ledger</a>
-    <a class="next" href="0006-project-operator.html">Проект 06 · Operator →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="0004-project-ledger.html">← Project 04 · Ledger</a>
+    <a class="next" href="0006-project-operator.html">Project 06 · Operator →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 05. Полная теория и план: <a href="../projects/05-beacon/plan.html">план и теория</a>.</p>
+  <p>Middle Go · project 05. Full theory and plan: <a href="../projects/05-beacon/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

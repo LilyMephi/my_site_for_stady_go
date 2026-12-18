@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Capstone курса: документация → chunking → эмбеддинги → pgvector → hybrid retrieval → ответ с цитатами. Вы докажете качество recall@k и стоимостью, а не «на…">
+<meta name="description" content="Course capstone: docs → chunking → embeddings → pgvector → hybrid retrieval → answer with citations. You will prove quality with recall@k and cost, not “by…">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/lessons/0008-project-sage.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Проект 08 — Sage | Middle Go">
-<meta property="og:description" content="Capstone курса: документация → chunking → эмбеддинги → pgvector → hybrid retrieval → ответ с цитатами. Вы докажете качество recall@k и стоимостью, а не «на…">
+<meta property="og:title" content="Project 08 — Sage | Middle Go">
+<meta property="og:description" content="Course capstone: docs → chunking → embeddings → pgvector → hybrid retrieval → answer with citations. You will prove quality with recall@k and cost, not “by…">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/lessons/0008-project-sage.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Проект 08 — Sage | Middle Go</title>
+<title>Project 08 — Sage | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,147 +52,147 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="0000-course-map.html">Курс</a><span>/</span>Проект 08</p>
-  <p class="kicker">Проект 08 · capstone · 55–65 часов</p>
-  <h1>Sage: RAG, который можно измерить</h1>
-  <p class="lede">Capstone курса: документация → chunking → эмбеддинги → pgvector → hybrid retrieval → ответ
-  с цитатами. Вы докажете качество recall@k и стоимостью, а не «на глаз».</p>
+  <p class="breadcrumbs"><a href="0000-course-map.html">Course</a><span>/</span>Project 08</p>
+  <p class="kicker">Project 08 · capstone · 55–65 hours</p>
+  <h1>Sage: measurable RAG</h1>
+  <p class="lede">Course capstone: docs → chunking → embeddings → pgvector → hybrid retrieval → answer with
+  citations. You will prove quality with recall@k and cost, not “by eye”.</p>
 
   <div class="button-row">
-    <a class="button primary" href="../projects/08-sage/task.html">Задание</a>
-    <a class="button" href="../projects/08-sage/steps.html">Пункты исполнения</a>
-    <a class="button ghost" href="../projects/08-sage/theory.html">Теория</a>
+    <a class="button primary" href="../projects/08-sage/task.html">Task</a>
+    <a class="button" href="../projects/08-sage/steps.html">Implementation steps</a>
+    <a class="button ghost" href="../projects/08-sage/theory.html">Theory</a>
   </div>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Цель</span><span class="value">RAG-сервис с eval</span></div>
-    <div class="meta"><span class="label">Стек</span><span class="value">Go · pgvector · Kafka · OTel</span></div>
-    <div class="meta"><span class="label">Темы</span><span class="value">Chunking · retrieval · eval</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">RAG + golden set + Helm</span></div>
+    <div class="meta"><span class="label">Goal</span><span class="value">RAG service with eval</span></div>
+    <div class="meta"><span class="label">Stack</span><span class="value">Go · pgvector · Kafka · OTel</span></div>
+    <div class="meta"><span class="label">Topics</span><span class="value">Chunking · retrieval · eval</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">RAG + golden set + Helm</span></div>
   </div>
 
-  <h2 id="why">Зачем это рынку</h2>
-  <p>AI/LLM-интеграции — растущий сегмент и в РФ, и за рубежом: Яндекс ищет Go + Python + RAG/векторный поиск.
-  Go здесь — язык оркестрации: API, ingestion, кэш, очереди, наблюдаемость. Ценность Go-инженера — надёжный
-  пайплайн и контроль стоимости, а не промпт в вакууме.</p>
-  <p class="small">Источник: <a class="button ghost button-inline" href="../reference/market.html">анализ рынка</a>, §4, §5.</p>
+  <h2 id="why">Why the market needs this</h2>
+  <p>AI/LLM integrations are a growing segment both in Russia and abroad: Yandex is looking for Go + Python + RAG/vector search.
+  Go here is the orchestration language: API, ingestion, cache, queues, observability. A Go engineer's value is a reliable
+  pipeline and cost control, not a prompt in a vacuum.</p>
+  <p class="small">Source: <a class="button ghost button-inline" href="../reference/market.html">market analysis</a>, §4, §5.</p>
 
-  <h2 id="learn">Что вы освоите</h2>
+  <h2 id="learn">What you will learn</h2>
   <ul class="checklist">
-    <li>RAG как пайплайн: ingest → chunk → embed → retrieve → generate → evaluate.</li>
-    <li>Chunking: recursive, overlap, parent-child, метаданные.</li>
-    <li>Эмбеддинги: batch, кэш, нормализация, версия модели.</li>
-    <li>pgvector: HNSW, distance, фильтры, recall vs latency.</li>
-    <li>Hybrid search (полнотекст + vector), RRF, rerank.</li>
+    <li>RAG as a pipeline: ingest → chunk → embed → retrieve → generate → evaluate.</li>
+    <li>Chunking: recursive, overlap, parent-child, metadata.</li>
+    <li>Embeddings: batching, cache, normalization, model versioning.</li>
+    <li>pgvector: HNSW, distance, filters, recall vs latency.</li>
+    <li>Hybrid search (full-text + vector), RRF, rerank.</li>
     <li>Eval: golden set, recall@k, faithfulness, cost.</li>
   </ul>
 
   <div class="callout tip">
-    <span class="callout-title">PostgreSQL глубже</span>
-    <p>GIN, JSONB и чтение планов — в разделе PostgreSQL. Векторный индекс pgvector — отдельная тема:</p>
+    <span class="callout-title">PostgreSQL in depth</span>
+    <p>GIN, JSONB, and reading plans are in the PostgreSQL section. The pgvector vector index is a separate topic:</p>
     <div class="button-row">
-      <a class="button ghost" href="../postgresql/05-performance-mvcc.html">индексы и EXPLAIN</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">pgx и тесты</a>
+      <a class="button ghost" href="../postgresql/05-performance-mvcc.html">indexes and EXPLAIN</a> <a class="button ghost" href="../postgresql/06-go-ecosystem.html">pgx and tests</a>
     </div>
   </div>
 
-  <h2 id="theory">Теория за 10 минут</h2>
-  <p>Полная теория — в <a class="button ghost button-inline" href="../projects/08-sage/theory.html">theory.html</a>. Пять идей:</p>
+  <h2 id="theory">Theory in 10 minutes</h2>
+  <p>Full theory is in <a class="button ghost button-inline" href="../projects/08-sage/theory.html">theory.html</a>. Five ideas:</p>
 
-  <h3>1. Качество RAG — это retrieval</h3>
-  <p>Если нужный фрагмент не найден, никакой prompt не спасёт. Сначала измеряйте recall@k, потом улучшайте
-  генерацию. Большая часть усилий — в ingestion, chunking и поиск.</p>
+  <h3>1. RAG quality is retrieval</h3>
+  <p>If the right fragment isn't found, no prompt can save it. Measure recall@k first, then improve
+  generation. Most of the effort goes into ingestion, chunking, and search.</p>
 
-  <h3>2. Chunking решает больше, чем модель</h3>
-  <p>Фрагмент должен содержать законченную мысль и ссылку на источник. Recursive + overlap + метаданные —
-  хороший старт. Parent-child помогает длинным документам.</p>
+  <h3>2. Chunking matters more than the model</h3>
+  <p>A fragment should contain a complete thought and a link to its source. Recursive + overlap + metadata is
+  a good start. Parent-child helps with long documents.</p>
 
-  <h3>3. HNSW — это trade-off</h3>
-  <p>Графовый индекс быстрый, но память и построение дорогие. <code>m</code>, <code>ef_construction</code> и
-  <code>ef_search</code> управляют recall vs latency. Фильтры применяйте так, чтобы не обнулить выдачу.</p>
+  <h3>3. HNSW is a trade-off</h3>
+  <p>The graph index is fast, but memory and build time are expensive. <code>m</code>, <code>ef_construction</code>, and
+  <code>ef_search</code> control recall vs latency. Apply filters in a way that doesn't zero out results.</p>
 
-  <h3>4. Hybrid ловит то, что пропускает вектор</h3>
-  <p>Вектор — синонимы и смысл; полнотекст (<code>ts_rank_cd</code>) — точные термины, артикулы, имена.
-  Настоящий BM25 — через ParadeDB <code>pg_search</code> или OpenSearch. RRF объединяет ранжирования,
-  rerank повышает точность ценой latency.</p>
+  <h3>4. Hybrid catches what the vector misses</h3>
+  <p>Vectors capture synonyms and meaning; full-text (<code>ts_rank_cd</code>) captures exact terms, SKUs, and names.
+  Real BM25 is via ParadeDB <code>pg_search</code> or OpenSearch. RRF merges rankings;
+  rerank improves accuracy at the cost of latency.</p>
 
-  <h3>5. Без eval это демо</h3>
-  <p>Golden set, recall@k, faithfulness, latency, cost. LLM-as-judge удобен, но смещён — калибруйте на ручной
-  разметке и гоняйте регрессию в CI.</p>
+  <h3>5. Without eval it's a demo</h3>
+  <p>Golden set, recall@k, faithfulness, latency, cost. LLM-as-judge is convenient but biased — calibrate it against manual
+  labels and run regression in CI.</p>
 
   <div class="callout warn">
-    <span class="callout-title">Главная ловушка</span>
-    <p>Оценивать RAG «на глаз» по трём вопросам. Без golden set вы не узнаете, стало ли лучше после смены
-    chunking, модели или prompt.</p>
+    <span class="callout-title">Main pitfall</span>
+    <p>Evaluating RAG “by eye” on three questions. Without a golden set you won't know whether things got better after changing
+    chunking, the model, or the prompt.</p>
   </div>
 
-  <h2 id="task">Задание</h2>
-  <p>Задание и пункты исполнения вынесены на отдельные страницы: описание — что сделать и по каким
-  критериям примут; пункты исполнения — 7 milestone'ов с задачами и acceptance-критериями.</p>
+  <h2 id="task">Task</h2>
+  <p>The task and steps are on separate pages: the description covers what to build and the acceptance criteria;
+  the steps are 7 milestones with tasks and acceptance criteria.</p>
   <div class="button-row">
-    <a class="button primary" href="../projects/08-sage/task.html">Описание задания</a>
-    <a class="button" href="../projects/08-sage/steps.html">Пункты исполнения · 7 шагов</a>
-    <a class="button ghost" href="../projects/08-sage/theory.html">Теория проекта</a>
-    <a class="button ghost" href="../projects/08-sage/plan.html">Полный план и теория</a>
+    <a class="button primary" href="../projects/08-sage/task.html">Task description</a>
+    <a class="button" href="../projects/08-sage/steps.html">Steps · 7 milestones</a>
+    <a class="button ghost" href="../projects/08-sage/theory.html">Project theory</a>
+    <a class="button ghost" href="../projects/08-sage/plan.html">Full plan and theory</a>
   </div>
 
-  <h2 id="quiz">Проверьте себя</h2>
+  <h2 id="quiz">Test yourself</h2>
 
-  <div class="quiz" data-quiz data-explanation="Если релевантный фрагмент не попал в контекст, генерация не может дать правильный ответ. Поэтому retrieval — главный рычаг качества.">
-    <p class="quiz-q">1. Что сильнее всего влияет на качество RAG?</p>
+  <div class="quiz" data-quiz data-explanation="If the relevant fragment doesn't make it into the context, generation cannot produce the right answer. That's why retrieval is the main quality lever.">
+    <p class="quiz-q">1. What affects RAG quality the most?</p>
     <div class="quiz-options">
-      <button data-correct="false">Длина промпта</button>
-      <button data-correct="false">Выбор модели</button>
-      <button data-correct="true">Качество поиска</button>
-      <button data-correct="false">Формат ответа</button>
+      <button data-correct="false">Prompt length</button>
+      <button data-correct="false">Model choice</button>
+      <button data-correct="true">Retrieval quality</button>
+      <button data-correct="false">Answer format</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="HNSW быстрый, но требует памяти и времени на построение; ef_search управляет компромиссом recall/latency.">
-    <p class="quiz-q">2. Чем платят за скорость HNSW?</p>
+  <div class="quiz" data-quiz data-explanation="HNSW is fast but requires memory and build time; ef_search controls the recall/latency trade-off.">
+    <p class="quiz-q">2. What do you pay for HNSW speed with?</p>
     <div class="quiz-options">
-      <button data-correct="true">Память, построение</button>
-      <button data-correct="false">Потерей транзакций</button>
-      <button data-correct="false">Отказом фильтров</button>
-      <button data-correct="false">Ростом latency</button>
+      <button data-correct="true">Memory, build time</button>
+      <button data-correct="false">Lost transactions</button>
+      <button data-correct="false">Broken filters</button>
+      <button data-correct="false">Higher latency</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <div class="quiz" data-quiz data-explanation="Recall@k — доля запросов, где релевантный документ попал в топ-k. Это метрика retrieval, а не качества ответа.">
-    <p class="quiz-q">3. Что измеряет recall@k?</p>
+  <div class="quiz" data-quiz data-explanation="Recall@k is the share of queries where the relevant document landed in the top k. It is a retrieval metric, not an answer-quality metric.">
+    <p class="quiz-q">3. What does recall@k measure?</p>
     <div class="quiz-options">
-      <button data-correct="false">Скорость генерации</button>
-      <button data-correct="false">Стоимость токенов</button>
-      <button data-correct="false">Точность эмбеддинга</button>
-      <button data-correct="true">Доля попаданий</button>
+      <button data-correct="false">Generation speed</button>
+      <button data-correct="false">Token cost</button>
+      <button data-correct="false">Embedding accuracy</button>
+      <button data-correct="true">Hit rate</button>
     </div>
     <p class="quiz-feedback" aria-live="polite"></p>
   </div>
 
-  <h2 id="source">Первоисточник</h2>
+  <h2 id="source">Primary source</h2>
   <div class="source-card">
-    <span class="label">Читать до M2</span>
+    <span class="label">Read before M2</span>
     <h3><a href="https://github.com/pgvector/pgvector">pgvector</a></h3>
-    <p>README с операторами расстояния, HNSW/IVFFlat и настройкой параметров. Затем —
-    <a href="https://arxiv.org/abs/2312.10997">RAG Survey</a> для таксономии и
-    <a href="https://cookbook.openai.com/">OpenAI Cookbook</a> для практических рецептов.</p>
+    <p>A README with distance operators, HNSW/IVFFlat, and parameter tuning. Then —
+    <a href="https://arxiv.org/abs/2312.10997">RAG Survey</a> for taxonomy and
+    <a href="https://cookbook.openai.com/">OpenAI Cookbook</a> for practical recipes.</p>
   </div>
 
   <div class="callout">
-    <span class="callout-title">Спросите учителя</span>
-    <p>Recall не растёт? Ответы галлюцинируют? Принесите golden set и примеры — разберём retrieval и prompt
-    по стадиям.</p>
+    <span class="callout-title">Ask the teacher</span>
+    <p>Recall not improving? Answers hallucinating? Bring the golden set and examples — we'll go through retrieval and prompts
+    stage by stage.</p>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="0007-project-gate.html">← Проект 07 · Gate</a>
-    <a class="next" href="0000-course-map.html">Маршрут курса →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="0007-project-gate.html">← Project 07 · Gate</a>
+    <a class="next" href="0000-course-map.html">Course roadmap →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 08. Полная теория и план: <a href="../projects/08-sage/plan.html">план и теория</a>.</p>
+  <p>Middle Go · project 08. Full theory and plan: <a href="../projects/08-sage/plan.html">plan and theory</a>.</p>
 </footer>
 <script src="../assets/quiz.js" defer></script>
 <script src="../assets/progress-data.js" defer></script>

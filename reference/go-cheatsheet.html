@@ -1,50 +1,50 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- site-meta -->
-<meta name="description" content="Минимальный набор идиом для проектов курса. Не учебник: сюда возвращаются, когда нужно вспомнить точный синтаксис, а не понять концепцию.">
+<meta name="description" content="A minimal set of idioms for the course projects. Not a textbook: come back here when you need to recall exact syntax rather than understand a concept.">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Go-шпаргалка | Middle Go">
-<meta property="og:description" content="Минимальный набор идиом для проектов курса. Не учебник: сюда возвращаются, когда нужно вспомнить точный синтаксис, а не понять концепцию.">
+<meta property="og:title" content="Go cheatsheet | Middle Go">
+<meta property="og:description" content="A minimal set of idioms for the course projects. Not a textbook: come back here when you need to recall exact syntax rather than understand a concept.">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/reference/go-cheatsheet.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../assets/nav.js" defer></script>
 <script src="../assets/search.js" defer data-root="../"></script>
 <!-- /site-meta -->
-<title>Go-шпаргалка | Middle Go</title>
+<title>Go cheatsheet | Middle Go</title>
 <link rel="stylesheet" href="../assets/course.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm is-active" aria-current="page" href="../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -52,13 +52,13 @@
 </header>
 
 <main id="main">
-  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Курс</a><span>/</span>Шпаргалка</p>
-  <p class="kicker">Reference · код, который нужен каждый день</p>
-  <h1>Go-шпаргалка</h1>
-  <p class="lede">Минимальный набор идиом для проектов курса. Не учебник: сюда возвращаются, когда нужно вспомнить
-  точный синтаксис, а не понять концепцию.</p>
+  <p class="breadcrumbs"><a href="../lessons/0000-course-map.html">Course</a><span>/</span>Cheatsheet</p>
+  <p class="kicker">Reference · code you need every day</p>
+  <h1>Go cheatsheet</h1>
+  <p class="lede">A minimal set of idioms for the course projects. Not a textbook: come back here when you need to recall
+  exact syntax rather than understand a concept.</p>
 
-  <h2 id="commands">Команды и модули</h2>
+  <h2 id="commands">Commands and modules</h2>
 <pre><code>go mod init github.com/you/taskflow
 go mod tidy
 go test ./... -race -count=1
@@ -70,25 +70,25 @@ golangci-lint run
 go tool pprof -http=:8081 cpu.out
 go tool cover -html=coverage.out</code></pre>
 
-  <h2 id="layout">Структура проекта</h2>
+  <h2 id="layout">Project structure</h2>
 <pre><code>taskflow/
-├── cmd/api/main.go          # точка входа, wiring, shutdown
-├── internal/                # нельзя импортировать снаружи модуля
+├── cmd/api/main.go          # entry point, wiring, shutdown
+├── internal/                # cannot be imported from outside the module
 │   ├── task/
 │   │   ├── handler.go       # HTTP: decode, validate, map errors
-│   │   ├── service.go       # бизнес-правила
-│   │   ├── repo.go          # интерфейс + SQL-реализация
+│   │   ├── service.go       # business rules
+│   │   ├── repo.go          # interface + SQL implementation
 │   │   └── service_test.go
 │   └── platform/
-│       ├── postgres.go      # пул, healthcheck
+│       ├── postgres.go      # pool, healthcheck
 │       └── logger.go        # slog
 ├── migrations/
 ├── api/openapi.yaml
 ├── Dockerfile
 └── Makefile</code></pre>
-  <p class="small">Правило: интерфейс объявляет потребитель, а не поставщик. Не плодите слой ради слоя.</p>
+  <p class="small">Rule: the interface is declared by the consumer, not the provider. Do not create a layer for the sake of a layer.</p>
 
-  <h2 id="errors">Ошибки</h2>
+  <h2 id="errors">Errors</h2>
 <pre><code>var ErrNotFound = errors.New("not found")
 
 func (r *Repo) Get(ctx context.Context, id int64) (*Task, error) {
@@ -110,10 +110,10 @@ func (e *ValidationError) Error() string { return "invalid field: " + e.Field }
 
 var ve *ValidationError
 if errors.As(err, &amp;ve) {
-    // 400 с указанием поля
+    // 400 with the field name
 }</code></pre>
-  <p class="small"><code>%w</code> сохраняет цепочку; <code>errors.Is</code> сравнивает sentinel, <code>errors.As</code>
-  достаёт типизированную ошибку. Наружу не отдавайте текст внутренней ошибки.</p>
+  <p class="small"><code>%w</code> preserves the chain; <code>errors.Is</code> compares a sentinel, <code>errors.As</code>
+  extracts a typed error. Do not expose the text of an internal error to the outside.</p>
 
   <h2 id="context">Context</h2>
 <pre><code>func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
@@ -123,9 +123,9 @@ if errors.As(err, &amp;ve) {
     task, err := h.service.Get(ctx, taskID(r))
     // ...
 }</code></pre>
-  <p class="small">Context — первый аргумент, не поле структуры. Отмена должна доходить до БД и внешних вызовов.</p>
+  <p class="small">Context is the first argument, not a struct field. Cancellation must reach the DB and external calls.</p>
 
-  <h2 id="http">HTTP-сервер с таймаутами и shutdown</h2>
+  <h2 id="http">HTTP server with timeouts and shutdown</h2>
 <pre><code>mux := http.NewServeMux()
 mux.HandleFunc("GET /tasks/{id}", h.Get)
 mux.HandleFunc("POST /tasks", h.Create)
@@ -153,7 +153,7 @@ shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 defer cancel()
 _ = srv.Shutdown(shutdownCtx)</code></pre>
 
-  <h2 id="json">JSON: строгий decode и лимит тела</h2>
+  <h2 id="json">JSON: strict decode and body limit</h2>
 <pre><code>r.Body = http.MaxBytesReader(w, r.Body, 1&lt;&lt;20) // 1 MiB
 dec := json.NewDecoder(r.Body)
 dec.DisallowUnknownFields()
@@ -168,7 +168,7 @@ if err := in.Validate(); err != nil {
     return
 }</code></pre>
 
-  <h2 id="concurrency">Конкурентность: worker pool и errgroup</h2>
+  <h2 id="concurrency">Concurrency: worker pool and errgroup</h2>
 <pre><code>func worker(ctx context.Context, jobs &lt;-chan Job, out chan&lt;- Result) {
     for {
         select {
@@ -194,9 +194,9 @@ for _, url := range urls {
     g.Go(func() error { return fetch(ctx, url) })
 }
 if err := g.Wait(); err != nil { /* ... */ }</code></pre>
-  <p class="small">Ограниченный канал — это backpressure. Не запускайте горутину без владельца, который её остановит.</p>
+  <p class="small">A bounded channel is backpressure. Do not start a goroutine without an owner that will stop it.</p>
 
-  <h2 id="testing">Тесты и бенчмарки</h2>
+  <h2 id="testing">Tests and benchmarks</h2>
 <pre><code>func TestAdd(t *testing.T) {
     t.Parallel()
     tests := []struct {
@@ -229,17 +229,17 @@ rec := httptest.NewRecorder()
 handler.ServeHTTP(rec, req)
 if rec.Code != http.StatusOK { /* ... */ }</code></pre>
 
-  <h2 id="sql">PostgreSQL: pgx и транзакция</h2>
-  <p class="small">Больше SQL, схемы, изоляции и pgx — в <a href="../postgresql/index.html">разделе PostgreSQL</a>:
-  <a href="../postgresql/03-transactions-concurrency.html">транзакции</a> ·
-  <a href="../postgresql/06-go-ecosystem.html">Go-экосистема</a>.</p>
+  <h2 id="sql">PostgreSQL: pgx and transactions</h2>
+  <p class="small">More on SQL, schema, isolation, and pgx in the <a href="../postgresql/index.html">PostgreSQL section</a>:
+  <a href="../postgresql/03-transactions-concurrency.html">transactions</a> ·
+  <a href="../postgresql/06-go-ecosystem.html">Go ecosystem</a>.</p>
 <pre><code>pool, err := pgxpool.New(ctx, dsn)
 if err != nil { return err }
 defer pool.Close()
 
 tx, err := pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.Serializable})
 if err != nil { return err }
-defer tx.Rollback(ctx) // после Commit вернёт ErrTxClosed — это нормально
+defer tx.Rollback(ctx) // after Commit returns ErrTxClosed — that's fine
 
 if _, err := tx.Exec(ctx, `update accounts set balance=balance-$1 where id=$2`, amount, from); err != nil {
     return err
@@ -248,23 +248,23 @@ if _, err := tx.Exec(ctx, `update accounts set balance=balance+$1 where id=$2`, 
     return err
 }
 return tx.Commit(ctx)</code></pre>
-  <p class="small">При <code>40001</code> (serialization failure) транзакцию нужно повторить целиком.</p>
+  <p class="small">On <code>40001</code> (serialization failure), the transaction must be retried in full.</p>
 
-  <h2 id="profiling">Профилирование</h2>
+  <h2 id="profiling">Profiling</h2>
 <pre><code>import _ "net/http/pprof"
 
 go func() { _ = http.ListenAndServe("localhost:6060", nil) }()
 
-// CPU 30 секунд
+// CPU for 30 seconds
 // go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
 
 // heap
 // go tool pprof -http=:8081 http://localhost:6060/debug/pprof/heap
 
-// allocations в тесте
+// allocations in a test
 // go test -bench=. -benchmem -memprofile=mem.out
 
-// сравнение до/после
+// before/after comparison
 // benchstat old.txt new.txt</code></pre>
 
   <h2 id="docker">Dockerfile: multi-stage</h2>
@@ -282,7 +282,7 @@ USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/api"]</code></pre>
 
-  <h2 id="make">Makefile и CI</h2>
+  <h2 id="make">Makefile and CI</h2>
 <pre><code>.PHONY: test lint run
 test:
 	go test -race -count=1 ./...
@@ -290,7 +290,7 @@ lint:
 	golangci-lint run
 run:
 	go run ./cmd/api</code></pre>
-<pre><code># .github/workflows/ci.yml (фрагмент)
+<pre><code># .github/workflows/ci.yml (fragment)
 - uses: actions/setup-go@v5
   with:
     go-version: "1.27"
@@ -298,12 +298,12 @@ run:
 - run: golangci-lint run
 - run: go test -race -count=1 ./...</code></pre>
 
-  <p class="small">Вернуться к <a href="../lessons/0000-course-map.html">маршруту</a> или к
-  <a href="stack-map.html">карте стека</a>.</p>
+  <p class="small">Return to the <a href="../lessons/0000-course-map.html">roadmap</a> or the
+  <a href="stack-map.html">stack map</a>.</p>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · практический курс. Проверяйте синтаксис по <a href="https://go.dev/ref/spec">спецификации Go</a>.</p>
+  <p>Middle Go · a hands-on course. Verify syntax against the <a href="https://go.dev/ref/spec">Go specification</a>.</p>
 </footer>
 </body>
 </html>

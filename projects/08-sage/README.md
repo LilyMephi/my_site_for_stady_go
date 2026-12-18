@@ -1,40 +1,41 @@
 # Sage
 
-RAG-сервис по внутренней документации: ingestion, chunking, эмбеддинги, pgvector, hybrid search, генерация
-с цитатами, eval и наблюдаемость. Capstone курса.
+A RAG service for internal documentation: ingestion, chunking, embeddings, pgvector, hybrid search,
+generation with citations, eval, and observability. The course capstone.
 
-## Запуск
+## Getting started
 
 ```bash
 make up
 make migrate
 make ingest docs/
-make ask q="Как настроить SSO?"
+make ask q="How do I configure SSO?"
 make eval          # recall@5, faithfulness
 ```
 
-## Документация
+## Documentation
 
-- **[PROJECT.md](./PROJECT.md)** — теория RAG, pgvector, hybrid search, eval и план по milestone'ам.
-- **[theory.html](./theory.html)** — та же теория в виде отдельного сайта: навигация, подсветка кода, кнопка «скопировать код».
-- [Брифинг проекта](../../lessons/0008-project-sage.html) — урок с quiz.
-- [Словарь](../../reference/glossary.html) — RAG, chunking, эмбеддинг.
+- **[PROJECT.md](./PROJECT.md)** — RAG theory, pgvector, hybrid search, eval, and the milestone plan.
+- **[theory.html](./theory.html)** — the same theory as a standalone site: navigation, code highlighting, and a "copy code" button.
+- [Project briefing](../../lessons/0008-project-sage.html) — a lesson with a quiz.
+- [Glossary](../../reference/glossary.html) — RAG, chunking, embedding.
 
-## Стек
+## Stack
 
 Go · PostgreSQL + pgvector · Kafka · ClickHouse · OpenTelemetry · Helm · Docker.
 
-## Статус
+## Status
 
-- [ ] M0. Каркас
-- [ ] M1. Ingestion и chunking
-- [ ] M2. Эмбеддинги и индекс
+- [ ] M0. Skeleton
+- [ ] M1. Ingestion and chunking
+- [ ] M2. Embeddings and index
 - [ ] M3. Retrieval
-- [ ] M4. Генерация
-- [ ] M5. Eval и observability
-- [ ] M6. Capstone-интеграция
+- [ ] M4. Generation
+- [ ] M5. Eval and observability
+- [ ] M6. Capstone integration
 
 ## Definition of Done
 
-Ingestion идемпотентен; hybrid search улучшает recall@5 на golden set; ответы с цитатами и refusal; есть SLO,
-eval в CI и runbook. Полный чек-лист — в [PROJECT.md §5](./PROJECT.md#5-definition-of-done).
+Ingestion is idempotent; hybrid search improves recall@5 on the golden set; answers include citations
+and refusal; there is an SLO, eval in CI, and a runbook. The full checklist is in
+[PROJECT.md §5](./PROJECT.md#5-definition-of-done).

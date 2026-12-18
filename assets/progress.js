@@ -79,13 +79,13 @@
   }
 
   function statusOf(stats) {
-    if (stats.done === 0) return { label: "Не начат", cls: "todo" };
-    if (stats.done === stats.total) return { label: "Готово", cls: "done" };
-    return { label: "В процессе", cls: "active" };
+    if (stats.done === 0) return { label: "Not started", cls: "todo" };
+    if (stats.done === stats.total) return { label: "Done", cls: "done" };
+    return { label: "In progress", cls: "active" };
   }
 
   function stepLabel(project, step) {
-    if (step === THEORY) return "Прочитать теорию проекта";
+    if (step === THEORY) return "Read the project theory";
     for (var i = 0; i < project.milestones.length; i++) {
       if (project.milestones[i][0] === step) {
         return project.milestones[i][0] + " · " + project.milestones[i][1];
@@ -183,19 +183,19 @@
     var panel = element(
       '<section class="progress-panel progress-global" id="progress">' +
         '<div class="progress-panel-head">' +
-          '<div><span class="kicker">Прогресс курса</span><h2 data-title>0 из 64 шагов</h2></div>' +
+          '<div><span class="kicker">Course progress</span><h2 data-title>0 of 64 steps</h2></div>' +
           '<span class="progress-percent" data-percent>0%</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill" data-fill></div></div>' +
         '<p class="progress-next" data-next></p>' +
         '<div class="progress-actions">' +
-          '<a class="button primary" data-continue href="#">Продолжить</a>' +
-          '<button class="button ghost" type="button" data-export>Экспорт</button>' +
-          '<button class="button ghost" type="button" data-import>Импорт</button>' +
-          '<button class="button ghost" type="button" data-reset>Сбросить</button>' +
+          '<a class="button primary" data-continue href="#">Continue</a>' +
+          '<button class="button ghost" type="button" data-export>Export</button>' +
+          '<button class="button ghost" type="button" data-import>Import</button>' +
+          '<button class="button ghost" type="button" data-reset>Reset</button>' +
           '<input type="file" accept="application/json" data-file hidden>' +
         '</div>' +
-        '<p class="progress-hint">Прогресс хранится в этом браузере. Для другого устройства — экспорт/импорт.</p>' +
+        '<p class="progress-hint">Progress is stored in this browser. For another device, use export/import.</p>' +
       '</section>'
     );
 
@@ -241,22 +241,22 @@
     function update() {
       var state = loadState();
       var stats = overallStats(state);
-      titleEl.textContent = stats.done + " из " + stats.total + " шагов";
+      titleEl.textContent = stats.done + " of " + stats.total + " steps";
       percentEl.textContent = stats.percent + "%";
       fillEl.style.width = stats.percent + "%";
 
       var next = nextOverall(state);
       if (next) {
-        var lead = stats.done === 0 ? "Начните с" : "Вы остановились на";
-        nextEl.innerHTML = lead + ": <strong>Проект " + next.project.num + " · " +
+        var lead = stats.done === 0 ? "Start with" : "You left off at";
+        nextEl.innerHTML = lead + ": <strong>Project " + next.project.num + " · " +
           next.project.name + "</strong> — " + stepLabel(next.project, next.step) + ".";
         continueEl.hidden = false;
         continueEl.href = next.step === THEORY
           ? "../projects/" + next.project.id + "/theory.html"
           : "../projects/" + next.project.id + "/steps.html";
-        continueEl.textContent = "Продолжить";
+        continueEl.textContent = "Continue";
       } else {
-        nextEl.textContent = "Все 8 проектов пройдены. Можно переходить к mock-интервью и резюме.";
+        nextEl.textContent = "All 8 projects complete. You can move on to mock interviews and your resume.";
         continueEl.hidden = true;
       }
 
@@ -292,14 +292,14 @@
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
           window.location.reload();
         } catch (err) {
-          window.alert("Не удалось импортировать прогресс: файл повреждён или имеет неверный формат.");
+          window.alert("Could not import progress: the file is corrupted or has an invalid format.");
         }
       };
       reader.readAsText(file);
     });
 
     panel.querySelector("[data-reset]").addEventListener("click", function () {
-      if (window.confirm("Сбросить весь прогресс курса? Это действие нельзя отменить.")) {
+      if (window.confirm("Reset all course progress? This action cannot be undone.")) {
         clearAll();
         update();
       }
@@ -314,7 +314,7 @@
     var parts = [
       '<label class="milestone" data-step="' + THEORY + '">' +
         '<input type="checkbox" data-step="' + THEORY + '">' +
-        '<span>Теория прочитана</span>' +
+        '<span>Theory read</span>' +
       '</label>'
     ];
     if (!compact) {
@@ -337,23 +337,23 @@
     var panel = element(
       '<section class="progress-panel' + (compact ? ' progress-compact' : '') + '" id="progress">' +
         '<div class="progress-panel-head">' +
-          '<div><span class="kicker">Прогресс проекта</span><h2>Проект ' + project.num + ' · ' + project.name + '</h2></div>' +
+          '<div><span class="kicker">Project progress</span><h2>Project ' + project.num + ' · ' + project.name + '</h2></div>' +
           '<span class="progress-percent" data-percent>0%</span>' +
         '</div>' +
         '<div class="progress-track"><div class="progress-fill" data-fill></div></div>' +
         '<div class="progress-meta">' +
-          '<span class="progress-state todo" data-state>Не начат</span>' +
+          '<span class="progress-state todo" data-state>Not started</span>' +
           '<span class="progress-count" data-count></span>' +
         '</div>' +
         '<div class="milestone-list">' + milestoneHTML(project, compact) + '</div>' +
         '<p class="progress-next" data-next></p>' +
         (!compact
-          ? '<label class="progress-note-label">Заметка' +
-              '<textarea class="progress-note" rows="3" placeholder="Где остановилась, что осталось, что застряло…"></textarea>' +
+          ? '<label class="progress-note-label">Note' +
+              '<textarea class="progress-note" rows="3" placeholder="Where you stopped, what is left, what is blocked…"></textarea>' +
             '</label>' +
-            '<div class="progress-actions"><button class="button ghost" type="button" data-reset>Сбросить проект</button></div>'
+            '<div class="progress-actions"><button class="button ghost" type="button" data-reset>Reset project</button></div>'
           : '<div class="progress-actions">' +
-              '<a class="button primary" href="../../projects/' + project.id + '/steps.html">Открыть пункты исполнения →</a>' +
+              '<a class="button primary" href="../../projects/' + project.id + '/steps.html">Open execution steps →</a>' +
             '</div>') +
       '</section>'
     );
@@ -379,12 +379,12 @@
       percentEl.textContent = stats.percent + "%";
       stateEl.textContent = status.label;
       stateEl.className = "progress-state " + status.cls;
-      countEl.textContent = stats.done + " из " + stats.total + " шагов";
+      countEl.textContent = stats.done + " of " + stats.total + " steps";
 
       if (next) {
-        nextEl.innerHTML = "Следующий шаг: <strong>" + stepLabel(project, next) + "</strong>.";
+        nextEl.innerHTML = "Next step: <strong>" + stepLabel(project, next) + "</strong>.";
       } else {
-        nextEl.textContent = "Все шаги проекта пройдены. Можно переходить к mock-интервью.";
+        nextEl.textContent = "All project steps complete. You can move on to mock interviews.";
       }
 
       panel.querySelectorAll(".milestone").forEach(function (label) {
@@ -421,7 +421,7 @@
     var reset = panel.querySelector("[data-reset]");
     if (reset) {
       reset.addEventListener("click", function () {
-        if (window.confirm("Сбросить прогресс проекта " + project.num + " · " + project.name + "?")) {
+        if (window.confirm("Reset progress for project " + project.num + " · " + project.name + "?")) {
           clearProject(project);
         }
       });

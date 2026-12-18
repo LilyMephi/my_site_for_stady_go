@@ -1,52 +1,52 @@
 # Notes
 
-## Профиль пользователя
+## User profile
 
-- C++-разработчик, работает в РФ, переходит на Go.
-- Уровень **не начальный**: есть pet-проекты, понимание принципов, системного дизайна и памяти.
-- Go-специфику и темы проектов (GMP, context, Kafka, gRPC, K8s, observability, fintech, RAG) пока не знает.
-- Цель — **удалённая работа за рубежом** (EU/US) на Go; текущая работа в РФ — мост.
+- C++ developer, works in Russia, transitioning to Go.
+- Level is **not beginner**: there are pet projects, an understanding of principles, system design and memory.
+- Go-specific topics and project topics (GMP, context, Kafka, gRPC, K8s, observability, fintech, RAG) are not yet known.
+- Goal — **remote work abroad** (EU/US) in Go; current work in Russia is a bridge.
 
-## Предпочтения пользователя
+## User preferences
 
-- Обучение на русском; технические термины и код — на английском.
-- Нужны **крупные практические проекты**, а не короткие упражнения.
-- В каждом проекте должен быть файл с **теорией и планом реализации** → `PROJECT.md`.
-- Материал должен опираться на анализ рынка из `go_middle_market.md`.
-- **Все 8 проектов и перечисленные темы сохраняются** — ничего не выкидывать.
+- Learning in Russian; technical terms and code in English.
+- **Large practical projects** are needed, not short exercises.
+- Each project must have a file with **theory and an implementation plan** → `PROJECT.md`.
+- Material must be based on the market analysis from `go_middle_market.md`.
+- **All 8 projects and the listed topics are retained** — drop nothing.
 
-## Рабочие договорённости
+## Working agreements
 
-- Темп: **2–3 часа в день** (14–21 ч/нед), горизонт 6–9 месяцев.
-- Один проект = один репозиторий = один артефакт портфолио.
-- Перед началом проекта — 15-минутный брифинг (`lessons/*.html`), затем реализация по `PROJECT.md`.
-- Поскольку уровень не начальный: M0–M1 проекта 01 проходим быстро, но **не пропускаем** Go-специфику
-  (context, errors, interfaces, tests) и acceptance-критерии.
-- После каждого milestone — короткий code review с преподавателем и запись в `learning-records/`.
-- В каждом проекте есть quiz для retrieval practice; ответы не подсматривать.
-- Раз в 2 проекта — mock-интервью на 45 минут; ближе к цели — **на английском**.
-- Параллельно — английский трек: 30–45 минут в день на технический английский и интервью.
+- Pace: **2–3 hours a day** (14–21 h/week), horizon 6–9 months.
+- One project = one repository = one portfolio artifact.
+- Before starting a project — a 15-minute briefing (`lessons/*.html`), then implementation according to `PROJECT.md`.
+- Since the level is not beginner: M0–M1 of project 01 is covered quickly, but we **do not skip** Go specifics
+  (context, errors, interfaces, tests) and acceptance criteria.
+- After each milestone — a short code review with the instructor and an entry in `learning-records/`.
+- Every project has a quiz for retrieval practice; do not peek at the answers.
+- Once every 2 projects — a 45-minute mock interview; closer to the goal — **in English**.
+- In parallel — an English track: 30–45 minutes a day on technical English and interviews.
 
-## Решения по документации (08.12.2026)
+## Documentation decisions (08.12.2026)
 
-- **Язык:** учебный текст — русский; код, имена, термины и коммиты — английский. README и MISSION
-  приведены в соответствие; «English by default» убрано.
-- **Канонический источник:** `projects/*/PROJECT.md` §3. `theory.html` — только §3, `plan.html` —
-  весь `PROJECT.md`; оба генерируются из Markdown.
-- **Генерация:** `scripts/build_theory.py` (теории, планы, рынок, миссия),
-  `scripts/build_glossary.py` (словарь), `scripts/build_progress.py` (milestones),
-  `scripts/build_reading_time.py` (время чтения).
-- **Проверки:** `.github/workflows/docs.yml` и `scripts/check_links.py`; локальные `.md`-ссылки
-  из HTML запрещены.
-- **Теория:** контракт `docs/STYLE-GUIDE.md`; карта тем — `docs/CONCEPT-MAP.md`;
-  research-заметки — `reference/research/`; глоссарий — 60 терминов.
-- **Статус:** P0/P1/P2 закрыты в объёме первого прохода. Следующая фаза — Phase 5:
-  полный параграфный rewrite старых разделов 02–08.
+- **Language:** learning text — Russian; code, names, terms and commits — English. README and MISSION
+  are brought into line; "English by default" removed.
+- **Canonical source:** `projects/*/PROJECT.md` §3. `theory.html` — only §3, `plan.html` —
+  the whole `PROJECT.md`; both are generated from Markdown.
+- **Generation:** `scripts/build_theory.py` (theories, plans, market, mission),
+  `scripts/build_glossary.py` (glossary), `scripts/build_progress.py` (milestones),
+  `scripts/build_reading_time.py` (reading time).
+- **Checks:** `.github/workflows/docs.yml` and `scripts/check_links.py`; local `.md` links
+  from HTML are prohibited.
+- **Theory:** contract `docs/STYLE-GUIDE.md`; topic map — `docs/CONCEPT-MAP.md`;
+  research notes — `reference/research/`; glossary — 60 terms.
+- **Status:** P0/P1/P2 closed for the first pass. Next phase — Phase 5:
+  a full paragraph-by-paragraph rewrite of the old sections 02–08.
 
-## Открытые вопросы
+## Open questions
 
-1. Какой уровень английского сейчас (A2 / B1 / B2 / C1) и есть ли опыт интервью на английском?
-2. Целевой регион и часовой пояс: EU, UK, US, Canada? От этого зависит график и приоритет вакансий.
-3. Формат работы: B2B-контракт, EOR или релокация с визой? Влияет на подготовку к интервью и документы.
-4. Насколько глубоко знакомы SQL, Docker, Linux и сети по C++-опыту? Это определит, какие milestone можно ускорить.
-5. Есть ли GitHub с pet-проектами, который можно использовать как стартовую точку для портфолио?
+1. What is the current English level (A2 / B1 / B2 / C1) and is there any experience interviewing in English?
+2. Target region and time zone: EU, UK, US, Canada? The schedule and job priorities depend on this.
+3. Work format: B2B contract, EOR or relocation with a visa? This affects interview preparation and documents.
+4. How familiar are SQL, Docker, Linux and networking from C++ experience? This will determine which milestones can be accelerated.
+5. Is there a GitHub with pet projects that can be used as a starting point for the portfolio?

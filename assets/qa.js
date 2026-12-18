@@ -27,7 +27,7 @@
 
     function updateCount() {
       var shown = visibleItems().length;
-      if (count) count.textContent = "Показано " + shown + " из " + total + " вопросов";
+      if (count) count.textContent = "Showing " + shown + " of " + total + " questions";
       if (empty) empty.classList.toggle("is-visible", shown === 0);
     }
 

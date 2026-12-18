@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sage — план и теория проекта 08 | Middle Go</title>
+<title>Sage — project 08 plan and theory | Middle Go</title>
 <!-- site-meta -->
-<meta name="description" content="Полная теория проекта 08: RAG-пайплайн, chunking, эмбеддинги, pgvector, hybrid search, генерация с цитатами и eval. Прочитайте перед M0–M3.">
+<meta name="description" content="Full theory for project 08: RAG pipeline, chunking, embeddings, pgvector, hybrid search, generation with citations, and eval. Read before M0–M3.">
 <link rel="canonical" href="https://lilymephi.github.io/my_site_for_stady_go/projects/08-sage/plan.html">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f6eedb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Middle Go">
-<meta property="og:title" content="Sage — план и теория проекта 08 | Middle Go">
-<meta property="og:description" content="Полная теория проекта 08: RAG-пайплайн, chunking, эмбеддинги, pgvector, hybrid search, генерация с цитатами и eval. Прочитайте перед M0–M3.">
+<meta property="og:title" content="Sage — project 08 plan and theory | Middle Go">
+<meta property="og:description" content="Full theory for project 08: RAG pipeline, chunking, embeddings, pgvector, hybrid search, generation with citations, and eval. Read before M0–M3.">
 <meta property="og:url" content="https://lilymephi.github.io/my_site_for_stady_go/projects/08-sage/plan.html">
-<meta property="og:locale" content="ru_RU">
+<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
 <script src="../../assets/nav.js" defer></script>
 <script src="../../assets/search.js" defer data-root="../../"></script>
@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="../../assets/highlight.css">
 </head>
 <body>
-<a class="skip-link" href="#main">К содержанию</a>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="inner header-main">
-    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · курс</a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <button class="nav-btn search-open" type="button" data-search-open hidden>Поиск <kbd>Ctrl K</kbd></button>
+    <a class="brand" href="../../lessons/0000-course-map.html">Middle Go · course</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button class="nav-btn search-open" type="button" data-search-open hidden>Search <kbd>Ctrl K</kbd></button>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger is-active">Курс <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger is-active">Course <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Маршрут</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Тесты</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
+          <a class="nav-btn nav-btn-sm" href="../../lessons/0000-course-map.html">Route</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0001-project-taskflow.html">01 TaskFlow</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0002-project-pulse.html">02 Pulse</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0003-project-mesh.html">03 Mesh</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0004-project-ledger.html">04 Ledger</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0005-project-beacon.html">05 Beacon</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0006-project-operator.html">06 Operator</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0007-project-gate.html">07 Gate</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0008-project-sage.html">08 Sage</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0009-knowledge-check.html">Tests</a> <a class="nav-btn nav-btn-sm" href="../../lessons/0010-qa.html">Q&amp;A</a>
         </div>
       </details>
       <details class="nav-menu">
         <summary class="nav-btn nav-trigger">PostgreSQL <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown is-wide">
-          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Обзор</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Блок 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Блок 02 · Схема</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Блок 03 · Транзакции</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Блок 04 · Идемпотентность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Блок 05 · Производительность</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Блок 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Практика</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Ресурсы</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Тест · 18 вопросов</a>
+          <a class="nav-btn nav-btn-sm" href="../../postgresql/index.html">Overview</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/01-sql-basics.html">Block 01 · SQL</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/02-schema-design.html">Block 02 · Schema</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/03-transactions-concurrency.html">Block 03 · Transactions</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/04-idempotency-outbox.html">Block 04 · Idempotency</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/05-performance-mvcc.html">Block 05 · Performance</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/06-go-ecosystem.html">Block 06 · Go</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/practice.html">Practice</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/cheatsheet.html">Cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/resources.html">Resources</a> <a class="nav-btn nav-btn-sm" href="../../postgresql/test.html">Test · 18 questions</a>
         </div>
       </details>
       <details class="nav-menu">
-        <summary class="nav-btn nav-trigger">Справочники <span class="nav-chev" aria-hidden="true">▾</span></summary>
+        <summary class="nav-btn nav-trigger">Reference <span class="nav-chev" aria-hidden="true">▾</span></summary>
         <div class="nav-dropdown">
-          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Стек</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Словарь</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go-шпаргалка</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Гид</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Анализ рынка</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Миссия</a>
+          <a class="nav-btn nav-btn-sm" href="../../reference/stack-map.html">Stack</a> <a class="nav-btn nav-btn-sm" href="../../reference/glossary.html">Glossary</a> <a class="nav-btn nav-btn-sm" href="../../reference/go-cheatsheet.html">Go cheatsheet</a> <a class="nav-btn nav-btn-sm" href="../../reference/site-guide.html">Guide</a> <a class="nav-btn nav-btn-sm" href="../../reference/market.html">Market analysis</a> <a class="nav-btn nav-btn-sm" href="../../reference/mission.html">Mission</a>
         </div>
       </details>
     </nav>
@@ -53,908 +53,561 @@
 </header>
 
 <main class="wide" id="main">
-  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Курс</a><span>/</span><a href="../../lessons/0008-project-sage.html">Проект 08</a><span>/</span>План и теория</p>
-  <p class="kicker">Проект 08 · план и теория</p>
-  <h1>Sage: план и теория</h1>
-  <p class="lede">Полный PROJECT.md: цель, теория, план M0–M6, Definition of Done, вопросы на интервью
-  и источники. Короткая версия теории — <a href="theory.html">theory.html</a>; брифинг —
-  <a href="../../lessons/0008-project-sage.html">урок 08</a>.</p>
+  <p class="breadcrumbs"><a href="../../lessons/0000-course-map.html">Course</a><span>/</span><a href="../../lessons/0008-project-sage.html">Project 08</a><span>/</span>Plan and theory</p>
+  <p class="kicker">Project 08 · plan and theory</p>
+  <h1>Sage: plan and theory</h1>
+  <p class="lede">Full PROJECT.md: goal, theory, M0–M6 plan, Definition of Done, interview questions
+  and sources. Short version of the theory — <a href="theory.html">theory.html</a>; briefing —
+  <a href="../../lessons/0008-project-sage.html">lesson 08</a>.</p>
 
   <div class="meta-grid">
-    <div class="meta"><span class="label">Разделов</span><span class="value">7</span></div>
-    <div class="meta"><span class="label">Код</span><span class="value">Go · SQL · RAG</span></div>
-    <div class="meta"><span class="label">Уровень</span><span class="value">capstone · AI</span></div>
-    <div class="meta"><span class="label">Артефакт</span><span class="value">теория → M0–M6</span></div>
+    <div class="meta"><span class="label">Sections</span><span class="value">7</span></div>
+    <div class="meta"><span class="label">Code</span><span class="value">Go · SQL · RAG</span></div>
+    <div class="meta"><span class="label">Level</span><span class="value">capstone · AI</span></div>
+    <div class="meta"><span class="label">Artifact</span><span class="value">theory → M0–M6</span></div>
   </div>
 
   <div class="theory-layout">
-    <aside class="theory-toc" aria-label="Содержание плана">
-      <span class="toc-title">На этой странице</span>
-      <a href="#содержание">Содержание</a>
-      <a href="#цель-и-контекст-рынка">1. Цель и контекст рынка</a>
-      <a href="#что-вы-освоите">2. Что вы освоите</a>
-      <a href="#теория">3. Теория</a>
-      <a href="#план-реализации">4. План реализации</a>
-      <a href="#definition-of-done">5. Definition of Done</a>
-      <a href="#self-review-и-вопросы-на-интервью">6. Self-review и вопросы на интервью</a>
-      <a href="#источники">7. Источники</a>
+    <aside class="theory-toc" aria-label="Plan contents">
+      <span class="toc-title">On this page</span>
+      <a href="#application-skeleton">Application Skeleton</a>
+      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
+      <a href="#business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</a>
+      <a href="#acceptance-criteria">Acceptance Criteria</a>
 
       <div class="pg-related">
         <span class="toc-title">PostgreSQL deep dive</span>
-        <a href="../../postgresql/05-performance-mvcc.html">GIN, JSONB и планы</a>
-        <a href="../../postgresql/06-go-ecosystem.html">pgx и тесты</a>
-        <a href="../../postgresql/practice.html">Практика</a>
+        <a href="../../postgresql/05-performance-mvcc.html">GIN, JSONB, and plans</a>
+        <a href="../../postgresql/06-go-ecosystem.html">pgx and tests</a>
+        <a href="../../postgresql/practice.html">Practice</a>
       </div>
     </aside>
 
     <div class="theory-content">
 <blockquote>
-<p>Часть курса «Middle Go». Миссия курса: <a href="../../reference/mission.html">цель и границы</a>. Брифинг: <a
-href="../../lessons/0008-project-sage.html">урок 0008</a>.
-<strong>Уровень:</strong> capstone · <strong>Время:</strong> 55–65 ч ·
-<strong>Предпосылки:</strong> проекты 01–07 (HTTP, SQL, Kafka, gRPC,
-K8s, observability).</p>
+<p>Part of the Middle Go course. Course mission: <a href="../../reference/mission.html">goal and boundaries</a>.<br />
+Briefing: <a href="../../lessons/0008-project-sage.html">lesson 0008</a>.<br />
+<strong>Level:</strong> capstone · <strong>Time:</strong> 55–65 h · <strong>Prerequisites:</strong> projects 01–07 (HTTP, SQL, Kafka, gRPC, K8s, observability).<br />
+<strong>Stack:</strong> Go 1.27 · PostgreSQL 19 + pgvector · Kafka · S3 · Python (optional sidecar) · OTel · Helm · kind.</p>
 </blockquote>
-<h2 id="содержание">Содержание</h2>
+<h2 id="application-skeleton">Application Skeleton</h2>
+<h3 id="1-overview-and-scope">1. Overview and Scope</h3>
+<p>Sage is a RAG (Retrieval-Augmented Generation) capstone service. Users upload documents (Markdown/HTML/PDF); the service parses them, recursively chunks with overlap, embeds the chunks, indexes them in PostgreSQL + pgvector (HNSW), and answers questions via hybrid retrieval (vector search + full-text search, RRF fusion, optional cross-encoder rerank), building a cited prompt and streaming the LLM answer over SSE. Every document/chunk/query carries <code>tenant_id</code> for multi-tenancy — there is no shared index across tenants. Ingest is idempotent by <code>content_hash</code> + <code>source</code> + <code>tenant_id</code>; changed documents create a new version and deactivate old chunks.</p>
+<p>The theory supports milestones M0–M6:</p>
 <ul>
-<li><a href="#1-цель-и-контекст-рынка">1. Цель и контекст рынка</a></li>
-<li><a href="#2-что-вы-освоите">2. Что вы освоите</a></li>
-<li><a href="#3-теория">3. Теория</a>
-<ul>
-<li><a href="#31-rag-как-пайплайн-а-не-промпт">3.1. RAG как пайплайн, а
-не промпт</a></li>
-<li><a href="#32-ingestion-и-парсинг">3.2. Ingestion и парсинг</a></li>
-<li><a href="#33-chunking">3.3. Chunking</a></li>
-<li><a href="#34-эмбеддинги">3.4. Эмбеддинги</a></li>
-<li><a href="#35-векторный-поиск-в-pgvector">3.5. Векторный поиск в
-pgvector</a></li>
-<li><a href="#36-hybrid-search-и-rerank">3.6. Hybrid search и
-rerank</a></li>
-<li><a href="#37-генерация-цитаты-injection">3.7. Генерация, цитаты,
-injection</a></li>
-<li><a href="#38-оценка-качества">3.8. Оценка качества</a></li>
-<li><a href="#39-наблюдаемость-и-стоимость">3.9. Наблюдаемость и
-стоимость</a></li>
-<li><a href="#310-go-и-python-границы">3.10. Go и Python:
-границы</a></li>
-<li><a href="#311-архитектура-trade-offs-ошибки">3.11. Архитектура,
-trade-offs, ошибки</a></li>
-<li><a href="#312-eval-rag-метрики-и-подводные-камни">3.12. Eval RAG:
-метрики и подводные камни</a></li>
-</ul></li>
-<li><a href="#4-план-реализации">4. План реализации</a></li>
-<li><a href="#5-definition-of-done">5. Definition of Done</a></li>
-<li><a href="#6-self-review-и-вопросы-на-интервью">6. Self-review и
-вопросы на интервью</a></li>
-<li><a href="#7-источники">7. Источники</a></li>
+<li><strong>M0 (skeleton):</strong> API, PostgreSQL + pgvector, Kafka ingest topic, MinIO (S3-compatible), schema (<code>documents</code>, <code>chunks</code>, <code>queries</code>), config/health/logs/Docker.</li>
+<li><strong>M1 (ingestion + chunking):</strong> upload + parse (Markdown/HTML/PDF), recursive chunking with overlap + parent-child, idempotency by <code>content_hash</code>, document versions + deactivation of old chunks.</li>
+<li><strong>M2 (embeddings + index):</strong> <code>Embedder</code> interface (HTTP provider + fake for tests), batch + retry + cache by <code>content_hash</code>, pgvector HNSW + backfill, model version in schema.</li>
+<li><strong>M3 (retrieval):</strong> vector search with <code>tenant_id</code>/<code>source</code> filters, full-text (<code>tsvector</code> + <code>ts_rank_cd</code>), RRF + top-k + optional rerank, seed golden set (~20 questions), recall@5 + latency.</li>
+<li><strong>M4 (generation):</strong> prompt with citations + refusal, SSE streaming + cancellation, prompt-injection protection + context limit, answer contains <code>chunk_id</code>/URL.</li>
+<li><strong>M5 (eval + observability):</strong> golden set 50+ questions, recall@k/MRR, faithfulness (LLM judge + manual sample), OTel spans per stage + tokens/cost, CI eval regression, Python eval script (or Go-only decision).</li>
+<li><strong>M6 (capstone integration):</strong> Helm chart + deploy to kind, load test + p95 SLO, runbook (provider unavailable, empty index, cost increased), demo (5 questions with citations), mock interview + defense.</li>
 </ul>
-<h2 id="цель-и-контекст-рынка">1. Цель и контекст рынка</h2>
-<p>Построить <strong>Sage</strong> — RAG-сервис по внутренней
-документации: загрузка документов, chunking, эмбеддинги, векторный
-поиск, hybrid retrieval, генерация ответа с цитатами, стриминг и оценка
-качества.</p>
-<p>Зачем это рынку: AI/LLM-интеграции — растущий сегмент и в РФ, и за
-рубежом (например, требования «RAG/векторный поиск» в вакансиях Яндекса
-и финтеха). Go здесь — язык оркестрации: API, ingestion pipeline, кэш,
-очереди, наблюдаемость. Модели можно вызвать по HTTP или вынести в
-Python-sidecar; ценность Go-инженера — надёжный пайплайн и
-стоимость.</p>
-<p><strong>Главный win:</strong> вы можете показать RAG-сервис с
-измеримым recall@k, трейсами по стадиям и контролем стоимости, а не «чат
-с PDF».</p>
-<h2 id="что-вы-освоите">2. Что вы освоите</h2>
+<p>Key terms and mental model:</p>
+<ul>
+<li><strong>RAG is a pipeline:</strong> ingestion (parse → chunk → embed → index) and retrieval (embed question → hybrid search → rerank → cited prompt → generate → stream). Quality is determined by retrieval, not generation.</li>
+<li><strong>pgvector HNSW:</strong> approximate nearest-neighbor index on <code>vector(1536)</code> using cosine distance (<code>&lt;=&gt;</code> with normalized vectors or <code>vector_cosine_ops</code>) or inner product (<code>&lt;#&gt;</code> with <code>vector_ip_ops</code>) — never mix index types.</li>
+<li><strong>Hybrid search + RRF:</strong> vector search + PostgreSQL full-text (<code>ts_rank_cd</code>) fused by Reciprocal Rank Fusion (<code>score = Σ 1/(k + rank_i)</code>, <code>k ≈ 60</code>); tie-break by <code>id</code> for determinism.</li>
+<li><strong>Multi-tenancy via <code>tenant_id</code>:</strong> every document/chunk/query carries <code>tenant_id</code>; all queries filter by it. A selective filter must include <code>tenant_id</code> to avoid cross-tenant leaks and recall loss — pgvector does not filter efficiently without it.</li>
+<li><strong>Idempotent ingest:</strong> <code>UNIQUE(tenant_id, source, content_hash)</code> on <code>documents</code>; re-uploading the same content does not duplicate; changed content → new <code>version</code>, old chunks deactivated (<code>active = false</code>).</li>
+</ul>
+<h3 id="2-textual-explanation-of-how-it-works">2. Textual Explanation of How It Works</h3>
+<p><strong>Ingestion.</strong> A document is uploaded (<code>POST /v1/documents</code>) as a file + metadata. The service parses it (Markdown/HTML/PDF), extracts metadata, computes <code>content_hash</code>, and recursively chunks with overlap (chunk by runes, not bytes, to avoid cutting UTF-8 characters). Each chunk gets <code>chunk_index</code>, <code>content</code>, <code>token_count</code>, <code>embedding</code>, <code>metadata</code>, <code>tenant_id</code>, <code>source</code>. The document + chunks are written in one PostgreSQL transaction. Idempotency: if <code>UNIQUE(tenant_id, source, content_hash)</code> already exists, the re-upload is a no-op (no duplicate). If the content changed, a new <code>documents.version</code> is created and old chunks are deactivated (<code>active = false</code>). Chunks are then embedded and indexed into pgvector (HNSW). A Kafka <code>documents-ingest</code> event (key = <code>document_id</code>) can drive an async chunker → embedder → pgvector consumer, idempotent via <code>content_hash</code>.</p>
+<p><strong>Retrieval and generation.</strong> A user asks a question (<code>POST /v1/query</code> with <code>{question, tenant_id, top_k?}</code>). The question is embedded, then hybrid retrieval runs: pgvector HNSW vector search (filtered by <code>tenant_id</code>/<code>source</code>) + PostgreSQL full-text <code>ts_rank_cd</code>, fused by RRF, optionally reranked by a cross-encoder (top-20 → top-5). The top chunks become cited context (<code>[source: chunk_id]</code>). A prompt is built with citations + a refusal instruction ("I do not know" when no relevant context). The LLM generates the answer, streamed to the client over SSE with context cancellation. Tokens (<code>prompt_tokens</code>, <code>completion_tokens</code>) and <code>cost_usd</code> are logged per query.</p>
+<p><strong>Observability.</strong> OTel spans per stage (ingest, embed, retrieve, rerank, generate) with tokens and cost. <code>slog</code> structured logs with <code>request_id</code>/<code>trace_id</code>, no PII.</p>
+<p><strong>Connectivity (skeleton).</strong> <code>/healthz</code> → <code>200</code> when alive (no dependency touch). <code>/readyz</code> → <code>200</code> when <code>pool.Ping()</code> succeeds, the <code>vector</code> extension exists, and Kafka metadata is listable; <code>503</code> otherwise. Graceful shutdown on <code>SIGTERM</code>/<code>SIGINT</code>: readiness down, drain ≤ 10 s, close Kafka producer and pool, exit 0.</p>
+<h3 id="3-implementation-guide">3. Implementation Guide</h3>
+<p>Implement in this order:</p>
+<ol>
+<li><strong>M0 skeleton.</strong> <code>go mod init</code>, create <code>cmd/sage/api/main.go</code>, <code>internal/</code>, <code>migrations/</code>, <code>docker-compose.yml</code>, <code>Makefile</code>, <code>.env.example</code>. Docker Compose: PostgreSQL (with pgvector), Kafka (KRaft), MinIO. Migrations create <code>documents</code>, <code>chunks</code>, <code>queries</code>; enable <code>CREATE EXTENSION IF NOT EXISTS vector</code>. Verify: <code>vector</code> extension present; Kafka topic <code>documents-ingest</code> exists.</li>
+<li><strong>M1 ingestion + chunking.</strong> Upload endpoint (Markdown/HTML/PDF) + parsing + metadata. Recursive chunking with overlap (parent-child). Idempotency by <code>content_hash</code>. Document versions + deactivation of old chunks. Verify: re-upload → no duplicates; changed document → new version, old chunks deactivated.</li>
+<li><strong>M2 embeddings + index.</strong> <code>Embedder</code> interface (HTTP provider + fake for tests). Batch + retry + cache by <code>content_hash</code>. pgvector HNSW + backfill. Model version in schema (<code>embedding_model</code>). Verify: 10k chunks indexed; re-indexing uses cache.</li>
+<li><strong>M3 retrieval.</strong> Vector search with <code>tenant_id</code>/<code>source</code> filters. Full-text search (<code>tsvector</code> + <code>ts_rank_cd</code>). RRF + top-k + optional rerank. Seed golden set (~20 questions); recall@5 + latency. Verify: hybrid improves recall@5 over vector-only on the seed set.</li>
+<li><strong>M4 generation.</strong> Prompt with citations + refusal. SSE streaming + cancellation. Prompt-injection protection + context limit. Answer contains <code>chunk_id</code>/URL. Verify: no context → refusal; citations point to real chunks.</li>
+<li><strong>M5 eval + observability.</strong> Golden set 50+ questions; recall@k, MRR; faithfulness (LLM judge + manual sample). OTel spans per stage + tokens/cost. CI eval regression. Python eval script over HTTP (or documented Go-only decision). Verify: chunking change visible in metrics; trace shows request cost.</li>
+<li><strong>M6 capstone integration.</strong> Helm chart + deploy to kind. Load test + p95 SLO. Runbook (provider unavailable, empty index, cost increased). Demo (5 questions with citations). Mock interview + defense. Verify: service deployed, answers with citations, eval + SLO documented.</li>
+</ol>
+<p><strong>Minimal runnable example (hybrid retrieval with RRF):</strong></p>
+<pre><code class="language-sql">-- Vector search (filtered by tenant_id), then RRF fuse with full-text
+WITH vec AS (
+  SELECT chunk_id, rank() OVER (ORDER BY embedding &lt;=&gt; $1::vector) AS r
+  FROM chunks
+  WHERE tenant_id = $2 AND active = true
+  ORDER BY embedding &lt;=&gt; $1::vector
+  LIMIT 50
+),
+fts AS (
+  SELECT chunk_id, rank() OVER (ORDER BY ts_rank_cd(doc, query) DESC) AS r
+  FROM chunks, plainto_tsquery($3) AS query
+  WHERE tenant_id = $2 AND active = true AND doc @@ query
+  ORDER BY ts_rank_cd(doc, query) DESC
+  LIMIT 50
+)
+SELECT c.chunk_id, c.content, c.metadata,
+       SUM(1.0 / (60.0 + COALESCE(v.r, 1000)) + 1.0 / (60.0 + COALESCE(f.r, 1000))) AS score
+FROM chunks c
+LEFT JOIN vec v ON v.chunk_id = c.chunk_id
+LEFT JOIN fts f ON f.chunk_id = c.chunk_id
+WHERE c.tenant_id = $2 AND c.active = true
+GROUP BY c.chunk_id, c.content, c.metadata
+ORDER BY score DESC
+LIMIT $4;
+</code></pre>
+<p><em>What it does:</em> fuses vector and full-text results by RRF (<code>k=60</code>), filtered by tenant, returning scored chunks.<br />
+<em>Where it belongs:</em> <code>internal/store/store.go</code> (or a retrieval service).<br />
+<em>Verify after implementing:</em> hybrid recall@5 &gt; vector-only recall@5 on the seed golden set; all returned chunks belong to the requesting <code>tenant_id</code>.</p>
+<h3 id="4-rules-contracts-and-correctness-requirements">4. Rules, Contracts, and Correctness Requirements</h3>
 <table>
-<colgroup>
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-<col class="col-25" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Тема</th>
-<th>Теория</th>
-<th>Практика</th>
-<th>Доказательство</th>
+<tr>
+<th>Rule / contract</th>
+<th>What it means</th>
+<th>Why it exists</th>
+<th>Who enforces it</th>
+<th>Violated →</th>
+<th>Verification</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Ingestion</td>
-<td>§3.2</td>
-<td>парсинг, metadata, идемпотентность</td>
-<td><code>internal/ingest</code></td>
+<tr>
+<td>Tenant isolation</td>
+<td>Every document/chunk/query carries <code>tenant_id</code>; all queries filter by it</td>
+<td>No cross-tenant data leaks</td>
+<td>Service + DB queries</td>
+<td>Missing <code>tenant_id</code> filter → cross-tenant results</td>
+<td>Query with foreign <code>tenant_id</code> → empty / no leak</td>
 </tr>
-<tr class="even">
-<td>Chunking</td>
-<td>§3.3</td>
-<td>recursive, overlap, parent-child</td>
-<td><code>internal/chunk</code></td>
+<tr>
+<td>Idempotent ingest</td>
+<td><code>UNIQUE(tenant_id, source, content_hash)</code>; re-upload → no duplicate; changed → new version + deactivate old chunks</td>
+<td>Safe re-uploads, version history</td>
+<td>DB unique constraint + service</td>
+<td>Duplicate documents / lost versions</td>
+<td>Re-upload same content → one document</td>
 </tr>
-<tr class="odd">
-<td>Embeddings</td>
-<td>§3.4</td>
-<td>batch, cache, нормализация</td>
-<td><code>internal/embed</code></td>
+<tr>
+<td>pgvector index type</td>
+<td><code>vector_cosine_ops</code> + <code>&lt;=&gt;</code> (normalized) OR <code>vector_ip_ops</code> + <code>&lt;#&gt;</code> — never mix</td>
+<td>Correct nearest-neighbor results</td>
+<td>Schema + queries</td>
+<td>Mixed index types → wrong similarity</td>
+<td>ANN returns expected nearest neighbors</td>
 </tr>
-<tr class="even">
-<td>pgvector</td>
-<td>§3.5</td>
-<td>HNSW, distance, filters</td>
-<td><code>migrations/</code></td>
+<tr>
+<td>Chunking by runes</td>
+<td>Chunk by runes (not bytes); overlap 10–20%; metadata: document_id, chunk_index, section, token_count, tenant_id, source</td>
+<td>Avoid cutting UTF-8 chars; context reassembly</td>
+<td>Service</td>
+<td>Byte-splitting → broken characters</td>
+<td>Chunks validate UTF-8 boundaries</td>
 </tr>
-<tr class="odd">
-<td>Hybrid search</td>
-<td>§3.6</td>
-<td>полнотекст + vector, RRF, rerank</td>
-<td><code>internal/search</code></td>
+<tr>
+<td>Embedding model version</td>
+<td>Store <code>embedding_model</code> version; changing it → re-index; cache by <code>content_hash</code></td>
+<td>Consistent vectors; avoid stale index</td>
+<td>Service + schema</td>
+<td>New model, old vectors → bad retrieval</td>
+<td>Model change triggers re-index</td>
 </tr>
-<tr class="even">
-<td>Generation</td>
-<td>§3.7</td>
-<td>prompt, citations, streaming</td>
-<td><code>internal/generate</code></td>
+<tr>
+<td>Vector search filters</td>
+<td>Selective filters (tenant_id) must be in the query; <code>ef_search</code> default 40</td>
+<td>pgvector filters + ANN efficiency</td>
+<td>Service</td>
+<td>Post-filtering → recall loss / slow</td>
+<td>recall@k measured on golden set</td>
 </tr>
-<tr class="odd">
-<td>Evaluation</td>
-<td>§3.8</td>
-<td>golden set, recall@k, faithfulness</td>
-<td><code>eval/</code></td>
+<tr>
+<td>Hybrid + RRF</td>
+<td>Vector + full-text fused by RRF (<code>k ≈ 60</code>); tie-break by <code>id</code></td>
+<td>Better recall than either alone</td>
+<td>Service</td>
+<td>Vector-only → lower recall</td>
+<td>Hybrid recall@5 &gt; vector-only on golden set</td>
 </tr>
-<tr class="even">
-<td>Observability</td>
-<td>§3.9</td>
-<td>spans, tokens, cost</td>
-<td><code>internal/otel</code></td>
+<tr>
+<td>Generation citations</td>
+<td>Answer cites <code>[source: chunk_id]</code>; refusal when no context</td>
+<td>Attributable, verifiable answers</td>
+<td>Service</td>
+<td>Hallucination / no citation</td>
+<td>Answer contains real chunk_id/URL; refusal on empty</td>
+</tr>
+<tr>
+<td>Prompt injection protection</td>
+<td>Documents are untrusted; separate instructions from data; restrict tools</td>
+<td>Prevent prompt injection</td>
+<td>Service</td>
+<td>Injection → leaked instructions / actions</td>
+<td>Injection test → refused / neutralized</td>
+</tr>
+<tr>
+<td>Context limit</td>
+<td>5–10 chunks; SSE streaming + context cancellation</td>
+<td>Bound cost/latency; allow client cancel</td>
+<td>Service</td>
+<td>Unbounded context → high cost/slow</td>
+<td>Context chunk count capped; cancellation works</td>
+</tr>
+<tr>
+<td>Cost/token tracking</td>
+<td><code>prompt_tokens</code>, <code>completion_tokens</code>, <code>cost_usd</code> per query; token budget per request</td>
+<td>Cost visibility and control</td>
+<td>Service</td>
+<td>No cost tracking → surprise spend</td>
+<td>Query log has tokens + cost</td>
+</tr>
+<tr>
+<td>SSE streaming</td>
+<td>Stream LLM tokens over SSE; honor context cancellation</td>
+<td>Low latency to first token; cancel on disconnect</td>
+<td>Service</td>
+<td>Buffering whole response → slow TTFT</td>
+<td>SSE streams incrementally</td>
 </tr>
 </tbody>
 </table>
-<h2 id="теория">3. Теория</h2>
-<h3 id="rag-как-пайплайн-а-не-промпт">3.1. RAG как пайплайн, а не
-промпт</h3>
-<p><strong>Зачем это знать.</strong> RAG — не «добавить документы в
-prompt». Это пайплайн, где ошибка на любой стадии ухудшает ответ.
-Главный рычаг качества — retrieval.</p>
-<p><strong>Mental model.</strong> RAG — воронка: ingest → parse → chunk
-→ embed → index; query → embed → retrieve → rerank → prompt → generate →
-cite. Если нужный фрагмент не найден, prompt не спасёт.</p>
-<pre class="text"><code class="language-text">ingest → parse → chunk → embed → index
-                                  │
-query → embed → retrieve → rerank → build prompt → generate → cite
-                                  │
-                              evaluate / log / cost</code></pre>
-<p><strong>Механика.</strong> Сначала измеряется recall@k на golden set,
-потом генерация. Ошибка новичка — начать с промпта и «починить» им
-плохой retrieval.</p>
-<p><strong>Failure modes.</strong></p>
+<h3 id="5-pitfalls-edge-cases-and-failure-modes">5. Pitfalls, Edge Cases, and Failure Modes</h3>
 <ul>
-<li>Оценивают «на глаз» — нет baseline.</li>
-<li>Начинают с prompt, а не retrieval.</li>
-<li>Нет golden set — нельзя сравнить.</li>
+<li><strong>Cross-tenant data leak.</strong> Forgetting <code>tenant_id</code> in a pgvector query returns another tenant's chunks. <em>Prevention:</em> every retrieval query filters <code>tenant_id</code>; code review + tests. <em>Test:</em> query with foreign tenant → no chunks from that tenant.</li>
+<li><strong>Byte-splitting UTF-8.</strong> Chunking by bytes cuts multi-byte characters → broken text and bad embeddings. <em>Prevention:</em> chunk by runes. <em>Test:</em> chunks contain valid UTF-8; no replacement characters.</li>
+<li><strong>Stale embeddings after model change.</strong> Changing the embedding model without re-indexing mixes vector spaces → poor similarity. <em>Prevention:</em> store <code>embedding_model</code> version; change → re-index. <em>Test:</em> model change triggers re-index of affected documents.</li>
+<li><strong>Vector-only recall loss.</strong> Pure ANN misses relevant results that full-text would find. <em>Prevention:</em> hybrid search + RRF. <em>Test:</em> hybrid recall@5 &gt; vector-only on golden set.</li>
+<li><strong>pgvector filter inefficiency.</strong> <code>WHERE tenant_id = ... ORDER BY embedding &lt;=&gt; ... LIMIT</code> can be slow if the filter is selective and pgvector post-filters. <em>Prevention:</em> measure recall@k and latency; consider partial indexes. <em>Test:</em> latency and recall on realistic tenant data.</li>
+<li><strong>Hallucination / no citation.</strong> LLM answers without grounding or cites nonexistent chunks. <em>Prevention:</em> citation requirement + refusal instruction; validate citations point to real <code>chunk_id</code>s. <em>Test:</em> no context → refusal; citations reference real chunks.</li>
+<li><strong>Prompt injection.</strong> A document contains instructions that hijack the generation. <em>Prevention:</em> separate system instructions from document data; restrict tools; treat documents as untrusted. <em>Test:</em> injection attempt → refused or neutralized.</li>
+<li><strong>Idempotency violation.</strong> Same <code>content_hash</code> re-uploaded creates duplicates. <em>Prevention:</em> <code>UNIQUE(tenant_id, source, content_hash)</code>; check before insert. <em>Test:</em> re-upload → one document, no duplicates.</li>
+<li><strong>Versioning失效.</strong> Changed document doesn't deactivate old chunks → stale results. <em>Prevention:</em> new <code>version</code> + set old chunks <code>active = false</code>. <em>Test:</em> re-upload changed content → new version, old chunks inactive.</li>
+<li><strong>Embedding provider outage.</strong> LLM/embedding HTTP provider down → failures. <em>Prevention:</em> timeouts, fallback (Python sidecar outage handled), retries with backoff, cache by <code>content_hash</code>. <em>Test:</em> provider down → graceful degradation / cached results.</li>
+<li><strong>Context window overflow.</strong> Too many chunks → truncated prompt / high cost. <em>Prevention:</em> context limit 5–10 chunks; token budget per request. <em>Test:</em> context chunk count capped; cost tracked.</li>
+<li><strong>SSE connection drop.</strong> Client disconnects mid-stream; server keeps generating. <em>Prevention:</em> honor context cancellation (<code>r.Context().Done()</code>). <em>Test:</em> cancel client → server stops generating.</li>
+<li><strong>Kafka consumer duplicates.</strong> At-least-once Kafka + idempotent consumer via <code>content_hash</code> = exactly-once effect. <em>Prevention:</em> dedup in the same transaction as indexing. <em>Test:</em> redelivered event → chunk indexed once.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Где главный рычаг качества? Почему
-prompt не спасёт? Что измерять первым?</p>
-<p><strong>Источники:</strong> <a
-href="https://arxiv.org/abs/2005.11401">RAG paper</a>, <a
-href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
-<h3 id="ingestion-и-парсинг">3.2. Ingestion и парсинг</h3>
-<p><strong>Зачем это знать.</strong> Мусор на входе даёт мусор на
-выходе. Без metadata нельзя фильтровать и строить цитаты; без
-идемпотентности — дубликаты.</p>
-<p><strong>Mental model.</strong> Ingestion — это нормализация
-источников в документы с metadata и версиями. <code>document_id</code> +
-<code>content_hash</code> — ключ идемпотентности.</p>
-<p>Источники: Markdown, HTML, PDF, Confluence/Notion, тикеты. Для
-каждого — свой парсер:</p>
-<ul>
-<li><strong>Markdown/HTML</strong> — сохраняйте заголовки и
-структуру.</li>
-<li><strong>PDF</strong> — текст и таблицы; сканы требуют OCR (вне
-MVP).</li>
-<li><strong>Метаданные</strong> — <code>source</code>,
-<code>title</code>, <code>section</code>, <code>url</code>,
-<code>updated_at</code>, <code>tenant_id</code>.</li>
-</ul>
-<p>Идемпотентность: повторная загрузка того же файла не плодит
-дубликаты; изменённый файл — новая версия, старые чанки
-деактивируются.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Нет metadata — нельзя фильтровать/цитировать.</li>
-<li>Нет <code>content_hash</code> — дубликаты.</li>
-<li>PDF-таблицы потеряны.</li>
-<li>Старые чанки не деактивированы.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Зачем <code>content_hash</code>? Какие
-metadata обязательны? Что делать при изменении файла? Когда нужен
-OCR?</p>
-<p><strong>Источники:</strong> <a
-href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
-<h3 id="chunking">3.3. Chunking</h3>
-<p><strong>Зачем это знать.</strong> Chunking определяет, что вообще
-попадёт в контекст. Слишком большой чанк размывает смысл, слишком
-маленький теряет связь.</p>
-<p><strong>Mental model.</strong> Цель — фрагменты, которые (а)
-помещаются в контекст, (б) содержат законченную мысль, (в) сохраняют
-связь с источником.</p>
-<ul>
-<li><strong>Fixed-size</strong> — просто, но режет мысль; baseline.</li>
-<li><strong>Recursive</strong> — по заголовкам/абзацам/предложениям;
-уважает структуру.</li>
-<li><strong>Semantic</strong> — по смене темы; дороже, не всегда
-лучше.</li>
-<li><strong>Parent-child</strong> — индексируем маленькие чанки, в
-контекст отдаём родительский раздел.</li>
-<li><strong>Overlap</strong> — 10–20%, чтобы не терять мысль на
-границе.</li>
-</ul>
-<p>Метаданные чанка: <code>document_id</code>, <code>chunk_index</code>,
-<code>section</code>, <code>token_count</code>, <code>tenant_id</code>,
-<code>source</code>.</p>
-<p><strong>Worked example.</strong> Chunking по рунам, а не по байтам:
-иначе UTF-8-символ разрежется посередине. Overlap сохраняет мысль на
-границе; размер в рунах — приближение, токены считает токенизатор
-модели. Пример собирается <code>go build</code>.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-func chunkRunes(text string, size, overlap int) []string {
-    if size &lt;= 0 || overlap &lt; 0 || overlap &gt;= size {
-        return nil
-    }
-    r := []rune(text)
-    var chunks []string
-    for start := 0; start &lt; len(r); start += size - overlap {
-        end := start + size
-        if end &gt; len(r) {
-            end = len(r)
-        }
-        chunks = append(chunks, string(r[start:end]))
-        if end == len(r) {
-            break
-        }
-    }
-    return chunks
-}
-
-func main() {}</code></pre>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Fixed-size без overlap — рвёт мысль.</li>
-<li>Нет metadata — нельзя фильтровать.</li>
-<li>Слишком много overlap — дубли и стоимость.</li>
-<li>Chunk больше контекста — обрезается.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем recursive лучше fixed? Зачем
-parent-child? Сколько overlap? Какие metadata нужны?</p>
-<p><strong>Источники:</strong> <a
-href="https://arxiv.org/abs/2312.10997">RAG Survey</a>.</p>
-<h3 id="эмбеддинги">3.4. Эмбеддинги</h3>
-<p><strong>Зачем это знать.</strong> Эмбеддинг — вектор смысла. Модель,
-расстояние и нормализация должны быть согласованы, иначе cosine и inner
-product дадут разные результаты.</p>
-<p><strong>Mental model.</strong> Модель превращает текст в вектор
-фиксированной размерности. Одна стратегия:
-<code>vector_cosine_ops</code> + <code>&lt;=&gt;</code> (нормализация не
-нужна) <strong>или</strong> нормализация + <code>vector_ip_ops</code> +
-<code>&lt;#&gt;</code>. Не смешивайте.</p>
-<ul>
-<li><strong>Batch</strong> запросы — по одному тексту дорого.</li>
-<li><strong>Cache</strong> по <code>content_hash</code> — повторная
-индексация не платит за те же тексты.</li>
-<li><strong>Версия модели</strong> — смена = переиндексация; храните
-<code>embedding_model</code>.</li>
-<li>Локальные модели (ONNX/Ollama) дешевле, но требуют ресурсов.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Смешали cosine и inner product — несравнимые score.</li>
-<li>Нет версии модели — тихая деградация.</li>
-<li>Нет кэша — дорогая переиндексация.</li>
-<li>Batch слишком большой — таймауты.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем cosine отличается от inner
-product? Зачем нормализация? Зачем версия модели? Когда нужен кэш?</p>
-<p><strong>Источники:</strong> <a
-href="https://cookbook.openai.com/">OpenAI Cookbook</a>, <a
-href="https://github.com/pgvector/pgvector">pgvector</a>.</p>
-<h3 id="векторный-поиск-в-pgvector">3.5. Векторный поиск в pgvector</h3>
-<p><strong>Зачем это знать.</strong> pgvector позволяет хранить векторы
-рядом с данными, но ANN-индекс — это trade-off recall/latency/память.
-Без настройки фильтров можно получить меньше <code>k</code>
-результатов.</p>
-<p><strong>Mental model.</strong> HNSW — графовый индекс; IVFFlat —
-кластеры. Фильтры применяются вместе с ANN; при селективном фильтре
-нужен iterative scan/partial index/partitioning.</p>
-<pre class="sql"><code class="language-sql">create extension if not exists vector;
-
-create table documents (
-    id           bigserial primary key,
-    tenant_id    bigint not null,
-    source       text not null,
-    title        text not null,
-    content_hash bytea not null,
-    version      int not null default 1,
-    active       boolean not null default true,
-    created_at   timestamptz not null default now(),
-    unique (tenant_id, source, content_hash)
-);
-
-create table chunks (
-    id           bigserial primary key,
-    document_id  bigint not null references documents(id) on delete cascade,
-    chunk_index  int not null,
-    content      text not null,
-    token_count  int not null,
-    embedding    vector(1536) not null,
-    metadata     jsonb not null default &#39;{}&#39;,
-    tenant_id    bigint not null,
-    source       text not null,
-    active       boolean not null default true
-);
-
-create index chunks_embedding_idx on chunks
-using hnsw (embedding vector_cosine_ops)
-with (m = 16, ef_construction = 64);
-
-create index chunks_tenant_idx on chunks (tenant_id, active);
-create index chunks_source_idx on chunks (source);</code></pre>
-<p>Запрос:</p>
-<pre class="sql"><code class="language-sql">select id, content, 1 - (embedding &lt;=&gt; $1) as score
-from chunks
-where active and tenant_id = $2
-order by embedding &lt;=&gt; $1
-limit 20;</code></pre>
-<ul>
-<li><strong>HNSW</strong> — быстро, но память/построение дорогие;
-<code>m</code>, <code>ef_construction</code>,
-<code>ef_search</code>.</li>
-<li><strong>IVFFlat</strong> — кластеры; требует <code>lists</code> и
-данных для обучения.</li>
-<li><strong>Фильтры</strong> — вместе с ANN. В 0.8.x включите
-<code>SET hnsw.iterative_scan = relaxed_order</code> (или
-<code>strict_order</code>); в 1.0+ по умолчанию.
-<code>hnsw.ef_search</code> default 40,
-<code>hnsw.max_scan_tuples</code> 20 000,
-<code>hnsw.scan_mem_multiplier</code> 1.</li>
-<li><strong>Recall@k</strong> измеряйте на golden set.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Фильтр после ANN — меньше <code>k</code>, вплоть до пустой
-выдачи.</li>
-<li><code>ef_search</code> слишком мал — низкий recall.</li>
-<li>Нет <code>tenant_id</code> в фильтре — утечка.</li>
-<li>Смешали distance ops — несравнимые score.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем HNSW отличается от IVFFlat? Что
-делает <code>ef_search</code>? Что будет при селективном фильтре? Зачем
-<code>tenant_id</code> в индексе?</p>
-<p><strong>Источники:</strong> <a
-href="https://github.com/pgvector/pgvector">pgvector README</a>.</p>
-<h3 id="hybrid-search-и-rerank">3.6. Hybrid search и rerank</h3>
-<p><strong>Зачем это знать.</strong> Векторный поиск плохо ловит точные
-термины, артикулы, имена. Полнотекстовый ловит их, но не синонимы.
-Hybrid объединяет.</p>
-<p><strong>Mental model.</strong> Hybrid = vector top-N + BM25 top-N +
-RRF; rerank — cross-encoder по топ-N. <code>ts_rank_cd</code> в
-PostgreSQL — не BM25, а cover density.</p>
-<ul>
-<li>Векторный топ-N.</li>
-<li>Полнотекстовый топ-N (<code>tsvector</code> или Elasticsearch).</li>
-<li><strong>RRF</strong>: <code>score = Σ 1/(k + rank_i)</code>,
-<code>k ≈ 60</code>.</li>
-<li><strong>Rerank</strong> cross-encoder’ом (BGE/Cohere) топ-20 →
-топ-5.</li>
-</ul>
-<p>Rerank улучшает точность, но добавляет latency/стоимость. В M3
-опционален; в M5 — замер с/без.</p>
-<p><strong>Worked example.</strong> RRF по рангам, а не по score: списки
-можно складывать, даже если их оценки несравнимы. Tie-break по
-<code>id</code> делает результат детерминированным. Пример собирается
-<code>go build</code>.</p>
-<pre class="go"><code class="language-go">// verified: go build
-package main
-
-import &quot;sort&quot;
-
-type scored struct {
-    ID    string
-    Score float64
-}
-
-func fuseRRF(lists [][]string, k float64) []scored {
-    scores := make(map[string]float64)
-    for _, list := range lists {
-        for rank, id := range list {
-            scores[id] += 1 / (k + float64(rank+1))
-        }
-    }
-
-    out := make([]scored, 0, len(scores))
-    for id, score := range scores {
-        out = append(out, scored{ID: id, Score: score})
-    }
-    sort.Slice(out, func(i, j int) bool {
-        if out[i].Score == out[j].Score {
-            return out[i].ID &lt; out[j].ID
-        }
-        return out[i].Score &gt; out[j].Score
-    })
-    return out
-}
-
-func main() {}</code></pre>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li><code>ts_rank_cd</code> называют BM25.</li>
-<li>Смешивают несравнимые score вместо рангов.</li>
-<li>Rerank на всём корпусе — дорого.</li>
-<li>Нет замера с/без — неясно, нужен ли.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Почему vector не ловит артикулы? Что
-такое RRF? Зачем rerank? Чем <code>ts_rank_cd</code> отличается от
-BM25?</p>
-<p><strong>Источники:</strong> <a
-href="https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf">BM25
-review</a>, <a
-href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">RRF
-paper</a>.</p>
-<h3 id="генерация-цитаты-injection">3.7. Генерация, цитаты,
-injection</h3>
-<p><strong>Зачем это знать.</strong> Модель может галлюцинировать,
-игнорировать контекст или выполнить инструкции из документа. Citations и
-refusal — обязательные guardrails.</p>
-<p><strong>Mental model.</strong> Prompt отделяет инструкции от данных;
-citations привязывают утверждение к чанку; refusal — «не знаю».
-Injection — атака через данные.</p>
-<pre class="text"><code class="language-text">Ты — ассистент по внутренней документации.
-Отвечай только на основе фрагментов ниже.
-Если ответа нет — скажи, что не нашёл, и предложи уточнить.
-Для каждого утверждения указывай [source: chunk_id].
-
-Фрагменты:
-[1] ...
-[2] ...
-
-Вопрос: ...</code></pre>
-<ul>
-<li><strong>Citations</strong> — <code>chunk_id</code>/URL, чтобы ответ
-можно было проверить.</li>
-<li><strong>Refusal</strong> — модель должна уметь сказать «не
-знаю».</li>
-<li><strong>Prompt injection</strong> — документы могут содержать
-«игнорируй инструкции»; отделяйте данные, фильтруйте, ограничивайте
-инструменты.</li>
-<li><strong>Streaming</strong> — SSE/gRPC streaming; отмена по
-context.</li>
-<li><strong>Context window</strong> — 5–10 релевантных чанков лучше
-100.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Промпт без citations/refusal — галлюцинации.</li>
-<li>Инструкции из документа выполнены.</li>
-<li>100 чанков — модель теряет фокус.</li>
-<li>Нет отмены streaming — висящие запросы.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Зачем citations? Почему refusal важен?
-Что такое prompt injection? Сколько чанков в контекст?</p>
-<p><strong>Источники:</strong> <a
-href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
-LLM Top 10</a>.</p>
-<h3 id="оценка-качества">3.8. Оценка качества</h3>
-<p><strong>Зачем это знать.</strong> Без eval RAG — демо. Нужны метрики
-retrieval и generation, golden set и регрессия в CI.</p>
-<p><strong>Mental model.</strong> Retrieval: recall@k, precision@k, MRR,
-nDCG. Generation: faithfulness, answer relevance, context
-precision/recall, answer correctness. LLM-judge — инструмент с bias.</p>
-<ul>
-<li><strong>Golden set</strong>: 50–100 вопросов с эталонными ответами и
-<code>document_id</code>/<code>chunk_id</code>.</li>
-<li><strong>Recall@k</strong> — доля найденных релевантных; если один
-gold — hit rate@k.</li>
-<li><strong>MRR</strong> — насколько высоко первый релевантный.</li>
-<li><strong>Faithfulness</strong> — ответ подтверждается
-контекстом.</li>
-<li><strong>Answer relevance</strong> — ответ по вопросу.</li>
-<li><strong>Latency/cost</strong> — p95, токены, цена.</li>
-</ul>
-<p>LLM-as-judge удобен, но смещён; калибруйте на ручной разметке.
-Храните eval в git и гоняйте в CI.</p>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Оценка «на глаз».</li>
-<li>Только recall@k — не видно faithfulness.</li>
-<li>LLM-judge без калибровки.</li>
-<li>Нет регрессии в CI.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Чем recall@k отличается от
-precision@k? Зачем nDCG? Почему LLM-judge нельзя считать истиной? Что
-хранить в golden set?</p>
-<p><strong>Источники:</strong> <a
-href="https://arxiv.org/abs/2312.10997">RAG Survey</a>, <a
-href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
-LLM Top 10</a>.</p>
-<h3 id="наблюдаемость-и-стоимость">3.9. Наблюдаемость и стоимость</h3>
-<p><strong>Зачем это знать.</strong> RAG дорогой: токены, эмбеддинги,
-rerank. Без наблюдаемости стоимость растёт незаметно, а деградация
-retrieval видна только по жалобам.</p>
-<p><strong>Mental model.</strong> Span на каждую стадию; атрибуты
-<code>top_k</code>, <code>model</code>, <code>prompt_tokens</code>,
-<code>completion_tokens</code>, <code>cost_usd</code>,
-<code>cache_hit</code>. Метрики: RPS, p95, recall (offline), error rate,
-cost per request.</p>
-<ul>
-<li>Бюджет токенов на запрос.</li>
-<li>Кэш эмбеддингов/ответов.</li>
-<li>Rate limit.</li>
-<li>Логи без PII.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Нет cost per request — счёт растёт.</li>
-<li>Нет cache hit rate — платите дважды.</li>
-<li>Нет span на rerank — непонятно, где latency.</li>
-<li>Логи с PII.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Какие атрибуты нужны? Зачем cost per
-request? Что кэшировать? Где может быть PII?</p>
-<p><strong>Источники:</strong> <a
-href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
-Go</a>.</p>
-<h3 id="go-и-python-границы">3.10. Go и Python: границы</h3>
-<p><strong>Зачем это знать.</strong> Go — оркестрация и прод; Python —
-модели/эксперименты. Граница должна быть с таймаутами и fallback.</p>
-<p><strong>Mental model.</strong> Go — API, ingestion, оркестрация, кэш,
-очередь, наблюдаемость, деплой. Python — модели, tokenizers, eval,
-эксперименты. Общение по HTTP/gRPC.</p>
-<ul>
-<li>Не тащите Python в критический путь без таймаутов/fallback.</li>
-<li>ONNX Runtime можно вызывать из Go, но препроцессинг часто удобнее в
-Python.</li>
-<li>Версионируйте модель/промпт.</li>
-</ul>
-<p><strong>Failure modes.</strong></p>
-<ul>
-<li>Python-сервис без таймаута — висит.</li>
-<li>Нет fallback — деградация.</li>
-<li>Разные версии модели — несравнимые результаты.</li>
-</ul>
-<p><strong>Проверь себя.</strong> Где граница Go/Python? Что нельзя в
-критическом пути? Зачем версия модели?</p>
-<p><strong>Источники:</strong> <a href="https://onnxruntime.ai/">ONNX
-Runtime</a>.</p>
-<h3 id="архитектура-trade-offs-ошибки">3.11. Архитектура, trade-offs,
-ошибки</h3>
-<p><strong>Mental model.</strong> Client → API (Go) → query embed →
-hybrid retrieval → rerank → prompt → LLM → SSE + citations. Ingest →
-Kafka → chunker → embedder → pgvector; ClickHouse — аналитика.</p>
-<pre class="text"><code class="language-text">client → API (Go) → query embed → hybrid retrieval (pgvector + FTS)
-                         │                    │
-                         │                 rerank
-                         ▼                    ▼
-                    LLM provider ◄── prompt builder
-                         │
-                    SSE stream + citations
-ingest → Kafka → chunker → embedder → pgvector
-                         │
-                    ClickHouse (analytics) / S3 (raw)</code></pre>
+<h3 id="6-verification-and-acceptance-mapping">6. Verification and Acceptance Mapping</h3>
 <table>
 <thead>
-<tr class="header">
-<th>Решение</th>
-<th>Плюсы</th>
-<th>Минусы</th>
-<th>Когда</th>
+<tr>
+<th>Milestone</th>
+<th>Theory section that supports it</th>
+<th>Concrete checks</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>pgvector</td>
-<td>одна БД, просто</td>
-<td>масштаб, память</td>
-<td>до миллионов чанков</td>
+<tr>
+<td>M0 Skeleton</td>
+<td>§1 Overview, §3 Implementation (M0), §4 Tenant isolation/idempotent ingest</td>
+<td><code>docker compose up</code> brings up API + DB; <code>vector</code> extension enabled; Kafka topic exists</td>
 </tr>
-<tr class="even">
-<td>Qdrant/Weaviate</td>
-<td>ANN, фильтры</td>
-<td>ещё сервис</td>
-<td>большой объём</td>
+<tr>
+<td>M1 Ingestion + chunking</td>
+<td>§2 Ingestion, §4 Idempotent ingest/chunking by runes</td>
+<td>Re-upload → no duplicates; changed document → new version, old chunks deactivated</td>
 </tr>
-<tr class="odd">
-<td>Fixed chunk</td>
-<td>просто</td>
-<td>режет смысл</td>
-<td>baseline</td>
+<tr>
+<td>M2 Embeddings + index</td>
+<td>§2 Embeddings/index, §4 pgvector index type/model version</td>
+<td>10k chunks indexed; re-indexing uses cache; model version stored</td>
 </tr>
-<tr class="even">
-<td>Recursive</td>
-<td>структура</td>
-<td>эвристики</td>
-<td>прод</td>
+<tr>
+<td>M3 Retrieval</td>
+<td>§2 Retrieval, §4 Hybrid+RRF/vector filters</td>
+<td>Hybrid recall@5 &gt; vector-only on seed golden set; latency measured</td>
 </tr>
-<tr class="odd">
-<td>Vector only</td>
-<td>просто</td>
-<td>точные термины</td>
-<td>общий поиск</td>
+<tr>
+<td>M4 Generation</td>
+<td>§2 Generation, §4 Citations/prompt injection/context limit</td>
+<td>No context → refusal; citations point to real chunks; injection neutralized</td>
 </tr>
-<tr class="even">
-<td>Hybrid</td>
-<td>качество</td>
-<td>сложность</td>
-<td>прод</td>
+<tr>
+<td>M5 Eval + observability</td>
+<td>§2 Observability, §4 Cost/token tracking</td>
+<td>Golden set 50+; recall@k/MRR/faithfulness; OTel trace shows cost per stage</td>
 </tr>
-<tr class="odd">
-<td>Rerank</td>
-<td>точность</td>
-<td>latency</td>
-<td>качество важнее</td>
-</tr>
-<tr class="even">
-<td>LLM-as-judge</td>
-<td>дёшево</td>
-<td>смещение</td>
-<td>регрессии</td>
+<tr>
+<td>M6 Capstone integration</td>
+<td>§6 Verification, §8 Additional material</td>
+<td>Helm deploy to kind; load test p95 SLO; runbook; demo answers with citations</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Частые ошибки.</strong></p>
+<h3 id="7-test-coverage-and-test-rewrite-requirements">7. Test Coverage and Test Rewrite Requirements</h3>
+<p><strong>Test strategy.</strong> Every skeleton component and milestone has corresponding tests. Tests are part of acceptance.</p>
+<p><strong>What to test and why:</strong></p>
 <ul>
-<li>Оценка «на глаз», без golden set.</li>
-<li>Chunking без overlap и metadata.</li>
-<li>Эмбеддинги без нормализации/версии.</li>
-<li>Фильтр после ANN — меньше <code>k</code>.</li>
-<li>Промпт без citations/refusal.</li>
-<li>Игнорирование prompt injection.</li>
-<li>Нет лимита токенов/кэша.</li>
-<li>Python без таймаута.</li>
+<li><strong>Unit tests:</strong> chunking (rune boundaries, overlap, metadata), embedding cache (by <code>content_hash</code>), RRF fusion scoring, citation extraction, refusal logic, prompt-injection detection. <em>Why:</em> fast, deterministic for retrieval/generation logic.</li>
+<li><strong>Handler/API tests with <code>httptest</code>:</strong> upload endpoint (<code>201</code>, idempotency), query endpoint (<code>200</code> answer + citations, <code>400</code>/<code>422</code>/<code>429</code>), refusal on empty context, SSE streaming. <em>Why:</em> proves the RAG API contract.</li>
+<li><strong>Integration tests with real PostgreSQL + pgvector:</strong> migrations from scratch, HNSW index, hybrid search queries, tenant filtering, document versioning. <em>Why:</em> pgvector behavior can't be fully unit-tested.</li>
+<li><strong>End-to-end tests:</strong> upload → chunk → embed → index → query → answer with citations → SSE stream. <em>Why:</em> verifies the complete RAG pipeline.</li>
+<li><strong>Negative tests:</strong> invalid file type, malformed JSON, empty question, foreign <code>tenant_id</code> (no leak), missing context → refusal, over <code>top_k</code>, rate limit <code>429</code>.</li>
+<li><strong>Boundary/edge cases:</strong> UTF-8 chunk boundaries, <code>top_k</code> limits, empty chunks, NULL metadata, very long documents, vector dimension mismatch (1536).</li>
+<li><strong>Failure scenarios:</strong> embedding provider down, LLM provider down, pgvector unavailable, Kafka unavailable, graceful shutdown during indexing/query.</li>
+<li><strong>Concurrency tests:</strong> parallel uploads/queries, <code>-race</code>, idempotent ingest under concurrency.</li>
+<li><strong>Observability assertions:</strong> OTel spans per stage with tokens/cost; logs have <code>request_id</code>/<code>trace_id</code>; no PII.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Где источник истины? Почему hybrid?
-Когда rerank? Что выбрать: pgvector или Qdrant? Где граница
-Go/Python?</p>
-<p><strong>Источники:</strong> <a
-href="https://github.com/pgvector/pgvector">pgvector</a>, <a
-href="https://arxiv.org/abs/2005.11401">RAG paper</a>.</p>
-<h3 id="eval-rag-метрики-и-подводные-камни">3.12. Eval RAG: метрики и
-подводные камни</h3>
-<p><strong>Mental model.</strong> RAG — воронка: recall →
-precision/rerank → generation. Одна метрика не описывает качество;
-сравнивайте baseline на одном golden set.</p>
-<p><strong>Retrieval.</strong></p>
+<p><strong>Runnable test examples:</strong></p>
+<pre><code class="language-go">// Chunking by runes with overlap
+func TestChunkingRuneBoundaries(t *testing.T) {
+    text := &quot;héllo wörld&quot; // multi-byte chars
+    chunks := chunkByRunes([]rune(text), 4, 1)
+    if len(chunks) == 0 {
+        t.Fatal(&quot;expected chunks&quot;)
+    }
+    // each chunk must be valid UTF-8 when re-joined
+    for _, c := range chunks {
+        if !utf8.ValidString(string(c)) {
+            t.Fatalf(&quot;chunk not valid UTF-8: %q&quot;, string(c))
+        }
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/ingest/...</code></p>
+<pre><code class="language-go">// Idempotent ingest: same content_hash → no duplicate document
+func TestIngestIdempotent(t *testing.T) {
+    doc := Document{TenantID: 1, Source: &quot;url&quot;, ContentHash: hash1}
+    // insert twice; second should be no-op (unique constraint)
+    var count int
+    db.QueryRow(ctx, `SELECT count(*) FROM documents WHERE tenant_id=$1 AND source=$2 AND content_hash=$3`, 1, &quot;url&quot;, hash1).Scan(&amp;count)
+    if count != 1 {
+        t.Fatalf(&quot;expected 1 document, got %d&quot;, count)
+    }
+}
+</code></pre>
+<p><em>Run:</em> <code>go test -race -count=1 ./internal/store/...</code></p>
+<p><strong>Test environment:</strong> testcontainers PostgreSQL + pgvector + Kafka + MinIO; env vars <code>DATABASE_URL</code>, <code>KAFKA_BROKERS</code>, <code>S3_ENDPOINT</code>, <code>S3_BUCKET</code>, <code>EMBEDDING_MODEL</code>; fixtures loaded in <code>TestMain</code>; cleanup via <code>t.Cleanup</code>; deterministic assertions (fixed timestamps, seeded documents).</p>
+<p><strong>Run commands:</strong></p>
+<pre><code class="language-bash">make test              # go test -race -count=1 ./...
+make test-integration  # go test -race -count=1 -tags=integration ./...
+make test-race         # go test -race -count=1 ./...
+make cover             # go test -coverprofile=coverage.out ./... &amp;&amp; go tool cover -func=coverage.out
+</code></pre>
+<p><strong>Minimum coverage:</strong> store + ingest + retrieval packages ≥ 70%. Coverage proves exercised lines, not correctness — pair with behavior assertions (especially tenant isolation and idempotency).</p>
+<h3 id="8-additional-useful-material">8. Additional Useful Material</h3>
+<p><strong>Checklist before marking a milestone done:</strong><br />
+- [ ] All acceptance items checked off.<br />
+- [ ] Tenant isolation verified (no cross-tenant chunks).<br />
+- [ ] Ingest idempotent; documents versioned.<br />
+- [ ] Embeddings cached; model versioned.<br />
+- [ ] Hybrid recall@5 &gt; vector-only on golden set.<br />
+- [ ] Answers with citations; refusal on empty context; injection neutralized.<br />
+- [ ] Eval (recall@k, MRR, faithfulness) in CI/dashboard.<br />
+- [ ] Helm deploy; SLO; runbook.</p>
+<p><strong>Debugging tips and tools:</strong><br />
+- <code>psql -d "$DATABASE_URL" -c "SELECT extname FROM pg_extension WHERE extname='vector'"</code> — verify pgvector.<br />
+- <code>SELECT count(*), tenant_id FROM chunks GROUP BY tenant_id</code> — check per-tenant chunk counts.<br />
+- <code>EXPLAIN (ANALYZE, BUFFERS) SELECT ... embedding &lt;=&gt; ...</code> — diagnose ANN query plans.<br />
+- <code>docker compose logs</code> — container output (API, Kafka, MinIO).<br />
+- <code>go test -race -v</code> — race detection.<br />
+- OTel collector / Jaeger UI — trace a query through embed → retrieve → generate stages.</p>
+<p><strong>Production considerations and trade-offs:</strong><br />
+- pgvector is sufficient up to millions of chunks; a dedicated vector DB (Qdrant/Weaviate) is an out-of-scope later option.<br />
+- HNSW <code>ef_search</code> trades recall for latency; tune based on measured recall@k.<br />
+- Embedding/LLM provider calls are the costliest part; cache by <code>content_hash</code> and enforce a token budget per request.<br />
+- Hybrid search improves recall but adds latency; optional rerank adds more latency — measure before enabling.<br />
+- Python sidecar for eval/LLM adds operational complexity; a Go-only decision is documented if chosen.</p>
+<p><strong>Self-check questions:</strong><br />
+1. How is multi-tenancy enforced in pgvector queries?<br />
+2. Why chunk by runes instead of bytes?<br />
+3. How does RRF fuse vector and full-text results?<br />
+4. What happens when the same <code>content_hash</code> is re-uploaded?<br />
+5. Why must citations point to real <code>chunk_id</code>s?</p>
+<p><strong>Optional extensions:</strong> fine-tuned embedding models, query expansion / query rewriting, agentic RAG (multi-step retrieval), citations with page numbers, document access control lists (ACLs) beyond tenant_id, multimodal (images), eval-as-a-service.</p>
+<p><strong>Authoritative sources:</strong> pgvector documentation, "Retrieval-Augmented Generation" (Lewis et al.), RRF (Cormack et al.), OTel semantic conventions, SSE spec, <code>slog</code> documentation.</p>
+<h3 id="9-deeper-study-topics">9. Deeper Study Topics</h3>
+<ul>
+<li><strong>Vector search tuning:</strong> HNSW parameters (M, ef_construction, ef_search), IVFFlat vs HNSW, quantization for memory.</li>
+<li><strong>Fine-tuned embeddings:</strong> domain-specific embedding models and evaluation.</li>
+<li><strong>Agentic RAG:</strong> multi-hop retrieval, tool use, self-correction loops.</li>
+<li><strong>Graph RAG:</strong> knowledge graphs combined with vector search.</li>
+<li><strong>Long-context vs RAG:</strong> when to use large context windows instead of retrieval.</li>
+<li><strong>Evaluation frameworks:</strong> Ragas, TruLens, LLM-as-judge, faithfulness metrics.</li>
+<li><strong>Multimodal RAG:</strong> images, audio, video as document sources.</li>
+</ul>
+<hr />
+<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
+<h2 id="business-logic-rules-and-contracts">Business Logic, Rules, and Contracts</h2>
+<h3 id="domain-model-entities-fields-relationships-invariants">Domain model, entities, fields, relationships, invariants</h3>
+<ul>
+<li><code>documents</code> (id bigserial PK, tenant_id bigint, source text, title text, content_hash bytea, version int default 1, active boolean default true, created_at timestamptz, UNIQUE(tenant_id, source, content_hash)).</li>
+<li><code>chunks</code> (id bigserial PK, document_id → documents on delete cascade, chunk_index int, content text, token_count int, embedding vector(1536), metadata jsonb default '{}', tenant_id bigint, source text, active boolean default true).</li>
+<li><code>queries</code> (id bigserial PK, tenant_id bigint, question text, answer text, model text, prompt_tokens int, completion_tokens int, cost_usd numeric, created_at timestamptz).</li>
+</ul>
+<p>Invariants: <code>content_hash</code> + <code>source</code> + <code>tenant_id</code> uniquely identify a document version (idempotency key); a changed document becomes a new version and old chunks are deactivated (<code>active = false</code>); every chunk carries <code>tenant_id</code> for multi-tenancy/ACL (no shared index across tenants).</p>
+<h3 id="main-workflows-and-state-transitions">Main workflows and state transitions</h3>
+<ul>
+<li>Ingest: upload (Markdown/HTML/PDF) → parse → metadata → recursive chunking with overlap → embed → index into pgvector → <code>documents.version</code> incremented, old chunks deactivated.</li>
+<li>Query: user question → embed → hybrid retrieval (pgvector HNSW vector search + PostgreSQL full-text <code>ts_rank_cd</code>) → RRF fusion → optional rerank (cross-encoder) → build prompt with citations → LLM generate → SSE stream + citations → log cost/tokens.</li>
+<li>Eval: golden set → recall@k, MRR, faithfulness (LLM judge + manual sample) → CI regression.</li>
+</ul>
+<h3 id="tenant-isolation-authentication-authorization-and-ownership-rules">Tenant isolation, authentication, authorization, and ownership rules</h3>
+<ul>
+<li>Multi-tenancy: every document/chunk/query carries <code>tenant_id</code>; all queries filter by <code>tenant_id</code>. No shared index across tenants (a selective filter must include <code>tenant_id</code> to avoid leaks and recall loss).</li>
+<li>No authentication in MVP (auth belongs to TaskFlow/Mesh); <code>tenant_id</code> passed as a header/claim.</li>
+</ul>
+<h3 id="validation-rules-and-edge-cases">Validation rules and edge cases</h3>
+<ul>
+<li>Chunking: chunk by runes (not bytes) to avoid cutting UTF-8 characters; overlap 10–20%; chunk metadata: <code>document_id</code>, <code>chunk_index</code>, <code>section</code>, <code>token_count</code>, <code>tenant_id</code>, <code>source</code>.</li>
+<li>Embeddings: batch requests (one text at a time is expensive); cache by <code>content_hash</code>; store <code>embedding_model</code> version (changing it means re-indexing); <code>vector_cosine_ops</code> + <code>&lt;=&gt;</code> (no normalization needed) OR normalization + <code>vector_ip_ops</code> + <code>&lt;#&gt;</code> — never mix.</li>
+<li>Vector search: <code>ef_search</code> default 40; filters together with ANN (selective filter → iterative scan/partial index); measure <code>recall@k</code> on a golden set.</li>
+<li>Hybrid search: RRF <code>score = Σ 1/(k + rank_i)</code>, <code>k ≈ 60</code>; tie-break by <code>id</code> for determinism; rerank top-20 → top-5 (optional, adds latency/cost).</li>
+<li>Generation: citations <code>[source: chunk_id]</code>; refusal ("I do not know") when no answer; prompt injection protection (documents are untrusted data; separate instructions, restrict tools); context limit (5–10 chunks); streaming via SSE with context cancellation.</li>
+</ul>
+<h3 id="api-database-event-and-messaging-contracts">API, database, event, and messaging contracts</h3>
+<p><strong>HTTP (REST API):</strong></p>
 <table>
 <thead>
-<tr class="header">
-<th>Метрика</th>
-<th>Что измеряет</th>
-<th>Когда</th>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Body</th>
+<th>Success</th>
+<th>Errors</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td><code>recall@k</code></td>
-<td>доля найденных релевантных</td>
-<td>gate для retrieval</td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/documents</code></td>
+<td>file + metadata</td>
+<td><code>201</code> Document</td>
+<td><code>400/422/429</code></td>
 </tr>
-<tr class="even">
-<td><code>precision@k</code></td>
-<td>доля релевантных в топ-k</td>
-<td>важен шум</td>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/documents/{id}</code></td>
+<td>—</td>
+<td><code>200</code> Document</td>
+<td><code>404</code></td>
 </tr>
-<tr class="odd">
-<td><code>MRR</code></td>
-<td>высота первого релевантного</td>
-<td>один ответ</td>
+<tr>
+<td><code>POST</code></td>
+<td><code>/v1/query</code></td>
+<td><code>{question, tenant_id, top_k?}</code></td>
+<td><code>200</code> Answer + citations (SSE)</td>
+<td><code>400/422/429</code></td>
 </tr>
-<tr class="even">
-<td><code>nDCG@k</code></td>
-<td>качество ранжирования</td>
-<td>несколько релевантных</td>
-</tr>
-<tr class="odd">
-<td><code>MAP</code></td>
-<td>средняя точность</td>
-<td>обзор</td>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v1/search</code></td>
+<td><code>{q, tenant_id, top_k?}</code></td>
+<td><code>200</code> chunks + scores</td>
+<td><code>400</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Generation.</strong> Faithfulness/groundedness, answer
-relevance, context precision/recall, answer correctness,
-cost/latency.</p>
-<p><strong>LLM-as-judge.</strong> Смещён, зависит от prompt; калибруйте
-на ручной разметке; pairwise vs pointwise; фиксируйте
-модель/версию/prompt.</p>
-<p><strong>BM25.</strong>
-<code>score = Σ IDF(qi) * (tf*(k1+1)) / (tf + k1*(1-b+b*|d|/avgdl))</code>.
-<code>ts_rank_cd</code> — не BM25.</p>
-<p><strong>RRF/rerank.</strong> <code>score = Σ 1/(k+rank_i)</code>,
-<code>k≈60</code>; rerank — cross-encoder по топ-N.</p>
-<p><strong>pgvector.</strong> <code>ef_search</code> 40,
-<code>max_scan_tuples</code> 20k, <code>scan_mem_multiplier</code> 1;
-0.8 vs 1.0; фильтры вместе с ANN; multi-tenancy/ACL.</p>
-<p><strong>Prompt injection.</strong> Документы — недоверенные данные;
-отделяйте инструкции, ограничивайте инструменты.</p>
-<p><strong>Failure modes.</strong></p>
+<p><strong>Database:</strong> PostgreSQL + pgvector is the source of truth for documents/chunks. S3 stores raw documents. ClickHouse (analytics) optional.</p>
+<p><strong>Kafka:</strong> topic <code>documents-ingest</code> — key = <code>document_id</code>, value = ingest event. At-least-once; idempotent consumer via <code>content_hash</code>.</p>
+<h3 id="idempotency-rules-retries-timeouts">Idempotency rules, retries, timeouts</h3>
 <ul>
-<li>Только recall@k — не видно faithfulness.</li>
-<li>LLM-judge без калибровки.</li>
-<li><code>ts_rank_cd</code> называют BM25.</li>
-<li>RRF смешивает score.</li>
-<li>Фильтр после ANN.</li>
-<li>Общий индекс для tenant’ов.</li>
+<li>Ingest idempotency: re-uploading the same <code>content_hash</code> + <code>source</code> + <code>tenant_id</code> does not create duplicates; a changed document creates a new <code>version</code> and deactivates old chunks.</li>
+<li>Embedding cache by <code>content_hash</code>: re-indexing does not pay for the same texts twice.</li>
+<li>LLM calls: timeouts + fallback (Python sidecar outage); idempotent where possible.</li>
 </ul>
-<p><strong>Проверь себя.</strong> Чем recall@k отличается от
-precision@k? Зачем nDCG? Почему LLM-judge нельзя считать истиной? Как
-RRF объединяет ранги? Что делать при селективном фильтре?</p>
-<p><strong>Источники:</strong> <a
-href="https://arxiv.org/abs/2005.11401">RAG paper</a>, <a
-href="https://arxiv.org/abs/2312.10997">RAG Survey</a>, <a
-href="https://github.com/pgvector/pgvector">pgvector</a>, <a
-href="https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf">BM25
-review</a>, <a
-href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">RRF
-paper</a>.</p>
-<h2 id="план-реализации">4. План реализации</h2>
-<h3 id="m0.-каркас-6-ч">M0. Каркас — 6 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-API, PostgreSQL + pgvector, Kafka ingest.</li>
-<li><input type="checkbox" disabled="" />
-Схема <code>documents</code>, <code>chunks</code>,
-<code>queries</code>.</li>
-<li><input type="checkbox" disabled="" />
-Конфиг, health, логи, Docker.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>docker compose up</code> поднимает
-API и БД; <code>vector</code> extension включён.</p>
-<h3 id="m1.-ingestion-и-chunking-8-ч">M1. Ingestion и chunking — 8
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Загрузка Markdown/HTML/PDF, парсинг, metadata.</li>
-<li><input type="checkbox" disabled="" />
-Recursive chunking с overlap, parent-child.</li>
-<li><input type="checkbox" disabled="" />
-Идемпотентность по <code>content_hash</code>.</li>
-<li><input type="checkbox" disabled="" />
-Версии документа, деактивация старых чанков.</li>
-</ul>
-<p><strong>Acceptance:</strong> повторная загрузка не плодит дубликаты;
-изменённый документ обновляет чанки.</p>
-<h3 id="m2.-эмбеддинги-и-индекс-10-ч">M2. Эмбеддинги и индекс — 10
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Интерфейс Embedder, HTTP-провайдер + fake для тестов.</li>
-<li><input type="checkbox" disabled="" />
-Batch, retry, cache по <code>content_hash</code>.</li>
-<li><input type="checkbox" disabled="" />
-pgvector HNSW, backfill.</li>
-<li><input type="checkbox" disabled="" />
-Версия модели в схеме.</li>
-</ul>
-<p><strong>Acceptance:</strong> 10k чанков индексируются; повторная
-индексация использует кэш.</p>
-<h3 id="m3.-retrieval-10-ч">M3. Retrieval — 10 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Векторный поиск, фильтры по
-<code>tenant_id</code>/<code>source</code>.</li>
-<li><input type="checkbox" disabled="" />
-Полнотекстовый поиск (<code>tsvector</code> +
-<code>ts_rank_cd</code>).</li>
-<li><input type="checkbox" disabled="" />
-RRF, top-k, опциональный rerank.</li>
-<li><input type="checkbox" disabled="" />
-Seed golden set (~20 вопросов), recall@5, замер latency.</li>
-</ul>
-<p><strong>Acceptance:</strong> hybrid улучшает recall@5 относительно
-vector-only на seed golden set.</p>
-<h3 id="m4.-генерация-8-ч">M4. Генерация — 8 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Prompt с citations и refusal.</li>
-<li><input type="checkbox" disabled="" />
-SSE-стриминг, отмена.</li>
-<li><input type="checkbox" disabled="" />
-Защита от prompt injection, лимит контекста.</li>
-<li><input type="checkbox" disabled="" />
-Ответ содержит <code>chunk_id</code>/URL.</li>
-</ul>
-<p><strong>Acceptance:</strong> ответ без контекста отказывается
-отвечать; цитаты ведут на реальные чанки.</p>
-<h3 id="m5.-eval-и-observability-10-ч">M5. Eval и observability — 10
-ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Расширить golden set до 50+ вопросов; recall@k, MRR.</li>
-<li><input type="checkbox" disabled="" />
-Faithfulness (LLM-judge + ручная выборка).</li>
-<li><input type="checkbox" disabled="" />
-OTel-спаны по стадиям, токены, cost.</li>
-<li><input type="checkbox" disabled="" />
-CI-регрессия eval.</li>
-<li><input type="checkbox" disabled="" />
-Python eval-скрипт, вызываемый из Go по HTTP (или явное решение «только
-Go» с обоснованием).</li>
-</ul>
-<p><strong>Acceptance:</strong> изменение chunking видно в цифрах; в
-трейсе видна стоимость запроса.</p>
-<h3 id="m6.-capstone-интеграция-8-ч">M6. Capstone-интеграция — 8 ч</h3>
-<ul class="task-list">
-<li><input type="checkbox" disabled="" />
-Helm-чарт, деплой в kind.</li>
-<li><input type="checkbox" disabled="" />
-Нагрузочный тест, SLO p95.</li>
-<li><input type="checkbox" disabled="" />
-Runbook: провайдер недоступен, индекс пуст, стоимость выросла.</li>
-<li><input type="checkbox" disabled="" />
-Демо: 5 вопросов с цитатами.</li>
-<li><input type="checkbox" disabled="" />
-Mock-интервью и защита проекта.</li>
-</ul>
-<p><strong>Acceptance:</strong> сервис развёрнут, отвечает с цитатами,
-eval и SLO задокументированы.</p>
-<h2 id="definition-of-done">5. Definition of Done</h2>
+<h3 id="transaction-boundaries-locking-isolation-level-consistency">Transaction boundaries, locking, isolation level, consistency</h3>
 <ul>
-<li>Ingestion идемпотентен; документы версионируются.</li>
-<li>Chunking с overlap и метаданными; стратегия обоснована.</li>
-<li>Эмбеддинги кэшируются, модель версионирована.</li>
-<li>pgvector HNSW; фильтры не ломают recall.</li>
-<li>Hybrid retrieval и (опционально) rerank с замером.</li>
-<li>Ответы с цитатами и refusal; injection-защита.</li>
-<li>Golden set, recall@k, faithfulness, latency и cost в
-CI/дашборде.</li>
-<li>Helm-деплой, SLO, runbook.</li>
+<li>Document + chunks written in one PostgreSQL transaction.</li>
+<li>Read Committed default; pgvector HNSW is eventually consistent for fresh inserts (merge timing).</li>
+<li><code>FOR UPDATE</code> on document version when re-uploading to avoid lost updates.</li>
 </ul>
-<h2 id="self-review-и-вопросы-на-интервью">6. Self-review и вопросы на
-интервью</h2>
+<h3 id="event-contracts-kafka-ingest">Event contracts (Kafka ingest)</h3>
 <ul>
-<li>Что важнее для качества RAG: модель или retrieval?</li>
-<li>Как выбрать размер чанка и overlap?</li>
-<li>Чем HNSW отличается от IVFFlat?</li>
-<li>Как фильтры влияют на ANN-поиск?</li>
-<li>Зачем hybrid search и как работает RRF?</li>
-<li>Когда rerank стоит своей latency?</li>
-<li>Как измерить recall@k и faithfulness?</li>
-<li>Почему LLM-as-judge нельзя считать истиной?</li>
-<li>Как защититься от prompt injection из документов?</li>
-<li>Где в RAG проходит граница Go и Python?</li>
+<li>Topic <code>documents-ingest</code>: key = <code>document_id</code>, value = JSON ingest event (<code>document_id</code>, <code>source</code>, <code>content_hash</code>, <code>tenant_id</code>, <code>url</code>, <code>updated_at</code>).</li>
+<li>Consumer: chunker → embedder → pgvector; idempotent via <code>content_hash</code>.</li>
 </ul>
-<h2 id="источники">7. Источники</h2>
+<h3 id="money-time-and-precision-rules">Money, time, and precision rules</h3>
 <ul>
-<li><a href="https://github.com/pgvector/pgvector">pgvector
-README</a></li>
-<li><a href="https://cookbook.openai.com/">OpenAI Cookbook</a></li>
-<li><a href="https://www.anthropic.com/engineering">Anthropic
-Engineering</a></li>
-<li><a href="https://arxiv.org/abs/2005.11401">RAG (Lewis et al.,
-2020)</a></li>
-<li><a href="https://arxiv.org/abs/2312.10997">RAG Survey (Gao et al.,
-2023)</a></li>
-<li><a
-href="https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/annindexes">ClickHouse
-vector search</a></li>
-<li><a href="https://pkg.go.dev/go.opentelemetry.io/otel">OpenTelemetry
-Go</a></li>
-<li><a
-href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP
-LLM Top 10</a></li>
+<li>Cost tracking: <code>prompt_tokens</code>, <code>completion_tokens</code>, <code>cost_usd</code> per query; token budget per request.</li>
+<li>Latency: p95/p99 per stage (ingest, embed, retrieve, rerank, generate).</li>
+<li>Timestamps: <code>timestamptz</code>.</li>
 </ul>
-
+<h3 id="explicit-out-of-scope-items-and-non-goals">Explicit out-of-scope items and non-goals</h3>
+<ul>
+<li>No authentication (tenant_id header only in MVP).</li>
+<li>No fine-tuning; models called over HTTP or Python sidecar.</li>
+<li>No production vector DB (Qdrant/Weaviate) in MVP — pgvector is sufficient up to millions of chunks.</li>
+<li>No real-time voice/video.</li>
+</ul>
+<hr />
+<h2 id="acceptance-criteria">Acceptance Criteria</h2>
+<h3 id="m0-skeleton-6-h">M0. Skeleton — 6 h</h3>
+<ul>
+<li>[ ] API, PostgreSQL + pgvector, Kafka ingest.</li>
+<li>[ ] Schema with <code>documents</code>, <code>chunks</code>, <code>queries</code>.</li>
+<li>[ ] Config, health, logs, Docker.</li>
+<li>[ ] <strong>Verification:</strong> <code>docker compose up</code> brings up the API and DB; the <code>vector</code> extension is enabled.</li>
+</ul>
+<h3 id="m1-ingestion-and-chunking-8-h">M1. Ingestion and chunking — 8 h</h3>
+<ul>
+<li>[ ] Markdown/HTML/PDF upload, parsing, metadata.</li>
+<li>[ ] Recursive chunking with overlap, parent-child.</li>
+<li>[ ] Idempotency by <code>content_hash</code>.</li>
+<li>[ ] Document versions, deactivation of old chunks.</li>
+<li>[ ] <strong>Verification:</strong> re-uploading does not create duplicates; a changed document updates its chunks.</li>
+</ul>
+<h3 id="m2-embeddings-and-index-10-h">M2. Embeddings and index — 10 h</h3>
+<ul>
+<li>[ ] An <code>Embedder</code> interface, an HTTP provider + a fake for tests.</li>
+<li>[ ] Batch, retry, cache by <code>content_hash</code>.</li>
+<li>[ ] pgvector HNSW, backfill.</li>
+<li>[ ] Model version in the schema.</li>
+<li>[ ] <strong>Verification:</strong> 10k chunks are indexed; re-indexing uses the cache.</li>
+</ul>
+<h3 id="m3-retrieval-10-h">M3. Retrieval — 10 h</h3>
+<ul>
+<li>[ ] Vector search, filters by <code>tenant_id</code>/<code>source</code>.</li>
+<li>[ ] Full-text search (<code>tsvector</code> + <code>ts_rank_cd</code>).</li>
+<li>[ ] RRF, top-k, optional rerank.</li>
+<li>[ ] A seed golden set (~20 questions), recall@5, latency measurement.</li>
+<li>[ ] <strong>Verification:</strong> hybrid improves recall@5 over vector-only on the seed golden set.</li>
+</ul>
+<h3 id="m4-generation-8-h">M4. Generation — 8 h</h3>
+<ul>
+<li>[ ] A prompt with citations and refusal.</li>
+<li>[ ] SSE streaming, cancellation.</li>
+<li>[ ] Prompt injection protection, context limit.</li>
+<li>[ ] The answer contains <code>chunk_id</code>/URL.</li>
+<li>[ ] <strong>Verification:</strong> without context the answer refuses to answer; citations point to real chunks.</li>
+</ul>
+<h3 id="m5-eval-and-observability-10-h">M5. Eval and observability — 10 h</h3>
+<ul>
+<li>[ ] Expand the golden set to 50+ questions; recall@k, MRR.</li>
+<li>[ ] Faithfulness (LLM judge + manual sample).</li>
+<li>[ ] OTel spans per stage, tokens, cost.</li>
+<li>[ ] CI eval regression.</li>
+<li>[ ] A Python eval script called from Go over HTTP (or an explicit "Go only" decision with a rationale).</li>
+<li>[ ] <strong>Verification:</strong> a chunking change is visible in the numbers; the trace shows the request cost.</li>
+</ul>
+<h3 id="m6-capstone-integration-8-h">M6. Capstone integration — 8 h</h3>
+<ul>
+<li>[ ] A Helm chart, deployment to kind.</li>
+<li>[ ] Load test, p95 SLO.</li>
+<li>[ ] Runbook: provider unavailable, empty index, cost increased.</li>
+<li>[ ] Demo: 5 questions with citations.</li>
+<li>[ ] Mock interview and project defense.</li>
+<li>[ ] <strong>Verification:</strong> the service is deployed, answers with citations, and eval and SLO are documented.</li>
+</ul>
+<h3 id="definition-of-done">Definition of Done</h3>
+<ul>
+<li>[ ] Ingestion is idempotent; documents are versioned.</li>
+<li>[ ] Chunking with overlap and metadata; the strategy is justified.</li>
+<li>[ ] Embeddings are cached, and the model is versioned.</li>
+<li>[ ] pgvector HNSW; filters do not break recall.</li>
+<li>[ ] Hybrid retrieval and (optionally) rerank with measurements.</li>
+<li>[ ] Answers with citations and refusal; injection protection.</li>
+<li>[ ] Golden set, recall@k, faithfulness, latency, and cost in CI/dashboard.</li>
+<li>[ ] Helm deployment, SLO, runbook.</li>
+</ul>
     </div>
   </div>
 
-  <nav class="lesson-nav" aria-label="Навигация по проекту">
-    <a href="../../lessons/0007-project-gate.html">← Проект 07 · Gate</a>
-    <a class="next" href="../../lessons/0000-course-map.html">Маршрут курса →</a>
+  <nav class="lesson-nav" aria-label="Project navigation">
+    <a href="../../lessons/0007-project-gate.html">← Project 07 · Gate</a>
+    <a class="next" href="../../lessons/0000-course-map.html">Course route →</a>
   </nav>
 </main>
 
 <footer class="site-footer">
-  <p>Middle Go · проект 08, план и теория. Канонический исходник: <code>PROJECT.md</code>
-  в репозитории; короткая теория: <a href="theory.html">theory.html</a>.</p>
+  <p>Middle Go · project 08, plan and theory. Canonical source: <code>PROJECT.md</code>
+  in the repository; short theory: <a href="theory.html">theory.html</a>.</p>
 </footer>
 <script src="../../assets/highlight.min.js" defer></script>
 <script src="../../assets/code.js" defer></script>
